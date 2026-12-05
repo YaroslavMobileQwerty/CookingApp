@@ -1,0 +1,61 @@
+---
+description: Forms, bottom sheets, confirmations, toasts, and icons
+alwaysApply: true
+---
+
+# Forms, sheets, icons
+
+## Inputs and keyboard
+
+- Every screen with a text input renders its content inside `FormScroll`
+  (`~/shared/ui/components/FormScroll`), never a bare `ScrollView`/`View`. It lifts the focused
+  input above the keyboard, dismisses the keyboard on a tap outside any input, and lets a tap on
+  another input move focus in one tap (`keyboardShouldPersistTaps="handled"`).
+- Inputs on one screen are chained with `useFocusChain`: `returnKeyType="next"` moves to the
+  next field, the last one is `"done"`.
+- Inputs inside a `BottomSheet` rely on the sheet's own keyboard handling; do not nest
+  `FormScroll`.
+- Limits (max length, min/max of a stepper) come from the interaction table of that screen and
+  live as named constants next to the form, not as magic numbers in JSX.
+- Validation runs on blur and on submit. An error is a caption under the field from i18n; the
+  screen scrolls to the first invalid field.
+- Editors autosave the draft 1 s after the last change. They have no "save draft" button per
+  step.
+
+## Placeholders
+
+- Every `TextInputField` and `HandwrittenInput` has a `placeholder` from i18n. Never leave it
+  empty. If the docs and the design give no placeholder text, ask.
+
+## Modals
+
+- Every modal, picker, chooser, confirmation and action list is a `BottomSheet`
+  (`~/shared/ui/components/BottomSheet`). No RN `Modal`, no `Alert.alert`, no
+  `presentation: 'modal' | 'formSheet'` screen for these. Full-screen editors are routes.
+- A sheet has a code (`sheet_filters`, `sheet_timer_detail`) from the interaction tables. The
+  `BottomSheet` wrapper sends `screen_viewed` with that code on open and `sheet_dismissed` on a
+  dismiss without action; the sheet's content does not send them itself.
+- Closing a sheet by swipe or scrim tap applies nothing, unless the table for that sheet says
+  otherwise.
+- A destructive confirmation names what is lost in its title, puts the destructive action in a
+  `danger` button and the safe one below it. Confirm only what the table marks as confirmed;
+  everything else is done immediately with an undo toast.
+
+## Toasts
+
+- A success that does not navigate shows a `Toast`. A toast with an action («Скасувати»,
+  «Відкрити») stays 5 s.
+- Deleting a list row is immediate plus an undo toast, never a confirmation — except where the
+  table says "підтвердження".
+
+## Icons
+
+- Interface icons and process icons are copied verbatim from the design canvas: keep `viewBox`
+  and path data unchanged, replace only the colours with theme values, store interface icons in
+  `src/shared/ui/icons/` and process icons in `src/widgets/ProcessIcon/icons.ts`.
+- Process icons take three colours from the theme: `icon.stroke` (outline), `icon.fill` (shape),
+  `icon.onFill` (details drawn over the fill).
+- Never draw, approximate, or reuse a "similar" icon. If the icon is not on the canvas, stop and
+  ask.
+- No emoji anywhere in the interface.
+- An icon-only button has an `accessibilityLabel` from i18n.

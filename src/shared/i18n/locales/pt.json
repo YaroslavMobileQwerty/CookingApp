@@ -1,0 +1,25 @@
+{
+  "tabs": {
+    "today": "Hoje",
+    "search": "Buscar",
+    "book": "Meu livro",
+    "shopping": "Compras",
+    "profile": "Perfil"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "l",
+    "pcs": "un.",
+    "tsp": "c. chá",
+    "tbsp": "c. sopa",
+    "cup_one": "xícara",
+    "cup_many": "xícaras",
+    "cup_other": "xícaras",
+    "pinch_one": "pitada",
+    "pinch_many": "pitadas",
+    "pinch_other": "pitadas",
+    "toTaste": "a gosto"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.expo/
+coverage/
+ios/
+android/
+docs/
+.cursor/
+*.md
+package-lock.json

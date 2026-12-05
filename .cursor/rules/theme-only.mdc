@@ -1,0 +1,39 @@
+---
+description: Use only theme tokens for colors, space, radius, typography, and sizes
+alwaysApply: true
+---
+
+# Theme tokens only
+
+Every color, space, radius, border width, shadow, font, duration, hit slop, and fixed component
+size comes from `theme` inside `StyleSheet.create`. Values and names: `docs/09-design-system.md`.
+
+```ts
+padding: theme.space.s20,
+borderRadius: theme.radius.sm,
+borderWidth: theme.borderWidth.regular,
+backgroundColor: theme.colors.surface.card,
+borderColor: theme.colors.border.strong,
+height: theme.metrics.buttonLg,
+boxShadow: theme.shadows.paper,
+```
+
+Do not put any of these in a component or stylesheet:
+
+- Hex, `rgba`, or named color literals
+- Raw spacing, radius, font-size, or line-height numbers
+- An import of the private palette (`tokens.ts`)
+- A local color, spacing, or radius constant
+- A font family string
+
+Text styling never appears in a screen or widget stylesheet at all: use `StyledText` variants.
+
+If a screen needs a value the theme does not have, add that token to
+`src/shared/ui/styles/theme.ts` and to `docs/09-design-system.md`. Do not inline the value at
+the call site. A new token **group** needs the user's agreement first.
+
+The palette is deliberately small. Before adding a color, check that an existing role does not
+already fit: one blue for actions, progress, handwriting and icon fill; green only for "done";
+ink and muted ink for everything else.
+
+Unistyles structure (variants, `styles.ts`, no inline style objects) stays in `styling.mdc`.

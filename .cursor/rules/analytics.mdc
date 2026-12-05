@@ -1,0 +1,75 @@
+---
+description: Analytics events — typed track(), names from the catalogue, no personal data
+alwaysApply: true
+---
+
+# Analytics
+
+Full spec and the generated catalogue: `docs/07-analytics.md`. Events are defined in the
+interaction tables (`docs/06-interactions/`), one per row, in the last column.
+
+## Where an event comes from
+
+1. The interaction table row for the control you are wiring names the event and its properties.
+2. `src/shared/services/analytics/events.ts` holds the `AnalyticsEvents` type — one key per
+   event in the catalogue, with typed properties.
+3. Code calls `track('event_name', { … })` from `~/shared/services/analytics`. A name or a
+   property that is not in the type does not compile.
+
+If the row has `—`, no event fires. If a control has no row, stop and ask — do not add an event
+on your own.
+
+## Adding or changing an event
+
+1. Edit the interaction table row: `` `object_action` {prop, prop} ``.
+2. Make sure every property is in the dictionary in `docs/07-analytics.md`; add a new one there
+   first, with type and meaning.
+3. Run `node scripts/docs/build-event-catalog.mjs`.
+4. Update `AnalyticsEvents` to match.
+5. Call `track` and assert it in the screen or store test.
+
+`npm run docs:events` runs the script with `--check` and fails when the catalogue is stale or a
+property is undocumented.
+
+## Naming
+
+- `snake_case`, `object_action` in past tense: `timer_started`, `recipe_saved`.
+  `…_opened` / `…_tapped` for presses that only open something.
+- One event per user action or system event. No generic `button_tapped` with a label property.
+- Properties are `snake_case`. Booleans are `is_…`, `has_…`, `did_…`, or a participle
+  (`selected`, `expanded`). Durations carry the unit: `_sec`, `_ms`, `_min`.
+- Never list a global property (`screen`, `anon_id`, `is_guest`, `cooking_session_id`,
+  `is_online`, `app_version`, `platform`, `locale`) at a call site; the service adds them.
+
+## Where to call `track`
+
+| Event kind | Call site |
+| --- | --- |
+| A press handled by a screen | the screen's handler, after the action happened |
+| Anything that changes a cooking session | the `cookingSession` store action, with the `source` it was given |
+| `screen_viewed` | the single navigation listener in `src/app/_layout.tsx` |
+| Sheet open / dismiss | the `BottomSheet` wrapper |
+| App lifecycle, deep links, offline | the corresponding service |
+
+Never call `track` from `shared/ui` components or widgets. They take callbacks.
+
+Fire the event when the action has taken effect, not on press: `recipe_saved` after the bookmark
+state changed, `timer_started` after the session was reduced. `…_tapped` and `…_opened` are the
+exception.
+
+## Privacy
+
+No personal data in properties: no search text, recipe titles, comment text, emails, names, or
+full URLs. Use ids, lengths (`query_length`), counts, hosts (`tiktok.com`), and enum codes.
+
+## Offline
+
+Cooking mode works offline, so does its analytics. `track` writes to a persisted queue with the
+event's own timestamp and flushes when the network returns. Never await `track`, and never let
+it throw.
+
+## Provider
+
+The provider is Firebase Analytics; crashes go to Crashlytics. All SDK code sits behind
+`src/shared/services/analytics/`; nothing else imports it. Both are wired through a config
+plugin. Do not add another provider SDK without asking.

@@ -1,0 +1,132 @@
+---
+description: Cooking mode — session reducer, timestamp timers, notifications, the timers block
+globs: src/domain/cooking/**, src/shared/store/cookingSession.ts, src/screens/CookingScreens/**, src/widgets/Timer*/**, src/widgets/CookingMiniPanel/**
+alwaysApply: false
+---
+
+# Cooking engine
+
+This is the core of the product. Behaviour: `docs/06-interactions/F-cooking.md`. Model:
+`docs/02-architecture.md`. Read both before touching anything here.
+
+## Never
+
+- Await the network anywhere in cooking mode. A recipe is fully on the device before
+  `cooking_started`.
+- Store "seconds left". Store `endsAt` and derive.
+- Run a `setInterval`/`setTimeout` per timer, or tick inside a card.
+- Change session state from a component, a widget, or a notification handler directly.
+- Block the step button. A step's action is always pressable; a dependency on a running timer
+  raises the prompt from the table instead.
+- Re-sort timer cards while they are on screen. Order is start order.
+
+## Shape
+
+```
+src/domain/cooking/
+  types.ts       CookingSession, StepState, SessionAction, StepStatus
+  session.ts     reduce(session, action, now) -> session        pure
+  planner.ts     plan(recipes, prefs) -> one step queue + schedule pure
+  timers.ts      remainingSec, overdueSec, progress             pure
+  selectors.ts   nextTodoStep, runningTimers, ringingTimers, blockingTimers, forecastFinishAt
+  constants.ts   every timing constant from F-cooking.md
+```
+
+`StepStatus` is `'todo' | 'running' | 'ringing' | 'done' | 'skipped'`. `ringing` is derived:
+a `running` step whose `endsAt <= now` and that is not acknowledged. Persist `running` plus
+`endsAt`; never persist `ringing`.
+
+Session actions are a discriminated union: `startStep`, `completeStep`, `acknowledgeTimer`,
+`adjustTimer`, `extendTimer`, `finishEarly`, `cancelTimer`, `skipStep`, `undoStep`, `finish`,
+`abandon`. Adding behaviour means adding an action, not a flag.
+
+## Several dishes in one session
+
+A session holds one to three recipes, fixed on F1 before «Поїхали». Nothing adds or removes a
+recipe after the start, and there is never a second session.
+
+- `session.recipes` is ordered. A recipe's index is its ink:
+  `theme.colors.recipe.first | second | third`. The ink is derived from the index, never stored
+  and never written as a value in a component.
+- Step ids are unique across recipes. A step state carries its `recipeId`. Widgets receive the
+  resolved ink as a prop; they do not look up recipes.
+- The planner merges all recipes into one queue so the dishes finish together. Tracks of
+  different recipes are independent. Shared cookware is an open question
+  (`docs/05-open-questions.md`, question 30): do not invent a rule for it.
+- Recipe ink colours the dish mark, icon fill, step action button, progress dot, timer ring and
+  label, and the ringing card. Success green is the same for every dish.
+- Colour is never the only cue: the step page shows the dish name, and accessibility labels
+  include it.
+- A single-recipe session looks exactly like the artboards: blue ink, no dish mark.
+
+## One path for every change
+
+```
+control (card, chip, mini panel, notification action, sheet)
+  -> useCookingSessionStore action (stepId, source)
+       1. reduce(session, action, Date.now())
+       2. persist to MMKV
+       3. notifications: schedule / reschedule / cancel   (services never throw)
+       4. liveActivity.sync(session)
+       5. haptics / sound
+       6. track(event, props)        events fire here, not in components
+```
+
+The component passes `source` and plays its own animation. It does not know about
+notifications, Live Activity, or analytics.
+
+## Time
+
+- `Date.now()` is called in the store action and in `useNow`. `src/domain` receives `now`.
+- `useNow(1000)` is the only clock. Components that show time read it; ring progress animates
+  between ticks on the UI thread.
+- On foreground and on launch the store runs a `reconcile(now)` pass: timers that passed
+  `endsAt` become ringing with their overdue time, and `cooking_foregrounded` /
+  `cooking_session_restored` fire.
+- A timer survives backgrounding, lock, and process death because only `endsAt` matters.
+
+## Notifications
+
+- Starting a timer schedules one local notification at `endsAt` with the step's ring label and
+  the actions «Готово» and «+1 хв». Adjusting, extending, cancelling or finishing early
+  reschedules or cancels it in the same store action.
+- Reminders («помішай») are scheduled from `Step.reminders` at start and cancelled with the timer.
+- Notification action handlers call the same store actions with `source: 'notification'`.
+- The permission primer (A5) is shown before the first «Поїхали», never mid-step.
+
+## Timers block
+
+- Two modes: `collapsed` (chips, 44 pt) and `expanded` (cards). The expanded block is an overlay
+  over the top of the step page; it never shifts the step's layout.
+- Grid of three columns, a fourth timer wraps to a second row, every card the same size.
+- It expands when a timer starts, when a timer rings, and on a tap on a chip. It collapses on a
+  manual scroll of 80 pt, after auto-advance, and 1400 ms after an acknowledgement if nothing
+  else is ringing.
+- Tap on an expanded running card opens the timer detail sheet. Tap on a ringing timer in any
+  form acknowledges it. Long press on a ringing timer opens the detail sheet with «Ще хвилину».
+
+## Step pager
+
+- A step photo zooms with a two-finger pinch and springs back when released. It never opens
+  full screen: the timers block stays visible.
+- A step may have a photo. With a photo, it takes the place of the large icon and the process
+  icon becomes a small badge on it; the badge is what flies into the timers block. Without a
+  photo, or when its file is not on the device, the step shows the large icon. The pager never
+  requests an image during cooking.
+- One step per page, vertical snap. Swiping never changes a step's status.
+- After a plain step: advance to the next `todo` step after `AUTO_ADVANCE_MS` (350).
+- After a timer step: fly the icon, then advance after `AUTO_ADVANCE_AFTER_TIMER_MS` (1700).
+- "Next" means the next step in plan order whose status is `todo`; if none, the final page.
+- All numbers come from `constants.ts`. No literal durations in components.
+
+## Tests required
+
+- `session.ts`: every action from every status, including invalid ones (they return the same
+  session).
+- `timers.ts`: before, at, and after `endsAt`; adjust below the 10 s floor.
+- `selectors.ts`: next step with done/skipped gaps; blocking timers.
+- `planner.ts`: one recipe is unchanged; two and three recipes merge into one queue and finish
+  together; no two active steps overlap.
+- Store: each action calls the right service and `track` with the right `source`.
+- Screen: start a timer, acknowledge it, finish the recipe — asserted through visible text.
+- E2E (Maestro): the spinach omelette from «Почати готувати» to «Смачного!».

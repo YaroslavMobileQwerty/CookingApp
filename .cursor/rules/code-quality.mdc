@@ -1,0 +1,108 @@
+---
+description: Engineering standards, TypeScript conventions, comments, and verification
+alwaysApply: true
+---
+
+# Code quality
+
+## Solution quality
+
+- **Favor the right fix over a quick patch.** When a symptom can be fixed two ways, choose the
+  one that matches how the app is structured, reduces edge cases, and will not surprise the next
+  maintainer.
+- **No hacks.** No ad-hoc globals, no duplicated logic, no magic strings where a union exists,
+  no `any` to silence an error, no timing-dependent workarounds without a clear source of truth,
+  no one-off special case that should be a shared abstraction.
+- **Align with the codebase first.** Find the existing pattern (navigation, store, service, api,
+  error handling) and extend it rather than introducing a parallel style.
+- **Prefer one coherent path.** A single well-named flow beats scattered `if` branches and
+  copy-paste.
+- **Name uncertainty.** If two approaches are defensible, state the tradeoff and pick one. Do not
+  default to the smallest diff when it worsens the design.
+
+This does not mean over-engineering. A small, clear change that fits the system beats an
+abstraction serving one call site.
+
+## Simplicity is a product rule
+
+The product promises smoothness and simplicity; the code follows. One primary action per
+screen, one clock per cooking screen, one way to change a session, one accent colour. When a
+change adds a second way to do something that already has a way, stop and reconsider.
+
+## App config
+
+- No app name, bundle id, URL, or SDK key literal anywhere in `src/`.
+- Every user-facing string comes from i18n.
+- Configuration is read through `getConfig()`.
+- AI keys and service-role keys exist only in `supabase/functions`.
+
+## TypeScript
+
+- `strict` is on. No `any`. Use `unknown` plus narrowing, or write the real type. If `any` is
+  genuinely unavoidable, add a comment explaining why.
+- No non-null assertion (`!`) to paper over a type error — handle the absent case.
+- No type assertions (`as`) to force a shape. Assertions are acceptable only at true system
+  boundaries (parsing an SDK response, a declare-module augmentation).
+- Data crossing a boundary (API response, AI output, persisted store, deep-link params) is
+  parsed with the schema in `src/domain/*/schema.ts` before use. AI output is never trusted
+  unparsed.
+- Prefer `type` for unions and function types, `interface` for object shapes that may be extended.
+- Model enumerable values as string literal unions, not `string` (`StepStatus`, `ProcessType`,
+  `TrackKind`).
+- Prefer `satisfies` over annotation when you want inference plus checking.
+- Discriminated unions over optional-field soup for states like loading/success/error and for
+  session actions.
+- Durations carry their unit in the name: `durationSec`, `delayMs`. Timestamps are epoch
+  milliseconds named `…At`.
+
+## Error handling
+
+- Never swallow an error silently. Either handle it or report it through
+  `~/shared/services/crashReporting` (Firebase Crashlytics underneath).
+- Services never throw at their callers — they catch, report, and degrade. A failed notification
+  schedule must not stop a timer from starting.
+- Store errors as serializable messages or codes, never as `Error` instances.
+- Always clear loading flags on both the success and failure paths.
+- An optimistic update has a rollback and a toast on failure.
+
+## Comments
+
+- Do **not** add comments that restate what the code already shows.
+- Do **not** explain your change or its history in a comment. That belongs in the commit message.
+- **Do** comment a non-obvious constraint: a platform quirk, an ordering requirement, a workaround
+  for an upstream bug (with a link), or a value that must match something external.
+- **Do** leave a short comment when a human must act — replace a placeholder asset, set an EAS
+  secret, run a migration. Use `TODO` only for real tracked follow-up work with context.
+- `eslint-disable-next-line` is allowed as a minimal, targeted directive when the linter requires
+  it.
+
+## Verification
+
+After non-trivial changes, run what the project provides and read the output:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run docs:events
+```
+
+Do not claim something works without evidence. If a check cannot be run, say so explicitly rather
+than implying it passed. A UI change is checked on a simulator, including with Reduce Motion on.
+
+## Testing
+
+- Colocate tests in `__tests__/` next to the subject.
+- Test behaviour through the public interface, not implementation details.
+- Query by role or text; use `testID` for pressables.
+- Do not snapshot-test styled components.
+- Stores are plain functions: test them directly with `getState()`, resetting in `beforeEach`,
+  with services mocked.
+- Domain tests pass `now` explicitly; no fake timers are needed for the cooking engine.
+- A bug fix starts with a failing test that reproduces it.
+
+## Git
+
+- Conventional Commits: `feat(cooking): timer becomes a button when it rings`.
+- A behaviour change and its doc edit land in the same commit.
+- Never commit secrets, `.env`, `ios/`, or `android/`.

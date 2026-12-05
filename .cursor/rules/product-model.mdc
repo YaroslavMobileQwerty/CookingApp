@@ -1,0 +1,59 @@
+---
+description: Product behaviour comes from docs/; read it before any user-facing change
+alwaysApply: true
+---
+
+# Product model
+
+`docs/` is the only source of truth for what the user can see and do. It describes behaviour,
+not implementation. Technical structure stays in `docs/08-project-structure.md`,
+`docs/09-design-system.md` and the other rules.
+
+## Before any product change
+
+A product change is a screen, flow, copy, limit, empty state, navigation outcome, sound, haptic,
+or analytics event the user can observe. Before writing that code:
+
+1. Find the screen code in `docs/03-screens.md` (A1 … J2).
+2. Read that screen in `docs/06-interactions/<group>.md`. Every pressable has a row:
+   element, gesture, exact result, event.
+3. Read only what else the task touches:
+   - `docs/07-analytics.md` — event names and the property dictionary
+   - `docs/09-design-system.md` — look, motion, haptics, sound
+   - `docs/02-architecture.md` — data model, cooking engine
+   - `docs/05-open-questions.md` — what is decided and what is not
+4. Ship only behaviour those files state. If they are silent, stop and ask. Absence means the
+   product does not do that.
+5. In the reply, cite what you followed: screen code plus the element (`F2 · «Усі кроки»`,
+   `G1 · swipe left`). Quote the row; do not paraphrase a rule into a new one.
+
+## Provisional rows
+
+A row or bullet marked **(припущення)**, or listed under «Припущення, які варто підтвердити»,
+is the working answer. Implement it as written and state in the reply that it is unconfirmed.
+Do not silently pick a different behaviour.
+
+## When sources disagree
+
+- User-visible behaviour: `docs/06-interactions/` wins over `docs/03-screens.md`, which wins
+  over older sections of `docs/04-design.md`. Code that contradicts them is a bug.
+- How to build it: `docs/08-project-structure.md`, `docs/09-design-system.md` and
+  `.cursor/rules/` win.
+- A design artboard, an old screen, or a guess does not override the model. If an artboard shows
+  something the tables do not describe, ask which one is right.
+
+## Changing the model
+
+- Behaviour changes only after the user agrees. Then edit the doc and the code in one commit.
+- After editing any interaction table, run `node scripts/docs/build-event-catalog.mjs`. It
+  rebuilds the catalogue in `docs/07-analytics.md` and fails on an unknown property.
+- Keep the table format exact: four columns, the event as `` `name` {prop, prop} `` in the last
+  one, `—` when there is none.
+- Record a new decision in `docs/05-open-questions.md` («Прийняті рішення»), and close the
+  question it answers.
+
+## Do not
+
+- Invent copy, limits, empty states, confirmation dialogs, or extra steps the model does not list.
+- Add an event that is not in an interaction table.
+- Rename a product term. The vocabulary is in `AGENTS.md`.

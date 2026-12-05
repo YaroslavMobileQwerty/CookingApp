@@ -1,0 +1,120 @@
+---
+description: Folder-per-component structure and component authoring conventions
+globs: src/**/*.tsx
+alwaysApply: false
+---
+
+# Component structure
+
+Full spec: `docs/08-project-structure.md`, kit list in `docs/09-design-system.md`.
+
+## Every component is a folder
+
+```
+ComponentName/
+  index.tsx      # logic and JSX
+  styles.ts      # Unistyles StyleSheet
+  types.ts       # when the component has its own public props type
+  __tests__/     # required for every new component
+```
+
+No exceptions, even for a five-line component.
+
+- **Never** place `ComponentName.tsx` flat next to its siblings.
+- **Never** call `StyleSheet.create` inside `index.tsx`.
+- Import styles as `import styles from './styles'`.
+- Parents import the folder: `import { Card } from '~/shared/ui/components/Card'`.
+
+A screen folder adds `sections/`, `sheets/` and `hooks/` for parts only that screen uses.
+
+## Authoring rules
+
+```tsx
+import React from 'react';
+import { Pressable } from 'react-native';
+import { StyledText } from '~/shared/ui/components/StyledText';
+import styles from './styles';
+import type { TimerCardProps } from './types';
+
+export const TimerCard = ({ label, timeText, state = 'running', onPress, testID }: TimerCardProps) => {
+  styles.useVariants({ state });
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={styles.card}
+      testID={testID}
+    >
+      <StyledText variant="timerLg">{timeText}</StyledText>
+      <StyledText variant="noteSm" accent>{label}</StyledText>
+    </Pressable>
+  );
+};
+```
+
+- Named export for the component. No `export default` for components (route files are the
+  only exception).
+- Props type named `<Component>Props`. Do **not** use `React.FC`.
+- Destructure props in the signature with defaults inline.
+- Boolean props prefixed `is` / `has` / `should`. Handlers prefixed `on`; local handlers
+  `handle…`.
+- `styles.useVariants(...)` runs at the top of the body, before styles are read.
+- `accessibilityRole` on every pressable element, an accessible label on icon-only ones, and
+  `testID` on interactive components.
+- A component receives display-ready values. Formatting time, scaling amounts, and picking the
+  next step happen in `src/domain` or in the screen, not inside the component.
+- Split a component when it exceeds ~8 props or grows a `renderX` prop — prefer composition.
+
+## What a component may not do
+
+| Layer | May not |
+| --- | --- |
+| `shared/ui/components` | read a store, call a query, navigate, call `track`, contain product copy |
+| `widgets` | navigate, call `track` — take callbacks |
+| `screens/*/sections` | be imported by another screen |
+
+## Text
+
+Never write raw `fontSize`, `lineHeight`, `fontFamily`, or `fontWeight` outside
+`shared/ui/components`. Use `StyledText` with a variant.
+
+```tsx
+// BAD
+<Text style={{ fontSize: 40, fontFamily: 'Caveat', color: '#2B4C8C' }}>Збий яйця</Text>
+
+// GOOD
+<StyledText variant="titleLg" accent>{step.title}</StyledText>
+```
+
+Variants: `display` `titleXl` `titleLg` `titleMd` `titleSm` `noteLg` `note` `noteSm` `noteXs`
+`bodyLg` `body` `bodySm` `caption` `meta` `overline` `micro` `button` `tag` `timerLg` `timerSm`.
+Weight props: `semibold` `bold`. Intent props: `secondary` `accent` `onAccent` `success`
+`danger`. Exactly one variant, at most one weight, at most one intent.
+
+Handwritten variants (`title*`, `note*`, `display`) are for headings, labels, notes and hints.
+Printed variants are for everything a recipe "prints": body, numbers, buttons.
+
+## Strings
+
+Every user-facing string comes from `i18next`. A literal string in JSX is a bug.
+
+```tsx
+const { t } = useTranslation();
+<StyledText variant="button" onAccent>{t('cooking.step.done')}</StyledText>
+```
+
+- Keys are `<area>.<component>.<meaning>`.
+- Add the Ukrainian value to `src/shared/i18n/locales/uk.json` in the same change, and the same
+  key to every other file in `locales/`.
+- Plurals use i18next forms (`_one`, `_few`, `_many`). Never branch on a count in code.
+- Amounts, units and durations are formatted by `~/domain/units`, not by string concatenation.
+
+## Lists
+
+- `@shopify/flash-list` for anything that can exceed one screen.
+- `keyExtractor` returns a stable domain id, never the array index.
+- Memoize row components; do not create inline objects or closures in props of memoized children.
+- The cooking step pager is a paged vertical list with snapping; step pages are memoized and
+  receive only their own step's data.

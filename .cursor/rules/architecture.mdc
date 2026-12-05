@@ -1,0 +1,110 @@
+---
+description: Layer boundaries, import direction, and code placement
+alwaysApply: true
+---
+
+# Architecture boundaries
+
+Full spec: `docs/08-project-structure.md`.
+
+## Layers
+
+```
+app  ->  screens  ->  widgets  ->  shared
+              \          |          /
+                      domain
+```
+
+Imports flow left to right, and any layer may import `domain`. Never upward, never sideways.
+
+| Layer | Contains |
+| --- | --- |
+| `src/app` | Expo Router route files and `_layout.tsx`. A route file imports one screen and exports it. No logic, no styles, no queries |
+| `src/screens` | One folder per route, grouped by area (`CookingScreens/`, `SearchTab/`). Composes widgets, reads stores and queries, handles presses, fires events |
+| `src/widgets` | Reusable composite blocks that read stores or domain data |
+| `src/shared` | UI kit, stores, services, api, config, hooks, utils, i18n |
+| `src/domain` | Pure TypeScript product logic: recipe model, planner, cooking session reducer, shopping merge, notebook diff, units |
+
+There is **no `features` layer**. Do not create one.
+
+`src/domain` imports nothing from the project and nothing from React, React Native, Expo,
+storage, or the network. It never calls `Date.now()`: time is an argument.
+
+## Placement
+
+- Route the router renders -> `src/screens/<Area>/<Name>/` plus a three-line file in `src/app`
+- Bottom sheet used by one screen -> `src/screens/<Area>/<Screen>/sheets/<Name>/`
+- Bottom sheet opened from 2+ screens -> `src/widgets/<Name>Sheet/`
+- Reads stores/domain data, used by 1 screen -> `src/screens/<Area>/<Screen>/sections/<Name>/`
+- Reads stores/domain data, used by 2+ screens -> `src/widgets/<Name>/`
+- Prop-driven, state-free primitive -> `src/shared/ui/components/<Name>/`
+- Product rule (scaling servings, merging items, scheduling steps) -> `src/domain/<area>/`
+- Server data -> a domain hook in `src/shared/api/queries/` or `mutations/`
+- State that outlives a screen or a launch -> `src/shared/store/<domain>.ts`
+- Wraps a third-party SDK -> `src/shared/services/<name>/`
+- Pure function with no product knowledge -> `src/shared/utils/`
+- Stateful reusable logic -> `src/shared/hooks/`
+
+Sheets are components, not routes. A route is something that takes the whole screen.
+
+## Route files
+
+```tsx
+// src/app/recipe/[id]/index.tsx
+import { RecipeScreen } from '~/screens/RecipeScreens/Recipe';
+
+export default RecipeScreen;
+```
+
+The screen reads its own params with `useLocalSearchParams`. Header and transition options live
+in the nearest `_layout.tsx`. The route map is in `docs/08-project-structure.md`; a new route is
+added there first.
+
+## Imports
+
+Use aliases. Never climb out of a folder with `../../`.
+
+```ts
+// GOOD
+import { Button } from '~/shared/ui/components/Button';
+import { useCookingSessionStore } from '~/shared/store/cookingSession';
+import { remainingSec } from '~/domain/cooking/timers';
+import styles from './styles';
+import { StepPage } from './sections/StepPage'; // own nested folder only
+
+// BAD
+import { Button } from '../../../shared/ui/components/Button';
+```
+
+Aliases: `~/app/*`, `~/screens/*`, `~/widgets/*`, `~/shared/*`, `~/domain/*`. They live only in
+`tsconfig.json` `paths`; Metro and jest-expo read them from there. There is no `babel.config.js`.
+
+## Violations to reject
+
+- A `features/` folder
+- A screen importing from another screen
+- A widget or `shared/ui` component calling `router.push(...)` or `track(...)` — accept an
+  `onPress` callback instead
+- Anything in `src/domain` importing React, React Native, a store, a service, or the api
+- A third-party SDK imported outside its `shared/services` wrapper
+- `process.env` or `Constants.expoConfig` read outside `src/shared/config/environment.ts`
+- A barrel `index.ts` re-exporting a whole layer
+- A store importing another store
+- `useQuery` / `useMutation` called inline on a screen or widget
+- Copying a TanStack Query result into a Zustand store
+- Logic, styles, or hooks inside a file under `src/app`
+
+## Naming
+
+| Thing | Convention |
+| --- | --- |
+| Component, screen, widget folder | `PascalCase/` with `index.tsx` |
+| Route file | `kebab-case.tsx` |
+| Store | `camelCase.ts` exporting `use<Domain>Store` |
+| Service | `camelCase/` exporting `init<Name>()` |
+| Hook | `use<Thing>.ts` |
+| Query hook | `use<Entity>`, mutation `use<Verb><Entity>` |
+| Domain function | a verb, pure: `scaleIngredients`, `mergeShoppingItems` |
+| Test | `__tests__/<Subject>.test.ts(x)` |
+
+Components and hooks use named exports. `styles.ts` and route files use a default export.

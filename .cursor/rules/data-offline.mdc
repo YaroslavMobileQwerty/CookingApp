@@ -1,0 +1,147 @@
+---
+description: Stores, server data, persistence, sync, and offline behaviour
+globs: src/shared/api/**, src/shared/store/**, src/shared/services/**, supabase/**
+alwaysApply: false
+---
+
+# Data and offline
+
+Model: `docs/02-architecture.md`. Offline behaviour: `docs/06-interactions/J-system.md`.
+
+## Where state lives
+
+| Kind | Home | Examples |
+| --- | --- | --- |
+| Server data | TanStack Query, domain hooks in `src/shared/api` | recipe, comments, profile, search results |
+| Local, must survive a restart | Zustand + MMKV in `src/shared/store` | cooking session, drafts, shopping list, tastes, discover selection |
+| One screen's state | `useState` / `useReducer` in the screen | open sheet, text in a field |
+| Derived | selectors in `src/domain` | time left, next step, forecast |
+
+- A screen or widget never calls `useQuery` / `useMutation` inline. It uses `useRecipe(id)`,
+  `useSaveRecipe()`, and the like.
+- Query keys come from `src/shared/api/keys.ts`. No string keys at call sites.
+- A query result is never copied into a store. Derive, do not duplicate.
+- A store does not import another store. Cross-store work happens in the screen or in a service.
+- Select the narrowest slice. Derived values are selectors, not stored fields.
+
+## Stores
+
+- One file per domain, exporting `use<Domain>Store`. State is serializable: no functions,
+  `Date`, `Map`, or `Error` instances in state.
+- Persisted stores declare a `version` and a `migrate`. Changing a persisted shape without a
+  migration is a bug: it breaks a running cooking session on update.
+- Product rules live in `src/domain`; a store action calls a domain function and then the side
+  effects. Stores do not contain planning, scaling, or merging logic.
+
+## What works offline
+
+| Works fully | Queued, synced later | Needs the network |
+| --- | --- | --- |
+| Cooking mode, quick timer | Book changes, shopping list, notes and notebook edits, ratings | Search, discover, community, AI generation, import, photo recognition |
+
+- Local-first writes apply to the device at once, enter a persisted queue, and sync when online.
+  Working assumption until sync is designed: conflicts resolve last-write-wins per field, and a
+  shopping item checked on either device stays checked. Ask before building anything smarter.
+- A network-only action pressed offline does nothing but show the «Потрібна мережа» toast and
+  fire `offline_action_blocked`.
+- Saved recipes are stored whole on the device (step data, cover, and every step photo), so
+  «Почати готувати» never needs a request. Step photos are downloaded when a recipe is saved
+  and again checked on F1; a missing file falls back to the process icon.
+
+## Server
+
+- Supabase: Postgres with RLS on every table, Auth, Storage, Edge Functions. A table without a
+  policy is a bug.
+- The client holds only the publishable key. The service-role key and the AI key exist only in
+  `supabase/functions`.
+- Schema changes are migrations under `supabase/migrations`, tested locally before they reach a
+  remote project. Regenerate `src/shared/api/types.gen.ts` after a migration.
+- Do not run a migration or a destructive SQL statement against a remote project without the
+  user's explicit go-ahead.
+
+## Recipe base
+
+The app reads recipes only from our own Supabase tables. It never calls a third-party recipe
+API at runtime.
+
+- Base recipes are produced by the pipeline in `scripts/recipe-base/`: collect, normalise,
+  parallelise, review, translate, attach images. See `docs/02-architecture.md` («База
+  рецептів»).
+- Import content only from a source whose terms allow storing, modifying and translating it.
+  The checked list is question 11 in `docs/05-open-questions.md`. Spoonacular, Edamam and
+  API Ninjas forbid it: never collect from them. Do not add a source, and do not run a
+  collector against a new one, without the user's go-ahead.
+- Every base recipe carries `source.provider`, `source.license` (name and version),
+  `source.attribution` and `source.modified`. Every photo carries its own author and licence.
+  The recipe page shows them; a recipe or photo without them is not published.
+- Images are copied into our own storage. Never hotlink a third party's image.
+- A step photo is optional. Never generate, borrow, or reuse a photo to fill a gap.
+
+## Product dictionary
+
+- `Product` is our own table, filled by the recipe-base pipeline and reviewed by a person.
+- An ingredient links to a product when the recipe is written, imported or generated. With no
+  match it keeps the author's text, stays unlinked, and its name is queued for review; never
+  create a product from the client or from a model call.
+- The shopping list merges items with a script in `src/domain`, by product and unit. No model
+  call. An unlinked ingredient is its own row under «Інше».
+
+## AI functions
+
+- Parallelizer, generator, import parser, and product recognition run as Edge Functions and
+  return JSON validated against the recipe schema on the server **and** parsed again on the
+  client with `src/domain/recipe/schema.ts`.
+- Import from a link (E5, the share extension, the import parser) is on hold: how the text of a
+  TikTok or Instagram video is obtained is not decided (question 14 in
+  `docs/05-open-questions.md`). Build it last, and do not start it, fetch a platform page, or
+  add a scraping service without the user's go-ahead.
+- The user always sees AI output on the review screen (E7) before it is saved. Never save or
+  start cooking from unreviewed AI output.
+- Durations the model is unsure about arrive flagged; the review screen blocks saving until
+  they are confirmed.
+- The AI provider is provisionally OpenAI, to be confirmed by a blind test on the reference
+  set during implementation (question 36 in `docs/05-open-questions.md`). Keep every model
+  call behind one module in `supabase/functions` so the provider can be swapped, and do not
+  change the provider or pick a model without the user's go-ahead.
+- Check the provider's current API documentation before writing or changing a model call; do
+  not write model ids, parameters, or pricing from memory.
+
+## Subscription and limits
+
+Behaviour is in `docs/06-interactions/J-system.md`, J1. Purchases go through RevenueCat behind
+`src/shared/services/purchases/`; nothing else imports the SDK.
+
+- Entitlement is read from the purchases service and cached on the device, so a subscriber
+  keeps cooking offline. Limits and their numbers come from the server; never hard-code a
+  limit, a price, or a plan in a component.
+- AI functions require the subscription and are checked again on the server, in the Edge
+  Function, before any model call. The client check is for the interface only.
+- A cooking session that has started is never interrupted by a limit or a paywall.
+- A free cooking is counted once the session has started a timer or passed half of its steps.
+  The `cookingSession` store counts it locally and the count syncs later; cooking mode never
+  waits for the server. A session closed before that point does not use up a free cooking.
+- A subscriber has two daily AI limits, one for import and product recognition and one for
+  generation, parallelisation and translation. Both are doubled for 24 hours after the first
+  payment.
+- An anonymous account buys and restores on the same terms as a linked one.
+
+## Anonymous account
+
+On first launch the app signs in anonymously with Supabase, in the background. No screen waits
+for it. With no network the app works locally and signs in when the network returns.
+
+- An anonymous user (`is_guest: true`) owns private data like anyone else: book, shopping list,
+  tastes, drafts, history, private recipes. It syncs through the same local-first queue, and RLS
+  treats the anonymous uid as a normal owner.
+- Public actions (publish, comment, like, friends, cooked photos, reports) open the sign-in
+  sheet. Signing in **links** an identity (Apple, Google, email one-time code) to the same
+  account; no data moves.
+- If the identity already belongs to another account, the app switches to that account. Working
+  assumption: the anonymous data is merged into it without a prompt. Ask before building
+  anything smarter.
+- On sign-out the account's data is removed from the device and a new anonymous account is
+  created.
+- Server policies reject public writes from an anonymous uid. The client gate is not the
+  security boundary.
+- AI functions are rate-limited per account and per device. The limits are an open question:
+  ask before choosing numbers.

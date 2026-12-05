@@ -1,0 +1,81 @@
+---
+description: Animation, haptics, and sound — UI-thread motion, state-driven, Reduce Motion
+globs: src/**/*.tsx
+alwaysApply: false
+---
+
+# Motion, haptics, sound
+
+Principles: `docs/04-design.md` («Принципи руху»). Tokens and the event table:
+`docs/09-design-system.md`. Cooking timings: `docs/06-interactions/F-cooking.md`.
+
+## Motion shows state
+
+- What moves is what is happening. No active process, no motion. Decorative loops are not added.
+- One moving focus per screen. In cooking mode the processes move; the rest is still.
+- Transitions continue an object: the step icon flies into the timers block and becomes the
+  timer; a recipe card grows into the recipe page. Do not cross-fade between unrelated views
+  where a shared element exists.
+
+## How
+
+- Reanimated on the UI thread, Gesture Handler for gestures. Never the legacy `Animated` API,
+  never `LayoutAnimation`, never JS-driven `setInterval` animation.
+- Animate `transform` and `opacity`. Do not animate width, height, margin, or padding of content
+  the user is reading.
+- No animation blocks input, and every transition can be interrupted by the next press.
+- Durations and easings come from `theme.durations`, `~/shared/ui/motion`, and
+  `~/domain/cooking/constants`. No literal milliseconds in a component.
+- Looping animations (boiling, swaying, pulsing) pause when the screen is not focused and when
+  the app is in the background.
+- Process animations are drawn in code: the SVG process icons animated with Reanimated (steam,
+  bubbles, flame). No Rive or Lottie file is added without asking.
+- Process animations expose the same states for every process: waiting, running, attention,
+  almost done, done, overdue. A widget sets the state; it does not know which process it is.
+
+## Reduce Motion
+
+Read the system setting through the motion helper in `~/shared/ui/motion`. When it is on:
+
+- Loops become static states.
+- The icon flight becomes an instant state change with a short fade.
+- The ringing pulse becomes a static accent background.
+- Sheets and page changes keep a short fade.
+
+No information may exist only in motion: a ringing timer is also filled with its dish ink, also says «Пора зняти»,
+and also sounds.
+
+## Haptics
+
+Call `~/shared/services/haptics`. The mapping is fixed:
+
+| Event | Haptic |
+| --- | --- |
+| Toggle, bookmark, checklist item, plain step done | light |
+| Timer started | medium |
+| Reminder | short double |
+| Timer rang | whole-phone vibration, repeating pattern until acknowledged |
+| Timer acknowledged, cooking finished | success |
+| Action failed | warning |
+
+Do not add a haptic to a control that is not in the table. Haptics respect the «Вібрація»
+setting.
+
+## Sound
+
+Call `~/shared/services/sound`. Sound belongs to two events only: a reminder (one short cue) and
+a timer that rang (looping until acknowledged if the user left that on). Each process has its
+own alarm sound, so the pot, the pan and the oven can be told apart by ear. Several timers
+ringing share one alarm loop, which plays their sounds in turn; an acknowledged timer leaves
+the loop. There are five sounds: pot, pan, oven, kettle, other. The user cannot pick a sound,
+only switch sound off for all timers or for one process (I5); a muted timer still vibrates and
+shows its button.
+Acknowledging the last ringing timer stops it.
+
+The alarm plays in the phone's silent mode unless «Звук у беззвучному режимі» is off. The phone
+vibrates together with the alarm unless «Вібрація» is off. With «Повторювати, доки не
+підтверджу» off, both play once.
+
+Sound files live in `assets/sounds/`. Do not add or swap a sound without asking. Every file
+must allow commercial use; record its source and licence next to it (question 20 in
+`docs/05-open-questions.md`).

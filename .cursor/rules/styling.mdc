@@ -1,0 +1,157 @@
+---
+description: Unistyles 3 styling rules — theme tokens, variants, no raw values
+alwaysApply: true
+---
+
+# Styling with Unistyles 3
+
+Full spec: `docs/09-design-system.md`.
+
+## Non-negotiable
+
+1. `import { StyleSheet } from 'react-native-unistyles'` — **never** from `react-native`.
+2. Styles live in `styles.ts` next to `index.tsx`, `export default styles`.
+3. No inline style object literals in JSX. Arrays only to merge an incoming `style` prop.
+4. No color literals. No raw spacing, radius, or font-size numbers.
+5. Conditional styling uses `variants` / `compoundVariants`, never ternaries producing styles.
+6. No scaling library (`react-native-size-matters` and friends). Use flex, the grid, and `rt`.
+
+## Shape of a stylesheet
+
+```ts
+import { StyleSheet } from 'react-native-unistyles';
+
+const styles = StyleSheet.create(theme => ({
+  card: {
+    alignItems: 'center',
+    gap: theme.space.s4,
+    paddingTop: theme.space.s10,
+    paddingBottom: theme.space.s8,
+    paddingHorizontal: theme.space.s4,
+    borderWidth: theme.borderWidth.regular,
+    borderRadius: theme.radius.sm,
+    borderColor: theme.colors.border.strong,
+    backgroundColor: theme.colors.surface.card,
+    boxShadow: theme.shadows.paper,
+
+    variants: {
+      state: {
+        running: {},
+        ringing: {
+          backgroundColor: theme.colors.surface.accent,
+          boxShadow: theme.shadows.ink,
+        },
+        done: {},
+      },
+      isPressed: {
+        true: { opacity: theme.opacity.pressed },
+      },
+    },
+  },
+}));
+
+export default styles;
+```
+
+## Tokens
+
+| Need | Token |
+| --- | --- |
+| Spacing, gap, padding | `theme.space.{s2,s4,s6,s8,s10,s12,s16,s20,s24,s32,s40,s48}` |
+| Border radius | `theme.radius.{sm,md,lg,full}` |
+| Border width | `theme.borderWidth.{hairline,regular}` |
+| Typography | `theme.typography.<variant>` — used only inside `StyledText` |
+| Font family | `theme.fonts.{text,textSemiBold,textBold,textItalic,hand,handBold}` |
+| Shadow | `theme.shadows.{paper,ink}` |
+| Component size | `theme.metrics.*` (`buttonLg`, `timerRing`, `timerChip`, `stepIcon`, …) |
+| Animation duration | `theme.durations.{fast,normal,slow}` |
+| Hit slop | `theme.hitSlop.{sm,md,lg}` |
+| Color | `theme.colors.{background,surface,text,border,fill,icon,shadow,overlay,recipe}.*` |
+| Tab bar glass | `theme.glass.*` |
+| Easing | `theme.easing.{standard,overshoot}` (cubic-bezier control points) |
+
+```ts
+// BAD
+padding: 20,
+borderRadius: 6,
+backgroundColor: '#FBF7EE',
+color: '#2B4C8C',
+
+// GOOD
+padding: theme.space.s20,
+borderRadius: theme.radius.sm,
+backgroundColor: theme.colors.surface.card,
+color: theme.colors.text.accent,
+```
+
+Use **semantic** colors only. The raw palette in `tokens.ts` is not exported to components.
+
+A raw number is acceptable only for a genuinely one-off dimension with no matching token, and it
+must be a named constant in `styles.ts`.
+
+## The paper look
+
+- Cards and buttons: `borderWidth.regular`, `radius.sm`. Shadows are hard offsets
+  (`shadows.paper`, `shadows.ink`); the app has no blurred shadow.
+- Dashed outlines use `border.muted`.
+- Ruled paper comes from `Screen` / `PaperBackground`. Do not draw lines in a screen's styles.
+- Blue (`fill.accent`, `text.accent`, `icon.fill`) is the only accent. Green (`fill.success`,
+  `text.success`) means "done" and nothing else. Do not introduce another accent.
+
+## Non-style values
+
+`StyleSheet.create` parses every key as a style. `hitSlop`, icon sizes, and animation configs are
+**named exports** from `styles.ts`, not stylesheet keys:
+
+```ts
+export const STEP_ICON_SIZE = 78;
+```
+
+## Adding a color
+
+Add it to the theme in `src/shared/ui/styles/theme.ts` and document it in
+`docs/09-design-system.md`. Name it by role (`text.onAccent`), never by appearance
+(`text.cream`). The app ships one theme (`paper`); when a second theme exists, every color is
+added to both.
+
+## Runtime values
+
+Use `rt` inside the stylesheet instead of hooks plus inline styles — it updates natively with no
+re-render.
+
+```ts
+const styles = StyleSheet.create((theme, rt) => ({
+  header: {
+    paddingTop: rt.insets.top + theme.space.s12,
+    paddingHorizontal: theme.space.s20,
+  },
+  footer: {
+    paddingBottom: rt.insets.bottom + theme.space.s20,
+  },
+  composer: {
+    marginBottom: rt.insets.ime, // keyboard height
+  },
+}));
+```
+
+## Variant typing
+
+Declare every key of a shared variant group in each style, using empty objects where unused —
+otherwise the generated TypeScript union narrows and autocomplete breaks.
+
+Derive prop types instead of duplicating unions:
+
+```ts
+import type { UnistylesVariants } from 'react-native-unistyles';
+type TimerCardVariants = UnistylesVariants<typeof styles>;
+```
+
+## Animated and third-party components
+
+- Reanimated animated styles are the one case where a style comes from a hook
+  (`useAnimatedStyle`); merge it in an array with the static style. Animated values must not
+  carry colors or sizes that bypass the theme — read them with `useUnistyles()` once and pass in.
+- Components that take colors as props (SVG, the ring, Rive inputs) need `withUnistyles` at
+  module scope inside `src/shared/ui`, or `useUnistyles()` in the widget that owns them.
+- `useUnistyles()` re-renders on every theme change — use it only when a color must be passed
+  as a prop and `styles` cannot reach.

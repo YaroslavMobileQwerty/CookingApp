@@ -1,0 +1,23 @@
+{
+  "tabs": {
+    "today": "Today",
+    "search": "Search",
+    "book": "My book",
+    "shopping": "Shopping",
+    "profile": "Profile"
+  },
+  "units": {
+    "g": "g",
+    "kg": "kg",
+    "ml": "ml",
+    "l": "l",
+    "pcs": "pcs",
+    "tsp": "tsp",
+    "tbsp": "tbsp",
+    "cup_one": "cup",
+    "cup_other": "cups",
+    "pinch_one": "pinch",
+    "pinch_other": "pinches",
+    "toTaste": "to taste"
+  }
+}

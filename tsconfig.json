@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["jest", "node"],
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "~/app/*": ["./src/app/*"],
+      "~/screens/*": ["./src/screens/*"],
+      "~/widgets/*": ["./src/widgets/*"],
+      "~/shared/*": ["./src/shared/*"],
+      "~/domain/*": ["./src/domain/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}
