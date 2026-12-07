@@ -54,6 +54,11 @@ jest.mock('@react-native-firebase/crashlytics', () => ({
   recordError: jest.fn(),
   setCrashlyticsCollectionEnabled: jest.fn(() => Promise.resolve(null)),
 }));
+jest.mock('@react-native-firebase/app', () => ({ getApp: jest.fn(() => ({})) }));
+jest.mock('@react-native-firebase/app-check', () => ({
+  initializeAppCheck: jest.fn(() => ({})),
+  getToken: jest.fn(() => Promise.resolve({ token: 'app-check-token', expireTimeMillis: 0 })),
+}));
 // Sign-in and purchase SDKs have no native module under Jest. Tests of their wrappers mock them
 // in detail; everywhere else the app runs on the stand-ins, so these are never called.
 jest.mock('react-native-purchases', () => ({

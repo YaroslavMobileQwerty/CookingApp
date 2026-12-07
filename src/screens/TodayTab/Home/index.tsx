@@ -16,6 +16,7 @@ import { useBookRecipes, useDeviceRecipes, useStarterRecipes } from '~/shared/ap
 import { getConfig } from '~/shared/config/environment';
 import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
+import { useNotificationsPrimer } from '~/shared/hooks/useNotificationsPrimer';
 import { useNow } from '~/shared/hooks/useNow';
 import { track } from '~/shared/services/analytics';
 import { setMockOnline } from '~/shared/services/network';
@@ -62,6 +63,7 @@ export const HomeScreen = () => {
   const router = useRouter();
   const unread = useUnreadCount();
   const requireAccount = useAuthGate();
+  const askBeforeTimer = useNotificationsPrimer({ isTimer: true });
   const friends = useFriends();
   const friendsCooked = useFriendsCooked();
   // «Розділ з'являється, коли є хоч один друг»; a guest's query does not run.
@@ -190,7 +192,9 @@ export const HomeScreen = () => {
   // F10 · «Запустити»: the timer joins the block; without a session it starts a timers-only one.
   const startQuickTimer = (timer: QuickTimerStart) => {
     setIsQuickTimerOpen(false);
-    useCookingSessionStore.getState().startQuickTimer(timer);
+    // A5 before the first timer (A-entry.md, A5; owner decision 07.12.2026): without notifications
+    // a quick timer cannot ring while the app is in the background.
+    void askBeforeTimer(() => useCookingSessionStore.getState().startQuickTimer(timer));
   };
 
   const startWith = (recipe: Recipe) => {

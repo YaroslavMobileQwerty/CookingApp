@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Camera, type PermissionResponse } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { Linking } from 'react-native';
+import { AppState, type AppStateStatus, Linking } from 'react-native';
 
 import { DEFAULT_PANTRY } from '~/domain/discover/match';
 import { DiscoverPhotoScreen } from '~/screens/SearchTab/DiscoverPhoto';
@@ -14,7 +15,7 @@ import { flushDelayedWrites } from '~/shared/store/persist';
 import { useToastStore } from '~/shared/store/toast';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
 jest.mock('~/shared/services/analytics', () => ({
   track: jest.fn(),
   trackSheetOpened: jest.fn(),
@@ -25,16 +26,49 @@ jest.mock('~/shared/api/ai', () => {
   return { ...actual, recognizeProducts: jest.fn() };
 });
 
-const PHOTO = {
+// The live viewfinder: a plain view that is ready at once and hands its ref a `takePictureAsync`.
+const mockTakePicture = jest.fn();
+jest.mock('expo-camera', () => {
+  const { createElement, forwardRef, useEffect, useImperativeHandle } =
+    jest.requireActual<typeof import('react')>('react');
+  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const CameraView = forwardRef(
+    ({ onCameraReady, ...props }: { onCameraReady?: () => void }, ref) => {
+      useImperativeHandle(ref, () => ({
+        takePictureAsync: (options: unknown) => mockTakePicture(options),
+      }));
+      useEffect(() => onCameraReady?.(), [onCameraReady]);
+      return createElement(View, props);
+    },
+  );
+  return {
+    CameraView,
+    Camera: {
+      requestCameraPermissionsAsync: jest.fn(() =>
+        Promise.resolve({ granted: true, status: 'granted' }),
+      ),
+    },
+  };
+});
+
+const PICTURE = { uri: 'file:///fridge.jpg', base64: 'aGVsbG8=', width: 1200, height: 1600 };
+
+const LIBRARY_PHOTO = {
   canceled: false,
   assets: [{ uri: 'file:///fridge.jpg', base64: 'aGVsbG8=', mimeType: 'image/jpeg' }],
 } as ImagePicker.ImagePickerResult;
 
-// The system camera opens as the screen opens; this is the photo it gives back.
-const cameraGives = (result: ImagePicker.ImagePickerResult = PHOTO) =>
-  jest.mocked(ImagePicker.launchCameraAsync).mockResolvedValueOnce(result);
+const cameraAnswers = (status: 'granted' | 'denied') =>
+  jest.mocked(Camera.requestCameraPermissionsAsync).mockResolvedValueOnce({
+    granted: status === 'granted',
+    status,
+  } as PermissionResponse);
 
-const closedCamera = { canceled: true, assets: null } as ImagePicker.ImagePickerResult;
+// The viewfinder is on screen; the shutter takes its picture.
+const pressShutter = async () => {
+  await screen.findByTestId('discover-photo-viewfinder');
+  await fireEvent.press(screen.getByTestId('discover-photo-shutter'));
+};
 
 describe('DiscoverPhotoScreen', () => {
   beforeAll(async () => {
@@ -45,28 +79,48 @@ describe('DiscoverPhotoScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockTakePicture.mockResolvedValue(PICTURE);
     useDiscoverStore.setState({ step: 1, products: [], pantry: [...DEFAULT_PANTRY] });
     useNetworkStore.setState({ isOnline: true });
     useToastStore.getState().hide();
     usePaywallGateStore.setState({ request: null });
   });
 
-  it('C4 · camera allowed: photo, recognition, corrections, «Додати N продуктів» back to C3', async () => {
-    cameraGives();
-    jest
-      .mocked(recognizeProducts)
-      .mockResolvedValueOnce({ productIds: ['egg', 'milk', 'salt', 'unknown'], remaining: 19 });
+  it('C4 · camera allowed: the live viewfinder of the back camera, no system camera', async () => {
     await render(<DiscoverPhotoScreen />);
 
-    await screen.findByTestId('discover-photo-review');
+    const viewfinder = await screen.findByTestId('discover-photo-viewfinder');
+    expect(viewfinder.props).toEqual(expect.objectContaining({ facing: 'back', mode: 'picture' }));
     expect(track).toHaveBeenCalledWith('camera_permission_result', {
       permission_status: 'granted',
     });
+    expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
+    expect(mockTakePicture).not.toHaveBeenCalled();
+  });
+
+  it('C4 · the shutter takes the picture from the viewfinder and sends it to recognition', async () => {
+    jest.mocked(recognizeProducts).mockResolvedValueOnce({ productIds: ['egg'], remaining: 19 });
+    await render(<DiscoverPhotoScreen />);
+
+    await pressShutter();
+    await screen.findByTestId('discover-photo-review');
+    expect(mockTakePicture).toHaveBeenCalledWith({ quality: 0.4, base64: true });
     expect(track).toHaveBeenCalledWith('discover_photo_captured', { media_source: 'camera' });
     expect(recognizeProducts).toHaveBeenCalledWith(
       { image: { mimeType: 'image/jpeg', data: 'aGVsbG8=' }, locale: 'uk' },
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
+    expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
+  });
+
+  it('C4 · photo, recognition, corrections, «Додати N продуктів» back to C3', async () => {
+    jest
+      .mocked(recognizeProducts)
+      .mockResolvedValueOnce({ productIds: ['egg', 'milk', 'salt', 'unknown'], remaining: 19 });
+    await render(<DiscoverPhotoScreen />);
+
+    await pressShutter();
+    await screen.findByTestId('discover-photo-review');
     // Salt is «Завжди є вдома»; an id this device does not know is left out.
     expect(screen.getByText('Знайшли 2 продукти')).toBeTruthy();
     expect(screen.queryByTestId('discover-photo-remove-salt')).toBeNull();
@@ -88,42 +142,48 @@ describe('DiscoverPhotoScreen', () => {
     expect(mockRouter.back).toHaveBeenCalled();
   });
 
-  it('C4 · camera refused: an explanation, the gallery and the settings', async () => {
-    jest.mocked(ImagePicker.requestCameraPermissionsAsync).mockResolvedValueOnce({
-      granted: false,
-      status: 'denied',
-    } as ImagePicker.CameraPermissionResponse);
-    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce(PHOTO);
+  it('C4 · camera refused: an explanation, the gallery and the settings; allowed later, the viewfinder', async () => {
+    cameraAnswers('denied');
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce(LIBRARY_PHOTO);
     jest.mocked(recognizeProducts).mockResolvedValueOnce({ productIds: ['egg'], remaining: 19 });
     const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    let onAppState: ((next: AppStateStatus) => void) | undefined;
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      onAppState = listener;
+      return { remove: jest.fn() };
+    });
     await render(<DiscoverPhotoScreen />);
 
     await screen.findByTestId('discover-photo-denied');
     expect(track).toHaveBeenCalledWith('camera_permission_result', { permission_status: 'denied' });
-    expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('discover-photo-viewfinder')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('discover-photo-settings'));
     expect(openSettings).toHaveBeenCalled();
+
+    // Back from the settings with the camera allowed: the viewfinder, no second event.
+    cameraAnswers('granted');
+    await act(async () => onAppState?.('active'));
+    await screen.findByTestId('discover-photo-viewfinder');
+    expect(track).toHaveBeenCalledTimes(1);
 
     await fireEvent.press(screen.getByTestId('discover-photo-gallery'));
     await screen.findByTestId('discover-photo-review');
     expect(track).toHaveBeenCalledWith('discover_photo_captured', { media_source: 'gallery' });
   });
 
-  it('C4 · nothing found: «Зняти ще раз» opens the camera, «Обрати вручну» goes back to C3', async () => {
-    cameraGives();
+  it('C4 · nothing found: «Зняти ще раз» returns to the viewfinder, «Обрати вручну» goes back to C3', async () => {
     jest.mocked(recognizeProducts).mockResolvedValueOnce({ productIds: [], remaining: 19 });
     await render(<DiscoverPhotoScreen />);
 
+    await pressShutter();
     await screen.findByTestId('discover-photo-empty');
-    cameraGives(closedCamera);
     await fireEvent.press(screen.getByText('Зняти ще раз'));
     expect(track).toHaveBeenCalledWith('discover_photo_retried', { reason: 'nothing_found' });
-    await screen.findByTestId('discover-photo-camera');
-    expect(ImagePicker.launchCameraAsync).toHaveBeenCalledTimes(2);
+    await screen.findByTestId('discover-photo-viewfinder');
 
     jest.mocked(recognizeProducts).mockResolvedValueOnce({ productIds: [], remaining: 18 });
-    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce(PHOTO);
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce(LIBRARY_PHOTO);
     await fireEvent.press(screen.getByTestId('discover-photo-gallery'));
     await screen.findByTestId('discover-photo-empty');
     await fireEvent.press(screen.getByText('Обрати вручну'));
@@ -133,9 +193,9 @@ describe('DiscoverPhotoScreen', () => {
 
   it('C4 · no network: no request, «Обрати вручну»', async () => {
     useNetworkStore.setState({ isOnline: false });
-    cameraGives();
     await render(<DiscoverPhotoScreen />);
 
+    await pressShutter();
     await screen.findByTestId('discover-photo-offline');
     expect(recognizeProducts).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Обрати вручну'));
@@ -143,8 +203,7 @@ describe('DiscoverPhotoScreen', () => {
     expect(useDiscoverStore.getState().step).toBe(1);
   });
 
-  it('C4 · «Скасувати» while recognising returns to the camera', async () => {
-    cameraGives();
+  it('C4 · «Скасувати» while recognising returns to the viewfinder', async () => {
     jest.mocked(recognizeProducts).mockImplementationOnce(
       (_input, options) =>
         new Promise((_resolve, reject) => {
@@ -153,25 +212,24 @@ describe('DiscoverPhotoScreen', () => {
     );
     await render(<DiscoverPhotoScreen />);
 
+    await pressShutter();
     await screen.findByTestId('discover-photo-recognizing');
-    cameraGives(closedCamera);
     await fireEvent.press(screen.getByTestId('discover-photo-cancel'));
     expect(track).toHaveBeenCalledWith('discover_photo_cancelled');
-    await screen.findByTestId('discover-photo-camera');
+    await screen.findByTestId('discover-photo-viewfinder');
   });
 
   it('J1 · the daily limit shows the toast; no subscription opens the paywall', async () => {
-    cameraGives();
     jest.mocked(recognizeProducts).mockRejectedValueOnce(new AiError('limit_reached', 20));
     await render(<DiscoverPhotoScreen />);
 
+    await pressShutter();
     await waitFor(() => expect(track).toHaveBeenCalledWith('ai_limit_reached'));
     expect(useToastStore.getState().message).toBe('Ліміт на сьогодні вичерпано, оновиться завтра');
-    expect(screen.getByTestId('discover-photo-camera')).toBeTruthy();
+    expect(screen.getByTestId('discover-photo-viewfinder')).toBeTruthy();
 
     jest.mocked(recognizeProducts).mockRejectedValueOnce(new AiError('subscription_required'));
-    cameraGives();
-    await fireEvent.press(screen.getByTestId('discover-photo-shutter'));
+    await pressShutter();
     await waitFor(() =>
       expect(mockRouter.push).toHaveBeenCalledWith({
         pathname: '/paywall',
@@ -182,10 +240,10 @@ describe('DiscoverPhotoScreen', () => {
   });
 
   it('J2 · a failed recognition shows the error; «Спробувати ще» sends the photo again', async () => {
-    cameraGives();
     jest.mocked(recognizeProducts).mockRejectedValueOnce(new AiError('unavailable'));
     await render(<DiscoverPhotoScreen />);
 
+    await pressShutter();
     await screen.findByTestId('discover-photo-error');
     expect(track).toHaveBeenCalledWith('error_shown', { screen: 'C4', error_code: 'unavailable' });
 
@@ -194,6 +252,20 @@ describe('DiscoverPhotoScreen', () => {
     expect(track).toHaveBeenCalledWith('retry_tapped', { screen: 'C4', error_code: 'unavailable' });
     await screen.findByTestId('discover-photo-review');
     expect(recognizeProducts).toHaveBeenCalledTimes(2);
+  });
+
+  it('J2 · a picture the camera could not take: the error, «Спробувати ще» back to the viewfinder', async () => {
+    mockTakePicture.mockRejectedValueOnce(new Error('camera busy'));
+    await render(<DiscoverPhotoScreen />);
+
+    await pressShutter();
+    await screen.findByTestId('discover-photo-error');
+    expect(track).toHaveBeenCalledWith('error_shown', { screen: 'C4', error_code: 'bad_request' });
+    expect(track).not.toHaveBeenCalledWith('discover_photo_captured', expect.anything());
+    expect(recognizeProducts).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByText('Спробувати ще'));
+    await screen.findByTestId('discover-photo-viewfinder');
   });
 
   it('«×» goes back to C3', async () => {

@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, View } from 'react-native';
@@ -20,6 +20,8 @@ import {
   type PickedPhoto,
   pickPhoto,
   requestCameraAccess,
+  takeViewfinderPhoto,
+  type ViewfinderRef,
 } from '~/shared/services/photo';
 import { useDiscoverStore } from '~/shared/store/discover';
 import { useNetworkStore } from '~/shared/store/network';
@@ -69,9 +71,9 @@ const photoFrom = (picked: PickedPhoto): Photo | null => {
   return { mimeType, data: picked.base64 };
 };
 
-// C4 · Фото продуктів (docs/06-interactions/C-search.md): the camera or the gallery, recognition on
-// the server (`import` limit), the found products to correct, then back to C3 step 1 with them
-// marked. States: no camera access, recognising, nothing found, no network, error.
+// C4 · Фото продуктів (docs/06-interactions/C-search.md): the live viewfinder or the gallery,
+// recognition on the server (`import` limit), the found products to correct, then back to C3 step
+// 1 with them marked. States: no camera access, recognising, nothing found, no network, error.
 export const DiscoverPhotoScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -81,11 +83,14 @@ export const DiscoverPhotoScreen = () => {
   const setStep = useDiscoverStore(state => state.setStep);
   const showToast = useToastStore(state => state.show);
   const { openPaywall } = usePaywallGate();
+  const isFocused = useIsFocused();
   const [state, setState] = useState<PhotoState>({ kind: 'asking' });
   const [items, setItems] = useState<string[]>([]);
   const [query, setQuery] = useState('');
+  const [isShooting, setIsShooting] = useState(false);
   const pending = useRef<AbortController | null>(null);
   const isMounted = useRef(true);
+  const viewfinder = useRef<ViewfinderRef | null>(null);
 
   useEffect(
     () => () => {
@@ -156,32 +161,43 @@ export const DiscoverPhotoScreen = () => {
     }
   };
 
-  const take = async (source: PhotoSource): Promise<void> => {
-    const picked = await pickPhoto(source, { isForRecognition: true });
-    if (!picked || !isMounted.current) return;
-    track('discover_photo_captured', { media_source: mediaSource(source) });
-    const photo = photoFrom(picked);
-    if (photo) {
-      await send(photo);
-      return;
-    }
+  // The picture itself could not be read or taken: the error state, «Спробувати ще» takes another.
+  const showUnreadable = () => {
     track('error_shown', { screen: SCREEN, error_code: 'bad_request' });
     setState({ kind: 'error', code: 'bad_request', photo: null });
   };
 
-  // «Повернення до камери»: the system camera opens again; closing it leaves the shutter here.
-  const backToCamera = () => {
-    setState({ kind: 'camera' });
-    void take('camera');
+  const recognize = async (picked: PickedPhoto, source: PhotoSource): Promise<void> => {
+    track('discover_photo_captured', { media_source: mediaSource(source) });
+    const photo = photoFrom(picked);
+    if (photo) await send(photo);
+    else showUnreadable();
   };
 
-  // The first answer is tracked and opens the camera; a later one (back from the settings) only
-  // shows the shutter.
+  // The shutter: a picture from the live viewfinder.
+  const shoot = async (): Promise<void> => {
+    if (isShooting) return;
+    setIsShooting(true);
+    const picked = await takeViewfinderPhoto(viewfinder.current);
+    if (!isMounted.current) return;
+    setIsShooting(false);
+    if (picked) await recognize(picked, 'camera');
+    else showUnreadable();
+  };
+
+  const pickFromGallery = async (): Promise<void> => {
+    const picked = await pickPhoto('library', { isForRecognition: true });
+    if (!picked || !isMounted.current) return;
+    await recognize(picked, 'library');
+  };
+
+  // «Повернення до камери»: the viewfinder with the shutter.
+  const backToCamera = () => setState({ kind: 'camera' });
+
+  // Only the first answer is tracked; a later one comes back from the settings.
   const onCameraAnswer = useEffectEvent((status: CameraPermission, isFirst: boolean) => {
     if (isFirst) track('camera_permission_result', { permission_status: status });
-    if (status !== 'granted') setState({ kind: 'denied' });
-    else if (isFirst) backToCamera();
-    else setState({ kind: 'camera' });
+    setState(status === 'granted' ? { kind: 'camera' } : { kind: 'denied' });
   });
 
   const askCamera = useEffectEvent((isFirst: boolean) => {
@@ -282,8 +298,11 @@ export const DiscoverPhotoScreen = () => {
         return (
           <CaptureState
             isDenied={state.kind === 'denied'}
-            onShutter={() => void take('camera')}
-            onGallery={() => void take('library')}
+            isActive={isFocused}
+            isShooting={isShooting}
+            viewfinderRef={viewfinder}
+            onShutter={() => void shoot()}
+            onGallery={() => void pickFromGallery()}
             onOpenSettings={openAppSettings}
           />
         );

@@ -17,6 +17,7 @@ import { useSync } from '~/shared/hooks/useSync';
 import '~/shared/i18n';
 import { usePreferencesStore } from '~/shared/store/preferences';
 import { useScreenTracking } from '~/shared/services/analytics/useScreenTracking';
+import { startAppCheck } from '~/shared/services/appCheck';
 import { startCrashReporting } from '~/shared/services/crashReporting';
 import { BottomSheetProvider } from '~/shared/ui/components/BottomSheet';
 
@@ -28,6 +29,8 @@ const SCREEN_OPTIONS = { headerShown: false } as const;
 
 // Before the first render, so a crash while starting up is reported too.
 startCrashReporting();
+// Early, so the first AI call already has a token.
+startAppCheck();
 
 const RootLayout = () => {
   const isReady = useAppFonts();

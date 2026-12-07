@@ -1,12 +1,18 @@
+import { Camera, type CameraPictureOptions, type CameraView } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { Linking } from 'react-native';
 
 import i18n from '~/shared/i18n';
+import { reportError } from '~/shared/services/crashReporting';
 import { useToastStore } from '~/shared/store/toast';
 
 // Taking or picking a photo: of the dish (F7 · «Сфотографувати страву»), a recipe cover or a step
 // photo in the editor (E2, E4 · «Камера / Галерея» → кадрування 4:3), and the products for
-// recognition (C4 · Фото продуктів).
+// recognition (C4 · Фото продуктів), which has its own live viewfinder.
+
+// C4's live preview. The screen holds a ref to it and takes the picture with `takeViewfinderPhoto`.
+export { CameraView as Viewfinder } from 'expo-camera';
+export type ViewfinderRef = CameraView;
 
 export type PhotoSource = 'camera' | 'library';
 
@@ -47,9 +53,16 @@ const SQUARE_OPTIONS: ImagePicker.ImagePickerOptions = {
 };
 
 // Enough detail to tell products apart while a camera picture stays at 1–3 MB.
+const RECOGNITION_QUALITY = 0.4;
+
 const RECOGNITION_OPTIONS: ImagePicker.ImagePickerOptions = {
   ...BASE_OPTIONS,
-  quality: 0.4,
+  quality: RECOGNITION_QUALITY,
+  base64: true,
+};
+
+const VIEWFINDER_OPTIONS: CameraPictureOptions = {
+  quality: RECOGNITION_QUALITY,
   base64: true,
 };
 
@@ -64,11 +77,29 @@ const showCameraDenied = () =>
   });
 
 // C4 asks for the camera itself, so it can show its own «no access» state instead of the toast.
+// Asked through expo-camera, which owns the viewfinder; the OS permission is the same one the
+// system camera uses. Once answered, the call only reads the current status.
 export const requestCameraAccess = async (): Promise<CameraPermission> => {
-  const permission = await ImagePicker.requestCameraPermissionsAsync();
+  const permission = await Camera.requestCameraPermissionsAsync();
   if (permission.granted) return 'granted';
   // Compared as text: the SDK's `PermissionStatus` enum values are these strings.
   return String(permission.status) === 'undetermined' ? 'undetermined' : 'denied';
+};
+
+// C4 · the shutter under the viewfinder: a picture for recognition, base64 like `pickPhoto` gives
+// with `isForRecognition`. `null` when there is no camera or it fails to take the picture.
+export const takeViewfinderPhoto = async (
+  viewfinder: ViewfinderRef | null,
+): Promise<PickedPhoto | null> => {
+  if (!viewfinder) return null;
+  try {
+    const picture = await viewfinder.takePictureAsync(VIEWFINDER_OPTIONS);
+    if (!picture.base64) return null;
+    return { uri: picture.uri, base64: picture.base64, mimeType: DEFAULT_MIME_TYPE };
+  } catch (error) {
+    reportError(error, 'photo.viewfinder');
+    return null;
+  }
 };
 
 export const openAppSettings = (): void => void Linking.openSettings();

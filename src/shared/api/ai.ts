@@ -24,6 +24,7 @@ import { mockRecognize, type RecognizeRequest } from '~/domain/ai/recognize';
 import type { TranslateRequest } from '~/domain/ai/translate';
 import { copyTranslation } from '~/domain/recipe/translation';
 import { getConfig } from '~/shared/config/environment';
+import { getAppCheckToken } from '~/shared/services/appCheck';
 import { reportError } from '~/shared/services/crashReporting';
 import { installId } from '~/shared/services/ids';
 
@@ -55,6 +56,8 @@ export class AiError extends Error {
 const FUNCTION_NAME = 'ai';
 // The installation's id, for the server's per-device daily limit (plan 5.5).
 const INSTALL_HEADER = 'x-install-id';
+// The App Check token (plan 5.5): the server checks the call comes from this app.
+const APP_CHECK_HEADER = 'X-Firebase-AppCheck';
 const MOCK_DELAY_MS = 900;
 // What the mock reports as left today: the subscriber's daily limit minus this call.
 const MOCK_REMAINING = 49;
@@ -88,9 +91,13 @@ const invoke = async <Reply>(
 ): Promise<Reply> => {
   const supabase = getSupabase();
   if (!supabase) throw new AiError('unavailable');
+  const appCheckToken = await getAppCheckToken();
   const { data, error } = await supabase.functions.invoke(FUNCTION_NAME, {
     body: request,
-    headers: { [INSTALL_HEADER]: installId() },
+    headers: {
+      [INSTALL_HEADER]: installId(),
+      ...(appCheckToken ? { [APP_CHECK_HEADER]: appCheckToken } : {}),
+    },
     ...(signal ? { signal } : {}),
   });
   throwIfCancelled(signal);

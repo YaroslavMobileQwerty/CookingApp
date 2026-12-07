@@ -1,11 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { HomeScreen } from '~/screens/TodayTab/Home';
 import { getRecipe } from '~/shared/api/recipes';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
+import { getNotificationsPermission } from '~/shared/services/notifications';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
+import { useNotificationsPrimerStore } from '~/shared/store/notificationsPrimer';
+import { usePreferencesStore } from '~/shared/store/preferences';
 import { useRecentRecipesStore } from '~/shared/store/recentRecipes';
 import { useRecipeCreateStore } from '~/shared/store/recipeCreate';
 
@@ -27,6 +30,7 @@ jest.mock('~/shared/services/notifications', () => ({
   cancelAllCookingNotifications: jest.fn(),
   showOngoingTimers: jest.fn(),
   hideOngoingTimers: jest.fn(),
+  getNotificationsPermission: jest.fn(async () => ({ status: 'granted', canAskAgain: true })),
 }));
 jest.mock('~/shared/services/sound', () => ({
   configureSilentMode: jest.fn(),
@@ -134,6 +138,25 @@ describe('HomeScreen', () => {
     });
     expect(await screen.findByTestId('home-active-cooking')).toBeTruthy();
     expect(screen.getAllByText('Швидкий таймер').length).toBeGreaterThan(0);
+  });
+
+  it('F10 · «Запустити» asks A5 first when notifications were never asked; the timer waits for it', async () => {
+    jest
+      .mocked(getNotificationsPermission)
+      .mockResolvedValueOnce({ status: 'undetermined', canAskAgain: true });
+    usePreferencesStore.setState({ notificationsPrimerShownAt: null });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('home-quick-timer'));
+    await fireEvent.press(screen.getByTestId('quick-timer-preset-180'));
+    await fireEvent.press(screen.getByTestId('quick-timer-start'));
+
+    await waitFor(() => expect(useNotificationsPrimerStore.getState().request).not.toBeNull());
+    expect(useCookingSessionStore.getState().session).toBeNull();
+
+    await act(async () => useNotificationsPrimerStore.getState().request?.run());
+    expect(useCookingSessionStore.getState().session).toMatchObject({ recipes: [] });
+    useNotificationsPrimerStore.setState({ request: null });
   });
 
   it('B1 · «Швидкі дії» show without «Що можна зробити»: E1 and F10', async () => {

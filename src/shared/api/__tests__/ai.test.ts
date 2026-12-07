@@ -151,6 +151,8 @@ describe('generateRecipe', () => {
       .mockReturnValue({ functions: { invoke } } as unknown as ReturnType<typeof getSupabase>);
 
     cancelGeneration('0b5c2c55-8d3e-4d4f-9a51-6f1f2b3c4d5e');
+    // Nobody waits for it; the call goes out once the App Check token is read.
+    await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(invoke).toHaveBeenCalledWith('ai', {
       body: { action: 'cancel', input: { requestId: '0b5c2c55-8d3e-4d4f-9a51-6f1f2b3c4d5e' } },
@@ -199,6 +201,23 @@ describe('recognizeProducts', () => {
     expect(invoke).toHaveBeenCalledWith('ai', {
       body: { action: 'recognize', input: PHOTO },
       headers: { 'x-install-id': expect.stringMatching(/^[0-9a-f-]{36}$/) },
+    });
+  });
+
+  it('5.5 · sends the App Check token once App Check runs', async () => {
+    const { startAppCheck } = jest.requireActual<typeof import('~/shared/services/appCheck')>(
+      '~/shared/services/appCheck',
+    );
+    startAppCheck();
+    const invoke = withInvoke({ data: { productIds: ['egg'], remaining: 18 }, error: null });
+
+    await recognizeProducts(PHOTO);
+    expect(invoke).toHaveBeenCalledWith('ai', {
+      body: { action: 'recognize', input: PHOTO },
+      headers: {
+        'x-install-id': expect.stringMatching(/^[0-9a-f-]{36}$/),
+        'X-Firebase-AppCheck': 'app-check-token',
+      },
     });
   });
 

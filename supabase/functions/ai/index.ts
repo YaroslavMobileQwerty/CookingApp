@@ -6,6 +6,7 @@ import { recipeFromRows } from '~/shared/api/recipeRows';
 
 import type { RecognizeCandidate } from '~/domain/ai/recognize';
 
+import { APP_CHECK_HEADER, passesAppCheck } from './appCheck';
 import { type AiBucket, type ConsumeAnswer, type DeviceAnswer, handleAiRequest } from './handler';
 import { createProvider } from './provider';
 
@@ -163,8 +164,23 @@ const deps = {
   logError: (message: string, error?: unknown) => console.error(message, error),
 };
 
+// App Check (appCheck.ts): off until FIREBASE_PROJECT_NUMBER is set, then watched, then enforced
+// with APP_CHECK_MODE=enforce. A refused token reads as `unauthorized`, like a missing session.
+const appCheckDeps = { fetch: (url: string) => fetch(url), now: () => Date.now() };
+
 Deno.serve(async request => {
   if (request.method !== 'POST') return json(405, { error: 'bad_request' });
+  const isAppChecked = await passesAppCheck(
+    request.headers.get(APP_CHECK_HEADER),
+    key => Deno.env.get(key),
+    appCheckDeps,
+    (message, detail) => console.warn(message, detail),
+  ).catch((error: unknown) => {
+    // A failure of the check itself never blocks cooking help; it is logged.
+    console.error('ai.appCheck failed', error);
+    return true;
+  });
+  if (!isAppChecked) return json(401, { error: 'unauthorized' });
   let body: unknown;
   try {
     body = await request.json();

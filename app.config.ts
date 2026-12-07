@@ -94,6 +94,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         microphonePermission: false,
       },
     ],
+    // C4 · Фото продуктів: a live viewfinder (owner decision 07.12.2026). Stills only, so no
+    // microphone. Both plugins write the same iOS camera text; this one is the last, so it wins,
+    // and it covers the dish (F7) and the products (C4).
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Take photos of your dish or of the products you have at home.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+      },
+    ],
+    // AI calls carry an App Check token, so the server can tell they come from this app
+    // (docs/02-architecture.md, «Захист AI-функцій»; owner decision 07.12.2026).
+    '@react-native-firebase/app-check',
     'expo-apple-authentication',
     ...(GOOGLE_IOS_URL_SCHEME
       ? [

@@ -22,4 +22,18 @@ describe('shouldShowPrimer', () => {
     );
     expect(shouldShowPrimer({ permission: 'denied', lastShownAt, now: NOW })).toBe(true);
   });
+
+  it('A5 · before a first timer it is shown only if it was never shown', () => {
+    expect(
+      shouldShowPrimer({ permission: 'undetermined', lastShownAt: null, now: NOW, isTimer: true }),
+    ).toBe(true);
+    expect(
+      shouldShowPrimer({
+        permission: 'denied',
+        lastShownAt: NOW - PRIMER_REPEAT_MS * 2,
+        now: NOW,
+        isTimer: true,
+      }),
+    ).toBe(false);
+  });
 });

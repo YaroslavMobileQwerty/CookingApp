@@ -91,6 +91,18 @@
 3. **Supabase → Project Settings → API Keys → Secret keys** — скопіюйте ключ `sb_secret_…` (якщо його немає, **Add new secret key**, назва — наприклад, `recipe-base`) у файл `.env.local` у корені проєкту на вашій машині: `SUPABASE_SERVICE_ROLE_KEY=sb_secret_…`. Це новий вигляд колишнього ключа service_role: він так само обходить RLS, тому лише для конвеєра на вашій машині, ніколи не в застосунок і не в чат. Старий ключ service_role, якщо потрібен, — на вкладці **Legacy API Keys**; підходить будь-який із двох. Там же `GEMINI_API_KEY=…` (той самий ключ, що в секретах Supabase) і `RECIPE_BASE_AI_PROVIDER=gemini:gemini-3.1-flash-lite`. Файл не потрапляє в git.
 4. Скажіть агенту — він зробить пробний прогін на 20 рецептах, покаже аркуш перевірки, а потім повний.
 
+## 8а. Перевірка справжності застосунку: Firebase App Check (план 5.5)
+
+Безкоштовно. Код готовий: застосунок надсилає токен App Check з кожним AI-запитом, функція `ai` його перевіряє. Поки секрету `FIREBASE_PROJECT_NUMBER` немає, перевірка вимкнена й нічого не змінює.
+
+1. **Firebase → App Check → Apps:**
+   - Android-застосунок → **Play Integrity** → зареєструвати. Потрібен SHA-256 ключа підпису: з `eas credentials` (розділ 9) і з Play Console → App integrity.
+   - iOS-застосунок → **App Attest** (і **DeviceCheck** як запасний) → зареєструвати. Для DeviceCheck потрібен ключ із Apple Developer → Keys → DeviceCheck (той самий ключ можна зробити разом з APNs).
+2. **Збірки розробки** відповідають токеном debug-провайдера. Запустіть збірку розробки, знайдіть у нативному журналі рядок з debug-токеном (Android: `adb logcat | grep -i "debug token"`, iOS: консоль Xcode) і додайте його в **Firebase → App Check → Apps → ⋮ → Manage debug tokens**. Без цього збірка розробки не пройде перевірку, коли її ввімкнуть.
+3. **Скажіть агенту** розгорнути свіжу функцію `ai` на проєкті розробки: зараз там версія без перевірки App Check (код у репозиторії вже є; у бойовий проєкт вона піде разом з усіма функціями, розділ 10).
+4. **Firebase → Project settings → General → Project number** → **Supabase → Edge Functions → Secrets:** `FIREBASE_PROJECT_NUMBER` = це число. Відтоді перевірка в режимі спостереження: недійсні токени лише пишуться в журнал функції (`ai.appCheck refused a token`), запити проходять.
+5. Через тиждень-два спостереження, коли в журналі майже немає відмов від справжніх збірок, додайте секрет `APP_CHECK_MODE` = `enforce`: запит без дійсного токена отримає `unauthorized`. Повернути спостереження — видалити секрет; вимкнути — `APP_CHECK_MODE` = `off`.
+
 ---
 
 ## 9. Збірки (EAS)
@@ -107,7 +119,7 @@
 2. Після створення агент застосує всі міграції й розгорне функції. Вам — повторити в новому проєкті:
    - розділ 2 (анонімний вхід), розділ 3 (SMTP і шаблони);
    - розділ 4, крок 4 (провайдери Apple і Google);
-   - усі секрети: `OPENAI_API_KEY`, `REVENUECAT_WEBHOOK_AUTH`, `PUSH_WEBHOOK_SECRET`, `PUSH_MODE`, `RESEND_API_KEY`, `REPORT_NOTIFY_TO`, `REPORT_NOTIFY_FROM`, `REPORT_WEBHOOK_SECRET`;
+   - усі секрети: `OPENAI_API_KEY`, `REVENUECAT_WEBHOOK_AUTH`, `PUSH_WEBHOOK_SECRET`, `PUSH_MODE`, `RESEND_API_KEY`, `REPORT_NOTIFY_TO`, `REPORT_NOTIFY_FROM`, `REPORT_WEBHOOK_SECRET`, `FIREBASE_PROJECT_NUMBER` і за потреби `APP_CHECK_MODE` (розділ 8а);
    - вебхуки баз даних із розділів 6 і 7, вебхук RevenueCat на новий URL;
    - **Database → Backups:** увімкнути відновлення на момент часу (PITR), якщо бюджет дозволяє.
 3. **Google AI Studio:** окремий ключ Gemini для продакшну й свій бюджет витрат; секрет `GEMINI_API_KEY` у бойовому проєкті.
