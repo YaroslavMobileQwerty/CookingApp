@@ -21,7 +21,9 @@ interface ProductsState extends PersistedProducts {
   reset: () => void;
 }
 
-const VERSION = 1;
+// 2: products carry `defaultUnit` (Т80). A copy fetched before the column existed would never
+// get it, since its server version may not move again, so it is dropped and fetched anew.
+const VERSION = 2;
 const EMPTY: PersistedProducts = { version: null, products: [] };
 
 // A copy of another shape is dropped: the next check sees no version and fetches the catalogue

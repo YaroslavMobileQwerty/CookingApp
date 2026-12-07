@@ -15,15 +15,21 @@ const NAMES = [
 // The server catalogue on the device (docs/02-architecture.md, «Довідник продуктів на пристрої»).
 describe('productFromRow', () => {
   it('reads a product with its names, synonyms, department and tags', () => {
-    expect(productFromRow({ id: 'potato', department: 'produce', tags: [], names: NAMES })).toEqual(
-      {
+    expect(
+      productFromRow({
         id: 'potato',
         department: 'produce',
         tags: [],
-        names: { uk: 'Картопля', en: 'Potatoes', de: 'Kartoffeln', pt: 'Batata' },
-        aliases: { uk: ['бульба'], de: ['Erdäpfel'] },
-      },
-    );
+        defaultUnit: null,
+        names: NAMES,
+      }),
+    ).toEqual({
+      id: 'potato',
+      department: 'produce',
+      tags: [],
+      names: { uk: 'Картопля', en: 'Potatoes', de: 'Kartoffeln', pt: 'Batata' },
+      aliases: { uk: ['бульба'], de: ['Erdäpfel'] },
+    });
   });
 
   it('files an unknown department under «Інше» and leaves out unknown tags', () => {
@@ -31,10 +37,25 @@ describe('productFromRow', () => {
       id: 'pork-belly',
       department: 'butcher',
       tags: ['meat', 'pork', 'sparkly'],
+      defaultUnit: 'bunch',
       names: NAMES,
     });
     expect(product?.department).toBe('other');
     expect(product?.tags).toEqual(['meat', 'pork']);
+    expect(product?.defaultUnit).toBeUndefined();
+  });
+
+  // Т80: the unit a tap on the product's suggestion in E3 puts in.
+  it('reads the default unit', () => {
+    expect(
+      productFromRow({
+        id: 'potato',
+        department: 'produce',
+        tags: [],
+        defaultUnit: 'g',
+        names: NAMES,
+      })?.defaultUnit,
+    ).toBe('g');
   });
 
   it('borrows the first name it has for a language without one', () => {
@@ -42,6 +63,7 @@ describe('productFromRow', () => {
       id: 'kvass',
       department: 'drinks',
       tags: [],
+      defaultUnit: 'ml',
       names: [
         { locale: 'en', name: 'Kvass', aliases: [] },
         { locale: 'uk', name: ' ', aliases: [] },
@@ -53,10 +75,24 @@ describe('productFromRow', () => {
   });
 
   it('rejects a malformed id or a product without any name', () => {
-    expect(productFromRow({ id: 'Bad Id', department: 'produce', tags: [], names: NAMES })).toBe(
-      null,
-    );
-    expect(productFromRow({ id: 'empty', department: 'produce', tags: [], names: [] })).toBe(null);
+    expect(
+      productFromRow({
+        id: 'Bad Id',
+        department: 'produce',
+        tags: [],
+        defaultUnit: null,
+        names: NAMES,
+      }),
+    ).toBe(null);
+    expect(
+      productFromRow({
+        id: 'empty',
+        department: 'produce',
+        tags: [],
+        defaultUnit: null,
+        names: [],
+      }),
+    ).toBe(null);
   });
 });
 
@@ -74,6 +110,12 @@ describe('parseProduct with synonyms', () => {
     });
   });
 
+  it('keeps a known default unit and rejects an unknown one', () => {
+    expect(parseProduct({ ...base, defaultUnit: 'g' })?.defaultUnit).toBe('g');
+    expect(parseProduct(base)?.defaultUnit).toBeUndefined();
+    expect(parseProduct({ ...base, defaultUnit: 'bunch' })).toBeNull();
+  });
+
   it('rejects synonyms that are not lists of words', () => {
     expect(parseProduct({ ...base, aliases: { uk: 'бульба' } })).toBeNull();
     expect(parseProduct({ ...base, aliases: ['бульба'] })).toBeNull();
@@ -82,7 +124,13 @@ describe('parseProduct with synonyms', () => {
 
 describe('productWords', () => {
   it('gives the name first, then the synonyms of that language', () => {
-    const product = productFromRow({ id: 'potato', department: 'produce', tags: [], names: NAMES });
+    const product = productFromRow({
+      id: 'potato',
+      department: 'produce',
+      tags: [],
+      defaultUnit: null,
+      names: NAMES,
+    });
     if (!product) throw new Error('unreadable');
     expect(productWords(product, 'uk')).toEqual(['Картопля', 'бульба']);
     expect(productWords(product, 'en')).toEqual(['Potatoes']);

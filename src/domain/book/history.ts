@@ -1,4 +1,47 @@
-// H3 · Історія готувань (docs/06-interactions/H-book.md): which notes belong to an entry.
+// H3 · Історія готувань (docs/06-interactions/H-book.md): the entries, which notes belong to an
+// entry, and how entries from another device join the list.
+
+// F7 · stars.
+export const MAX_RATING = 5;
+
+export interface CookedPhoto {
+  // A file on this device, or a stored path in `recipe-media` once it came from the server.
+  uri: string;
+  caption: string;
+  isPublic: boolean;
+}
+
+export interface HistoryEntry {
+  // `${sessionId}:${recipeId}`: recording the same session twice changes nothing.
+  id: string;
+  sessionId: string;
+  recipeId: string;
+  title: string;
+  servings: number;
+  cookedAt: number;
+  elapsedSec: number;
+  rating?: number;
+  photo?: CookedPhoto;
+}
+
+// Entries another device wrote: one already in the list is replaced where it stands, a new one
+// takes its place by `cookedAt`, newest first, as H3 lists them.
+export const putEntries = (
+  entries: readonly HistoryEntry[],
+  incoming: readonly HistoryEntry[],
+): HistoryEntry[] => {
+  const next = [...entries];
+  incoming.forEach(entry => {
+    const at = next.findIndex(item => item.id === entry.id);
+    if (at >= 0) {
+      next[at] = entry;
+      return;
+    }
+    const before = next.findIndex(item => item.cookedAt < entry.cookedAt);
+    next.splice(before < 0 ? next.length : before, 0, entry);
+  });
+  return next;
+};
 
 export interface HistoryCooking {
   id: string;

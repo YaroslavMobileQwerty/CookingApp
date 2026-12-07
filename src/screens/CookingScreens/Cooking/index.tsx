@@ -37,8 +37,9 @@ import {
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useNow } from '~/shared/hooks/useNow';
 import { track } from '~/shared/services/analytics';
+import { recordCooking } from '~/shared/services/history';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
-import { sessionRecord, useHistoryStore } from '~/shared/store/history';
+import { sessionRecord } from '~/shared/store/history';
 import { localStepPhoto } from '~/shared/services/stepPhotos';
 import { useNotesStore } from '~/shared/store/notes';
 import { useToastStore } from '~/shared/store/toast';
@@ -308,7 +309,7 @@ export const CookingScreen = () => {
 
   // F2 · «Завершити готування»: one history entry per dish (H3), then F7.
   const recordHistory = (closed: CookingSession) =>
-    useHistoryStore.getState().record(sessionRecord(closed, recipes));
+    recordCooking(sessionRecord(closed, recipes), Date.now());
 
   const finishCooking = () => {
     setSheet(NONE);
@@ -503,7 +504,7 @@ export const CookingScreen = () => {
         }
       />
       {isTimersSession ? (
-        <View style={styles.body}>
+        <View style={styles.timersOnly}>
           <TimersBlock
             timers={timers}
             isExpanded

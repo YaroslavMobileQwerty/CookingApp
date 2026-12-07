@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 import {
   parseTranslateResult,
   type TranslateRequest,
@@ -9,6 +7,7 @@ import type { RecipeTranslation } from '~/domain/recipe/translation';
 
 import { InvalidAnswerError } from './parallelize';
 import type { ModelProvider } from './provider';
+import { answerSchema } from './answerSchema';
 
 // D1 «Перекласти» on the server: the words of a recipe in another release language, keyed by the
 // recipe's ids. The answer passes the same check as the recipe-base pipeline (every word covered,
@@ -35,7 +34,7 @@ const describe = (input: TranslateRequest): string =>
   ].join('\n');
 
 export const translateAnswerSchema = (): Record<string, unknown> =>
-  z.toJSONSchema(translateResultSchema) as Record<string, unknown>;
+  answerSchema(translateResultSchema);
 
 export const runTranslate = async (
   input: TranslateRequest,

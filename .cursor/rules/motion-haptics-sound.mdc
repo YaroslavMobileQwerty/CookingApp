@@ -52,6 +52,7 @@ Call `~/shared/services/haptics`. The mapping is fixed:
 | Event | Haptic |
 | --- | --- |
 | Toggle, bookmark, checklist item, plain step done | light |
+| `WheelPicker` passes a row (finger or fling) | light |
 | Timer started | medium |
 | Reminder | short double |
 | Timer rang | whole-phone vibration, repeating pattern until acknowledged |

@@ -55,9 +55,9 @@ const itemKey = (item: IngredientListItem) =>
   item.kind === 'group' ? item.group.id : item.ingredient.id;
 
 // E3 · Редактор: інгредієнти (docs/06-interactions/E-create.md). The row being typed in shows
-// products from the catalogue in the recipe's language; a tap links the product. A name typed by
-// hand stays unlinked: the server queues it and links it once the product exists
-// (`product_queue`, docs/02-architecture.md).
+// products from the catalogue in the recipe's language; a tap links the product and sets its
+// typical unit. A name typed by hand stays unlinked: the server queues it and links it once the
+// product exists (`product_queue`, docs/02-architecture.md).
 export const EditorIngredientsScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -133,10 +133,12 @@ export const EditorIngredientsScreen = () => {
         }))
       : [];
 
-  // «Поле назви»: a tap on a suggestion puts in the product's name and links it.
+  // «Поле назви»: a tap on a suggestion puts in the product's name, links it and sets its typical
+  // unit when the catalogue has one.
   const pickSuggestion = (ingredientId: string, suggestion: ProductSuggestion) => {
     setTypingId(null);
-    update(current => linkIngredient(current, ingredientId, suggestion));
+    const defaultUnit = catalogue.find(suggestion.id)?.defaultUnit;
+    update(current => linkIngredient(current, ingredientId, { ...suggestion, defaultUnit }));
     track('editor_ingredient_matched', { product_id: suggestion.id });
   };
 

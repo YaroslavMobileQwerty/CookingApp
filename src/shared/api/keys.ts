@@ -56,6 +56,8 @@ export const keys = {
       ['search', 'count', scope, query, locale, filters] as const,
     suggestions: (typed: string, locale: string) =>
       ['search', 'suggestions', typed, locale] as const,
+    // B1 «Що приготувати сьогодні»: the pool depends on the A3 restrictions.
+    today: (locale: string, without: unknown) => ['search', 'today', locale, without] as const,
   },
   preferences: {
     all: ['preferences'] as const,

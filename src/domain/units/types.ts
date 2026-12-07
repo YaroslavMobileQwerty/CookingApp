@@ -14,6 +14,9 @@ export const UNITS = [
 
 export type Unit = (typeof UNITS)[number];
 
+export const isUnit = (value: unknown): value is Unit =>
+  typeof value === 'string' && (UNITS as readonly string[]).includes(value);
+
 export interface Quantity {
   // `null` only for units without an amount (`toTaste`).
   amount: number | null;

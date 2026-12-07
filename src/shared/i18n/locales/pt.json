@@ -57,14 +57,14 @@
     "remember": "Lembrar minha escolha",
     "metric": "Métrico",
     "imperial": "Imperial",
-    "steps": "Etapas",
+    "steps": "Passos",
     "ingredients": "Ingredientes",
     "servings": "porções",
     "recipeName": "Nome da receita",
     "recipePlaceholder": "Por exemplo, o borsch da vovó",
     "searchPlaceholder": "Massa, sopa, frango",
     "nameRequired": "Digite um nome",
-    "notePlaceholder": "Sua nota para esta etapa",
+    "notePlaceholder": "Sua nota para este passo",
     "cardTitle": "Omelete de espinafre",
     "units": "Unidades",
     "notifications": "Notificações",
@@ -73,7 +73,7 @@
     "milkQuantity": "200 ml",
     "spinach": "Espinafre",
     "spinachQuantity": "100 g",
-    "progress": "Etapa 3 de 6",
+    "progress": "Passo 3 de 6",
     "personName": "Olena",
     "recipeDeleted": "Receita excluída",
     "undo": "Desfazer",
@@ -120,7 +120,7 @@
       "progress": "Pergunta {{current}} de {{total}}",
       "diet": {
         "title": "Tem alguma restrição?",
-        "subtitle": "Não vamos mostrar receitas que não combinam. Dá para mudar nas configurações.",
+        "subtitle": "Não vamos mostrar receitas que não combinam. Dá para mudar nos ajustes.",
         "group": "Alimentação"
       },
       "cuisines": {
@@ -130,7 +130,7 @@
         "avoided": "Não como",
         "allergens": "Alergias e intolerâncias",
         "addOwn": "Adicionar outro",
-        "addOwnPlaceholder": "Nome do produto"
+        "addOwnPlaceholder": "Nome do ingrediente"
       },
       "equipment": {
         "title": "O que tem na sua cozinha?",
@@ -365,7 +365,7 @@
       "running": "{{label}}, faltam {{time}}",
       "ringing": "{{label}}: {{call}}. Toque para confirmar",
       "done": "{{label}}: pronto",
-      "expand": "Abrir timers",
+      "expand": "Expandir timers",
       "collapse": "Recolher timers",
       "overdue": "+{{time}}"
     },
@@ -454,7 +454,7 @@
       "removeDish": "Remover {{title}}",
       "sharedCookware": "Os dois pratos usam {{cookware}}",
       "sharedCookwareMany": "Vários pratos usam {{cookware}}",
-      "checklist": "O que você precisa",
+      "checklist": "Do que você precisa",
       "checkAll": "Marcar tudo",
       "servings_one": "porção",
       "servings_many": "porções",
@@ -523,12 +523,12 @@
     "resume": "Voltar ao preparo",
     "conflict": {
       "title": "Você já está cozinhando “{{title}}”",
-      "return": "Voltar a cozinhar",
-      "replace": "Encerrar e começar esta"
+      "return": "Voltar ao preparo",
+      "replace": "Terminar e começar esta"
     },
     "unavailable": {
       "title": "Receita indisponível",
-      "message": "Foi apagada ou ficou privada"
+      "message": "Foi excluída ou ficou privada"
     },
     "error": "A receita não carregou",
     "writeOwn": "Fazer do meu jeito",
@@ -651,7 +651,7 @@
       },
       "rewritten": {
         "title": "Nada reescrito ainda",
-        "message": "Abra uma receita e toque em “Escrever a minha”"
+        "message": "Abra uma receita e toque em “Fazer do meu jeito”"
       },
       "drafts": {
         "title": "Sem rascunhos",
@@ -665,7 +665,7 @@
       "morning": "Bom dia",
       "day": "Boa tarde",
       "evening": "Boa noite",
-      "night": "Boa madrugada"
+      "night": "Boa noite"
     },
     "notifications": "Notificações",
     "active": {
@@ -705,7 +705,9 @@
     },
     "suggestions": {
       "title": "O que cozinhar hoje",
-      "discover": "Não sei o que quero"
+      "discover": "Não sei o que quero",
+      "save": "Salvar",
+      "unsave": "Tirar dos salvos"
     },
     "friends": {
       "title": "Dos amigos",
@@ -1049,35 +1051,35 @@
       "3": "Quanto tempo e para quantos?"
     },
     "products": {
-      "search": "Buscar produto",
+      "search": "Buscar ingrediente",
       "frequent": "Mais usados",
-      "none": "Este produto ainda não está no catálogo"
+      "none": "Este ingrediente ainda não está no catálogo"
     },
     "photo": {
       "open": "Fotografar",
-      "title": "Fotografe seus produtos",
+      "title": "Fotografe seus ingredientes",
       "hint": "Geladeira, prateleira ou mesa: a gente encontra o que tem na foto.",
       "shutter": "Tirar foto",
       "gallery": "Galeria",
       "deniedTitle": "Sem acesso à câmera",
       "deniedText": "Permita a câmera nos ajustes ou escolha uma foto da galeria.",
       "pickGallery": "Escolher da galeria",
-      "recognizing": "Reconhecendo produtos…",
-      "foundTitle_one": "{{count}} produto encontrado",
-      "foundTitle_many": "{{count}} de produtos encontrados",
-      "foundTitle_other": "{{count}} produtos encontrados",
+      "recognizing": "Reconhecendo ingredientes…",
+      "foundTitle_one": "{{count}} ingrediente encontrado",
+      "foundTitle_many": "{{count}} de ingredientes encontrados",
+      "foundTitle_other": "{{count}} ingredientes encontrados",
       "foundHint": "Tire o que não tem e adicione o que faltou.",
       "remove": "Remover {{name}}",
       "addMissing": "Adicionar o que faltou",
-      "confirm_one": "Adicionar {{count}} produto",
-      "confirm_many": "Adicionar {{count}} de produtos",
-      "confirm_other": "Adicionar {{count}} produtos",
+      "confirm_one": "Adicionar {{count}} ingrediente",
+      "confirm_many": "Adicionar {{count}} de ingredientes",
+      "confirm_other": "Adicionar {{count}} ingredientes",
       "emptyTitle": "Nada encontrado",
       "emptyText": "Tente de mais perto e com mais luz.",
       "retake": "Tirar de novo",
       "manual": "Escolher manualmente",
       "offlineTitle": "Sem internet",
-      "offlineText": "Sem internet não dá para reconhecer a foto. Marque os produtos manualmente.",
+      "offlineText": "Sem internet não dá para reconhecer a foto. Marque os ingredientes manualmente.",
       "errorTitle": "Não deu para reconhecer a foto"
     },
     "pantry": {
@@ -1085,11 +1087,11 @@
       "change": "Alterar",
       "done": "Pronto",
       "empty": "Nada escolhido",
-      "hint": "Contamos estes produtos como disponíveis: eles nunca aparecem como faltando."
+      "hint": "Contamos estes ingredientes como disponíveis: eles nunca aparecem como faltando."
     },
     "mood": {
       "positiveTitle": "Estou a fim de",
-      "negativeTitle": "Sem",
+      "negativeTitle": "Não quero",
       "positive": {
         "quick": "rápido",
         "hearty": "substancioso",
@@ -1109,7 +1111,7 @@
         "avoid_olives": "sem azeitonas",
         "allergen_gluten": "sem glúten",
         "allergen_lactose": "sem lactose",
-        "allergen_nuts": "sem nozes",
+        "allergen_nuts": "sem castanhas",
         "allergen_peanuts": "sem amendoim",
         "allergen_eggs": "sem ovos",
         "allergen_seafood": "sem frutos do mar",
@@ -1129,7 +1131,7 @@
     },
     "results": {
       "title": "O que dá para cozinhar",
-      "editProducts": "Alterar produtos",
+      "editProducts": "Alterar ingredientes",
       "sortMatch": "Mais compatíveis",
       "sortTime": "Mais rápidas",
       "hasAll": "Tem tudo",
@@ -1138,7 +1140,7 @@
       "emptyTitle": "Nada encontrado",
       "emptyText": "Tire alguma condição ou reserve mais tempo.",
       "relax": "Afrouxar condições",
-      "generate": "Gerar receita com estes produtos",
+      "generate": "Gerar receita com estes ingredientes",
       "generateHint": "Não era isso? Escrevemos uma receita com o que você tem."
     }
   },
@@ -1155,7 +1157,7 @@
     "chipsTitle": "Especificar",
     "chips": {
       "quick": "Até 30 min",
-      "forOne": "Para um",
+      "forOne": "Para uma pessoa",
       "forFour": "Para quatro",
       "ukrainian": "Ucraniana",
       "italian": "Italiana",
@@ -1176,7 +1178,7 @@
     "title": "Cozinhe sem limites",
     "benefits": {
       "cooking": "Cozinhar sem limites",
-      "ai": "A IA cria receitas, distribui os passos em trilhas e traduz",
+      "ai": "A IA cria receitas, distribui os passos em faixas e traduz",
       "book": "Quantas receitas quiser no livro",
       "shopping": "Compras de várias receitas de uma vez"
     },
@@ -1294,7 +1296,7 @@
       "diet": "Dieta",
       "equipment": "Equipamento",
       "without": "Sem…",
-      "withoutMore": "Sem o que mais",
+      "withoutMore": "O que mais evitar",
       "withoutPlaceholder": "Nome do ingrediente",
       "show_one": "Mostrar {{count}} receita",
       "show_other": "Mostrar {{count}} receitas",
@@ -1347,7 +1349,7 @@
     "a11y": {
       "notifications": "Notificações",
       "notificationsUnread": "Notificações, há não lidas",
-      "settings": "Configurações",
+      "settings": "Ajustes",
       "more": "Mais",
       "editAvatar": "Trocar foto do perfil"
     }

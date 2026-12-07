@@ -10,12 +10,10 @@ import {
 } from '~/domain/book/rows';
 import type { Collection } from '~/domain/book/types';
 import { parseRecipe } from '~/domain/recipe/schema';
-import type { Recipe } from '~/domain/recipe/types';
 import { recipeFromRows, type RecipeRows } from '~/shared/api/recipeRows';
 import { SyncFailure } from '~/shared/api/syncBackend';
 import { reportError } from '~/shared/services/crashReporting';
 import {
-  devicePhoto,
   mergeRemote,
   PARTS_FIELD,
   pullChanges,
@@ -25,7 +23,6 @@ import {
 import { useCollectionsStore } from '~/shared/store/collections';
 import { useNotebookStore } from '~/shared/store/notebook';
 import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
-import { usePhotoUploadsStore } from '~/shared/store/photoUploads';
 import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import {
   type QueuedChange,
@@ -46,17 +43,9 @@ const pendingFor = (table: SyncTable) => {
     entries.find(entry => entry.id === queueEntryId(table, row.key));
 };
 
-const photoFile = (file: string): string =>
-  devicePhoto(file, usePhotoUploadsStore.getState().localByPath);
-
-// A stored path back to the file this device picked, so the device keeps showing its own copy.
-const withDevicePhotos = (recipe: Recipe): Recipe => ({
-  ...recipe,
-  ...(recipe.coverPhoto ? { coverPhoto: photoFile(recipe.coverPhoto) } : {}),
-  steps: recipe.steps.map(step =>
-    step.photo ? { ...step, photo: { ...step.photo, file: photoFile(step.photo.file) } } : step,
-  ),
-});
+// A photo keeps the stored path the server sends, also when this device picked it: the device copy
+// is only kept until the upload (owner decision 07.12.2026, `services/sync/pendingPhotos.ts`).
+const photoFile = (file: string): string => file;
 
 type Parts = Pick<RecipeRows, 'tracks' | 'ingredients' | 'steps'>;
 const NO_PARTS: Parts = { tracks: [], ingredients: [], steps: [] };
@@ -96,7 +85,7 @@ const receiveRecipes = () =>
         typeof values.created_at === 'string' ? Date.parse(values.created_at) : Number.NaN;
       useOwnRecipesStore
         .getState()
-        .save(withDevicePhotos(parsed.recipe), Number.isFinite(createdAt) ? createdAt : Date.now());
+        .save(parsed.recipe, Number.isFinite(createdAt) ? createdAt : Date.now());
     });
   });
 

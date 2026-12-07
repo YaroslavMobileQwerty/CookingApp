@@ -8,8 +8,9 @@ import { PARTS_FIELD } from './engine';
 // docs/02-architecture.md, «Зберігання в Supabase»). A recipe's cover and step photos go to
 // `<userId>/<recipeId>/…`, where the storage policy shows them to whoever may read the recipe
 // (a public approved recipe: everyone); a collection cover goes to
-// `<userId>/collections/<collectionId>/…`, which only the owner reads. The queue keeps the device
-// file; what is sent carries the stored path.
+// `<userId>/collections/<collectionId>/…` and a cooked photo of the history (H3, F7) to
+// `<userId>/history/…`, which only the owner reads. The queue keeps the device file; what is sent
+// carries the stored path.
 
 // A file on the device, as the photo picker and the file system name it. Anything else is
 // already a stored path (`<userId>/…`, `base/…`).
@@ -127,6 +128,18 @@ const storeCollectionCover = async (
   return kept ? next : withoutField(next, 'cover');
 };
 
+// The photos of all entries share one folder: an entry id (`<sessionId>:<recipeId>`) is kept out
+// of storage paths.
+const storeHistoryPhoto = async (
+  change: QueuedChange,
+  context: PhotoContext,
+): Promise<QueuedChange> => {
+  const values: FieldValues = { ...change.values };
+  const kept = await storeField(values, 'photo', `${context.userId}/history`, change, context);
+  const next = { ...change, values };
+  return kept ? next : withoutField(next, 'photo');
+};
+
 // The change as the server should get it. A network failure is thrown, so the queue stops and
 // tries again later.
 export const withStoredPhotos = (
@@ -135,13 +148,9 @@ export const withStoredPhotos = (
 ): Promise<QueuedChange> => {
   if (change.table === 'recipes') return storeRecipePhotos(change, context);
   if (change.table === 'collections') return storeCollectionCover(change, context);
+  if (change.table === 'cooking_history') return storeHistoryPhoto(change, context);
   return Promise.resolve(change);
 };
-
-// A stored path that came back from the server, as this device shows it: its own file when the
-// photo was picked here, the path otherwise.
-export const devicePhoto = (file: string, localByPath: Readonly<Record<string, string>>): string =>
-  localByPath[file] ?? file;
 
 // For `PhotoContext.uploaded`: a path in `folder` whose device file is `localUri`.
 export const findUploaded = (

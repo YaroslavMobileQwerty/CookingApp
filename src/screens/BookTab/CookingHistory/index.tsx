@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { entryNotes } from '~/domain/book/history';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { track } from '~/shared/services/analytics';
+import { removeCooking, restoreCooking } from '~/shared/services/history';
 import { type HistoryEntry, useHistoryStore } from '~/shared/store/history';
 import { useNotesStore } from '~/shared/store/notes';
 import { useServingsStore } from '~/shared/store/servings';
@@ -24,8 +25,10 @@ const SCREEN = 'H3';
 // H3 lists cooked recipes; `book_recipe_tapped` names it as the section.
 const SECTION = 'history';
 
+const now = () => Date.now();
+
 // H3 · Історія готувань (docs/06-interactions/H-book.md): one entry per cooked dish, newest first,
-// kept on the device (assumption).
+// kept on the device and synced with the server like the book (`services/history`).
 export const CookingHistoryScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -80,13 +83,13 @@ export const CookingHistoryScreen = () => {
 
   // «Запис · Свайп ліворуч»: gone from the history; «Скасувати» puts it back in its place.
   const remove = (entry: HistoryEntry) => {
-    const removed = useHistoryStore.getState().remove(entry.id);
+    const removed = removeCooking(entry.id, now());
     if (!removed) return;
     if (openId === entry.id) setOpenId(null);
     track('history_entry_deleted', { recipe_id: entry.recipeId });
     showToast(t('book.historyScreen.deleted'), {
       label: t('common.undo'),
-      onPress: () => useHistoryStore.getState().restore(removed.entry, removed.index),
+      onPress: () => restoreCooking(removed.entry, removed.index, now()),
     });
   };
 

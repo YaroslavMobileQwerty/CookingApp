@@ -48,6 +48,7 @@ export const createBaseStore = (client: TableClient): BaseStore => ({
       catalog.map(product => ({
         id: product.id,
         department: product.department,
+        default_unit: product.default_unit,
         tags: product.tags ?? [],
       })),
       'id',

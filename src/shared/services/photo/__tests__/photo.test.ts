@@ -63,6 +63,11 @@ describe('pickPhoto', () => {
     );
   });
 
+  it('П10 · a photo for the sync queue is copied out of the picker cache', async () => {
+    const photo = await pickPhoto('library', { isCropped: true, isForSync: true });
+    expect(photo?.uri).toMatch(/^file:\/\/\/documents\/pending-photos\/.+\.jpg$/);
+  });
+
   it('F7 · a refused camera says so and offers the system settings', async () => {
     const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
     jest

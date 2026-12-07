@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 import type { GenerateRequest } from '~/domain/ai/generate';
 import {
   type ParallelizeResult,
@@ -7,8 +5,9 @@ import {
   parseParallelizeResult,
 } from '~/domain/ai/parallelize';
 
-import { askAgain, InvalidAnswerError, PLAN_RULES } from './parallelize';
+import { answerOrCutOff, askAgain, CUT_OFF, InvalidAnswerError, PLAN_RULES } from './parallelize';
 import type { ModelProvider } from './provider';
+import { answerSchema } from './answerSchema';
 
 // E6 · AI-генерація on the server: a request in, a new recipe on tracks out, with the places the
 // model is unsure about. Checked like the parallelizer's answer; one retry, then
@@ -40,7 +39,7 @@ const describe = (input: GenerateRequest): string =>
   ].join('\n');
 
 export const generateAnswerSchema = (): Record<string, unknown> =>
-  z.toJSONSchema(parallelizeResultSchema) as Record<string, unknown>;
+  answerSchema(parallelizeResultSchema);
 
 export const runGenerate = async (
   input: GenerateRequest,
@@ -58,7 +57,12 @@ export const runGenerate = async (
   let lastError = 'no answer';
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     const prompt = attempt === 0 ? task.prompt : askAgain(task.prompt, lastError);
-    const parsed = parseParallelizeResult(await provider.generateJson({ ...task, prompt }));
+    const answer = await answerOrCutOff(provider, { ...task, prompt });
+    if (answer === CUT_OFF) {
+      lastError = 'the answer was cut off at the length limit; keep it short';
+      continue;
+    }
+    const parsed = parseParallelizeResult(answer, { isLenient: attempt === ATTEMPTS - 1 });
     if (parsed.ok) {
       // The model never decides who owns the recipe, where it came from or who sees it.
       return {

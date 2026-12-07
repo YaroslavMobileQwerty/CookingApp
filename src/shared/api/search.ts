@@ -1,7 +1,8 @@
 import { parallelTimers, plan } from '~/domain/cooking/planner';
 import { mainProcess, PROCESS_GROUPS, type ProcessGroup } from '~/domain/cooking/process';
+import type { NegativeChip } from '~/domain/discover/moods';
 import type { Recipe, RecipeLocale } from '~/domain/recipe/types';
-import { type SearchFilters, toServerFilters } from '~/domain/search/filters';
+import { emptyFilters, type SearchFilters, toServerFilters } from '~/domain/search/filters';
 import { searchOnDevice } from '~/domain/search/match';
 import { getConfig } from '~/shared/config/environment';
 
@@ -152,4 +153,54 @@ export const suggestRecipeTitles = async (
   });
   if (error) throw failureFrom(error);
   return (data ?? []).map(row => row.title);
+};
+
+// B1 · «Що приготувати сьогодні»: the recipes the three cards are picked from
+// (`domain/discover/today.ts`), with the cuisine and the tags the rule reads. Only those that pass
+// the A3 restrictions come here.
+export interface TodayHit extends SearchHit {
+  cuisine?: string;
+  tags: string[];
+}
+
+export const todayHitFromRecipe = (recipe: Recipe): TodayHit => ({
+  ...hitFromRecipe(recipe),
+  tags: recipe.tags,
+  ...(recipe.cuisine ? { cuisine: recipe.cuisine } : {}),
+});
+
+// The pool from the recipes on the device: offline, and in the build without a project.
+export const todayPoolOnDevice = (
+  recipes: readonly Recipe[],
+  without: readonly NegativeChip[],
+  locale: RecipeLocale,
+): TodayHit[] =>
+  searchOnDevice(recipes, '', emptyFilters(without), findProduct, locale).map(todayHitFromRecipe);
+
+// The base recipes on the server (`today_suggestion_pool`), in the reader's language.
+export const listTodayPool = async (
+  locale: RecipeLocale,
+  without: readonly NegativeChip[],
+): Promise<TodayHit[]> => {
+  if (isMock()) {
+    const recipes = (await listDeviceRecipes(locale)).filter(item => item.visibility === 'public');
+    return todayPoolOnDevice(recipes, without, locale);
+  }
+  const supabase = getSupabase();
+  if (!supabase) throw new SearchError('failed');
+  const { data, error } = await supabase.rpc('today_suggestion_pool', {
+    reader_locale: locale,
+    filters: { ...toServerFilters(emptyFilters(without), listProducts()) },
+  });
+  if (error) throw failureFrom(error);
+  return (data ?? []).map(row => ({
+    id: row.id,
+    title: row.title,
+    totalSec: row.total_sec,
+    parallelTimers: row.parallel_timers,
+    process: isProcess(row.main_process) ? row.main_process : 'other',
+    ...withCover(row.cover_photo),
+    tags: row.tags ?? [],
+    ...(row.cuisine ? { cuisine: row.cuisine } : {}),
+  }));
 };

@@ -149,20 +149,30 @@ describe('claude-session provider', () => {
     expect(check.result.uncertain).toEqual(plan.uncertain);
   });
 
-  it('refuses a passive step without a duration and a timer without a label', async () => {
+  it('keeps a passive step without a duration as an unsure active step, as for a model', async () => {
     const untimed = {
       ...plan,
       steps: [{ ...plan.steps[0], durationSec: undefined }, plan.steps[1]],
     };
+    const files = memoryFiles({ [answerPath(folders, 'decompose', linear.id)]: untimed });
+    const check = await checkDecomposeAnswer(record(), sessionProvider(folders, files));
+    expect(check.ok).toBe(true);
+    if (!check.ok) return;
+    const stepId = check.result.recipe.steps[0]?.id;
+    expect(check.result.recipe.steps[0]?.attention).toBe('active');
+    expect(check.result.uncertain).toContainEqual({ stepId, field: 'attention' });
+  });
+
+  it('names a timer without a label after its step, as for a model answer', async () => {
     const unlabelled = {
       ...plan,
       steps: [{ ...plan.steps[0], timerLabel: undefined }, plan.steps[1]],
     };
-    for (const answer of [untimed, unlabelled]) {
-      const files = memoryFiles({ [answerPath(folders, 'decompose', linear.id)]: answer });
-      const check = await checkDecomposeAnswer(record(), sessionProvider(folders, files));
-      expect(check.ok).toBe(false);
-    }
+    const files = memoryFiles({ [answerPath(folders, 'decompose', linear.id)]: unlabelled });
+    const check = await checkDecomposeAnswer(record(), sessionProvider(folders, files));
+    expect(check.ok).toBe(true);
+    if (!check.ok) return;
+    expect(check.result.recipe.steps[0]?.timerLabel).toBe(plan.steps[0]?.title);
   });
 
   it('refuses a plan that drops a step or changes an ingredient', async () => {
@@ -270,6 +280,7 @@ describe('session tasks', () => {
       {
         id: 'pasta',
         department: 'grocery',
+        default_unit: 'g',
         names: {
           uk: { name: 'Макарони', aliases: [] },
           en: { name: 'Pasta', aliases: [] },
@@ -297,18 +308,23 @@ describe('mergeCatalog', () => {
   });
 
   it('adds new products and new aliases of known ones', () => {
-    const known: CatalogProduct[] = [{ id: 'onion', department: 'produce', names: names('onion') }];
+    const known: CatalogProduct[] = [
+      { id: 'onion', department: 'produce', default_unit: 'pcs', names: names('onion') },
+    ];
     const merged = mergeCatalog(known, [
       {
         id: 'onion',
         department: 'produce',
+        default_unit: 'g',
         names: { en: { name: 'onion', aliases: ['onions', 'red onion'] } },
       },
-      { id: 'flour', department: 'grocery', names: names('flour') },
+      { id: 'flour', department: 'grocery', default_unit: 'g', names: names('flour') },
     ]);
     expect(merged.problems).toEqual([]);
     expect(merged.catalog.map(product => product.id)).toEqual(['onion', 'flour']);
     expect(merged.catalog[0]!.names.en!.aliases).toEqual(['onions', 'red onion']);
+    // A known product keeps the unit it has; a new one comes with its own.
+    expect(merged.catalog.map(product => product.default_unit)).toEqual(['pcs', 'g']);
     expect(known[0]!.names.en!.aliases).toEqual([]);
   });
 
@@ -316,8 +332,13 @@ describe('mergeCatalog', () => {
     const merged = mergeCatalog(
       [],
       [
-        { id: 'tofu', department: 'vegan', names: names('tofu') },
-        { id: 'leek', department: 'produce', names: { en: { name: 'leek', aliases: [] } } },
+        { id: 'tofu', department: 'vegan', default_unit: 'g', names: names('tofu') },
+        {
+          id: 'leek',
+          department: 'produce',
+          default_unit: 'pcs',
+          names: { en: { name: 'leek', aliases: [] } },
+        },
       ],
     );
     expect(merged.problems).toEqual([

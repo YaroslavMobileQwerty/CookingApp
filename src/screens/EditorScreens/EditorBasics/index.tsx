@@ -64,7 +64,7 @@ export const EditorBasicsScreen = () => {
 
   const pick = async (source: PhotoSource) => {
     setIsPickingPhoto(false);
-    const photo = await pickPhoto(source, { isCropped: true });
+    const photo = await pickPhoto(source, { isCropped: true, isForSync: true });
     if (!photo) return;
     update(current => ({ ...current, coverPhoto: photo.uri }));
     track('editor_photo_added', { media_source: mediaSource(source) });

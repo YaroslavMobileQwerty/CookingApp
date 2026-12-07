@@ -19,6 +19,7 @@ import { usePreferencesStore } from '~/shared/store/preferences';
 import { useScreenTracking } from '~/shared/services/analytics/useScreenTracking';
 import { startAppCheck } from '~/shared/services/appCheck';
 import { startCrashReporting } from '~/shared/services/crashReporting';
+import { cleanUpPendingPhotos } from '~/shared/services/sync/pendingPhotos';
 import { BottomSheetProvider } from '~/shared/ui/components/BottomSheet';
 
 // A deep link into a screen over the tabs (`cookingapp://recipe/<id>`) opens it with the tabs
@@ -31,6 +32,8 @@ const SCREEN_OPTIONS = { headerShown: false } as const;
 startCrashReporting();
 // Early, so the first AI call already has a token.
 startAppCheck();
+// Copies of picked photos that reached the server and that nothing points at any more.
+cleanUpPendingPhotos();
 
 const RootLayout = () => {
   const isReady = useAppFonts();

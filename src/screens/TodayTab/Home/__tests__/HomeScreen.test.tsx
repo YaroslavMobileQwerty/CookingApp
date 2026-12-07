@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { HomeScreen } from '~/screens/TodayTab/Home';
 import { getRecipe } from '~/shared/api/recipes';
@@ -7,12 +8,15 @@ import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { getNotificationsPermission } from '~/shared/services/notifications';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
+import { useNetworkStore } from '~/shared/store/network';
 import { useNotificationsPrimerStore } from '~/shared/store/notificationsPrimer';
 import { usePreferencesStore } from '~/shared/store/preferences';
 import { useRecentRecipesStore } from '~/shared/store/recentRecipes';
 import { useRecipeCreateStore } from '~/shared/store/recipeCreate';
 
 const OMELETTE = 'ref-spinach-omelette';
+// A card of «Що приготувати сьогодні», not its bookmark or cover.
+const SUGGESTION_CARD = /^home-suggestion-(?!bookmark-).*(?<!-cover)$/;
 
 const mockRouter = { push: jest.fn(), navigate: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -56,6 +60,8 @@ const renderScreen = async () => {
     >
       <HomeScreen />
     </QueryClientProvider>,
+    // The quick timer sheet's wheels need the gesture root the app has in BottomSheetProvider.
+    { wrapper: GestureHandlerRootView },
   );
 };
 
@@ -179,6 +185,41 @@ describe('HomeScreen', () => {
     await fireEvent.press(await screen.findByTestId('home-suggestions-discover'));
     expect(track).toHaveBeenCalledWith('discover_wizard_opened', { source: 'home_suggestions' });
     expect(mockRouter.push).toHaveBeenCalledWith('/discover');
+  });
+
+  it('B1 · «Що приготувати сьогодні» shows three cards; a card opens D1', async () => {
+    useRecentRecipesStore.setState({ ids: [OMELETTE] });
+    await renderScreen();
+
+    await screen.findByTestId('home-suggestions-cards');
+    const cards = screen.getAllByTestId(SUGGESTION_CARD);
+    expect(cards).toHaveLength(3);
+
+    await fireEvent.press(cards[1]!);
+    const [, props] = jest
+      .mocked(track)
+      .mock.calls.find(([name]) => name === 'home_suggestion_tapped') as [
+      string,
+      { recipe_id: string; position: number },
+    ];
+    expect(props.position).toBe(1);
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: props.recipe_id },
+    });
+  });
+
+  it('B1 · offline «Що приготувати сьогодні» picks from the recipes on the device', async () => {
+    useNetworkStore.setState({ isOnline: false });
+    useRecentRecipesStore.setState({ ids: [OMELETTE] });
+    try {
+      await renderScreen();
+
+      await screen.findByTestId('home-suggestions-cards');
+      expect(screen.getAllByTestId(SUGGESTION_CARD)).toHaveLength(3);
+    } finally {
+      useNetworkStore.setState({ isOnline: true });
+    }
   });
 
   it('B1 · a newcomer finds «Не знаю, що хочу» only in «Що можна зробити»', async () => {

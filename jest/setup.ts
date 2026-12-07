@@ -42,6 +42,50 @@ jest.mock('expo-image-picker', () => ({
     Promise.resolve({ canceled: false, assets: [{ uri: 'file:///library.jpg' }] }),
   ),
 }));
+// The file system has no native module under Jest: an empty documents folder where copies
+// succeed. `services/files` has its own tests with a detailed mock.
+jest.mock('expo-file-system', () => {
+  const join = (parts: unknown[]) =>
+    parts.map(part => (typeof part === 'string' ? part : (part as { uri: string }).uri)).join('/');
+  class File {
+    uri: string;
+    exists = true;
+    constructor(...parts: unknown[]) {
+      this.uri = join(parts);
+    }
+    copy = jest.fn(() => Promise.resolve());
+    delete = jest.fn();
+    info = () => ({ modificationTime: 0 });
+  }
+  class Directory {
+    uri: string;
+    exists = true;
+    constructor(...parts: unknown[]) {
+      this.uri = join(parts);
+    }
+    create = jest.fn();
+    list = () => [];
+  }
+  return { File, Directory, Paths: { document: new Directory('file:///documents') } };
+});
+// notifee has no native module under Jest (the Android ongoing timer notification, F9). Its own
+// mock is an ES module Jest cannot load, so the calls the app makes are stubbed here.
+jest.mock('@notifee/react-native', () => ({
+  __esModule: true,
+  default: {
+    registerForegroundService: jest.fn(),
+    onBackgroundEvent: jest.fn(),
+    onForegroundEvent: jest.fn(() => jest.fn()),
+    createChannel: jest.fn(() => Promise.resolve('channel')),
+    displayNotification: jest.fn(() => Promise.resolve('ongoing')),
+    stopForegroundService: jest.fn(() => Promise.resolve()),
+    cancelNotification: jest.fn(() => Promise.resolve()),
+  },
+  AndroidForegroundServiceType: { FOREGROUND_SERVICE_TYPE_SPECIAL_USE: 1073741824 },
+  AndroidImportance: { LOW: 2 },
+  AndroidStyle: { BIGTEXT: 1 },
+  EventType: { DISMISSED: 0, PRESS: 1, ACTION_PRESS: 2 },
+}));
 // Firebase has no native module under Jest; development builds and tests never call it anyway.
 jest.mock('@react-native-firebase/analytics', () => ({
   getAnalytics: jest.fn(() => ({})),

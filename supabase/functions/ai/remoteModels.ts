@@ -31,6 +31,10 @@ const MODEL_ID = /^[A-Za-z0-9._-]{1,80}$/;
 
 export class ModelCallError extends Error {}
 
+// The model ran into the answer-length cap. On a recipe that fits easily it got stuck repeating
+// itself, which a second try usually avoids, so the tasks retry it like a refused answer.
+export class AnswerCutOffError extends ModelCallError {}
+
 export const parseProviderName = (name: string): { vendor: RemoteVendor; model: string } | null => {
   const [vendor, model, ...rest] = name.split(':');
   if (rest.length > 0 || !model || !MODEL_ID.test(model)) return null;
@@ -110,7 +114,7 @@ const openAi = (model: string, key: string, deps: RemoteDeps): ModelProvider => 
     )) as OpenAiAnswer;
     const choice = answer.choices?.[0];
     if (choice?.message?.refusal) throw new ModelCallError('openai: refused');
-    if (choice?.finish_reason === 'length') throw new ModelCallError('openai: answer cut off');
+    if (choice?.finish_reason === 'length') throw new AnswerCutOffError('openai: answer cut off');
     return parseJsonText(choice?.message?.content, 'openai');
   },
 });
@@ -152,7 +156,7 @@ const gemini = (model: string, key: string, deps: RemoteDeps): ModelProvider => 
     if (blocked) throw new ModelCallError(`gemini: prompt blocked (${blocked})`);
     const candidate = answer.candidates?.[0];
     if (candidate?.finishReason === 'MAX_TOKENS')
-      throw new ModelCallError('gemini: answer cut off');
+      throw new AnswerCutOffError('gemini: answer cut off');
     if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
       throw new ModelCallError(`gemini: stopped (${candidate.finishReason})`);
     }

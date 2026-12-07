@@ -27,13 +27,21 @@ export const QUICK_TIMER_MAX_SEC = 3 * 60 * 60;
 // «Поле назви · До 14 символів».
 export const QUICK_TIMER_NAME_MAX_LENGTH = 14;
 
-// The minutes and seconds controls step by one minute and by this many seconds. Unconfirmed:
-// the docs show wheels and give no step.
+// The minutes and seconds wheels (F10): every minute from 0 to 3 h, seconds by five.
 export const QUICK_TIMER_SECONDS_STEP = 5;
 
 const SECONDS_IN_MINUTE = 60;
 const MAX_MINUTES = QUICK_TIMER_MAX_SEC / SECONDS_IN_MINUTE;
 const MAX_SECONDS = SECONDS_IN_MINUTE - QUICK_TIMER_SECONDS_STEP;
+
+export const QUICK_TIMER_MINUTES: readonly number[] = Array.from(
+  { length: MAX_MINUTES + 1 },
+  (_, minutes) => minutes,
+);
+export const QUICK_TIMER_SECONDS: readonly number[] = Array.from(
+  { length: MAX_SECONDS / QUICK_TIMER_SECONDS_STEP + 1 },
+  (_, index) => index * QUICK_TIMER_SECONDS_STEP,
+);
 
 export interface QuickDuration {
   minutes: number;
@@ -48,25 +56,16 @@ export const splitDuration = (totalSec: number): QuickDuration => ({
 export const joinDuration = ({ minutes, seconds }: QuickDuration): number =>
   minutes * SECONDS_IN_MINUTE + seconds;
 
-// One step of the minutes or the seconds control, never past 0 or 3 h. The seconds do not carry
-// into the minutes.
-export const stepDuration = (totalSec: number, unit: 'min' | 'sec', direction: 1 | -1): number => {
+// One wheel turned to a value; the other keeps its own. Never past 0 or 3 h, so 180 min with
+// seconds is 3 h flat.
+export const setDurationPart = (totalSec: number, unit: 'min' | 'sec', value: number): number => {
   const { minutes, seconds } = splitDuration(totalSec);
   const next =
     unit === 'min'
-      ? { minutes: Math.min(MAX_MINUTES, Math.max(0, minutes + direction)), seconds }
-      : {
-          minutes,
-          seconds: Math.min(
-            MAX_SECONDS,
-            Math.max(0, seconds + direction * QUICK_TIMER_SECONDS_STEP),
-          ),
-        };
+      ? { minutes: Math.min(MAX_MINUTES, Math.max(0, value)), seconds }
+      : { minutes, seconds: Math.min(MAX_SECONDS, Math.max(0, value)) };
   return Math.min(QUICK_TIMER_MAX_SEC, joinDuration(next));
 };
-
-export const canStepDuration = (totalSec: number, unit: 'min' | 'sec', direction: 1 | -1) =>
-  stepDuration(totalSec, unit, direction) !== totalSec;
 
 // «Запустити · Неактивна при нульовому часі»; the shortest timer is 10 s.
 export const canStartQuickTimer = (durationSec: number): boolean =>

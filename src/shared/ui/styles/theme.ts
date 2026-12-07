@@ -152,6 +152,11 @@ const metrics = {
   avatarLg: 76,
   stateIllustration: 120,
   stepperValueMin: 54,
+  // `WheelPicker`: a row at 100 % text (it grows with the text up to 130 %), rows in view, and
+  // the narrowest wheel.
+  wheelRow: 44,
+  wheelRows: 3,
+  wheelWidth: 72,
   leaderStroke: 2,
   progressDotGap: 5,
   tag: 22,

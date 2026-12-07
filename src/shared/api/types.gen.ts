@@ -332,6 +332,58 @@ export type Database = {
           },
         ];
       };
+      cooking_history: {
+        Row: {
+          cooked_at: string;
+          created_at: string;
+          deleted_at: string | null;
+          elapsed_sec: number;
+          field_clock: NonNullable<Json>;
+          id: string;
+          photo: Json | null;
+          rating: number | null;
+          recipe_id: string;
+          servings: number;
+          session_id: string;
+          title: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cooked_at: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          elapsed_sec: number;
+          field_clock?: NonNullable<Json>;
+          id: string;
+          photo?: Json | null;
+          rating?: number | null;
+          recipe_id: string;
+          servings: number;
+          session_id: string;
+          title: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          cooked_at?: string;
+          created_at?: string;
+          deleted_at?: string | null;
+          elapsed_sec?: number;
+          field_clock?: NonNullable<Json>;
+          id?: string;
+          photo?: Json | null;
+          rating?: number | null;
+          recipe_id?: string;
+          servings?: number;
+          session_id?: string;
+          title?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       friend_invites: {
         Row: {
           created_at: string;
@@ -523,6 +575,7 @@ export type Database = {
       };
       products: {
         Row: {
+          default_unit: string | null;
           department: string;
           id: string;
           tags: string[];
@@ -530,12 +583,14 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          default_unit?: string | null;
           department: string;
           id: string;
           tags?: string[];
           updated_at?: string;
         };
         Update: {
+          default_unit?: string | null;
           department?: string;
           id?: string;
           tags?: string[];
@@ -1369,6 +1424,19 @@ export type Database = {
         Args: { reader_locale: string; typed: string };
         Returns: {
           title: string;
+        }[];
+      };
+      today_suggestion_pool: {
+        Args: { filters?: Json; reader_locale: string };
+        Returns: {
+          cover_photo: Json;
+          cuisine: string;
+          id: string;
+          main_process: string;
+          parallel_timers: number;
+          tags: string[];
+          title: string;
+          total_sec: number;
         }[];
       };
       transfer_subscription: {

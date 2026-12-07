@@ -62,6 +62,7 @@ interface ServerProductRow {
   id: string;
   department: string;
   tags: string[];
+  default_unit: string | null;
   product_names: { locale: string; name: string; aliases: string[] }[];
 }
 
@@ -72,7 +73,7 @@ const fetchAllProducts = async (
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await supabase
       .from('products')
-      .select('id, department, tags, product_names (locale, name, aliases)')
+      .select('id, department, tags, default_unit, product_names (locale, name, aliases)')
       .order('id')
       .range(from, from + PAGE_SIZE - 1);
     if (error) throw error;
@@ -102,6 +103,7 @@ export const refreshProducts = async (): Promise<string | null> => {
       id: row.id,
       department: row.department,
       tags: row.tags,
+      defaultUnit: row.default_unit,
       names: row.product_names,
     });
     if (!product) {

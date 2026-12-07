@@ -27,7 +27,7 @@ import { findUploaded, withStoredPhotos } from './photos';
 // any of this.
 
 export { mergeRemote, PARTS_FIELD } from './engine';
-export { devicePhoto, isDeviceFile } from './photos';
+export { isDeviceFile } from './photos';
 export type { PartsById, RemoteRow } from '~/shared/api/syncBackend';
 
 // Takes in rows other devices wrote (`pullChanges`). Runs after the queue was sent.

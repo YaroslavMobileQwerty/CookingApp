@@ -72,6 +72,20 @@ describe('EditorIngredientsScreen', () => {
     expect(screen.queryByTestId('ingredient-suggestions-i1')).toBeNull();
   });
 
+  it("E3 · a suggestion sets the product's typical unit and keeps the amount", async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(screen.getByTestId('ingredient-name-i1'), 'яйц');
+    await fireEvent.press(screen.getByTestId('ingredient-suggestions-i1-egg'));
+
+    expect(draft()?.ingredients[0]).toMatchObject({
+      name: 'Яйця',
+      productId: 'egg',
+      unit: 'pcs',
+      amount: 100,
+    });
+  });
+
   it("E3 · a name typed by hand stays the author's own, without a product", async () => {
     useDraftsStore.setState({
       byId: { d1: { ...BASE, ingredients: [{ ...FLOUR, productId: 'flour' }] } },

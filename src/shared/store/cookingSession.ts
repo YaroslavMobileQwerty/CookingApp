@@ -42,9 +42,10 @@ import {
   scheduleTimerNotification,
   showOngoingTimers,
 } from '~/shared/services/notifications';
+import { recordCooking } from '~/shared/services/history';
 import { configureSilentMode, playOnce, setAlarmQueue, stopAlarm } from '~/shared/services/sound';
 
-import { sessionRecord, useHistoryStore } from './history';
+import { sessionRecord } from './history';
 import { persistOptions } from './persist';
 
 // The cooking session store (.cursor/rules/cooking-engine.mdc, «One path for every change").
@@ -214,10 +215,13 @@ export const ongoingCopy = (view: OngoingView): OngoingCopy | null => {
       ? i18n.t('cooking.ongoing.ringing', { label })
       : i18n.t('cooking.ongoing.running', { label, time: clockTime(timer.endsAt) });
   });
+  const focus = view.timers.find(timer => timer.stepId === view.focusId);
+  if (!focus) return null;
   return {
     title: i18n.t('cooking.ongoing.title', { count: view.timers.length }),
     body: lines.join('\n'),
     stepId: view.focusId,
+    endsAt: focus.endsAt,
   };
 };
 
@@ -776,7 +780,7 @@ export const endActiveSession = (): CookingSession | null => {
   const { abandon, recipes } = useCookingSessionStore.getState();
   const closed = abandon();
   if (closed && isComplete(closed)) {
-    useHistoryStore.getState().record(sessionRecord(closed, recipes));
+    recordCooking(sessionRecord(closed, recipes), Date.now());
   }
   return closed;
 };

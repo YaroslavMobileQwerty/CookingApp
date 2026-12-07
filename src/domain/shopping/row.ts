@@ -1,13 +1,10 @@
-import { UNITS, type Unit } from '~/domain/units/types';
+import { isUnit } from '~/domain/units/types';
 
 import { DEFAULT_DEPARTMENT, isDepartment } from './departments';
 import type { ShoppingItem, ShoppingSource } from './types';
 
 // A `shopping_items` row another device wrote, as the list keeps it. The server checks lengths and
 // amounts; this checks what the app needs to show the row and drops what it cannot read.
-
-const isUnit = (value: unknown): value is Unit =>
-  typeof value === 'string' && (UNITS as readonly string[]).includes(value);
 
 const amountOf = (value: unknown): number | null => {
   const amount = typeof value === 'string' ? Number(value) : value;

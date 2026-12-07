@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { recipeSchema } from '~/domain/recipe/schema';
 import type { Recipe, RecipeLocale } from '~/domain/recipe/types';
-import { validateRecipe } from '~/domain/recipe/validate';
+import { type RecipeIssue, validateRecipe } from '~/domain/recipe/validate';
 
 // The contract of the server parallelizer (docs/02-architecture.md, «AI-функції на сервері»):
 // a linear recipe goes in, a recipe on tracks comes out together with the places the model is
@@ -86,20 +86,97 @@ const withoutZeroAmounts = (input: unknown): unknown => {
   };
 };
 
+// Models often time a step and forget its timer label (the quality run of 07.12.2026 refused
+// answers for nothing else). The label only names the timer card, so the step's own title stands
+// in for it rather than refusing the whole plan.
+const withTimerLabels = (input: unknown): unknown => {
+  const recipe = (input as { recipe?: { steps?: unknown } } | null)?.recipe;
+  if (!recipe || !Array.isArray(recipe.steps)) return input;
+  return {
+    ...(input as object),
+    recipe: {
+      ...recipe,
+      steps: recipe.steps.map((step: unknown) => {
+        if (!step || typeof step !== 'object') return step;
+        const { durationSec, timerLabel, title } = step as Record<string, unknown>;
+        const needsLabel = typeof durationSec === 'number' && !timerLabel;
+        return needsLabel && typeof title === 'string' && title.trim()
+          ? { ...step, timerLabel: title.trim() }
+          : step;
+      }),
+    },
+  };
+};
+
+const describeIssue = (issue: RecipeIssue): string => {
+  switch (issue.kind) {
+    case 'duplicateId':
+      return `id ${issue.id} is used twice`;
+    case 'unknownTrack':
+      return `step ${issue.stepId} is on unknown track ${issue.trackId}`;
+    case 'unknownDependency':
+      return `step ${issue.stepId} depends on unknown step ${issue.dependsOn}`;
+    case 'unknownIngredient':
+      return `step ${issue.stepId} uses unknown ingredient ${issue.ingredientId}`;
+    case 'cycle':
+      return `steps ${issue.stepIds.join(', ')} depend on each other in a cycle`;
+    case 'timerWithoutLabel':
+      return `step ${issue.stepId} has a duration but no timerLabel`;
+  }
+};
+
 // Shape first, then the graph rules: a cycle or an unknown id is as unusable as a missing field.
-export const parseParallelizeResult = (input: unknown): ParseParallelizeResult => {
-  const parsed = parallelizeResultSchema.safeParse(withoutZeroAmounts(input));
+// The refusal names each step, so the retry knows what to fix.
+// `isLenient` (the last attempt): a passive step the model gave no duration becomes a step that
+// needs hands, marked unsure, instead of losing the whole plan. A guessed number would be worse:
+// the cook would trust the timer. The first attempt stays strict, so the model gets a chance to
+// estimate the time itself.
+export const parseParallelizeResult = (
+  input: unknown,
+  { isLenient = false }: { isLenient?: boolean } = {},
+): ParseParallelizeResult => {
+  const parsed = parallelizeResultSchema.safeParse(withTimerLabels(withoutZeroAmounts(input)));
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) };
   const { recipe, uncertain } = parsed.data;
   const issues = validateRecipe(recipe);
   if (issues.length > 0) {
-    return { ok: false, error: issues.map(issue => issue.kind).join(', ') };
+    return { ok: false, error: issues.map(describeIssue).join('; ') };
   }
   // A passive step is a timer; without a duration the cook has nothing to count down.
-  const untimed = recipe.steps.find(step => step.attention === 'passive' && !step.durationSec);
-  if (untimed) return { ok: false, error: `passive step ${untimed.id} has no duration` };
+  const isUntimed = (step: Recipe['steps'][number]) =>
+    step.attention === 'passive' && !step.durationSec;
+  const untimed = recipe.steps.find(isUntimed);
+  if (untimed && !isLenient) {
+    const ids = recipe.steps.filter(isUntimed).map(step => step.id);
+    return {
+      ok: false,
+      error:
+        `passive step ${ids.join(', ')} has no duration; give each its durationSec: the time ` +
+        'the source states, or an estimate with an uncertain mark',
+    };
+  }
   const stepIds = new Set(recipe.steps.map(step => step.id));
   const stray = uncertain.find(mark => !stepIds.has(mark.stepId));
   if (stray) return { ok: false, error: `uncertain mark for unknown step ${stray.stepId}` };
-  return { ok: true, result: { recipe, uncertain } };
+  if (!untimed) return { ok: true, result: { recipe, uncertain } };
+  const demoted = recipe.steps.filter(isUntimed).map(step => step.id);
+  return {
+    ok: true,
+    result: {
+      recipe: {
+        ...recipe,
+        steps: recipe.steps.map(step =>
+          demoted.includes(step.id) ? { ...step, attention: 'active' as const } : step,
+        ),
+      },
+      uncertain: [
+        ...uncertain,
+        ...demoted
+          .filter(
+            stepId => !uncertain.some(mark => mark.stepId === stepId && mark.field === 'attention'),
+          )
+          .map(stepId => ({ stepId, field: 'attention' as const })),
+      ],
+    },
+  };
 };

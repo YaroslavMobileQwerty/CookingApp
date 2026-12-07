@@ -26,6 +26,7 @@ wrap (`View`, `ScrollView`) and for `Pressable` used as the press target inside 
 | Text field | `TextInputField` |
 | Handwritten field | `HandwrittenInput` |
 | Stepper | `Stepper` |
+| Wheel of values (minutes, seconds) | `WheelPicker` |
 | Switch | `Toggle` |
 | Checkbox / radio | `Checkbox`, `Radio` |
 | Segmented options | `SegmentedControl` |

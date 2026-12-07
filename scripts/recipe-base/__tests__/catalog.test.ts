@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PRODUCT_TAGS } from '~/domain/products/catalog';
+import { UNITS } from '~/domain/units/types';
 
 import { createBaseStore } from '../load';
 import { type CatalogProduct, validateCatalog } from '../products';
@@ -14,6 +15,7 @@ const catalog = readJson<CatalogProduct[]>(join(root, 'scripts/recipe-base/catal
 const product = (id: string, tags?: string[]): CatalogProduct => ({
   id,
   department: 'produce',
+  default_unit: 'g',
   names: {
     uk: { name: id, aliases: [] },
     en: { name: id, aliases: [] },
@@ -30,14 +32,15 @@ describe('products catalogue', () => {
 
   // Т83: a Supabase build reads only the server catalogue, so every id the app ships with must be
   // there: the stand-in catalogue and the reference recipes.
-  it('has every product id the app bundles, with the same tags', () => {
+  it('has every product id the app bundles, with the same tags and default unit', () => {
     const byId = new Map(catalog.map(item => [item.id, item]));
-    const standIn = readJson<{ id: string; tags: string[] }[]>(
+    const standIn = readJson<{ id: string; tags: string[]; defaultUnit: string }[]>(
       join(root, 'src/shared/data/products/catalog.json'),
     );
-    standIn.forEach(item =>
-      expect([...(byId.get(item.id)?.tags ?? ['missing'])].sort()).toEqual([...item.tags].sort()),
-    );
+    standIn.forEach(item => {
+      expect([...(byId.get(item.id)?.tags ?? ['missing'])].sort()).toEqual([...item.tags].sort());
+      expect(byId.get(item.id)?.default_unit).toBe(item.defaultUnit);
+    });
     const dir = join(root, 'src/shared/data/referenceRecipes');
     const used = readdirSync(dir)
       .filter(name => name.endsWith('.json'))
@@ -56,17 +59,30 @@ describe('products catalogue', () => {
     expect(PRODUCT_TAGS).toContain('pork');
   });
 
-  it('writes tags with each product row', async () => {
+  // Т80: a tap on a suggestion in E3 puts in the product's unit, so every product has one the
+  // editor offers.
+  it('refuses a product without a default unit or with one the editor does not offer', () => {
+    catalog.forEach(item => expect(UNITS).toContain(item.default_unit));
+    const drafted: CatalogProduct[] = JSON.parse(
+      JSON.stringify([
+        { ...product('x'), default_unit: undefined },
+        { ...product('y'), default_unit: 'bunch' },
+      ]),
+    );
+    expect(validateCatalog(drafted)).toEqual(['x: no default unit', 'y: unknown unit «bunch»']);
+  });
+
+  it('writes tags and the default unit with each product row', async () => {
     const upsert = jest.fn(async () => undefined);
     await createBaseStore({ upsert, deleteWhere: jest.fn() }).saveProducts([
-      product('egg', ['egg']),
-      product('salt'),
+      { ...product('egg', ['egg']), default_unit: 'pcs' },
+      { ...product('salt'), default_unit: 'pinch' },
     ]);
     expect(upsert).toHaveBeenCalledWith(
       'products',
       [
-        { id: 'egg', department: 'produce', tags: ['egg'] },
-        { id: 'salt', department: 'produce', tags: [] },
+        { id: 'egg', department: 'produce', default_unit: 'pcs', tags: ['egg'] },
+        { id: 'salt', department: 'produce', default_unit: 'pinch', tags: [] },
       ],
       'id',
     );

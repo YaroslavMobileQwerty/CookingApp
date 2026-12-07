@@ -103,15 +103,13 @@ describe('receiveBook', () => {
     expect(useOwnRecipesStore.getState().byId[RECIPE.id]).toBeUndefined();
   });
 
-  it('П10 · a photo picked on this device keeps showing from the device after the round trip', async () => {
+  it('П10 · a photo picked on this device comes back as its stored path, so the copy can go', async () => {
     usePhotoUploadsStore.getState().remember('u1/r/cover.jpg', 'file:///docs/cover.jpg');
     serve({ recipes: [recipeRow({ ...RECIPE, coverPhoto: 'u1/r/cover.jpg' })] });
 
     await receiveBook();
 
-    expect(useOwnRecipesStore.getState().byId[RECIPE.id]?.coverPhoto).toBe(
-      'file:///docs/cover.jpg',
-    );
+    expect(useOwnRecipesStore.getState().byId[RECIPE.id]?.coverPhoto).toBe('u1/r/cover.jpg');
   });
 
   it('2.6 · an original and its notes arrive into the notebook', async () => {

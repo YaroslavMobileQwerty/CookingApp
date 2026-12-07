@@ -6,6 +6,7 @@ import type { TranslateRequest } from '~/domain/ai/translate';
 import type { Recipe, RecipeLocale } from '~/domain/recipe/types';
 import { PRODUCT_TAGS } from '~/domain/products/catalog';
 import { DEPARTMENTS } from '~/domain/shopping/departments';
+import { UNITS } from '~/domain/units/types';
 
 import { PARALLELIZE_SYSTEM, runParallelize } from '../../supabase/functions/ai/parallelize';
 import type { ModelProvider } from '../../supabase/functions/ai/provider';
@@ -280,6 +281,7 @@ export interface CatalogTask {
   system: string;
   departments: readonly string[];
   tags: readonly string[];
+  units: readonly string[];
   answer: string;
   known: { id: string; names: CatalogProduct['names'] }[];
   queue: QueuedName[];
@@ -287,12 +289,15 @@ export interface CatalogTask {
 
 export const CATALOG_SYSTEM = [
   'Draft products for the shopping-list catalogue from ingredient names that recipes use.',
-  'Answer with a JSON array of products: { id, department, tags, names: { uk, en, de, pt } },',
+  'Answer with a JSON array of products:',
+  '{ id, department, default_unit, tags, names: { uk, en, de, pt } },',
   'each name { name, aliases[] }.',
   '- One product per thing a person buys in a shop; forms of it (chopped, fresh, large) are not',
   '  separate products. Add the recipe spellings that should find it as aliases.',
   '- `id`: lowercase English words joined by hyphens.',
   '- `department`: one of the given codes.',
+  '- `default_unit`: one of the given units, the one a home cook measures it in most often',
+  '  (eggs pcs, flour g, milk ml, oil tbsp, salt pinch); no cups and no «toTaste».',
   '- `tags`: what it is made of, from the given tags (meat, pork, fish, dairy, gluten, nuts…);',
   '  [] when none applies.',
   '- Names in the usual shop words of each language; pt is Brazilian Portuguese.',
@@ -307,6 +312,7 @@ export const catalogTask = (
   system: CATALOG_SYSTEM,
   departments: DEPARTMENTS,
   tags: PRODUCT_TAGS,
+  units: UNITS,
   answer,
   known: catalog.map(product => ({ id: product.id, names: product.names })),
   queue,
@@ -337,10 +343,12 @@ export const mergeCatalog = (
     }
     const known = byId.get(product.id);
     if (known && product.tags) known.tags = [...new Set([...(known.tags ?? []), ...product.tags])];
+    if (known && !known.default_unit) known.default_unit = product.default_unit;
     if (!known) {
       const added = {
         id: product.id,
         department: product.department,
+        default_unit: product.default_unit,
         names: product.names,
         ...(product.tags ? { tags: product.tags } : {}),
       };

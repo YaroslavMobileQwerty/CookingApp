@@ -14,8 +14,8 @@ describe('useHistoryStore', () => {
   beforeEach(() => useHistoryStore.setState({ entries: [] }));
 
   it('H3 · records one entry per dish, once per session', () => {
-    useHistoryStore.getState().record(input);
-    useHistoryStore.getState().record(input);
+    expect(useHistoryStore.getState().record(input)).toHaveLength(2);
+    expect(useHistoryStore.getState().record(input)).toEqual([]);
 
     expect(useHistoryStore.getState().entries.map(entry => entry.id)).toEqual([
       historyEntryId('s1', 'a'),
@@ -51,5 +51,16 @@ describe('useHistoryStore', () => {
       useHistoryStore.getState().restore(removed.entry, removed.index);
     }
     expect(useHistoryStore.getState().entries.map(entry => entry.id)).toEqual(ids);
+  });
+
+  it('Т94 · puts entries from another device by id', () => {
+    useHistoryStore.getState().record(input);
+    const [first] = useHistoryStore.getState().entries;
+    if (!first) throw new Error('no entry');
+
+    useHistoryStore.getState().put([{ ...first, rating: 3 }]);
+
+    expect(useHistoryStore.getState().entries).toHaveLength(2);
+    expect(useHistoryStore.getState().entries[0]).toMatchObject({ id: first.id, rating: 3 });
   });
 });

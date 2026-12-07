@@ -106,7 +106,7 @@ describe('EditorBasicsScreen', () => {
       fireEvent.press(screen.getByTestId('photo-pick-library'));
     });
 
-    expect(pickPhoto).toHaveBeenCalledWith('library', { isCropped: true });
+    expect(pickPhoto).toHaveBeenCalledWith('library', { isCropped: true, isForSync: true });
     expect(draft()?.coverPhoto).toBe('file:///cover.jpg');
     expect(track).toHaveBeenCalledWith('editor_photo_added', { media_source: 'gallery' });
   });

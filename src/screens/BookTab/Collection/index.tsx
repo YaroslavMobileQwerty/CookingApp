@@ -188,7 +188,7 @@ export const CollectionScreen = () => {
 
   const pickGalleryCover = async () => {
     setSheet(null);
-    const photo = await pickPhoto('library');
+    const photo = await pickPhoto('library', { isForSync: true });
     if (!photo) return;
     setCollectionCover(collection.id, { kind: 'photo', uri: photo.uri }, now());
     track('collection_cover_changed', { collection_id: collection.id, media_source: 'gallery' });

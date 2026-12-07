@@ -1,5 +1,6 @@
 import { PRODUCT_TAGS } from '~/domain/products/catalog';
 import type { RecipeLocale } from '~/domain/recipe/types';
+import { type Unit, UNITS } from '~/domain/units/types';
 
 // The products catalogue is built by this pipeline (docs/05-open-questions.md, 13): every product
 // has a shop department and a name with aliases in each release language; it is loaded into
@@ -14,6 +15,9 @@ export interface CatalogProduct {
   // What the product is made of, for the C2/C3 diet and allergy filters (`products.tags`), in
   // the app's vocabulary (`PRODUCT_TAGS`, domain/products/catalog.ts).
   tags?: string[];
+  // The unit a tap on the product's suggestion in E3 puts in (`products.default_unit`, Т80): one
+  // of the editor's units.
+  default_unit: Unit;
 }
 
 export type MatchKind = 'exact' | 'partial';
@@ -129,6 +133,10 @@ export const validateCatalog = (catalog: CatalogProduct[]): string[] => {
     if (ids.has(product.id)) problems.push(`${product.id}: duplicate id`);
     ids.add(product.id);
     if (!product.department) problems.push(`${product.id}: no department`);
+    if (!product.default_unit) problems.push(`${product.id}: no default unit`);
+    else if (!(UNITS as readonly string[]).includes(product.default_unit)) {
+      problems.push(`${product.id}: unknown unit «${product.default_unit}»`);
+    }
     for (const tag of product.tags ?? []) {
       if (!(PRODUCT_TAGS as readonly string[]).includes(tag)) {
         problems.push(`${product.id}: unknown tag «${tag}»`);

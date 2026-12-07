@@ -1,12 +1,14 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import type { NegativeChip } from '~/domain/discover/moods';
 import type { RecipeLocale } from '~/domain/recipe/types';
 import type { SearchFilters } from '~/domain/search/filters';
 import { SUGGEST_MIN_LENGTH } from '~/domain/search/match';
 
 import { keys } from '~/shared/api/keys';
 import {
+  listTodayPool,
   SEARCH_PAGE_SIZE,
   searchRecipes,
   type ServerScope,
@@ -60,5 +62,21 @@ export const useTitleSuggestions = (typed: string) => {
     enabled: typed.trim().length >= SUGGEST_MIN_LENGTH,
     retry: false,
     staleTime: 60_000,
+  });
+};
+
+// B1 · «Що приготувати сьогодні»: the base recipes the cards are picked from. Needs the network;
+// offline the screen picks from the recipes on the device. Kept for an hour: the picks hold for
+// the day anyway.
+const TODAY_STALE_MS = 60 * 60 * 1000;
+
+export const useTodayPool = (without: readonly NegativeChip[], enabled: boolean) => {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: keys.search.today(locale, without),
+    queryFn: () => listTodayPool(locale, without),
+    enabled,
+    retry: false,
+    staleTime: TODAY_STALE_MS,
   });
 };

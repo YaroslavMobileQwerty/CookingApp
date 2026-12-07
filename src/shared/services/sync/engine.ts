@@ -29,6 +29,8 @@ export const KEY_COLUMNS: Record<SyncTable, readonly string[]> = {
   collection_recipes: ['collection_id', 'recipe_id'],
   recipe_snapshots: ['recipe_id'],
   shopping_items: ['id'],
+  // Owned like `saved_recipes`: the server fills in `user_id`, the key is the entry id.
+  cooking_history: ['id'],
 };
 
 // A shopping item checked on either device stays checked (.cursor/rules/data-offline.mdc).

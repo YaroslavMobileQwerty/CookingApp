@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 import {
   parseRecognizeResult,
   type RecognizeCandidate,
@@ -10,6 +8,7 @@ import {
 
 import { InvalidAnswerError } from './parallelize';
 import type { ModelProvider, RecognizeTask } from './provider';
+import { answerSchema } from './answerSchema';
 
 // C4 · Фото продуктів on the server: the photo and the catalogue go to the model, the ids of the
 // catalogue products it sees come back. Ids outside the catalogue are dropped; an answer outside
@@ -33,7 +32,7 @@ const describe = (candidates: readonly RecognizeCandidate[]): string =>
   ].join('\n');
 
 export const recognizeAnswerSchema = (): Record<string, unknown> =>
-  z.toJSONSchema(recognizeResultSchema) as Record<string, unknown>;
+  answerSchema(recognizeResultSchema);
 
 export const runRecognize = async (
   input: RecognizeRequest,

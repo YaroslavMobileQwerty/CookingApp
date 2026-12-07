@@ -1,7 +1,6 @@
 import { SyncFailure } from '~/shared/api/syncBackend';
 import { PARTS_FIELD } from '~/shared/services/sync/engine';
 import {
-  devicePhoto,
   findUploaded,
   isDeviceFile,
   type PhotoContext,
@@ -116,6 +115,33 @@ describe('withStoredPhotos', () => {
     expect(sent.values.cover).toEqual({ file: 'u1/collections/c1/p1.webp' });
   });
 
+  it('Т94 · a cooked photo of the history goes to the owner-only history folder', async () => {
+    const { context } = contextWith();
+    const photo = { file: 'file:///cache/dish.jpg', caption: 'Вийшло', isPublic: false };
+
+    const sent = await withStoredPhotos(
+      change('cooking_history', { id: 's1:r1' }, { photo }),
+      context,
+    );
+
+    expect(sent.values.photo).toEqual({ ...photo, file: 'u1/history/p1.jpg' });
+  });
+
+  it('Т94 · a cooked photo that can never upload is left out of the history row', async () => {
+    const { context } = contextWith({
+      upload: jest.fn().mockRejectedValue(new SyncFailure('rejected', 'Photo file is gone')),
+    });
+
+    const sent = await withStoredPhotos(
+      change('cooking_history', { id: 's1:r1' }, { rating: 4, photo: { file: 'file:///x.jpg' } }),
+      context,
+    );
+
+    expect(sent.values).toEqual({ rating: 4 });
+    expect(sent.clock).toEqual({ rating: 10 });
+    expect(context.onDropped).toHaveBeenCalled();
+  });
+
   it('leaves other tables and stored or recipe covers alone', async () => {
     const { context } = contextWith();
     const note = change('notes', { id: 'n1' }, { text: 'file:///not-a-photo' });
@@ -160,12 +186,5 @@ describe('device files', () => {
     expect(isDeviceFile('content://media/1')).toBe(true);
     expect(isDeviceFile('u1/r1/a.jpg')).toBe(false);
     expect(isDeviceFile('base/r1/a.jpg')).toBe(false);
-  });
-
-  it('turns a stored path back into the device file it came from', () => {
-    const localByPath = { 'u1/r1/p1.jpg': 'file:///a.jpg' };
-
-    expect(devicePhoto('u1/r1/p1.jpg', localByPath)).toBe('file:///a.jpg');
-    expect(devicePhoto('u2/r9/x.jpg', localByPath)).toBe('u2/r9/x.jpg');
   });
 });

@@ -76,8 +76,60 @@ describe('parseParallelizeResult', () => {
 
     expect(parseParallelizeResult(answer)).toEqual({
       ok: false,
-      error: `passive step ${passive.id} has no duration`,
+      error: expect.stringContaining(`passive step ${passive.id} has no duration`),
     });
+  });
+
+  it('names a timed step without a timer label after its own title', () => {
+    const recipe = firstRecipe();
+    const timed = recipe.steps.find(step => step.durationSec !== undefined);
+    if (!timed) throw new Error('need a timed step');
+    const { timerLabel: _dropped, ...unlabeled } = timed;
+    const answer = {
+      recipe: { ...recipe, steps: recipe.steps.map(step => (step === timed ? unlabeled : step)) },
+      uncertain: [],
+    };
+
+    const result = parseParallelizeResult(answer);
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.result.recipe.steps.find(step => step.id === timed.id)?.timerLabel).toBe(
+      timed.title,
+    );
+  });
+
+  it('names the step in a refusal, so the retry knows what to fix', () => {
+    const recipe = firstRecipe();
+    const [first] = recipe.steps;
+    if (!first) throw new Error('need a step');
+    const answer = {
+      recipe: { ...recipe, steps: [{ ...first, trackId: 'nowhere' }, ...recipe.steps.slice(1)] },
+      uncertain: [],
+    };
+
+    expect(parseParallelizeResult(answer)).toEqual({
+      ok: false,
+      error: expect.stringContaining(`step ${first.id} is on unknown track nowhere`),
+    });
+  });
+
+  it('on the last attempt keeps a passive step without a duration as an unsure active step', () => {
+    const recipe = firstRecipe();
+    const passive = recipe.steps.find(step => step.attention === 'passive');
+    if (!passive) throw new Error('need a passive step');
+    const { durationSec: _dropped, timerLabel: _label, ...untimed } = passive;
+    const answer = {
+      recipe: { ...recipe, steps: recipe.steps.map(step => (step === passive ? untimed : step)) },
+      uncertain: [],
+    };
+
+    const result = parseParallelizeResult(answer, { isLenient: true });
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.result.recipe.steps.find(step => step.id === passive.id)).toMatchObject({
+      attention: 'active',
+    });
+    expect(result.result.uncertain).toEqual([{ stepId: passive.id, field: 'attention' }]);
   });
 
   it('refuses an answer whose steps form a cycle', () => {

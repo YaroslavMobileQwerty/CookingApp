@@ -59,7 +59,7 @@
     "ingredients": "Ingredients",
     "servings": "servings",
     "recipeName": "Recipe name",
-    "recipePlaceholder": "For example, grandma’s borscht",
+    "recipePlaceholder": "For example, grandma's borscht",
     "searchPlaceholder": "Pasta, soup, chicken",
     "nameRequired": "Enter a name",
     "notePlaceholder": "Your note on this step",
@@ -76,10 +76,10 @@
     "recipeDeleted": "Recipe deleted",
     "undo": "Undo",
     "emptyTitle": "Your recipes will appear here",
-    "emptyMessage": "Write down grandma’s borscht or save a recipe from search.",
+    "emptyMessage": "Write down grandma's borscht or save a recipe from search.",
     "emptyAction": "Write the first one",
     "emptySecondary": "Find recipes",
-    "errorTitle": "The recipe didn’t load",
+    "errorTitle": "The recipe didn't load",
     "errorMessage": "Check your connection and try again.",
     "openSheet": "Open sheet",
     "sheetTitle": "Onion",
@@ -123,12 +123,12 @@
       },
       "cuisines": {
         "title": "What do you like to eat?",
-        "subtitle": "We'll put favourite cuisines first and hide what you don't eat from suggestions.",
-        "favourites": "Favourite cuisines",
+        "subtitle": "We'll put favorite cuisines first and hide what you don't eat from suggestions.",
+        "favourites": "Favorite cuisines",
         "avoided": "I don't eat",
         "allergens": "Allergies and intolerances",
         "addOwn": "Add your own",
-        "addOwnPlaceholder": "Product name"
+        "addOwnPlaceholder": "Ingredient name"
       },
       "equipment": {
         "title": "What's in your kitchen?",
@@ -169,7 +169,7 @@
         "eggs": "eggs",
         "seafood": "seafood",
         "oven": "Oven",
-        "multicooker": "Slow cooker",
+        "multicooker": "Multicooker",
         "blender": "Blender",
         "microwave": "Microwave",
         "grill": "Grill"
@@ -205,7 +205,7 @@
       "comment_post": "Sign in to comment",
       "photo_post": "Sign in to show your photo to everyone",
       "collection_share": "Sign in to share a collection",
-      "search_friends": "Sign in to see your friends’ recipes",
+      "search_friends": "Sign in to see your friends' recipes",
       "profile": "Sign in to have a profile and friends",
       "friend_request": "Sign in to add friends",
       "friend_invite": "Sign in to accept the friend invite",
@@ -221,7 +221,7 @@
     "sample": {
       "app": "COOKING APP",
       "now": "now",
-      "title": "Time to take off: pasta",
+      "title": "Time's up: pasta",
       "body": "Navy-style pasta · step 5 of 8",
       "done": "Done",
       "plusMinute": "+1 min"
@@ -451,7 +451,7 @@
       "checkAll": "Check all",
       "servings_one": "serving",
       "servings_other": "servings",
-      "prepSteps": "You can do now",
+      "prepSteps": "Can be done now",
       "steps": "Steps",
       "timerTag": "timer {{time}}",
       "go": "Let's go",
@@ -514,7 +514,7 @@
     "start": "Start cooking",
     "resume": "Back to cooking",
     "conflict": {
-      "title": "You’re already cooking “{{title}}”",
+      "title": "You're already cooking “{{title}}”",
       "return": "Back to cooking",
       "replace": "Finish it and start this"
     },
@@ -522,7 +522,7 @@
       "title": "Recipe unavailable",
       "message": "It was deleted or made private"
     },
-    "error": "The recipe didn’t load",
+    "error": "The recipe didn't load",
     "writeOwn": "Make it mine",
     "save": "Save to book",
     "unsave": "Remove from book",
@@ -547,11 +547,11 @@
     },
     "delete": {
       "title": "Delete for good?",
-      "message": "The recipe leaves your book. Copies others rewrote stay"
+      "message": "The recipe will disappear from your book. Copies other people rewrote will stay"
     },
     "source": {
       "from": "Based on material from {{name}}",
-      "license": "Licence: {{license}}",
+      "license": "License: {{license}}",
       "modified": "Text changed",
       "photo": "Photo: {{credit}}"
     },
@@ -602,7 +602,7 @@
     "sort": {
       "title": "By name",
       "newest": "Newest first",
-      "cooked": "Cooked most"
+      "cooked": "Most cooked"
     },
     "menu": {
       "title": "Recipe menu",
@@ -639,11 +639,11 @@
       },
       "rewritten": {
         "title": "Nothing rewritten yet",
-        "message": "Open a recipe and tap “Make it yours”"
+        "message": "Open a recipe and tap “Make it mine”"
       },
       "drafts": {
         "title": "No drafts",
-        "message": "An unfinished recipe is kept here by itself"
+        "message": "Unfinished recipes are saved here automatically"
       }
     },
     "sortSheet": "Sort"
@@ -653,7 +653,7 @@
       "morning": "Good morning",
       "day": "Good afternoon",
       "evening": "Good evening",
-      "night": "Good night"
+      "night": "Good evening"
     },
     "notifications": "Notifications",
     "active": {
@@ -692,7 +692,9 @@
     },
     "suggestions": {
       "title": "What to cook today",
-      "discover": "Not sure what I want"
+      "discover": "Not sure what I want",
+      "save": "Save",
+      "unsave": "Remove from saved"
     },
     "friends": {
       "title": "From friends",
@@ -801,18 +803,18 @@
       "kettle": "Kettle",
       "other": "Other",
       "grill": "Grill",
-      "multicooker": "Slow cooker"
+      "multicooker": "Multicooker"
     },
     "ring": {
       "done": "Done!",
       "takeOff": "Take it off",
-      "drain": "Time to drain",
+      "drain": "Drain it",
       "takeOut": "Take it out",
-      "flip": "Time to flip"
+      "flip": "Flip it"
     },
     "stepsScreen": {
       "stepNumber": "Step {{index}}",
-      "title": "Short",
+      "title": "In short",
       "titlePlaceholder": "Sauté the spinach",
       "titleMissing": "Give the step a short name",
       "text": "In detail",
@@ -1023,46 +1025,46 @@
     "submit": "Find recipes",
     "progress": "Step {{current}} of {{total}}",
     "steps": {
-      "1": "What's at home?",
+      "1": "What do you have at home?",
       "2": "What are you in the mood for?",
       "3": "How much time, and for how many?"
     },
     "products": {
-      "search": "Find a product",
+      "search": "Find an ingredient",
       "frequent": "Common",
-      "none": "This product isn't in the catalogue yet"
+      "none": "This ingredient isn't in the catalog yet"
     },
     "photo": {
       "open": "Take a photo",
-      "title": "Photograph your products",
+      "title": "Take a photo of your ingredients",
       "hint": "Your fridge, a shelf or the table: we'll find what's in the photo.",
       "shutter": "Take photo",
       "gallery": "Gallery",
       "deniedTitle": "No access to the camera",
       "deniedText": "Allow the camera in settings, or pick a photo from your gallery.",
       "pickGallery": "Choose from gallery",
-      "recognizing": "Recognising products…",
-      "foundTitle_one": "Found {{count}} product",
-      "foundTitle_other": "Found {{count}} products",
+      "recognizing": "Recognizing ingredients…",
+      "foundTitle_one": "Found {{count}} ingredient",
+      "foundTitle_other": "Found {{count}} ingredients",
       "foundHint": "Remove what's wrong and add what's missing.",
       "remove": "Remove {{name}}",
       "addMissing": "Add what's missing",
-      "confirm_one": "Add {{count}} product",
-      "confirm_other": "Add {{count}} products",
+      "confirm_one": "Add {{count}} ingredient",
+      "confirm_other": "Add {{count}} ingredients",
       "emptyTitle": "Nothing found",
       "emptyText": "Try again closer up and in better light.",
       "retake": "Take again",
       "manual": "Choose by hand",
       "offlineTitle": "No network",
-      "offlineText": "Photos can't be recognised offline. Mark the products by hand.",
-      "errorTitle": "Couldn't recognise the photo"
+      "offlineText": "Photos can't be recognized offline. Mark the ingredients by hand.",
+      "errorTitle": "Couldn't recognize the photo"
     },
     "pantry": {
       "title": "Always at home",
       "change": "Change",
       "done": "Done",
       "empty": "Nothing chosen",
-      "hint": "We count these as at home: they never show up as missing."
+      "hint": "We assume you have these: they never show up as missing."
     },
     "mood": {
       "positiveTitle": "In the mood for",
@@ -1105,7 +1107,7 @@
     },
     "results": {
       "title": "What you can cook",
-      "editProducts": "Change products",
+      "editProducts": "Change ingredients",
       "sortMatch": "Best match",
       "sortTime": "Quickest",
       "hasAll": "You have everything",
@@ -1114,7 +1116,7 @@
       "emptyTitle": "Nothing found",
       "emptyText": "Drop a condition or give yourself more time.",
       "relax": "Loosen the filters",
-      "generate": "Generate a recipe from these products",
+      "generate": "Generate a recipe from these ingredients",
       "generateHint": "Not quite it? We'll write a recipe from what you have."
     }
   },
@@ -1126,7 +1128,7 @@
       "1": "soup for the whole family",
       "2": "a meat-free dinner"
     },
-    "productsTitle": "Products",
+    "productsTitle": "Ingredients",
     "removeProduct": "Remove “{{name}}”",
     "chipsTitle": "Narrow it down",
     "chips": {
@@ -1152,7 +1154,7 @@
     "title": "Cook without limits",
     "benefits": {
       "cooking": "Unlimited cooking",
-      "ai": "AI writes recipes, lays steps out on tracks and translates",
+      "ai": "AI writes recipes, sorts steps into lanes and translates",
       "book": "As many recipes in your book as you like",
       "shopping": "Shopping from several recipes at once"
     },
@@ -1191,7 +1193,7 @@
       "spam": "Spam",
       "offensive": "Offensive content",
       "dangerous": "Dangerous advice",
-      "not_author": "Not the author's own",
+      "not_author": "Not the author's work",
       "other": "Other"
     },
     "commentOptional": "What's wrong? Optional",
@@ -1224,7 +1226,7 @@
     },
     "discoverBanner": {
       "title": "Not sure what I want",
-      "hint": "We’ll find a recipe from what you have"
+      "hint": "We'll find a recipe from what you have"
     },
     "scope": {
       "all": "All",

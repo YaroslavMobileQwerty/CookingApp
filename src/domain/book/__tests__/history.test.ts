@@ -1,4 +1,4 @@
-import { cookingStartedAt, entryNotes } from '~/domain/book/history';
+import { cookingStartedAt, entryNotes, type HistoryEntry, putEntries } from '~/domain/book/history';
 
 const MIN = 60_000;
 
@@ -35,5 +35,32 @@ describe('H3 · entry notes', () => {
 
   it('another recipe does not end the window', () => {
     expect(entryNotes(first, [first, other], notes)).toHaveLength(3);
+  });
+});
+
+describe('Т94 · entries from another device', () => {
+  const at = (id: string, cookedAt: number, title = id): HistoryEntry => ({
+    id,
+    sessionId: id,
+    recipeId: 'r',
+    title,
+    servings: 2,
+    cookedAt,
+    elapsedSec: 60,
+  });
+
+  it('replaces a known entry where it stands and slots a new one in by time, newest first', () => {
+    const list = [at('c', 300), at('a', 100)];
+
+    const next = putEntries(list, [
+      at('a', 100, 'renamed'),
+      at('b', 200),
+      at('z', 50),
+      at('n', 400),
+    ]);
+
+    expect(next.map(entry => entry.id)).toEqual(['n', 'c', 'b', 'a', 'z']);
+    expect(next.find(entry => entry.id === 'a')?.title).toBe('renamed');
+    expect(list.map(entry => entry.id)).toEqual(['c', 'a']);
   });
 });

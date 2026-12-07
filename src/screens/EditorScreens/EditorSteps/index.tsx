@@ -154,7 +154,7 @@ export const EditorStepsScreen = () => {
     const stepId = sheet?.stepId;
     closeSheet();
     if (!stepId) return;
-    const photo = await pickPhoto(source, { isCropped: true });
+    const photo = await pickPhoto(source, { isCropped: true, isForSync: true });
     if (!photo) return;
     changeStep(stepId, step => ({ ...step, photo: { file: photo.uri } }));
     track('editor_step_photo_added', { media_source: mediaSource(source) });

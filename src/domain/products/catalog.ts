@@ -1,9 +1,10 @@
 import type { RecipeLocale } from '~/domain/recipe/types';
 import { DEFAULT_DEPARTMENT, type DepartmentId, isDepartment } from '~/domain/shopping/departments';
+import { isUnit, type Unit } from '~/domain/units/types';
 
 // The products catalogue (docs/02-architecture.md, `products` and `product_names`): one product,
-// a name per language, its shop department and what it is made of. The tags are what C3
-// filters by: «без м'яса», a diet or an allergy from A3.
+// a name per language, its shop department, what it is made of and the unit it is usually
+// measured in. The tags are what C3 filters by: «без м'яса», a diet or an allergy from A3.
 
 export const PRODUCT_TAGS = [
   'meat',
@@ -30,6 +31,8 @@ export interface Product {
   names: Record<RecipeLocale, string>;
   // Other words people type for the same product (`product_names.aliases`), for matching only.
   aliases?: Partial<Record<RecipeLocale, string[]>>;
+  // The unit a tap on the product's suggestion in E3 puts in (`products.default_unit`, Т80).
+  defaultUnit?: Unit;
 }
 
 const LOCALES: readonly RecipeLocale[] = ['uk', 'en', 'de', 'pt'];
@@ -44,10 +47,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 // One catalogue row as it comes from storage or the bundled file; null when it is malformed.
 export const parseProduct = (input: unknown): Product | null => {
   if (!isRecord(input)) return null;
-  const { id, department, tags, names, aliases } = input;
+  const { id, department, tags, names, aliases, defaultUnit } = input;
   if (typeof id !== 'string' || !ID_PATTERN.test(id)) return null;
   if (!isDepartment(department)) return null;
   if (!Array.isArray(tags) || !tags.every(isTag)) return null;
+  if (defaultUnit !== undefined && !isUnit(defaultUnit)) return null;
   if (!isRecord(names)) return null;
   const parsed: Partial<Record<RecipeLocale, string>> = {};
   for (const locale of LOCALES) {
@@ -55,7 +59,13 @@ export const parseProduct = (input: unknown): Product | null => {
     if (typeof name !== 'string' || !name.trim()) return null;
     parsed[locale] = name.trim();
   }
-  const product: Product = { id, department, tags, names: parsed as Record<RecipeLocale, string> };
+  const product: Product = {
+    id,
+    department,
+    tags,
+    names: parsed as Record<RecipeLocale, string>,
+    ...(defaultUnit !== undefined ? { defaultUnit } : {}),
+  };
   if (aliases === undefined) return product;
   if (!isRecord(aliases)) return null;
   const words: Partial<Record<RecipeLocale, string[]>> = {};
@@ -82,6 +92,7 @@ export interface CatalogRow {
   id: string;
   department: string;
   tags: readonly string[];
+  defaultUnit: string | null;
   names: readonly { locale: string; name: string; aliases: readonly string[] }[];
 }
 
@@ -90,7 +101,8 @@ const isLocale = (value: string): value is RecipeLocale =>
 
 // A server row on the device. The catalogue is filled by the recipe-base pipeline, so it is read
 // leniently: a department the app does not know is «Інше», a tag it does not know is left out,
-// and a language without a name borrows the first name the product has (in `LOCALES` order).
+// a unit it does not know (or none) leaves the product without a default unit, and a language
+// without a name borrows the first name the product has (in `LOCALES` order).
 // Null only when the id is malformed or there is no name at all.
 export const productFromRow = (row: CatalogRow): Product | null => {
   if (!ID_PATTERN.test(row.id)) return null;
@@ -112,6 +124,7 @@ export const productFromRow = (row: CatalogRow): Product | null => {
     department: isDepartment(row.department) ? row.department : DEFAULT_DEPARTMENT,
     tags: row.tags.filter(isTag),
     names,
+    ...(isUnit(row.defaultUnit) ? { defaultUnit: row.defaultUnit } : {}),
     ...(Object.keys(aliases).length > 0 ? { aliases } : {}),
   };
 };

@@ -15,6 +15,7 @@ type Row = {
   id: string;
   department: string;
   tags: string[];
+  default_unit: string | null;
   updated_at: string;
   product_names: { locale: string; name: string; aliases: string[] }[];
 };
@@ -58,6 +59,7 @@ const row = (id: string, updatedAt: string, uk = id): Row => ({
   id,
   department: 'produce',
   tags: [],
+  default_unit: null,
   updated_at: updatedAt,
   product_names: [
     { locale: 'uk', name: uk, aliases: [] },
@@ -77,7 +79,10 @@ beforeEach(() => {
 
 describe('products catalogue on the device', () => {
   it('fetches the catalogue when the server version differs and keeps it in the store', async () => {
-    rows = [row('onion', '2026-12-13T10:00:00Z', 'Цибуля'), row('beet', '2026-12-13T11:00:00Z')];
+    rows = [
+      { ...row('onion', '2026-12-13T10:00:00Z', 'Цибуля'), default_unit: 'pcs' },
+      row('beet', '2026-12-13T11:00:00Z'),
+    ];
 
     const version = await refreshProducts();
 
@@ -85,6 +90,9 @@ describe('products catalogue on the device', () => {
     expect(useProductsStore.getState().version).toBe(version);
     expect(listProducts().map(product => product.id)).toEqual(['beet', 'onion']);
     expect(findProduct('onion')?.names.uk).toBe('Цибуля');
+    // Т80: the default unit comes with the product; a product without one has none.
+    expect(findProduct('onion')?.defaultUnit).toBe('pcs');
+    expect(findProduct('beet')?.defaultUnit).toBeUndefined();
   });
 
   it('does not refetch while the version is the same', async () => {

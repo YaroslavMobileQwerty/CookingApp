@@ -1,33 +1,19 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { type CookedPhoto, type HistoryEntry, MAX_RATING, putEntries } from '~/domain/book/history';
 import type { CookingSession } from '~/domain/cooking/types';
 import type { Recipe } from '~/domain/recipe/types';
 
 import { persistOptions } from './persist';
 
 // H3 · Історія готувань: one entry per dish of a finished session (F-cooking.md, F2 «Завершити
-// готування»). Kept on the device until sync (plan 2.x) takes it over. F7 writes the rating and
-// the photo into the entry.
+// готування»). F7 writes the rating and the photo into the entry. The store only keeps the list;
+// `services/history` queues every change for the server and takes in other devices' entries
+// (docs/02-architecture.md, «Синхронізація «спершу на пристрої»»).
 
-export interface CookedPhoto {
-  uri: string;
-  caption: string;
-  isPublic: boolean;
-}
-
-export interface HistoryEntry {
-  // `${sessionId}:${recipeId}`: recording the same session twice changes nothing.
-  id: string;
-  sessionId: string;
-  recipeId: string;
-  title: string;
-  servings: number;
-  cookedAt: number;
-  elapsedSec: number;
-  rating?: number;
-  photo?: CookedPhoto;
-}
+export type { CookedPhoto, HistoryEntry };
+export { MAX_RATING };
 
 export interface RecordInput {
   sessionId: string;
@@ -41,17 +27,18 @@ interface PersistedHistory {
 }
 
 interface HistoryState extends PersistedHistory {
-  record: (input: RecordInput) => void;
+  // Returns the entries it added (none when the session was already recorded).
+  record: (input: RecordInput) => HistoryEntry[];
   rate: (entryId: string, rating: number) => void;
   attachPhoto: (entryId: string, photo: CookedPhoto) => void;
   // H3 · swipe left. Returns the entry and its place, for «Скасувати».
   remove: (entryId: string) => { entry: HistoryEntry; index: number } | null;
   restore: (entry: HistoryEntry, index: number) => void;
+  // Entries another device wrote.
+  put: (entries: HistoryEntry[]) => void;
 }
 
 const VERSION = 1;
-
-export const MAX_RATING = 5;
 
 export const historyEntryId = (sessionId: string, recipeId: string) => `${sessionId}:${recipeId}`;
 
@@ -86,23 +73,23 @@ export const useHistoryStore = create<HistoryState>()(
   persist(
     (set, get) => ({
       entries: [],
-      record: ({ sessionId, cookedAt, elapsedSec, dishes }) =>
-        set(state => {
-          const known = new Set(state.entries.map(entry => entry.id));
-          const added = dishes
-            .map(dish => ({
-              id: historyEntryId(sessionId, dish.recipeId),
-              sessionId,
-              recipeId: dish.recipeId,
-              title: dish.title,
-              servings: dish.servings,
-              cookedAt,
-              elapsedSec,
-            }))
-            .filter(entry => !known.has(entry.id));
-          // Newest first, as H3 lists them.
-          return added.length > 0 ? { entries: [...added, ...state.entries] } : state;
-        }),
+      record: ({ sessionId, cookedAt, elapsedSec, dishes }) => {
+        const known = new Set(get().entries.map(entry => entry.id));
+        const added = dishes
+          .map(dish => ({
+            id: historyEntryId(sessionId, dish.recipeId),
+            sessionId,
+            recipeId: dish.recipeId,
+            title: dish.title,
+            servings: dish.servings,
+            cookedAt,
+            elapsedSec,
+          }))
+          .filter(entry => !known.has(entry.id));
+        // Newest first, as H3 lists them.
+        if (added.length > 0) set(state => ({ entries: [...added, ...state.entries] }));
+        return added;
+      },
       rate: (entryId, rating) =>
         set(state => ({
           entries: update(state.entries, entryId, entry => ({
@@ -129,6 +116,10 @@ export const useHistoryStore = create<HistoryState>()(
           entries.splice(Math.max(0, Math.min(index, entries.length)), 0, entry);
           return { entries };
         }),
+      put: incoming =>
+        set(state =>
+          incoming.length > 0 ? { entries: putEntries(state.entries, incoming) } : state,
+        ),
     }),
     persistOptions<HistoryState, PersistedHistory>({
       name: 'history',

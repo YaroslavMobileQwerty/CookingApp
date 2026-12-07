@@ -4,6 +4,13 @@ const styles = StyleSheet.create(theme => ({
   body: {
     flex: 1,
   },
+  // F10 · a session of timers only: the block is the whole page, with the screen's margins and
+  // a gap under the header.
+  timersOnly: {
+    flex: 1,
+    paddingHorizontal: theme.space.s16,
+    paddingTop: theme.space.s16,
+  },
   // A gap under the header buttons and their shadow, so the block does not touch them.
   timers: {
     paddingHorizontal: theme.space.s16,

@@ -292,13 +292,22 @@ export const renameIngredient = (draft: RecipeDraft, id: string, name: string): 
   }),
 });
 
-// E3 «тап по підказці»: the product's name and the link. The catalogue has no typical unit per
-// product yet, so the unit stays as it was (docs/owner-questions.md).
+// E3 «тап по підказці»: the product's name, the link and the product's typical unit when the
+// catalogue has one (Т80). The amount stays, except that «за смаком» has none.
 export const linkIngredient = (
   draft: RecipeDraft,
   id: string,
-  product: { id: string; name: string },
-): RecipeDraft => updateIngredient(draft, id, { name: product.name, productId: product.id });
+  product: { id: string; name: string; defaultUnit?: Unit },
+): RecipeDraft => {
+  const { defaultUnit } = product;
+  const unit =
+    defaultUnit === undefined
+      ? {}
+      : defaultUnit === 'toTaste'
+        ? { unit: defaultUnit, amount: null }
+        : { unit: defaultUnit };
+  return updateIngredient(draft, id, { name: product.name, productId: product.id, ...unit });
+};
 
 export const emptyIngredient = (id: string, unit: Unit = 'g'): Ingredient => ({
   id,

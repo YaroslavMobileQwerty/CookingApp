@@ -78,6 +78,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
     // Local notifications for timers (A5 asks first); push for the community comes later.
     'expo-notifications',
+    // F9 · Android's ongoing timer notification: a notifee foreground service of type specialUse.
+    [
+      './plugins/withTimerForegroundService.js',
+      {
+        subtype:
+          'Shows the cooking timers the user started, counting down, until they are done or the user stops cooking.',
+      },
+    ],
     // Timer alarms in the app (F4). No recording, so no microphone permission. Playback in the
     // background stays off until the background-timer spike (plan 1.0) decides it is needed.
     [

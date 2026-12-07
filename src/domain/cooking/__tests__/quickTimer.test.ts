@@ -2,14 +2,15 @@ import { plan } from '~/domain/cooking/planner';
 import {
   adoptQuickTimers,
   canStartQuickTimer,
-  canStepDuration,
   createTimersSession,
   isQuickTimer,
   isTimersOnly,
   QUICK_TIMER_MAX_SEC,
+  QUICK_TIMER_MINUTES,
+  QUICK_TIMER_SECONDS,
   quickTimerLabel,
+  setDurationPart,
   splitDuration,
-  stepDuration,
 } from '~/domain/cooking/quickTimer';
 import { createSession, reduce } from '~/domain/cooking/session';
 import type { CookingSession } from '~/domain/cooking/types';
@@ -50,15 +51,20 @@ const startQuick = (session: CookingSession, stepId: string, durationSec: number
   );
 
 describe('quick timer · duration controls', () => {
-  it('steps minutes by one and seconds by five, within 0 and 3 h', () => {
-    expect(stepDuration(0, 'min', 1)).toBe(60);
-    expect(stepDuration(0, 'sec', 1)).toBe(5);
-    expect(stepDuration(0, 'sec', -1)).toBe(0);
-    expect(stepDuration(55, 'sec', 1)).toBe(55);
-    expect(stepDuration(QUICK_TIMER_MAX_SEC, 'min', 1)).toBe(QUICK_TIMER_MAX_SEC);
-    expect(stepDuration(QUICK_TIMER_MAX_SEC - 60 + 30, 'min', 1)).toBe(QUICK_TIMER_MAX_SEC);
-    expect(canStepDuration(0, 'min', -1)).toBe(false);
-    expect(canStepDuration(60, 'min', -1)).toBe(true);
+  it('the wheels hold every minute up to 3 h and seconds by five', () => {
+    expect(QUICK_TIMER_MINUTES).toHaveLength(181);
+    expect(QUICK_TIMER_MINUTES.at(-1)).toBe(180);
+    expect(QUICK_TIMER_SECONDS).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+  });
+
+  it('a wheel sets its part and keeps the other, within 0 and 3 h', () => {
+    expect(setDurationPart(0, 'min', 2)).toBe(120);
+    expect(setDurationPart(125, 'sec', 30)).toBe(150);
+    expect(setDurationPart(150, 'min', 0)).toBe(30);
+    expect(setDurationPart(0, 'sec', -5)).toBe(0);
+    expect(setDurationPart(0, 'sec', 70)).toBe(55);
+    expect(setDurationPart(30, 'min', 180)).toBe(QUICK_TIMER_MAX_SEC);
+    expect(setDurationPart(QUICK_TIMER_MAX_SEC, 'sec', 30)).toBe(QUICK_TIMER_MAX_SEC);
     expect(splitDuration(185)).toEqual({ minutes: 3, seconds: 5 });
   });
 

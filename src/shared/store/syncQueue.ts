@@ -14,7 +14,8 @@ export type SyncTable =
   | 'notes'
   | 'collections'
   | 'collection_recipes'
-  | 'shopping_items';
+  | 'shopping_items'
+  | 'cooking_history';
 
 // The primary key of a row: column → value.
 export type RowKey = Record<string, string>;

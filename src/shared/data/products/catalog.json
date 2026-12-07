@@ -2,6 +2,7 @@
   {
     "id": "salt",
     "department": "spices",
+    "defaultUnit": "pinch",
     "tags": [],
     "names": {
       "uk": "Сіль",
@@ -13,6 +14,7 @@
   {
     "id": "sunflower-oil",
     "department": "grocery",
+    "defaultUnit": "tbsp",
     "tags": [],
     "names": {
       "uk": "Соняшникова олія",
@@ -24,6 +26,7 @@
   {
     "id": "black-pepper",
     "department": "spices",
+    "defaultUnit": "pinch",
     "tags": [],
     "names": {
       "uk": "Чорний перець",
@@ -35,6 +38,7 @@
   {
     "id": "onion",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Цибуля",
@@ -46,6 +50,7 @@
   {
     "id": "egg",
     "department": "dairyEggs",
+    "defaultUnit": "pcs",
     "tags": ["egg"],
     "names": {
       "uk": "Яйця",
@@ -57,6 +62,7 @@
   {
     "id": "butter",
     "department": "dairyEggs",
+    "defaultUnit": "g",
     "tags": ["dairy"],
     "names": {
       "uk": "Вершкове масло",
@@ -68,6 +74,7 @@
   {
     "id": "garlic",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Часник",
@@ -79,6 +86,7 @@
   {
     "id": "potato",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Картопля",
@@ -90,6 +98,7 @@
   {
     "id": "carrot",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Морква",
@@ -101,6 +110,7 @@
   {
     "id": "dill",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Кріп",
@@ -112,6 +122,7 @@
   {
     "id": "milk",
     "department": "dairyEggs",
+    "defaultUnit": "ml",
     "tags": ["dairy"],
     "names": {
       "uk": "Молоко",
@@ -123,6 +134,7 @@
   {
     "id": "sugar",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Цукор",
@@ -134,6 +146,7 @@
   {
     "id": "flour",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["gluten"],
     "names": {
       "uk": "Борошно",
@@ -145,6 +158,7 @@
   {
     "id": "sour-cream",
     "department": "dairyEggs",
+    "defaultUnit": "g",
     "tags": ["dairy"],
     "names": {
       "uk": "Сметана",
@@ -156,6 +170,7 @@
   {
     "id": "bell-pepper",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Болгарський перець",
@@ -167,6 +182,7 @@
   {
     "id": "tomato-paste",
     "department": "grocery",
+    "defaultUnit": "tbsp",
     "tags": [],
     "names": {
       "uk": "Томатна паста",
@@ -178,6 +194,7 @@
   {
     "id": "tomato",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Помідори",
@@ -189,6 +206,7 @@
   {
     "id": "olive-oil",
     "department": "grocery",
+    "defaultUnit": "tbsp",
     "tags": [],
     "names": {
       "uk": "Оливкова олія",
@@ -200,6 +218,7 @@
   {
     "id": "bay-leaf",
     "department": "spices",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Лавровий лист",
@@ -211,6 +230,7 @@
   {
     "id": "parsley",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Петрушка",
@@ -222,6 +242,7 @@
   {
     "id": "paprika",
     "department": "spices",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Мелена паприка",
@@ -233,6 +254,7 @@
   {
     "id": "cabbage",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Капуста",
@@ -244,6 +266,7 @@
   {
     "id": "cucumber",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Огірки",
@@ -255,6 +278,7 @@
   {
     "id": "vinegar",
     "department": "grocery",
+    "defaultUnit": "tbsp",
     "tags": [],
     "names": {
       "uk": "Оцет",
@@ -266,6 +290,7 @@
   {
     "id": "buckwheat",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Гречка",
@@ -277,6 +302,7 @@
   {
     "id": "champignons",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": ["mushroom"],
     "names": {
       "uk": "Печериці",
@@ -288,6 +314,7 @@
   {
     "id": "salmon",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["fish"],
     "names": {
       "uk": "Лосось",
@@ -299,6 +326,7 @@
   {
     "id": "lemon",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Лимон",
@@ -310,6 +338,7 @@
   {
     "id": "chicken-mince",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat"],
     "names": {
       "uk": "Курячий фарш",
@@ -321,6 +350,7 @@
   {
     "id": "white-bread",
     "department": "bakery",
+    "defaultUnit": "pcs",
     "tags": ["gluten"],
     "names": {
       "uk": "Білий хліб",
@@ -332,6 +362,7 @@
   {
     "id": "breadcrumbs",
     "department": "bakery",
+    "defaultUnit": "g",
     "tags": ["gluten"],
     "names": {
       "uk": "Панірувальні сухарі",
@@ -343,6 +374,7 @@
   {
     "id": "chicken-drumsticks",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat"],
     "names": {
       "uk": "Курячі гомілки",
@@ -354,6 +386,7 @@
   {
     "id": "egg-noodles",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["gluten", "egg"],
     "names": {
       "uk": "Яєчна локшина",
@@ -365,6 +398,7 @@
   {
     "id": "cottage-cheese",
     "department": "dairyEggs",
+    "defaultUnit": "g",
     "tags": ["dairy"],
     "names": {
       "uk": "Кисломолочний сир",
@@ -376,6 +410,7 @@
   {
     "id": "vanilla-sugar",
     "department": "grocery",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Ванільний цукор",
@@ -387,6 +422,7 @@
   {
     "id": "pasta",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["gluten"],
     "names": {
       "uk": "Макарони",
@@ -398,6 +434,7 @@
   {
     "id": "minced-meat",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat", "pork"],
     "names": {
       "uk": "М'ясний фарш",
@@ -409,6 +446,7 @@
   {
     "id": "bulgur",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["gluten"],
     "names": {
       "uk": "Булгур",
@@ -420,6 +458,7 @@
   {
     "id": "spinach",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Шпинат",
@@ -431,6 +470,7 @@
   {
     "id": "pumpkin",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Гарбуз",
@@ -442,6 +482,7 @@
   {
     "id": "vegetable-broth",
     "department": "grocery",
+    "defaultUnit": "ml",
     "tags": [],
     "names": {
       "uk": "Овочевий бульйон",
@@ -453,6 +494,7 @@
   {
     "id": "cream",
     "department": "dairyEggs",
+    "defaultUnit": "ml",
     "tags": ["dairy"],
     "names": {
       "uk": "Вершки",
@@ -464,6 +506,7 @@
   {
     "id": "pumpkin-seeds",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Гарбузове насіння",
@@ -475,6 +518,7 @@
   {
     "id": "red-onion",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Червона цибуля",
@@ -486,6 +530,7 @@
   {
     "id": "olives",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["olive"],
     "names": {
       "uk": "Маслини",
@@ -497,6 +542,7 @@
   {
     "id": "feta",
     "department": "dairyEggs",
+    "defaultUnit": "g",
     "tags": ["dairy"],
     "names": {
       "uk": "Фета",
@@ -508,6 +554,7 @@
   {
     "id": "lemon-juice",
     "department": "grocery",
+    "defaultUnit": "tbsp",
     "tags": [],
     "names": {
       "uk": "Лимонний сік",
@@ -519,6 +566,7 @@
   {
     "id": "oregano",
     "department": "spices",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Орегано",
@@ -530,6 +578,7 @@
   {
     "id": "banana",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Банани",
@@ -541,6 +590,7 @@
   {
     "id": "baking-powder",
     "department": "grocery",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Розпушувач",
@@ -552,6 +602,7 @@
   {
     "id": "cinnamon",
     "department": "spices",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Кориця",
@@ -563,6 +614,7 @@
   {
     "id": "walnut",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["nuts"],
     "names": {
       "uk": "Волоські горіхи",
@@ -574,6 +626,7 @@
   {
     "id": "chicken-thighs",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat"],
     "names": {
       "uk": "Курячі стегна",
@@ -585,6 +638,7 @@
   {
     "id": "dried-herbs",
     "department": "spices",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Сушені трави",
@@ -596,6 +650,7 @@
   {
     "id": "rice",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Рис",
@@ -607,6 +662,7 @@
   {
     "id": "boiled-sausage",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat", "pork"],
     "names": {
       "uk": "Варена ковбаса",
@@ -618,6 +674,7 @@
   {
     "id": "pickled-cucumber",
     "department": "grocery",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Мариновані огірки",
@@ -629,6 +686,7 @@
   {
     "id": "canned-peas",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Консервований горошок",
@@ -640,6 +698,7 @@
   {
     "id": "mayonnaise",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["egg"],
     "names": {
       "uk": "Майонез",
@@ -651,6 +710,7 @@
   {
     "id": "green-onion",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Зелена цибуля",
@@ -662,6 +722,7 @@
   {
     "id": "thyme",
     "department": "spices",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Чебрець",
@@ -673,6 +734,7 @@
   {
     "id": "smoked-sausages",
     "department": "meatFish",
+    "defaultUnit": "pcs",
     "tags": ["meat", "pork"],
     "names": {
       "uk": "Копчені ковбаски",
@@ -684,6 +746,7 @@
   {
     "id": "spaghetti",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["gluten"],
     "names": {
       "uk": "Спагеті",
@@ -695,6 +758,7 @@
   {
     "id": "bacon",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat", "pork"],
     "names": {
       "uk": "Бекон",
@@ -706,6 +770,7 @@
   {
     "id": "parmesan",
     "department": "dairyEggs",
+    "defaultUnit": "g",
     "tags": ["dairy"],
     "names": {
       "uk": "Пармезан",
@@ -717,6 +782,7 @@
   {
     "id": "oat-flakes",
     "department": "grocery",
+    "defaultUnit": "g",
     "tags": ["gluten"],
     "names": {
       "uk": "Вівсяні пластівці",
@@ -728,6 +794,7 @@
   {
     "id": "berries",
     "department": "produce",
+    "defaultUnit": "g",
     "tags": [],
     "names": {
       "uk": "Ягоди",
@@ -739,6 +806,7 @@
   {
     "id": "honey",
     "department": "grocery",
+    "defaultUnit": "tbsp",
     "tags": ["honey"],
     "names": {
       "uk": "Мед",
@@ -750,6 +818,7 @@
   {
     "id": "cumin",
     "department": "spices",
+    "defaultUnit": "tsp",
     "tags": [],
     "names": {
       "uk": "Зіра",
@@ -761,6 +830,7 @@
   {
     "id": "pork",
     "department": "meatFish",
+    "defaultUnit": "g",
     "tags": ["meat", "pork"],
     "names": {
       "uk": "Свинина",
@@ -772,6 +842,7 @@
   {
     "id": "beetroot",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Буряк",
@@ -783,6 +854,7 @@
   {
     "id": "zucchini",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Кабачок",
@@ -794,6 +866,7 @@
   {
     "id": "eggplant",
     "department": "produce",
+    "defaultUnit": "pcs",
     "tags": [],
     "names": {
       "uk": "Баклажан",

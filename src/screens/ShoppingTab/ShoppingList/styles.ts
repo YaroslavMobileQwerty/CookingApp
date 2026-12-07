@@ -7,9 +7,11 @@ const styles = StyleSheet.create((theme, rt) => ({
     paddingTop: theme.space.s12,
     paddingBottom: theme.space.s12,
   },
+  // The header buttons keep a gap between them and from the title (07.12.2026 spacing rule).
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: theme.space.s8,
     minHeight: theme.metrics.touchMin,
   },
   title: {

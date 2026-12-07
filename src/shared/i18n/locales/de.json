@@ -123,19 +123,19 @@
       },
       "cuisines": {
         "title": "Was isst du gern?",
-        "subtitle": "Lieblingsküchen zeigen wir zuerst, was du nicht isst, blenden wir bei Vorschlägen aus.",
+        "subtitle": "Lieblingsküchen zeigen wir zuerst; was du nicht isst, blenden wir bei Vorschlägen aus.",
         "favourites": "Lieblingsküchen",
         "avoided": "Esse ich nicht",
         "allergens": "Allergien und Unverträglichkeiten",
         "addOwn": "Eigenes hinzufügen",
-        "addOwnPlaceholder": "Name des Produkts"
+        "addOwnPlaceholder": "Name der Zutat"
       },
       "equipment": {
         "title": "Was hast du in der Küche?",
-        "subtitle": "Der Planer schlägt keine drei Töpfe für zwei Kochfelder vor.",
-        "burners": "Kochfelder",
-        "burnersUnit_one": "Kochfeld",
-        "burnersUnit_other": "Kochfelder"
+        "subtitle": "Der Planer schlägt keine drei Töpfe für zwei Herdplatten vor.",
+        "burners": "Herdplatten",
+        "burnersUnit_one": "Herdplatte",
+        "burnersUnit_other": "Herdplatten"
       },
       "units": {
         "title": "Welche Einheiten?",
@@ -221,7 +221,7 @@
     "sample": {
       "app": "COOKING APP",
       "now": "jetzt",
-      "title": "Zeit zum Abnehmen: Nudeln",
+      "title": "Zeit ist um: Nudeln",
       "body": "Nudeln nach Marineart · Schritt 5 von 8",
       "done": "Fertig",
       "plusMinute": "+1 Min."
@@ -326,8 +326,8 @@
       "channel": "Laufende Timer",
       "title_one": "{{count}} Timer läuft",
       "title_other": "{{count}} Timer laufen",
-      "running": "{{label}} — bis {{time}}",
-      "ringing": "{{label}} — Zeit ist um",
+      "running": "{{label}} – bis {{time}}",
+      "ringing": "{{label}} – Zeit ist um",
       "labelDish": "{{label}} · {{dish}}"
     },
     "quickTimer": {
@@ -336,7 +336,7 @@
         "boil": "koche",
         "fry": "brate",
         "bake": "backe",
-        "rest": "ziehen lassen",
+        "rest": "lasse ruhen",
         "other": "Sonstiges"
       },
       "minutes": "Min.",
@@ -375,12 +375,12 @@
       "undo": "Zurücknehmen",
       "nextHint": "weiter: {{title}}",
       "stateDone": "erledigt",
-      "stateRunning": "der Timer läuft oben — mach weiter",
+      "stateRunning": "der Timer läuft oben – mach weiter",
       "stillRunning": "läuft noch: {{label}} · {{time}}",
       "skipped": "übersprungen"
     },
     "dependency": {
-      "title": "{{label}} läuft noch — {{time}}",
+      "title": "{{label}} läuft noch – {{time}}",
       "stop": "Timer beenden und weiter",
       "letRun": "Weiterlaufen lassen"
     },
@@ -523,7 +523,7 @@
       "message": "Es wurde gelöscht oder auf privat gestellt"
     },
     "error": "Das Rezept wurde nicht geladen",
-    "writeOwn": "Eigene Notizen",
+    "writeOwn": "Eigenes ergänzen",
     "save": "Im Buch speichern",
     "unsave": "Aus dem Buch entfernen",
     "savedToast": "Im Buch gespeichert",
@@ -653,7 +653,7 @@
       "morning": "Guten Morgen",
       "day": "Guten Tag",
       "evening": "Guten Abend",
-      "night": "Gute Nacht"
+      "night": "Guten Abend"
     },
     "notifications": "Benachrichtigungen",
     "active": {
@@ -692,13 +692,15 @@
     },
     "suggestions": {
       "title": "Was koche ich heute",
-      "discover": "Ich weiß nicht, was ich will"
+      "discover": "Ich weiß nicht, was ich will",
+      "save": "Speichern",
+      "unsave": "Aus Gespeicherten entfernen"
     },
     "friends": {
-      "title": "Von Freund*innen",
-      "hint": "Füge Freund*innen hinzu, dann siehst du hier, was sie gekocht haben",
-      "find": "Freund*innen finden",
-      "empty": "Deine Freund*innen haben noch nichts gezeigt"
+      "title": "Von Freunden",
+      "hint": "Füge Freunde hinzu, dann siehst du hier, was sie gekocht haben",
+      "find": "Freunde finden",
+      "empty": "Deine Freunde haben noch nichts gezeigt"
     }
   },
   "editor": {
@@ -822,7 +824,7 @@
       "duration": "Dauer",
       "timerLabel": "Name des Timers",
       "timerLabelPlaceholder": "Spinat",
-      "ring": "Was steht da, wenn es fertig ist",
+      "ring": "Text, wenn es fertig ist",
       "attention": "Dabeibleiben",
       "reminders": "Erinnerungen",
       "ingredients": "Zutaten des Schritts",
@@ -851,7 +853,7 @@
       "parallelGain": "{{parallel}} Min. statt {{sequential}}",
       "parallelize": "Parallel planen",
       "revert": "Planung zurücknehmen",
-      "parallelFailed": "Planen hat nicht geklappt — versuch es noch einmal",
+      "parallelFailed": "Planen hat nicht geklappt – versuch es noch einmal",
       "publish": "Veröffentlichen",
       "save": "Speichern",
       "saveDraft": "Als Entwurf speichern"
@@ -869,7 +871,7 @@
       "atOnce": "sofort",
       "viewTracks": "Bahnen",
       "confirmAll": "Alle bestätigen ({{count}})",
-      "save": "Sieht gut aus — speichern",
+      "save": "Sieht gut aus – speichern",
       "edit": "Bearbeiten",
       "regenerate": "Neu erstellen"
     }
@@ -924,7 +926,7 @@
     },
     "renameSubmit": "Speichern",
     "reorderDone": "Fertig",
-    "dragHandle": "Ziehen: {{title}}",
+    "dragHandle": "Verschieben: {{title}}",
     "cover": {
       "title": "Titelbild"
     },
@@ -952,7 +954,7 @@
       "dairyEggs": "Milchprodukte & Eier",
       "grocery": "Vorrat",
       "spices": "Gewürze & Soßen",
-      "frozen": "Tiefkühl",
+      "frozen": "Tiefkühlkost",
       "drinks": "Getränke",
       "other": "Sonstiges"
     },
@@ -1023,38 +1025,38 @@
     "submit": "Rezepte finden",
     "progress": "Schritt {{current}} von {{total}}",
     "steps": {
-      "1": "Was ist im Haus?",
+      "1": "Was hast du zu Hause?",
       "2": "Worauf hast du Lust?",
       "3": "Wie viel Zeit, für wie viele?"
     },
     "products": {
-      "search": "Produkt suchen",
+      "search": "Zutat suchen",
       "frequent": "Häufig",
-      "none": "Dieses Produkt ist noch nicht im Katalog"
+      "none": "Diese Zutat ist noch nicht im Katalog"
     },
     "photo": {
       "open": "Fotografieren",
-      "title": "Fotografiere deine Produkte",
+      "title": "Fotografiere deine Zutaten",
       "hint": "Kühlschrank, Regal oder Tisch: Wir finden, was auf dem Foto ist.",
       "shutter": "Foto aufnehmen",
       "gallery": "Galerie",
       "deniedTitle": "Kein Zugriff auf die Kamera",
       "deniedText": "Erlaube die Kamera in den Einstellungen oder wähle ein Foto aus der Galerie.",
       "pickGallery": "Aus Galerie wählen",
-      "recognizing": "Produkte werden erkannt…",
-      "foundTitle_one": "{{count}} Produkt gefunden",
-      "foundTitle_other": "{{count}} Produkte gefunden",
+      "recognizing": "Zutaten werden erkannt…",
+      "foundTitle_one": "{{count}} Zutat gefunden",
+      "foundTitle_other": "{{count}} Zutaten gefunden",
       "foundHint": "Entferne, was nicht passt, und ergänze, was fehlt.",
       "remove": "{{name}} entfernen",
       "addMissing": "Fehlendes hinzufügen",
-      "confirm_one": "{{count}} Produkt hinzufügen",
-      "confirm_other": "{{count}} Produkte hinzufügen",
+      "confirm_one": "{{count}} Zutat hinzufügen",
+      "confirm_other": "{{count}} Zutaten hinzufügen",
       "emptyTitle": "Nichts gefunden",
       "emptyText": "Versuch es näher und bei besserem Licht.",
       "retake": "Noch einmal aufnehmen",
       "manual": "Selbst auswählen",
       "offlineTitle": "Kein Netz",
-      "offlineText": "Ohne Netz lässt sich das Foto nicht erkennen. Wähle die Produkte selbst aus.",
+      "offlineText": "Ohne Netz lässt sich das Foto nicht erkennen. Wähle die Zutaten selbst aus.",
       "errorTitle": "Foto konnte nicht erkannt werden"
     },
     "pantry": {
@@ -1062,7 +1064,7 @@
       "change": "Ändern",
       "done": "Fertig",
       "empty": "Nichts ausgewählt",
-      "hint": "Diese Produkte zählen als vorhanden und erscheinen nie als fehlend."
+      "hint": "Diese Zutaten zählen als vorhanden und erscheinen nie als fehlend."
     },
     "mood": {
       "positiveTitle": "Lust auf",
@@ -1079,7 +1081,7 @@
         "notSpicy": "nicht scharf",
         "noOven": "ohne Ofen",
         "vegan": "vegan",
-        "noPork": "ohne Schwein",
+        "noPork": "ohne Schweinefleisch",
         "avoid_mushrooms": "ohne Pilze",
         "avoid_liver": "ohne Leber",
         "avoid_cilantro": "ohne Koriander",
@@ -1105,7 +1107,7 @@
     },
     "results": {
       "title": "Was du kochen kannst",
-      "editProducts": "Produkte ändern",
+      "editProducts": "Zutaten ändern",
       "sortMatch": "Beste Treffer",
       "sortTime": "Am schnellsten",
       "hasAll": "Alles da",
@@ -1114,7 +1116,7 @@
       "emptyTitle": "Nichts gefunden",
       "emptyText": "Lass eine Bedingung weg oder nimm dir mehr Zeit.",
       "relax": "Bedingungen lockern",
-      "generate": "Rezept aus diesen Produkten erstellen",
+      "generate": "Rezept aus diesen Zutaten erstellen",
       "generateHint": "Nicht das Richtige? Wir schreiben ein Rezept aus dem, was da ist."
     }
   },
@@ -1152,7 +1154,7 @@
     "title": "Koche ohne Grenzen",
     "benefits": {
       "cooking": "Unbegrenzt kochen",
-      "ai": "KI schreibt Rezepte, verteilt Schritte auf Spuren und übersetzt",
+      "ai": "KI schreibt Rezepte, verteilt Schritte auf Bahnen und übersetzt",
       "book": "Beliebig viele Rezepte im Buch",
       "shopping": "Einkaufen für mehrere Rezepte auf einmal"
     },
@@ -1179,7 +1181,7 @@
       "other": "Der Kauf konnte nicht abgeschlossen werden. Versuch es noch einmal"
     },
     "loadFailed": "Preise konnten nicht geladen werden",
-    "loadFailedHint": "Prüf deine Verbindung und versuch es noch einmal",
+    "loadFailedHint": "Prüfe deine Verbindung und versuch es noch einmal",
     "renewal": "Das Abo verlängert sich automatisch und lässt sich jederzeit in den Store-Einstellungen kündigen. ",
     "terms": "AGB",
     "legalJoin": " · ",
@@ -1223,7 +1225,7 @@
       "forTwo": "für zwei"
     },
     "discoverBanner": {
-      "title": "Weiß nicht, was ich will",
+      "title": "Ich weiß nicht, was ich will",
       "hint": "Wir finden ein Rezept aus dem, was da ist"
     },
     "scope": {
@@ -1241,12 +1243,12 @@
       "title": "Nichts gefunden",
       "message": "Versuch andere Wörter oder entferne Filter",
       "reset": "Filter zurücksetzen",
-      "generate": "Rezept generieren"
+      "generate": "Rezept erstellen"
     },
     "error": {
       "title": "Suche fehlgeschlagen",
-      "message": "Prüf die Verbindung und versuch es noch mal",
-      "retry": "Noch mal"
+      "message": "Prüfe die Verbindung und versuch es noch einmal",
+      "retry": "Erneut versuchen"
     },
     "save": "Speichern",
     "unsave": "Aus Gespeicherten entfernen",
@@ -1266,7 +1268,7 @@
       "anyTime": "egal",
       "difficulty": "Schwierigkeit",
       "cuisine": "Küche",
-      "dishType": "Gerichtart",
+      "dishType": "Art des Gerichts",
       "diet": "Ernährung",
       "equipment": "Geräte",
       "without": "Ohne…",
@@ -1414,7 +1416,7 @@
       "question": "Frag etwas zum Rezept"
     },
     "empty": {
-      "comment": "Noch keine Kommentare. Sei die erste Person",
+      "comment": "Noch keine Kommentare. Schreib den ersten",
       "question": "Noch keine Fragen. Stell die erste"
     },
     "loadFailed": "Kommentare konnten nicht geladen werden",
@@ -1451,7 +1453,7 @@
   "cookedPhotos": {
     "title": "Nachgekocht",
     "add": "Eigenes Foto hinzufügen",
-    "empty": "Noch keine Fotos. Koch es nach und zeig es als Erste*r",
+    "empty": "Noch keine Fotos. Koch es nach und zeig das erste",
     "loadFailed": "Fotos konnten nicht geladen werden",
     "caption": {
       "title": "Bildunterschrift",

@@ -99,6 +99,7 @@ const CATALOG: CatalogProduct[] = [
   {
     id: 'potato',
     department: 'vegetables',
+    default_unit: 'g',
     names: {
       uk: { name: 'картопля', aliases: [] },
       en: { name: 'potato', aliases: [] },

@@ -64,6 +64,7 @@ const CATALOG: CatalogProduct[] = [
   {
     id: 'potato',
     department: 'vegetables',
+    default_unit: 'g',
     names: {
       uk: { name: 'картопля', aliases: [] },
       en: { name: 'potato', aliases: [] },
@@ -74,6 +75,7 @@ const CATALOG: CatalogProduct[] = [
   {
     id: 'onion',
     department: 'vegetables',
+    default_unit: 'pcs',
     names: {
       uk: { name: 'цибуля', aliases: [] },
       en: { name: 'onion', aliases: [] },
@@ -117,7 +119,12 @@ describe('products', () => {
     expect(validateCatalog(CATALOG)).toEqual([]);
     expect(
       validateCatalog([
-        { id: 'Bad Id', department: '', names: { en: { name: 'x', aliases: [] } } },
+        {
+          id: 'Bad Id',
+          department: '',
+          default_unit: 'g',
+          names: { en: { name: 'x', aliases: [] } },
+        },
       ]),
     ).toEqual([
       'Bad Id: bad id',

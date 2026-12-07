@@ -4,6 +4,7 @@ import { Linking } from 'react-native';
 
 import i18n from '~/shared/i18n';
 import { reportError } from '~/shared/services/crashReporting';
+import { keepPickedPhoto } from '~/shared/services/files';
 import { useToastStore } from '~/shared/store/toast';
 
 // Taking or picking a photo: of the dish (F7 · «Сфотографувати страву»), a recipe cover or a step
@@ -30,6 +31,9 @@ export interface PickPhotoOptions {
   isSquare?: boolean;
   // C4: a smaller picture that comes back as base64, to send to the recognition.
   isForRecognition?: boolean;
+  // A photo that goes to the server through the sync queue (a recipe cover, a step, a collection
+  // cover): it is copied out of the picker's cache, so it survives until it is uploaded.
+  isForSync?: boolean;
 }
 
 // The answer to the system camera prompt (`camera_permission_result.permission_status`).
@@ -134,6 +138,7 @@ export const pickPhoto = async (
       : await ImagePicker.launchImageLibraryAsync(options);
   const asset = result.canceled ? undefined : result.assets[0];
   if (!asset) return null;
+  if (pickOptions.isForSync) return { uri: await keepPickedPhoto(asset.uri) };
   if (!pickOptions.isForRecognition) return { uri: asset.uri };
   if (!asset.base64) return null;
   return { uri: asset.uri, base64: asset.base64, mimeType: asset.mimeType ?? DEFAULT_MIME_TYPE };

@@ -16,10 +16,12 @@ const styles = StyleSheet.create(theme => ({
     flexWrap: 'wrap',
     gap: theme.space.s8,
   },
+  // The minutes and seconds wheels, side by side in the middle of the sheet.
   time: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: theme.space.s16,
+    justifyContent: 'center',
+    gap: theme.space.s24,
   },
   actions: {
     paddingTop: theme.space.s8,

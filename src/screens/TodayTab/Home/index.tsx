@@ -29,6 +29,7 @@ import { Screen } from '~/shared/ui/components/Screen';
 import { AddRecipeSheet } from '~/widgets/AddRecipeSheet';
 import { OfflineBanner } from '~/widgets/OfflineBanner';
 
+import { useTodaySuggestions } from './hooks/useTodaySuggestions';
 import { ActiveCookingCard } from './sections/ActiveCookingCard';
 import { ContinueStrip } from './sections/ContinueStrip';
 import { CookingModeBlock } from './sections/CookingModeBlock';
@@ -108,6 +109,8 @@ export const HomeScreen = () => {
   );
   // «Режим готування» stands in for the active card and «Продовжити» when there is neither.
   const isNewcomer = !active && cards.length === 0;
+  // B1 · «Що приготувати сьогодні»; someone new does not see the section.
+  const today = useTodaySuggestions(openedAt, !isNewcomer);
 
   // B1 · «Від друзів».
   const openFriendRecipe = (item: FriendCooked) => {
@@ -223,7 +226,13 @@ export const HomeScreen = () => {
         {/* For someone new «Що можна зробити» already holds «Не знаю, що хочу». */}
         {!isNewcomer && (
           <View style={styles.block}>
-            <SuggestionsBlock onDiscover={() => openDiscover('home_suggestions')} />
+            <SuggestionsBlock
+              state={today.state}
+              cards={today.cards}
+              onOpen={today.open}
+              onBookmark={today.toggleSaved}
+              onDiscover={() => openDiscover('home_suggestions')}
+            />
           </View>
         )}
         {isNewcomer && (

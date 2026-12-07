@@ -1,27 +1,28 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { processGroup } from '~/domain/cooking/process';
 import {
   canStartQuickTimer,
-  canStepDuration,
   QUICK_TIMER_DEFAULT_PROCESS,
+  QUICK_TIMER_MINUTES,
   QUICK_TIMER_NAME_MAX_LENGTH,
   QUICK_TIMER_PRESETS_SEC,
   QUICK_TIMER_PROCESSES,
+  QUICK_TIMER_SECONDS,
   type QuickTimerProcess,
   quickTimerLabel,
+  setDurationPart,
   splitDuration,
-  stepDuration,
 } from '~/domain/cooking/quickTimer';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { BottomSheet } from '~/shared/ui/components/BottomSheet';
 import { Button } from '~/shared/ui/components/Button';
 import { Chip } from '~/shared/ui/components/Chip';
-import { Stepper } from '~/shared/ui/components/Stepper';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
+import { WheelPicker } from '~/shared/ui/components/WheelPicker';
 import { ProcessIcon } from '~/widgets/ProcessIcon';
 
 import styles from './styles';
@@ -32,7 +33,6 @@ export const QUICK_TIMER_SHEET = 'sheet_quick_timer';
 const pad = (value: number) => String(value).padStart(2, '0');
 
 // F10 · Швидкий таймер (docs/06-interactions/F-cooking.md): process, time, name, «Запустити».
-// The minutes and seconds wheels are two steppers until the kit has a wheel (assumption).
 export const QuickTimerSheet = ({
   isOpen,
   onProcessSelect,
@@ -56,6 +56,25 @@ export const QuickTimerSheet = ({
       setName('');
     }
   }
+
+  const minuteOptions = useMemo(
+    () =>
+      QUICK_TIMER_MINUTES.map(count => ({
+        value: count,
+        label: String(count),
+        accessibilityLabel: t('cooking.duration.min', { count }),
+      })),
+    [t],
+  );
+  const secondOptions = useMemo(
+    () =>
+      QUICK_TIMER_SECONDS.map(count => ({
+        value: count,
+        label: pad(count),
+        accessibilityLabel: t('cooking.duration.sec', { count }),
+      })),
+    [t],
+  );
 
   const processLabel = t(`cooking.quickTimer.process.${process}`);
   const { minutes, seconds } = splitDuration(durationSec);
@@ -113,22 +132,20 @@ export const QuickTimerSheet = ({
           ))}
         </View>
         <View style={styles.time}>
-          <Stepper
-            value={String(minutes)}
+          <WheelPicker
+            options={minuteOptions}
+            value={minutes}
+            onChange={value => setDurationSec(total => setDurationPart(total, 'min', value))}
+            label={t('cooking.quickTimer.minutes')}
             caption={t('cooking.quickTimer.minutes')}
-            onDecrease={() => setDurationSec(value => stepDuration(value, 'min', -1))}
-            onIncrease={() => setDurationSec(value => stepDuration(value, 'min', 1))}
-            canDecrease={canStepDuration(durationSec, 'min', -1)}
-            canIncrease={canStepDuration(durationSec, 'min', 1)}
             testID="quick-timer-minutes"
           />
-          <Stepper
-            value={pad(seconds)}
+          <WheelPicker
+            options={secondOptions}
+            value={seconds}
+            onChange={value => setDurationSec(total => setDurationPart(total, 'sec', value))}
+            label={t('cooking.quickTimer.seconds')}
             caption={t('cooking.quickTimer.seconds')}
-            onDecrease={() => setDurationSec(value => stepDuration(value, 'sec', -1))}
-            onIncrease={() => setDurationSec(value => stepDuration(value, 'sec', 1))}
-            canDecrease={canStepDuration(durationSec, 'sec', -1)}
-            canIncrease={canStepDuration(durationSec, 'sec', 1)}
             testID="quick-timer-seconds"
           />
         </View>

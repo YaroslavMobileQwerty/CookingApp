@@ -9,6 +9,7 @@
     "../../../src/domain/recipe/types": "../../../src/domain/recipe/types.ts",
     "../../../src/domain/tastes/options": "../../../src/domain/tastes/options.ts",
     "../../../src/shared/api/types.gen": "../../../src/shared/api/types.gen.ts",
+    "./answerSchema": "./answerSchema.ts",
     "./appCheck": "./appCheck.ts",
     "./generate": "./generate.ts",
     "./handler": "./handler.ts",

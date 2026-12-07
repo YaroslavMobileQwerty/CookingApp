@@ -10,6 +10,7 @@ import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { usePaywallGate } from '~/shared/hooks/usePaywallGate';
 import { track } from '~/shared/services/analytics';
+import { attachCookedPhoto, rateCooking } from '~/shared/services/history';
 import { type PhotoSource, pickPhoto } from '~/shared/services/photo';
 import { isSubscriberNow } from '~/shared/services/purchases';
 import { shareRecipe } from '~/shared/services/share';
@@ -27,6 +28,8 @@ import { DishFinishBlock } from './sections/DishFinishBlock';
 import { FinishHeader } from './sections/FinishHeader';
 import { CookedPhotoSheet } from './sheets/CookedPhotoSheet';
 import styles from './styles';
+
+const now = () => Date.now();
 
 interface PhotoDraft {
   recipeId: string;
@@ -47,8 +50,6 @@ export const CookingFinishScreen = () => {
   const session = useCookingSessionStore(state => state.session);
   const recipes = useCookingSessionStore(state => state.recipes);
   const entries = useHistoryStore(state => state.entries);
-  const rate = useHistoryStore(state => state.rate);
-  const attachPhoto = useHistoryStore(state => state.attachPhoto);
   const addNote = useNotesStore(state => state.addNote);
   // Notes written on this screen, shown in place of the placeholder.
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -90,7 +91,7 @@ export const CookingFinishScreen = () => {
 
   // F7 · «Зірки оцінки»: saved at once; a second tap changes it.
   const handleRate = (recipeId: string, rating: number) => {
-    rate(historyEntryId(closed.id, recipeId), rating);
+    rateCooking(historyEntryId(closed.id, recipeId), rating, now());
     did.current.rate = true;
     track('recipe_rated', { recipe_id: recipeId, rating, source: 'finish' });
   };
@@ -102,7 +103,8 @@ export const CookingFinishScreen = () => {
 
   const handlePickSource = async (source: PhotoSource) => {
     if (!photo) return;
-    const picked = await pickPhoto(source);
+    // The photo syncs with the history entry: keep a copy until it is uploaded.
+    const picked = await pickPhoto(source, { isForSync: true });
     if (picked) setPhoto({ recipeId: photo.recipeId, uri: picked.uri });
   };
 
@@ -114,7 +116,7 @@ export const CookingFinishScreen = () => {
     const { recipeId, uri } = photo;
     setPhoto(null);
     const post = () => {
-      attachPhoto(historyEntryId(closed.id, recipeId), { uri, caption, isPublic });
+      attachCookedPhoto(historyEntryId(closed.id, recipeId), { uri, caption, isPublic }, now());
       did.current.photo = true;
       if (isPublic && isServerId(recipeId)) {
         postCookedPhoto.mutate(
