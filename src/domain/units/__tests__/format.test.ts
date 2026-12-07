@@ -11,6 +11,17 @@ describe('formatNumber', () => {
   it('does not group thousands', () => {
     expect(formatNumber(1500, 'en')).toBe('1500');
   });
+
+  // F2 formats every ingredient once a second; building a formatter each time froze Android.
+  it('builds one formatter per locale and precision', () => {
+    const build = jest.spyOn(Intl, 'NumberFormat');
+    formatNumber(1.5, 'pt', 1);
+    formatNumber(2.5, 'pt', 1);
+    formatNumber(3.5, 'pt', 1);
+    expect(build.mock.calls.length).toBeLessThanOrEqual(1);
+    expect(formatNumber(4.5, 'pt', 1)).toBe('4,5');
+    build.mockRestore();
+  });
 });
 
 describe('formatQuantity', () => {

@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-buckwheat-mushrooms",
+  "locale": "pt",
+  "title": "Trigo-sarraceno com cogumelos e cebola",
+  "description": "Trigo-sarraceno soltinho com cogumelos e cebola dourados. Enquanto o grão cozinha, os cogumelos ficam prontos na frigideira.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "bkw-i1": { "name": "Trigo-sarraceno" },
+    "bkw-i2": { "name": "Cogumelos-paris" },
+    "bkw-i3": { "name": "Cebola" },
+    "bkw-i4": { "name": "Óleo" },
+    "bkw-i5": { "name": "Manteiga" },
+    "bkw-i6": { "name": "Sal" },
+    "bkw-i7": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "bkw-bowl": "Tigela",
+    "bkw-pot": "Panela",
+    "bkw-pan": "Frigideira",
+    "bkw-board": "Tábua"
+  },
+  "steps": {
+    "bkw-s1": {
+      "title": "Lave o trigo-sarraceno",
+      "text": "Cate o trigo-sarraceno e lave algumas vezes em água fria."
+    },
+    "bkw-s2": {
+      "title": "Cozinhe o trigo-sarraceno",
+      "text": "Coloque o trigo-sarraceno na panela, cubra com 500 ml de água e tempere com sal. Deixe ferver, tampe e cozinhe em fogo baixo.",
+      "timerLabel": "sarraceno",
+      "ringLabel": "Tire do fogo"
+    },
+    "bkw-s3": { "title": "Corte a cebola", "text": "Descasque a cebola e corte em meias-luas." },
+    "bkw-s4": {
+      "title": "Corte os cogumelos",
+      "text": "Lave os cogumelos, seque e corte em lâminas."
+    },
+    "bkw-s5": {
+      "title": "Doure a cebola",
+      "text": "Aqueça o óleo na frigideira e frite a cebola em fogo médio até dourar.",
+      "timerLabel": "cebola",
+      "ringLabel": "Junte os cogumelos",
+      "reminders": ["Mexa a cebola"]
+    },
+    "bkw-s6": {
+      "title": "Frite os cogumelos",
+      "text": "Junte os cogumelos à cebola e frite até o líquido evaporar. Tempere com sal e pimenta.",
+      "timerLabel": "cogumelos",
+      "ringLabel": "Os cogumelos estão prontos",
+      "reminders": ["Mexa os cogumelos"]
+    },
+    "bkw-s7": {
+      "title": "Deixe o grão descansar",
+      "text": "Tire o trigo-sarraceno do fogo, junte a manteiga e deixe tampado.",
+      "timerLabel": "tampado",
+      "ringLabel": "O trigo-sarraceno está pronto"
+    },
+    "bkw-s8": {
+      "title": "Misture",
+      "text": "Passe o trigo-sarraceno para a frigideira com os cogumelos, misture e aqueça por um minuto."
+    }
+  }
+}

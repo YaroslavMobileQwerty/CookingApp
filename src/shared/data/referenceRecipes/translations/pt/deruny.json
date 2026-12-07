@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-deruny",
+  "locale": "pt",
+  "title": "Panquecas de batata",
+  "description": "Panquecas finas de batata com casquinha crocante, servidas com creme azedo.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "der-i1": { "name": "Batatas" },
+    "der-i2": { "name": "Cebola" },
+    "der-i3": { "name": "Ovo" },
+    "der-i4": { "name": "Farinha de trigo" },
+    "der-i5": { "name": "Sal" },
+    "der-i6": { "name": "Pimenta-do-reino" },
+    "der-i7": { "name": "Óleo para fritar" },
+    "der-i8": { "name": "Creme azedo", "group": "para servir" }
+  },
+  "tracks": {
+    "der-board": "Tábua",
+    "der-bowl": "Tigela",
+    "der-pan": "Frigideira"
+  },
+  "steps": {
+    "der-s1": { "title": "Descasque os legumes", "text": "Descasque as batatas e a cebola." },
+    "der-s2": {
+      "title": "Rale as batatas",
+      "text": "Rale as batatas e a cebola no ralo fino dentro da tigela. A cebola evita que a batata escureça."
+    },
+    "der-s3": {
+      "title": "Esprema a massa",
+      "text": "Esprema a massa de leve com as mãos e descarte o excesso de líquido."
+    },
+    "der-s4": {
+      "title": "Aqueça o óleo",
+      "text": "Coloque uma camada de 3–4 mm de óleo na frigideira e aqueça em fogo médio.",
+      "timerLabel": "óleo",
+      "ringLabel": "O óleo está quente"
+    },
+    "der-s5": {
+      "title": "Prepare a massa",
+      "text": "Junte o ovo, a farinha, o sal e a pimenta e misture bem."
+    },
+    "der-s6": {
+      "title": "Frite o primeiro lado",
+      "text": "Coloque colheradas de massa no óleo quente, espalhe em discos finos e frite até dourar.",
+      "timerLabel": "1º lado",
+      "ringLabel": "Hora de virar"
+    },
+    "der-s7": {
+      "title": "Frite o segundo lado",
+      "text": "Vire as panquecas e frite o outro lado até dourar.",
+      "timerLabel": "2º lado",
+      "ringLabel": "Passe para o papel"
+    },
+    "der-s8": {
+      "title": "Frite o restante",
+      "text": "Coloque as panquecas prontas em papel-toalha e frite o resto da massa do mesmo jeito, completando o óleo se precisar.",
+      "timerLabel": "restante",
+      "ringLabel": "A última leva está pronta",
+      "reminders": ["Vire ou tire as panquecas"]
+    },
+    "der-s9": { "title": "Sirva", "text": "Sirva as panquecas quentes com creme azedo." }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "recipeId": "ref-banana-bread",
+  "locale": "de",
+  "title": "Bananenbrot",
+  "description": "Saftiger Bananenkuchen aus überreifen Bananen. Bis der Ofen heiß ist, ist der Teig schon fertig.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "ban-i1": { "name": "Reife Bananen" },
+    "ban-i2": { "name": "Mehl" },
+    "ban-i3": { "name": "Zucker" },
+    "ban-i4": { "name": "Eier" },
+    "ban-i5": { "name": "Butter" },
+    "ban-i6": { "name": "Backpulver" },
+    "ban-i7": { "name": "Salz" },
+    "ban-i8": { "name": "Zimt" },
+    "ban-i9": { "name": "Walnüsse" }
+  },
+  "tracks": {
+    "ban-oven": "Ofen",
+    "ban-pot": "Stieltopf",
+    "ban-dry": "Kleine Schüssel",
+    "ban-bowl": "Große Schüssel"
+  },
+  "steps": {
+    "ban-s1": {
+      "title": "Ofen vorheizen",
+      "text": "Heiz den Ofen auf 180 °C vor.",
+      "timerLabel": "Ofen",
+      "ringLabel": "Der Ofen ist vorgeheizt"
+    },
+    "ban-s2": {
+      "title": "Butter schmelzen",
+      "text": "Schmilz 80 g Butter bei schwacher Hitze und nimm sie vom Herd, damit sie etwas abkühlt. Den Rest hebst du für die Form auf."
+    },
+    "ban-s3": {
+      "title": "Trockene Zutaten mischen",
+      "text": "Misch Mehl, Backpulver, Salz und Zimt."
+    },
+    "ban-s4": {
+      "title": "Bananen zerdrücken",
+      "text": "Zerdrück die Bananen mit einer Gabel zu Mus."
+    },
+    "ban-s5": {
+      "title": "Eier und Butter dazugeben",
+      "text": "Gib Eier, Zucker und die geschmolzene Butter zu den Bananen und verrühr alles glatt."
+    },
+    "ban-s6": {
+      "title": "Teig anrühren",
+      "text": "Gib die trockenen Zutaten dazu und rühr mit dem Teigschaber nur so lange, bis kein Mehl mehr zu sehen ist. Zum Schluss die gehackten Nüsse unterheben."
+    },
+    "ban-s7": {
+      "title": "In die Form füllen",
+      "text": "Fette die Kastenform mit der restlichen Butter ein, füll den Teig hinein und streich die Oberfläche glatt."
+    },
+    "ban-s8": {
+      "title": "Backen",
+      "text": "Stell die Form in den heißen Ofen und back das Brot, bis ein Holzspieß trocken herauskommt.",
+      "timerLabel": "Brot",
+      "ringLabel": "Mach die Stäbchenprobe"
+    },
+    "ban-s9": {
+      "title": "Abkühlen lassen",
+      "text": "Nimm das Brot heraus, lass es in der Form abkühlen und setz es dann auf ein Gitter.",
+      "timerLabel": "Abkühlen",
+      "ringLabel": "Aus der Form nehmen"
+    }
+  }
+}

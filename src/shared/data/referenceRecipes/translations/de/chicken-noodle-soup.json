@@ -1,0 +1,58 @@
+{
+  "recipeId": "ref-chicken-noodle-soup",
+  "locale": "de",
+  "title": "Hühnersuppe mit Nudeln",
+  "description": "Klare Hühnerbrühe mit Gemüse und Eiernudeln. Während das Hähnchen kocht, schälst du das Gemüse.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "cns-i1": { "name": "Hähnchenunterschenkel" },
+    "cns-i2": { "name": "Kartoffeln" },
+    "cns-i3": { "name": "Möhre" },
+    "cns-i4": { "name": "Zwiebel" },
+    "cns-i5": { "name": "Eiernudeln" },
+    "cns-i6": { "name": "Lorbeerblatt" },
+    "cns-i7": { "name": "Salz" },
+    "cns-i8": { "name": "Schwarzer Pfeffer" },
+    "cns-i9": { "name": "Petersilie oder Dill" }
+  },
+  "tracks": {
+    "cns-pot": "Topf",
+    "cns-board": "Brett"
+  },
+  "steps": {
+    "cns-s1": {
+      "title": "Hähnchen kochen",
+      "text": "Bedeck das Hähnchen mit 2 l kaltem Wasser und bring es zum Kochen. Schöpf den Schaum ab, reduzier die Hitze und lass es mit Deckel köcheln.",
+      "timerLabel": "Brühe",
+      "ringLabel": "Hähnchen herausnehmen"
+    },
+    "cns-s2": {
+      "title": "Gemüse schälen",
+      "text": "Schäl Kartoffeln, Möhre und Zwiebel. Die Kartoffeln würfeln, die Möhre in Scheiben schneiden, die Zwiebel fein hacken."
+    },
+    "cns-s3": {
+      "title": "Kräuter hacken",
+      "text": "Wasch die Kräuter, tupf sie trocken und hack sie fein."
+    },
+    "cns-s4": {
+      "title": "Gemüse dazugeben",
+      "text": "Nimm das Hähnchen auf einen Teller. Gib Kartoffeln, Möhre und Zwiebel in die Brühe, salze und lass alles kochen.",
+      "timerLabel": "Gemüse",
+      "ringLabel": "Nudeln dazugeben"
+    },
+    "cns-s5": {
+      "title": "Hähnchen zerpflücken",
+      "text": "Lös das Fleisch von den Knochen und zupf es in Fasern."
+    },
+    "cns-s6": {
+      "title": "Nudeln kochen",
+      "text": "Gib Nudeln, Lorbeerblatt und Fleisch dazu und koch alles, bis die Nudeln gar sind.",
+      "timerLabel": "Nudeln",
+      "ringLabel": "Die Nudeln sind fertig"
+    },
+    "cns-s7": {
+      "title": "Servieren",
+      "text": "Schalt den Herd aus, pfeffere, gib die Kräuter dazu und verteil die Suppe auf Teller."
+    }
+  }
+}

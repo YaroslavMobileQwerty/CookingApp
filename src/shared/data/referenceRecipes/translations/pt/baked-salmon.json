@@ -1,0 +1,57 @@
+{
+  "recipeId": "ref-baked-salmon",
+  "locale": "pt",
+  "title": "Salmão assado com limão",
+  "description": "Postas de salmão com limão e alho. Enquanto o forno esquenta, dá tempo de preparar o peixe e o molho.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "sal-i1": { "name": "Postas de salmão" },
+    "sal-i2": { "name": "Limão" },
+    "sal-i3": { "name": "Azeite" },
+    "sal-i4": { "name": "Alho, dente" },
+    "sal-i5": { "name": "Endro" },
+    "sal-i6": { "name": "Sal" },
+    "sal-i7": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "sal-oven": "Forno",
+    "sal-board": "Tábua",
+    "sal-bowl": "Tigelinha"
+  },
+  "steps": {
+    "sal-s1": {
+      "title": "Preaqueça o forno",
+      "text": "Ligue o forno a 200 °C.",
+      "timerLabel": "forno",
+      "ringLabel": "O forno está quente"
+    },
+    "sal-s2": {
+      "title": "Prepare o peixe",
+      "text": "Seque as postas com papel-toalha e tempere com sal e pimenta dos dois lados."
+    },
+    "sal-s3": {
+      "title": "Corte o limão",
+      "text": "Corte metade do limão em rodelas finas e esprema o suco da outra metade."
+    },
+    "sal-s4": {
+      "title": "Faça o molho",
+      "text": "Misture o azeite, o suco de limão, o alho picado e o endro picado."
+    },
+    "sal-s5": {
+      "title": "Monte a fôrma",
+      "text": "Coloque o peixe numa fôrma refratária, regue com o molho e cubra com as rodelas de limão."
+    },
+    "sal-s6": {
+      "title": "Asse",
+      "text": "Leve a fôrma ao forno quente e asse até o peixe ficar opaco por dentro.",
+      "timerLabel": "salmão",
+      "ringLabel": "Hora de tirar"
+    },
+    "sal-s7": {
+      "title": "Deixe descansar",
+      "text": "Tire a fôrma e deixe o peixe descansar para os sucos se espalharem.",
+      "timerLabel": "descanso",
+      "ringLabel": "Pode servir"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "recipeId": "ref-mashed-potatoes",
+  "locale": "en",
+  "title": "Mashed potatoes",
+  "description": "Classic mashed potatoes with milk and butter, a side for just about anything.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "mp-i1": { "name": "Potatoes" },
+    "mp-i2": { "name": "Milk" },
+    "mp-i3": { "name": "Butter" },
+    "mp-i4": { "name": "Salt" }
+  },
+  "tracks": {
+    "mp-board": "Board",
+    "mp-pot": "Pot"
+  },
+  "steps": {
+    "mp-s1": {
+      "title": "Peel the potatoes",
+      "text": "Peel the potatoes and cut any large ones in half."
+    },
+    "mp-s2": {
+      "title": "Boil the potatoes",
+      "text": "Cover the potatoes with cold water, add salt and cook until soft once the water boils.",
+      "timerLabel": "potatoes",
+      "ringLabel": "Time to drain"
+    },
+    "mp-s3": {
+      "title": "Drain the water",
+      "text": "Drain the water and let the potatoes dry in the pot for a minute."
+    },
+    "mp-s4": {
+      "title": "Mash the potatoes",
+      "text": "Add the butter and hot milk and mash the potatoes until smooth."
+    }
+  }
+}

@@ -4,9 +4,26 @@ type AppEnv = 'development' | 'production';
 
 const APP_ENV: AppEnv = process.env.APP_ENV === 'production' ? 'production' : 'development';
 
-// TODO: the store name and bundle identifier are still placeholders. Replace them before the
-// first store build (docs/10-implementation-plan.md, «До старту»).
-const BUNDLE_ID = 'com.cookingapp.app';
+// The build identifier is final (decision of 06.12.2026): it cannot change once the app is in the
+// stores. The store name is still the working one until question 9 is closed
+// (docs/05-open-questions.md).
+const BUNDLE_ID = 'com.yarapps.cookingapp';
+
+const EAS_PROJECT_ID = '53f6313f-5619-4393-abd4-d12ec0d856cd';
+
+// Firebase app config: the git-ignored copies in `firebase/` locally, the EAS file variables in
+// cloud builds.
+const GOOGLE_SERVICES_JSON = process.env.GOOGLE_SERVICES_JSON ?? './firebase/google-services.json';
+const GOOGLE_SERVICE_INFO_PLIST =
+  process.env.GOOGLE_SERVICE_INFO_PLIST ?? './firebase/GoogleService-Info.plist';
+
+// A4 · «Продовжити з Google» (docs/owner-questions.md, ПЛ3): the OAuth clients from Google Cloud.
+// The iOS URL scheme is the iOS client id read backwards; the sign-in plugin refuses to build
+// without it, so it is added only once the client exists.
+const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID;
+const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID
+  ? `com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID.replace('.apps.googleusercontent.com', '')}`
+  : undefined;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -20,9 +37,15 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: BUNDLE_ID,
     supportsTablet: false,
+    googleServicesFile: GOOGLE_SERVICE_INFO_PLIST,
+    // Only standard HTTPS: exempt from export compliance, so App Store Connect skips the question.
+    config: { usesNonExemptEncryption: false },
+    // A4 · «Продовжити з Apple» (iOS only).
+    usesAppleSignIn: true,
   },
   android: {
     package: BUNDLE_ID,
+    googleServicesFile: GOOGLE_SERVICES_JSON,
     adaptiveIcon: {
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundColor: '#FFFFFF',
@@ -32,7 +55,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-router',
     'expo-status-bar',
     'expo-font',
-    'expo-localization',
+    // The four languages the app ships, so iOS and Android offer a per-app language: I5 · «Мова»
+    // opens that system setting.
+    ['expo-localization', { supportedLocales: ['uk', 'en', 'de', 'pt-BR'] }],
     [
       'expo-splash-screen',
       {
@@ -43,8 +68,63 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     'react-native-edge-to-edge',
+    // Firebase Analytics and Crashlytics (docs/02-architecture.md). Firebase's Apple SDK comes
+    // only through Swift Package Manager, which needs dynamically linked pods.
+    // Collection starts off (firebase.json) and the app turns it on in production builds only, so
+    // development builds send nothing. No advertising ID: no IDFA, no tracking prompt.
+    '@react-native-firebase/app',
+    ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }],
+    '@react-native-firebase/crashlytics',
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    // Local notifications for timers (A5 asks first); push for the community comes later.
+    'expo-notifications',
+    // Timer alarms in the app (F4). No recording, so no microphone permission. Playback in the
+    // background stays off until the background-timer spike (plan 1.0) decides it is needed.
+    [
+      'expo-audio',
+      { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false },
+    ],
+    // F7 · «Сфотографувати страву»: the camera, or a photo from the gallery. Photos only, so no
+    // microphone. The texts in the other languages are in `locales` below.
+    [
+      'expo-image-picker',
+      {
+        cameraPermission: 'Take a photo of your dish to keep it with the recipe.',
+        photosPermission: 'Pick a photo of your dish to keep it with the recipe.',
+        microphonePermission: false,
+      },
+    ],
+    'expo-apple-authentication',
+    ...(GOOGLE_IOS_URL_SCHEME
+      ? [
+          [
+            '@react-native-google-signin/google-signin',
+            { iosUrlScheme: GOOGLE_IOS_URL_SCHEME },
+          ] as [string, unknown],
+        ]
+      : []),
   ],
+  // The system permission texts (iOS) in the languages the app ships.
+  locales: {
+    uk: './assets/locales/uk.json',
+    en: './assets/locales/en.json',
+    de: './assets/locales/de.json',
+    'pt-BR': './assets/locales/pt-BR.json',
+  },
+  // Supabase project of this build: the development or the production one. Locally the values
+  // come from .env.local (git-ignored); in EAS builds from the environment's variables. Only the
+  // publishable key ever reaches the app.
   extra: {
+    // EAS project (`eas init`, 06.12.2026).
+    eas: { projectId: EAS_PROJECT_ID },
     appEnv: APP_ENV,
+    supabaseUrl: process.env.SUPABASE_URL,
+    supabasePublishableKey: process.env.SUPABASE_PUBLISHABLE_KEY,
+    // Public client ids and SDK keys only; none of them is a secret.
+    googleWebClientId: process.env.GOOGLE_WEB_CLIENT_ID,
+    googleIosClientId: GOOGLE_IOS_CLIENT_ID,
+    revenueCatIosKey: process.env.REVENUECAT_IOS_KEY,
+    revenueCatAndroidKey: process.env.REVENUECAT_ANDROID_KEY,
+    revenueCatTestStoreKey: process.env.REVENUECAT_TEST_STORE_KEY,
   },
 });

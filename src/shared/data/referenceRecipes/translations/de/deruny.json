@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-deruny",
+  "locale": "de",
+  "title": "Kartoffelpuffer",
+  "description": "Dünne Kartoffelpuffer mit knuspriger Kruste, dazu Schmand.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "der-i1": { "name": "Kartoffeln" },
+    "der-i2": { "name": "Zwiebel" },
+    "der-i3": { "name": "Ei" },
+    "der-i4": { "name": "Mehl" },
+    "der-i5": { "name": "Salz" },
+    "der-i6": { "name": "Schwarzer Pfeffer" },
+    "der-i7": { "name": "Öl zum Braten" },
+    "der-i8": { "name": "Schmand", "group": "Zum Servieren" }
+  },
+  "tracks": {
+    "der-board": "Brett",
+    "der-bowl": "Schüssel",
+    "der-pan": "Pfanne"
+  },
+  "steps": {
+    "der-s1": {
+      "title": "Gemüse schälen",
+      "text": "Schäl Kartoffeln und Zwiebel."
+    },
+    "der-s2": {
+      "title": "Kartoffeln reiben",
+      "text": "Reib Kartoffeln und Zwiebel fein in die Schüssel. Die Zwiebel verhindert, dass die Kartoffeln braun werden."
+    },
+    "der-s3": {
+      "title": "Masse ausdrücken",
+      "text": "Drück die Masse leicht mit den Händen aus und gieß die überschüssige Flüssigkeit ab."
+    },
+    "der-s4": {
+      "title": "Öl erhitzen",
+      "text": "Gieß Öl 3–4 mm hoch in die Pfanne und erhitz es bei mittlerer Hitze.",
+      "timerLabel": "Öl",
+      "ringLabel": "Das Öl ist heiß"
+    },
+    "der-s5": {
+      "title": "Masse anrühren",
+      "text": "Gib Ei, Mehl, Salz und Pfeffer dazu und verrühr alles gut."
+    },
+    "der-s6": {
+      "title": "Erste Seite braten",
+      "text": "Gib die Masse löffelweise ins heiße Öl, streich sie zu dünnen Fladen glatt und brat sie, bis sie eine goldene Kruste haben.",
+      "timerLabel": "Erste Seite",
+      "ringLabel": "Wenden"
+    },
+    "der-s7": {
+      "title": "Zweite Seite braten",
+      "text": "Wende die Puffer und brat die zweite Seite knusprig.",
+      "timerLabel": "Zweite Seite",
+      "ringLabel": "Auf Küchenpapier legen"
+    },
+    "der-s8": {
+      "title": "Rest braten",
+      "text": "Leg die fertigen Puffer auf Küchenpapier und brat den Rest der Masse genauso, gieß bei Bedarf Öl nach.",
+      "timerLabel": "Restpuffer",
+      "ringLabel": "Die letzte Runde ist fertig",
+      "reminders": ["Wende die Puffer oder nimm sie heraus"]
+    },
+    "der-s9": {
+      "title": "Servieren",
+      "text": "Servier die Puffer heiß mit Schmand."
+    }
+  }
+}

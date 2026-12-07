@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "./handler": "./handler.ts",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@^2.120.0"
+  }
+}

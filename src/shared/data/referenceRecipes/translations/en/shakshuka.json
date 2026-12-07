@@ -1,0 +1,67 @@
+{
+  "recipeId": "ref-shakshuka",
+  "locale": "en",
+  "title": "Shakshuka",
+  "description": "Eggs baked in a thick tomato sauce with peppers and spices, right in the frying pan.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "shk-i1": { "name": "Eggs" },
+    "shk-i2": { "name": "Tomatoes" },
+    "shk-i3": { "name": "Bell pepper" },
+    "shk-i4": { "name": "Onion" },
+    "shk-i5": { "name": "Garlic cloves" },
+    "shk-i6": { "name": "Tomato paste" },
+    "shk-i7": { "name": "Cumin" },
+    "shk-i8": { "name": "Sweet paprika" },
+    "shk-i9": { "name": "Olive oil" },
+    "shk-i10": { "name": "Salt" },
+    "shk-i11": { "name": "Black pepper" },
+    "shk-i12": { "name": "Parsley or cilantro" }
+  },
+  "tracks": {
+    "shk-board": "Board",
+    "shk-pan": "Frying pan with lid"
+  },
+  "steps": {
+    "shk-s1": {
+      "title": "Cut the onion and pepper",
+      "text": "Finely dice the onion and pepper, and mince the garlic."
+    },
+    "shk-s2": {
+      "title": "Fry the onion and pepper",
+      "text": "Heat the oil in the frying pan and fry the onion and pepper over medium heat until soft.",
+      "timerLabel": "onion",
+      "ringLabel": "Add the spices",
+      "reminders": ["Stir the vegetables"]
+    },
+    "shk-s3": {
+      "title": "Cut the tomatoes",
+      "text": "Finely dice the tomatoes, keeping the juice."
+    },
+    "shk-s4": {
+      "title": "Add the spices",
+      "text": "Add the garlic, cumin, paprika and tomato paste and fry for a minute, stirring."
+    },
+    "shk-s5": {
+      "title": "Simmer the sauce",
+      "text": "Add the tomatoes and salt and simmer uncovered over medium heat until the sauce thickens.",
+      "timerLabel": "sauce",
+      "ringLabel": "The sauce has thickened",
+      "reminders": ["Stir the sauce"]
+    },
+    "shk-s6": {
+      "title": "Crack in the eggs",
+      "text": "Make four wells in the sauce with a spoon and carefully crack the eggs into them."
+    },
+    "shk-s7": {
+      "title": "Cook the eggs",
+      "text": "Cover with the lid and cook over low heat until the whites set and the yolks are still runny.",
+      "timerLabel": "eggs",
+      "ringLabel": "Time to take it off"
+    },
+    "shk-s8": {
+      "title": "Serve",
+      "text": "Add pepper, sprinkle with herbs and serve right in the pan."
+    }
+  }
+}

@@ -1,0 +1,168 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+
+import { PaywallScreen } from '~/screens/SystemScreens/Paywall';
+import i18n from '~/shared/i18n';
+import { track } from '~/shared/services/analytics';
+import { setPurchasesBackend } from '~/shared/services/purchases';
+import { PurchaseError, type PurchasesBackend } from '~/shared/services/purchases/backend';
+import { MOCK_OFFERS } from '~/shared/services/purchases/mock';
+import { usePaywallGateStore } from '~/shared/store/paywallGate';
+import { flushDelayedWrites } from '~/shared/store/persist';
+import { useSubscriptionStore } from '~/shared/store/subscription';
+import { useToastStore } from '~/shared/store/toast';
+
+const mockRouter = { push: jest.fn(), back: jest.fn() };
+let mockParams: { trigger?: string } = {};
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useLocalSearchParams: () => mockParams,
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(effect, [effect]);
+  },
+}));
+jest.mock('~/shared/services/analytics', () => ({ track: jest.fn() }));
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+const backend = (overrides: Partial<PurchasesBackend> = {}): PurchasesBackend => ({
+  offers: jest.fn().mockResolvedValue(MOCK_OFFERS),
+  purchase: jest
+    .fn()
+    .mockResolvedValue({ activeUntil: Date.now() + WEEK_MS, firstPaidAt: 1, isIntroOffer: true }),
+  restore: jest.fn().mockResolvedValue({ activeUntil: null }),
+  current: jest.fn().mockResolvedValue(null),
+  identify: jest.fn().mockResolvedValue(undefined),
+  ...overrides,
+});
+
+const renderScreen = async () => {
+  await render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PaywallScreen />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(screen.queryByTestId('paywall-loading')).toBeNull());
+};
+
+describe('PaywallScreen', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('uk');
+  });
+
+  afterEach(flushDelayedWrites);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockParams = { trigger: 'book_limit' };
+    useSubscriptionStore.setState({ activeUntil: null, firstPaidAt: null });
+    usePaywallGateStore.setState({ request: null });
+    useToastStore.getState().hide();
+    setPurchasesBackend(backend());
+  });
+
+  afterAll(() => setPurchasesBackend(null));
+
+  it('J1 · shows both plans with the price crossed out and counts the view', async () => {
+    await renderScreen();
+
+    expect(track).toHaveBeenCalledWith('paywall_viewed', { trigger: 'book_limit' });
+    expect(screen.getByText('4,99 USD')).toBeTruthy();
+    expect(screen.getByText('0,99 USD')).toBeTruthy();
+    expect(screen.getByText('−80% на перший тиждень')).toBeTruthy();
+    expect(screen.getByText('259,48 USD')).toBeTruthy();
+    expect(screen.getByText('0,77 USD на тиждень замість 4,99 USD')).toBeTruthy();
+    expect(screen.getByText('вигідніше на 85%')).toBeTruthy();
+    expect(screen.getByText('Продовжити · 39,99 USD')).toBeTruthy();
+  });
+
+  it('J1 · a plan card selects the plan and the button shows its price', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('paywall-plan-weekly'));
+
+    expect(track).toHaveBeenCalledWith('paywall_plan_selected', { plan: 'weekly' });
+    expect(screen.getByText('Продовжити · 0,99 USD')).toBeTruthy();
+  });
+
+  it('J1 · «Продовжити» buys, closes and runs the interrupted action', async () => {
+    const resume = jest.fn();
+    usePaywallGateStore.getState().open('book_limit', resume);
+    await renderScreen();
+    await fireEvent.press(screen.getByTestId('paywall-plan-weekly'));
+
+    await fireEvent.press(screen.getByTestId('paywall-continue'));
+
+    expect(track).toHaveBeenCalledWith('purchase_started', { plan: 'weekly' });
+    expect(track).toHaveBeenCalledWith('purchase_succeeded', {
+      plan: 'weekly',
+      is_intro_offer: true,
+    });
+    expect(useSubscriptionStore.getState().activeUntil).toBeGreaterThan(Date.now());
+    expect(mockRouter.back).toHaveBeenCalled();
+    expect(resume).toHaveBeenCalled();
+  });
+
+  it('J1 · a closed store sheet keeps the screen; a failure shows a toast', async () => {
+    const purchase = jest
+      .fn()
+      .mockRejectedValueOnce(new PurchaseError('cancelled'))
+      .mockRejectedValueOnce(new PurchaseError('offline'));
+    setPurchasesBackend(backend({ purchase }));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('paywall-continue'));
+    expect(track).toHaveBeenCalledWith('purchase_cancelled', { plan: 'annual' });
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    expect(useToastStore.getState().message).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('paywall-continue'));
+    expect(track).toHaveBeenCalledWith('purchase_failed', {
+      plan: 'annual',
+      error_code: 'offline',
+    });
+    expect(useToastStore.getState().message).toBe(
+      "Немає мережі. Спробуй ще раз, коли вона з'явиться",
+    );
+  });
+
+  it('J1 · «×» closes without the interrupted action', async () => {
+    const resume = jest.fn();
+    usePaywallGateStore.getState().open('book_limit', resume);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('paywall-close'));
+
+    expect(track).toHaveBeenCalledWith('paywall_closed', { trigger: 'book_limit' });
+    expect(mockRouter.back).toHaveBeenCalled();
+    expect(resume).not.toHaveBeenCalled();
+    expect(usePaywallGateStore.getState().request).toBeNull();
+  });
+
+  it('J1 · «Відновити покупки» reports the result with a toast', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('paywall-restore'));
+
+    expect(track).toHaveBeenCalledWith('purchase_restore_tapped', { restored: false });
+    expect(useToastStore.getState().message).toBe('Активних покупок не знайдено');
+    expect(mockRouter.back).not.toHaveBeenCalled();
+  });
+
+  it('J1 · prices that did not load show the error with «Спробувати ще»', async () => {
+    const offers = jest
+      .fn()
+      .mockRejectedValueOnce(new PurchaseError('offline'))
+      .mockResolvedValue(MOCK_OFFERS);
+    setPurchasesBackend(backend({ offers }));
+    await renderScreen();
+
+    expect(screen.getByTestId('paywall-error')).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('error_shown', {
+      screen: 'J1',
+      error_code: 'offers_failed',
+    });
+    expect(screen.getByTestId('paywall-continue')).toBeDisabled();
+  });
+});

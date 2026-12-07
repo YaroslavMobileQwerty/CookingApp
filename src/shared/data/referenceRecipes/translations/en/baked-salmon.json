@@ -1,0 +1,57 @@
+{
+  "recipeId": "ref-baked-salmon",
+  "locale": "en",
+  "title": "Baked salmon with lemon",
+  "description": "Salmon steaks with lemon and garlic. While the oven heats up, you have time to prep the fish and the dressing.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "sal-i1": { "name": "Salmon steaks" },
+    "sal-i2": { "name": "Lemon" },
+    "sal-i3": { "name": "Olive oil" },
+    "sal-i4": { "name": "Garlic clove" },
+    "sal-i5": { "name": "Dill" },
+    "sal-i6": { "name": "Salt" },
+    "sal-i7": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "sal-oven": "Oven",
+    "sal-board": "Board",
+    "sal-bowl": "Small bowl"
+  },
+  "steps": {
+    "sal-s1": {
+      "title": "Preheat the oven",
+      "text": "Turn the oven on to 200 °C.",
+      "timerLabel": "oven",
+      "ringLabel": "The oven is hot"
+    },
+    "sal-s2": {
+      "title": "Prep the fish",
+      "text": "Pat the steaks dry with a paper towel, then salt and pepper them on both sides."
+    },
+    "sal-s3": {
+      "title": "Cut the lemon",
+      "text": "Slice half the lemon into thin rounds and squeeze the juice from the other half."
+    },
+    "sal-s4": {
+      "title": "Make the dressing",
+      "text": "Mix the oil, lemon juice, minced garlic and chopped dill."
+    },
+    "sal-s5": {
+      "title": "Fill the dish",
+      "text": "Place the fish in a baking dish, pour the dressing over it and cover with the lemon slices."
+    },
+    "sal-s6": {
+      "title": "Bake",
+      "text": "Put the dish in the hot oven and bake until the fish turns opaque inside.",
+      "timerLabel": "salmon",
+      "ringLabel": "Time to take it out"
+    },
+    "sal-s7": {
+      "title": "Let it rest",
+      "text": "Take the dish out and let the fish stand so the juices settle.",
+      "timerLabel": "resting",
+      "ringLabel": "Ready to serve"
+    }
+  }
+}

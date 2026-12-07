@@ -1,0 +1,805 @@
+[
+  {
+    "id": "salt",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Сіль",
+      "en": "Salt",
+      "de": "Salz",
+      "pt": "Sal"
+    }
+  },
+  {
+    "id": "sunflower-oil",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Соняшникова олія",
+      "en": "Sunflower oil",
+      "de": "Sonnenblumenöl",
+      "pt": "Óleo de girassol"
+    }
+  },
+  {
+    "id": "black-pepper",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Чорний перець",
+      "en": "Black pepper",
+      "de": "Schwarzer Pfeffer",
+      "pt": "Pimenta-do-reino"
+    }
+  },
+  {
+    "id": "onion",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Цибуля",
+      "en": "Onions",
+      "de": "Zwiebeln",
+      "pt": "Cebola"
+    }
+  },
+  {
+    "id": "egg",
+    "department": "dairyEggs",
+    "tags": ["egg"],
+    "names": {
+      "uk": "Яйця",
+      "en": "Eggs",
+      "de": "Eier",
+      "pt": "Ovos"
+    }
+  },
+  {
+    "id": "butter",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Вершкове масло",
+      "en": "Butter",
+      "de": "Butter",
+      "pt": "Manteiga"
+    }
+  },
+  {
+    "id": "garlic",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Часник",
+      "en": "Garlic",
+      "de": "Knoblauch",
+      "pt": "Alho"
+    }
+  },
+  {
+    "id": "potato",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Картопля",
+      "en": "Potatoes",
+      "de": "Kartoffeln",
+      "pt": "Batata"
+    }
+  },
+  {
+    "id": "carrot",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Морква",
+      "en": "Carrots",
+      "de": "Karotten",
+      "pt": "Cenoura"
+    }
+  },
+  {
+    "id": "dill",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Кріп",
+      "en": "Dill",
+      "de": "Dill",
+      "pt": "Endro"
+    }
+  },
+  {
+    "id": "milk",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Молоко",
+      "en": "Milk",
+      "de": "Milch",
+      "pt": "Leite"
+    }
+  },
+  {
+    "id": "sugar",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Цукор",
+      "en": "Sugar",
+      "de": "Zucker",
+      "pt": "Açúcar"
+    }
+  },
+  {
+    "id": "flour",
+    "department": "grocery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Борошно",
+      "en": "Flour",
+      "de": "Mehl",
+      "pt": "Farinha de trigo"
+    }
+  },
+  {
+    "id": "sour-cream",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Сметана",
+      "en": "Sour cream",
+      "de": "Saure Sahne",
+      "pt": "Creme azedo"
+    }
+  },
+  {
+    "id": "bell-pepper",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Болгарський перець",
+      "en": "Bell peppers",
+      "de": "Paprikaschoten",
+      "pt": "Pimentão"
+    }
+  },
+  {
+    "id": "tomato-paste",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Томатна паста",
+      "en": "Tomato paste",
+      "de": "Tomatenmark",
+      "pt": "Extrato de tomate"
+    }
+  },
+  {
+    "id": "tomato",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Помідори",
+      "en": "Tomatoes",
+      "de": "Tomaten",
+      "pt": "Tomate"
+    }
+  },
+  {
+    "id": "olive-oil",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Оливкова олія",
+      "en": "Olive oil",
+      "de": "Olivenöl",
+      "pt": "Azeite"
+    }
+  },
+  {
+    "id": "bay-leaf",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Лавровий лист",
+      "en": "Bay leaves",
+      "de": "Lorbeerblätter",
+      "pt": "Folhas de louro"
+    }
+  },
+  {
+    "id": "parsley",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Петрушка",
+      "en": "Parsley",
+      "de": "Petersilie",
+      "pt": "Salsinha"
+    }
+  },
+  {
+    "id": "paprika",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Мелена паприка",
+      "en": "Ground paprika",
+      "de": "Paprikapulver",
+      "pt": "Páprica"
+    }
+  },
+  {
+    "id": "cabbage",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Капуста",
+      "en": "Cabbage",
+      "de": "Weißkohl",
+      "pt": "Repolho"
+    }
+  },
+  {
+    "id": "cucumber",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Огірки",
+      "en": "Cucumbers",
+      "de": "Gurken",
+      "pt": "Pepino"
+    }
+  },
+  {
+    "id": "vinegar",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Оцет",
+      "en": "Vinegar",
+      "de": "Essig",
+      "pt": "Vinagre"
+    }
+  },
+  {
+    "id": "buckwheat",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Гречка",
+      "en": "Buckwheat",
+      "de": "Buchweizen",
+      "pt": "Trigo-sarraceno"
+    }
+  },
+  {
+    "id": "champignons",
+    "department": "produce",
+    "tags": ["mushroom"],
+    "names": {
+      "uk": "Печериці",
+      "en": "Mushrooms",
+      "de": "Champignons",
+      "pt": "Cogumelos"
+    }
+  },
+  {
+    "id": "salmon",
+    "department": "meatFish",
+    "tags": ["fish"],
+    "names": {
+      "uk": "Лосось",
+      "en": "Salmon",
+      "de": "Lachs",
+      "pt": "Salmão"
+    }
+  },
+  {
+    "id": "lemon",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Лимон",
+      "en": "Lemon",
+      "de": "Zitrone",
+      "pt": "Limão-siciliano"
+    }
+  },
+  {
+    "id": "chicken-mince",
+    "department": "meatFish",
+    "tags": ["meat"],
+    "names": {
+      "uk": "Курячий фарш",
+      "en": "Ground chicken",
+      "de": "Hähnchenhack",
+      "pt": "Carne moída de frango"
+    }
+  },
+  {
+    "id": "white-bread",
+    "department": "bakery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Білий хліб",
+      "en": "White bread",
+      "de": "Weißbrot",
+      "pt": "Pão branco"
+    }
+  },
+  {
+    "id": "breadcrumbs",
+    "department": "bakery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Панірувальні сухарі",
+      "en": "Breadcrumbs",
+      "de": "Paniermehl",
+      "pt": "Farinha de rosca"
+    }
+  },
+  {
+    "id": "chicken-drumsticks",
+    "department": "meatFish",
+    "tags": ["meat"],
+    "names": {
+      "uk": "Курячі гомілки",
+      "en": "Chicken drumsticks",
+      "de": "Hähnchenunterschenkel",
+      "pt": "Coxinhas de frango"
+    }
+  },
+  {
+    "id": "egg-noodles",
+    "department": "grocery",
+    "tags": ["gluten", "egg"],
+    "names": {
+      "uk": "Яєчна локшина",
+      "en": "Egg noodles",
+      "de": "Eiernudeln",
+      "pt": "Macarrão de ovos"
+    }
+  },
+  {
+    "id": "cottage-cheese",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Кисломолочний сир",
+      "en": "Cottage cheese",
+      "de": "Quark",
+      "pt": "Queijo cottage"
+    }
+  },
+  {
+    "id": "vanilla-sugar",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Ванільний цукор",
+      "en": "Vanilla sugar",
+      "de": "Vanillezucker",
+      "pt": "Açúcar de baunilha"
+    }
+  },
+  {
+    "id": "pasta",
+    "department": "grocery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Макарони",
+      "en": "Pasta",
+      "de": "Nudeln",
+      "pt": "Macarrão"
+    }
+  },
+  {
+    "id": "minced-meat",
+    "department": "meatFish",
+    "tags": ["meat", "pork"],
+    "names": {
+      "uk": "М'ясний фарш",
+      "en": "Ground meat",
+      "de": "Hackfleisch",
+      "pt": "Carne moída"
+    }
+  },
+  {
+    "id": "bulgur",
+    "department": "grocery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Булгур",
+      "en": "Bulgur",
+      "de": "Bulgur",
+      "pt": "Triguilho"
+    }
+  },
+  {
+    "id": "spinach",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Шпинат",
+      "en": "Spinach",
+      "de": "Spinat",
+      "pt": "Espinafre"
+    }
+  },
+  {
+    "id": "pumpkin",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Гарбуз",
+      "en": "Pumpkin",
+      "de": "Kürbis",
+      "pt": "Abóbora"
+    }
+  },
+  {
+    "id": "vegetable-broth",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Овочевий бульйон",
+      "en": "Vegetable broth",
+      "de": "Gemüsebrühe",
+      "pt": "Caldo de legumes"
+    }
+  },
+  {
+    "id": "cream",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Вершки",
+      "en": "Cream",
+      "de": "Sahne",
+      "pt": "Creme de leite"
+    }
+  },
+  {
+    "id": "pumpkin-seeds",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Гарбузове насіння",
+      "en": "Pumpkin seeds",
+      "de": "Kürbiskerne",
+      "pt": "Sementes de abóbora"
+    }
+  },
+  {
+    "id": "red-onion",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Червона цибуля",
+      "en": "Red onions",
+      "de": "Rote Zwiebeln",
+      "pt": "Cebola roxa"
+    }
+  },
+  {
+    "id": "olives",
+    "department": "grocery",
+    "tags": ["olive"],
+    "names": {
+      "uk": "Маслини",
+      "en": "Olives",
+      "de": "Oliven",
+      "pt": "Azeitonas"
+    }
+  },
+  {
+    "id": "feta",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Фета",
+      "en": "Feta",
+      "de": "Feta",
+      "pt": "Queijo feta"
+    }
+  },
+  {
+    "id": "lemon-juice",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Лимонний сік",
+      "en": "Lemon juice",
+      "de": "Zitronensaft",
+      "pt": "Suco de limão"
+    }
+  },
+  {
+    "id": "oregano",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Орегано",
+      "en": "Oregano",
+      "de": "Oregano",
+      "pt": "Orégano"
+    }
+  },
+  {
+    "id": "banana",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Банани",
+      "en": "Bananas",
+      "de": "Bananen",
+      "pt": "Banana"
+    }
+  },
+  {
+    "id": "baking-powder",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Розпушувач",
+      "en": "Baking powder",
+      "de": "Backpulver",
+      "pt": "Fermento em pó"
+    }
+  },
+  {
+    "id": "cinnamon",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Кориця",
+      "en": "Cinnamon",
+      "de": "Zimt",
+      "pt": "Canela"
+    }
+  },
+  {
+    "id": "walnut",
+    "department": "grocery",
+    "tags": ["nuts"],
+    "names": {
+      "uk": "Волоські горіхи",
+      "en": "Walnuts",
+      "de": "Walnüsse",
+      "pt": "Nozes"
+    }
+  },
+  {
+    "id": "chicken-thighs",
+    "department": "meatFish",
+    "tags": ["meat"],
+    "names": {
+      "uk": "Курячі стегна",
+      "en": "Chicken thighs",
+      "de": "Hähnchenschenkel",
+      "pt": "Sobrecoxas de frango"
+    }
+  },
+  {
+    "id": "dried-herbs",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Сушені трави",
+      "en": "Dried herbs",
+      "de": "Getrocknete Kräuter",
+      "pt": "Ervas secas"
+    }
+  },
+  {
+    "id": "rice",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Рис",
+      "en": "Rice",
+      "de": "Reis",
+      "pt": "Arroz"
+    }
+  },
+  {
+    "id": "boiled-sausage",
+    "department": "meatFish",
+    "tags": ["meat", "pork"],
+    "names": {
+      "uk": "Варена ковбаса",
+      "en": "Bologna sausage",
+      "de": "Fleischwurst",
+      "pt": "Mortadela"
+    }
+  },
+  {
+    "id": "pickled-cucumber",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Мариновані огірки",
+      "en": "Pickles",
+      "de": "Essiggurken",
+      "pt": "Pepino em conserva"
+    }
+  },
+  {
+    "id": "canned-peas",
+    "department": "grocery",
+    "tags": [],
+    "names": {
+      "uk": "Консервований горошок",
+      "en": "Canned peas",
+      "de": "Dosenerbsen",
+      "pt": "Ervilha em lata"
+    }
+  },
+  {
+    "id": "mayonnaise",
+    "department": "grocery",
+    "tags": ["egg"],
+    "names": {
+      "uk": "Майонез",
+      "en": "Mayonnaise",
+      "de": "Mayonnaise",
+      "pt": "Maionese"
+    }
+  },
+  {
+    "id": "green-onion",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Зелена цибуля",
+      "en": "Green onions",
+      "de": "Frühlingszwiebeln",
+      "pt": "Cebolinha"
+    }
+  },
+  {
+    "id": "thyme",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Чебрець",
+      "en": "Thyme",
+      "de": "Thymian",
+      "pt": "Tomilho"
+    }
+  },
+  {
+    "id": "smoked-sausages",
+    "department": "meatFish",
+    "tags": ["meat", "pork"],
+    "names": {
+      "uk": "Копчені ковбаски",
+      "en": "Smoked sausages",
+      "de": "Räucherwürstchen",
+      "pt": "Linguiça defumada"
+    }
+  },
+  {
+    "id": "spaghetti",
+    "department": "grocery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Спагеті",
+      "en": "Spaghetti",
+      "de": "Spaghetti",
+      "pt": "Espaguete"
+    }
+  },
+  {
+    "id": "bacon",
+    "department": "meatFish",
+    "tags": ["meat", "pork"],
+    "names": {
+      "uk": "Бекон",
+      "en": "Bacon",
+      "de": "Speck",
+      "pt": "Bacon"
+    }
+  },
+  {
+    "id": "parmesan",
+    "department": "dairyEggs",
+    "tags": ["dairy"],
+    "names": {
+      "uk": "Пармезан",
+      "en": "Parmesan",
+      "de": "Parmesan",
+      "pt": "Parmesão"
+    }
+  },
+  {
+    "id": "oat-flakes",
+    "department": "grocery",
+    "tags": ["gluten"],
+    "names": {
+      "uk": "Вівсяні пластівці",
+      "en": "Rolled oats",
+      "de": "Haferflocken",
+      "pt": "Aveia em flocos"
+    }
+  },
+  {
+    "id": "berries",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Ягоди",
+      "en": "Berries",
+      "de": "Beeren",
+      "pt": "Frutas vermelhas"
+    }
+  },
+  {
+    "id": "honey",
+    "department": "grocery",
+    "tags": ["honey"],
+    "names": {
+      "uk": "Мед",
+      "en": "Honey",
+      "de": "Honig",
+      "pt": "Mel"
+    }
+  },
+  {
+    "id": "cumin",
+    "department": "spices",
+    "tags": [],
+    "names": {
+      "uk": "Зіра",
+      "en": "Cumin",
+      "de": "Kreuzkümmel",
+      "pt": "Cominho"
+    }
+  },
+  {
+    "id": "pork",
+    "department": "meatFish",
+    "tags": ["meat", "pork"],
+    "names": {
+      "uk": "Свинина",
+      "en": "Pork",
+      "de": "Schweinefleisch",
+      "pt": "Carne de porco"
+    }
+  },
+  {
+    "id": "beetroot",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Буряк",
+      "en": "Beetroot",
+      "de": "Rote Bete",
+      "pt": "Beterraba"
+    }
+  },
+  {
+    "id": "zucchini",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Кабачок",
+      "en": "Zucchini",
+      "de": "Zucchini",
+      "pt": "Abobrinha"
+    }
+  },
+  {
+    "id": "eggplant",
+    "department": "produce",
+    "tags": [],
+    "names": {
+      "uk": "Баклажан",
+      "en": "Eggplant",
+      "de": "Aubergine",
+      "pt": "Berinjela"
+    }
+  }
+]

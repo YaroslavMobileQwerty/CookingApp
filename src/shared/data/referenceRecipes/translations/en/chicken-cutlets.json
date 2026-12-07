@@ -1,0 +1,72 @@
+{
+  "recipeId": "ref-chicken-cutlets",
+  "locale": "en",
+  "title": "Chicken patties",
+  "description": "Juicy chicken patties with milk-soaked bread, browned and then finished under a lid.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "cct-i1": { "name": "Ground chicken" },
+    "cct-i2": { "name": "Onion" },
+    "cct-i3": { "name": "Garlic (clove)" },
+    "cct-i4": { "name": "Egg" },
+    "cct-i5": { "name": "White bread" },
+    "cct-i6": { "name": "Milk" },
+    "cct-i7": { "name": "Breadcrumbs" },
+    "cct-i8": { "name": "Vegetable oil" },
+    "cct-i9": { "name": "Salt" },
+    "cct-i10": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "cct-bowl": "Bowl",
+    "cct-board": "Board",
+    "cct-pan": "Frying pan"
+  },
+  "steps": {
+    "cct-s1": {
+      "title": "Soak the bread",
+      "text": "Cut off the crust, put the bread in the bowl and pour the milk over it.",
+      "timerLabel": "bread",
+      "ringLabel": "The bread is soft"
+    },
+    "cct-s2": {
+      "title": "Prep the onion",
+      "text": "Peel the onion and garlic. Finely grate or very finely chop the onion, and press the garlic."
+    },
+    "cct-s3": {
+      "title": "Mix the meat",
+      "text": "Lightly squeeze the bread and add it to the ground chicken with the onion, garlic and egg. Season with salt and pepper and mix well."
+    },
+    "cct-s4": {
+      "title": "Shape the patties",
+      "text": "With wet hands, shape 10–12 patties and coat them in breadcrumbs."
+    },
+    "cct-s5": {
+      "title": "Heat the oil",
+      "text": "Pour the oil into the frying pan and heat it over medium heat.",
+      "timerLabel": "oil",
+      "ringLabel": "The oil is hot"
+    },
+    "cct-s6": {
+      "title": "Fry the first side",
+      "text": "Put the patties in the pan and fry until golden brown.",
+      "timerLabel": "patties",
+      "ringLabel": "Flip the patties"
+    },
+    "cct-s7": {
+      "title": "Fry the second side",
+      "text": "Flip the patties and fry until golden brown.",
+      "timerLabel": "patties",
+      "ringLabel": "Cover with a lid"
+    },
+    "cct-s8": {
+      "title": "Finish under the lid",
+      "text": "Lower the heat, add 3 tablespoons of water, cover and cook until the juices run clear.",
+      "timerLabel": "covered",
+      "ringLabel": "The patties are ready"
+    },
+    "cct-s9": {
+      "title": "Serve",
+      "text": "Move the patties to a plate and serve with a side dish."
+    }
+  }
+}

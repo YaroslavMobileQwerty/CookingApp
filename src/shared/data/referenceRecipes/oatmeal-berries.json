@@ -1,0 +1,131 @@
+{
+  "id": "ref-oatmeal-berries",
+  "authorId": "reference",
+  "title": "Вівсянка з ягодами",
+  "description": "Вівсяна каша на молоці з ягодами й медом на швидкий сніданок.",
+  "servings": 2,
+  "difficulty": "easy",
+  "cuisine": "european",
+  "tags": ["breakfast", "quick", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "oat-i1",
+      "productId": "oat-flakes",
+      "name": "Вівсяні пластівці",
+      "amount": 100,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "oat-i2",
+      "productId": "milk",
+      "name": "Молоко",
+      "amount": 400,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "oat-i3",
+      "productId": "berries",
+      "name": "Ягоди, свіжі або заморожені",
+      "amount": 150,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "oat-i4",
+      "productId": "honey",
+      "name": "Мед",
+      "amount": 2,
+      "unit": "tsp",
+      "optional": true
+    },
+    {
+      "id": "oat-i5",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 10,
+      "unit": "g",
+      "optional": true
+    },
+    {
+      "id": "oat-i6",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "oat-pot", "kind": "pot", "label": "Ківшик" },
+    { "id": "oat-bowl", "kind": "bowl", "label": "Миска" }
+  ],
+  "steps": [
+    {
+      "id": "oat-s1",
+      "trackId": "oat-pot",
+      "title": "Гріємо молоко",
+      "text": "Влий молоко в ківшик, посоли й доведи до кипіння на середньому вогні.",
+      "timerLabel": "молоко",
+      "ringLabel": "Молоко закипає",
+      "process": "boil",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": [],
+      "ingredientIds": ["oat-i2", "oat-i6"]
+    },
+    {
+      "id": "oat-s2",
+      "trackId": "oat-bowl",
+      "title": "Готуємо ягоди",
+      "text": "Промий ягоди. Заморожені залиш у мисці відтанути.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["oat-i3"]
+    },
+    {
+      "id": "oat-s3",
+      "trackId": "oat-pot",
+      "title": "Варимо вівсянку",
+      "text": "Всип пластівці в молоко й вари на слабкому вогні, помішуючи.",
+      "timerLabel": "вівсянка",
+      "ringLabel": "Зніми з вогню",
+      "process": "simmer",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["oat-s1"],
+      "reminders": [{ "everySec": 90, "text": "Помішай вівсянку" }],
+      "ingredientIds": ["oat-i1"]
+    },
+    {
+      "id": "oat-s4",
+      "trackId": "oat-pot",
+      "title": "Даємо настоятися",
+      "text": "Поклади масло, накрий кришкою й залиш кашу.",
+      "timerLabel": "під кришкою",
+      "ringLabel": "Можна подавати",
+      "process": "rest",
+      "durationSec": 120,
+      "attention": "passive",
+      "dependsOn": ["oat-s3"],
+      "ingredientIds": ["oat-i5"]
+    },
+    {
+      "id": "oat-s5",
+      "trackId": "oat-bowl",
+      "title": "Подаємо",
+      "text": "Розклади вівсянку по тарілках, зверху виклади ягоди й полий медом.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["oat-s4", "oat-s2"],
+      "ingredientIds": ["oat-i3", "oat-i4"]
+    }
+  ]
+}

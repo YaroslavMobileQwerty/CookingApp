@@ -1,0 +1,72 @@
+{
+  "recipeId": "ref-chicken-cutlets",
+  "locale": "de",
+  "title": "Hähnchenfrikadellen",
+  "description": "Saftige Hähnchenfrikadellen mit in Milch eingeweichtem Brot, angebraten und unter dem Deckel fertig gegart.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "cct-i1": { "name": "Hähnchenhackfleisch" },
+    "cct-i2": { "name": "Zwiebel" },
+    "cct-i3": { "name": "Knoblauch (Zehe)" },
+    "cct-i4": { "name": "Ei" },
+    "cct-i5": { "name": "Weißbrot oder Toastbrot" },
+    "cct-i6": { "name": "Milch" },
+    "cct-i7": { "name": "Paniermehl" },
+    "cct-i8": { "name": "Pflanzenöl" },
+    "cct-i9": { "name": "Salz" },
+    "cct-i10": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "cct-bowl": "Schüssel",
+    "cct-board": "Brett",
+    "cct-pan": "Pfanne"
+  },
+  "steps": {
+    "cct-s1": {
+      "title": "Brot einweichen",
+      "text": "Schneid die Rinde ab, leg das Brot in die Schüssel und gieß Milch darüber.",
+      "timerLabel": "Brot",
+      "ringLabel": "Das Brot ist weich"
+    },
+    "cct-s2": {
+      "title": "Zwiebel schneiden",
+      "text": "Schäl Zwiebel und Knoblauch. Die Zwiebel fein reiben oder sehr fein hacken, den Knoblauch pressen."
+    },
+    "cct-s3": {
+      "title": "Hackmasse kneten",
+      "text": "Drück das Brot leicht aus und gib es mit Zwiebel, Knoblauch und Ei zum Hackfleisch. Mit Salz und Pfeffer würzen und gut durchkneten."
+    },
+    "cct-s4": {
+      "title": "Frikadellen formen",
+      "text": "Form mit nassen Händen 10–12 Frikadellen und wälz sie in Paniermehl."
+    },
+    "cct-s5": {
+      "title": "Öl erhitzen",
+      "text": "Gieß Öl in die Pfanne und erhitz es bei mittlerer Hitze.",
+      "timerLabel": "Öl",
+      "ringLabel": "Das Öl ist heiß"
+    },
+    "cct-s6": {
+      "title": "Erste Seite braten",
+      "text": "Leg die Frikadellen in die Pfanne und brat sie, bis sie eine goldbraune Kruste haben.",
+      "timerLabel": "Frikadellen",
+      "ringLabel": "Frikadellen wenden"
+    },
+    "cct-s7": {
+      "title": "Zweite Seite braten",
+      "text": "Wende die Frikadellen und brat sie, bis sie eine goldbraune Kruste haben.",
+      "timerLabel": "Frikadellen",
+      "ringLabel": "Deckel drauflegen"
+    },
+    "cct-s8": {
+      "title": "Unter dem Deckel garen",
+      "text": "Reduzier die Hitze, gieß 3 Esslöffel Wasser dazu, leg den Deckel auf und gar die Frikadellen, bis der Saft klar ist.",
+      "timerLabel": "Nachgaren",
+      "ringLabel": "Die Frikadellen sind fertig"
+    },
+    "cct-s9": {
+      "title": "Servieren",
+      "text": "Leg die Frikadellen auf einen Teller und servier sie mit einer Beilage."
+    }
+  }
+}

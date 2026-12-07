@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-bulgur-vegetables",
+  "locale": "de",
+  "title": "Bulgur mit Gemüse",
+  "description": "Lockerer Bulgur mit Möhre, Paprika und Tomatenmark – als Beilage oder leichtes Abendessen.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "bul-i1": { "name": "Bulgur" },
+    "bul-i2": { "name": "Zwiebel" },
+    "bul-i3": { "name": "Möhre" },
+    "bul-i4": { "name": "Paprikaschote" },
+    "bul-i5": { "name": "Tomatenmark" },
+    "bul-i6": { "name": "Pflanzenöl" },
+    "bul-i7": { "name": "Salz" },
+    "bul-i8": { "name": "Petersilie" }
+  },
+  "tracks": {
+    "bul-kettle": "Wasserkocher",
+    "bul-board": "Brett",
+    "bul-pan": "Tiefe Pfanne"
+  },
+  "steps": {
+    "bul-s1": {
+      "title": "Wasser kochen",
+      "text": "Koch 500 ml Wasser im Wasserkocher auf.",
+      "timerLabel": "Wasser",
+      "ringLabel": "Das Wasser kocht"
+    },
+    "bul-s2": {
+      "title": "Gemüse schneiden",
+      "text": "Würfel Zwiebel und Paprika fein, reib die Möhre grob."
+    },
+    "bul-s3": {
+      "title": "Zwiebel und Möhre braten",
+      "text": "Erhitz Öl in der Pfanne und brat Zwiebel und Möhre bei mittlerer Hitze weich.",
+      "timerLabel": "Zwiebel",
+      "ringLabel": "Paprika dazugeben",
+      "reminders": ["Rühr das Gemüse um"]
+    },
+    "bul-s4": {
+      "title": "Paprika und Tomatenmark dazugeben",
+      "text": "Gib Paprika und Tomatenmark dazu und brat alles unter Rühren noch zwei Minuten.",
+      "timerLabel": "Paprika",
+      "ringLabel": "Bulgur dazugeben"
+    },
+    "bul-s5": {
+      "title": "Bulgur anrösten",
+      "text": "Gib den Bulgur dazu und rühr eine Minute, damit er das Öl aufnimmt."
+    },
+    "bul-s6": {
+      "title": "Bulgur garen",
+      "text": "Gieß 400 ml kochendes Wasser dazu, salze, leg den Deckel auf und lass alles bei schwacher Hitze garen, bis das Wasser aufgesogen ist.",
+      "timerLabel": "Bulgur",
+      "ringLabel": "Herd ausschalten"
+    },
+    "bul-s7": {
+      "title": "Quellen lassen",
+      "text": "Nimm die Pfanne vom Herd und lass den Bulgur unter dem Deckel stehen. Dann mit einer Gabel auflockern und mit Petersilie bestreuen.",
+      "timerLabel": "Ziehen",
+      "ringLabel": "Auflockern und servieren"
+    }
+  }
+}

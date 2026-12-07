@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-pasta-navy",
+  "locale": "de",
+  "title": "Makkaroni nach Marineart",
+  "description": "Makkaroni mit angebratenem Hackfleisch und Zwiebeln. Bis das Wasser kocht, ist in der Pfanne schon alles angebraten.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "pn-i1": { "name": "Makkaroni" },
+    "pn-i2": { "name": "Gemischtes Hackfleisch" },
+    "pn-i3": { "name": "Zwiebel" },
+    "pn-i4": { "name": "Pflanzenöl" },
+    "pn-i5": { "name": "Salz" },
+    "pn-i6": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "pn-pot": "Topf",
+    "pn-pan": "Pfanne",
+    "pn-board": "Brett"
+  },
+  "steps": {
+    "pn-s1": {
+      "title": "Wasser aufsetzen",
+      "text": "Füll 3 l Wasser in den Topf, salze und stell ihn mit Deckel auf hohe Hitze.",
+      "timerLabel": "Wasser",
+      "ringLabel": "Das Wasser kocht"
+    },
+    "pn-s2": {
+      "title": "Zwiebel schneiden",
+      "text": "Schäl die Zwiebel und würfel sie fein."
+    },
+    "pn-s3": {
+      "title": "Zwiebel braten",
+      "text": "Erhitz Öl in der Pfanne und brat die Zwiebel bei mittlerer Hitze glasig.",
+      "timerLabel": "Zwiebel",
+      "ringLabel": "Hackfleisch dazugeben",
+      "reminders": ["Rühr die Zwiebel um"]
+    },
+    "pn-s4": {
+      "title": "Hackfleisch dazugeben",
+      "text": "Gib das Hackfleisch zur Zwiebel, zerkleinere es mit dem Pfannenwender und brat es durch. Mit Salz und Pfeffer würzen.",
+      "timerLabel": "Hackfleisch",
+      "ringLabel": "Das Hackfleisch ist fertig",
+      "reminders": ["Rühr das Hackfleisch um"]
+    },
+    "pn-s5": {
+      "title": "Makkaroni kochen",
+      "text": "Gib die Makkaroni ins kochende Wasser, rühr um und koch sie nach Packungsangabe, meist 9 Minuten.",
+      "timerLabel": "Makkaroni",
+      "ringLabel": "Zeit zum Abgießen"
+    },
+    "pn-s6": {
+      "title": "Abgießen",
+      "text": "Gieß die Makkaroni in ein Sieb. Heb ein halbes Glas Nudelwasser auf, falls das Gericht zu trocken wird."
+    },
+    "pn-s7": {
+      "title": "Vermischen",
+      "text": "Gib die Makkaroni zum Hackfleisch in die Pfanne und misch alles gut."
+    },
+    "pn-s8": {
+      "title": "Zusammen erwärmen",
+      "text": "Erwärm alles zusammen bei schwacher Hitze, damit die Makkaroni den Fleischsaft aufnehmen.",
+      "timerLabel": "Zusammen",
+      "ringLabel": "Bereit zum Servieren"
+    }
+  }
+}

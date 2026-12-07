@@ -1,0 +1,81 @@
+{
+  "id": "ref-cucumber-salad",
+  "authorId": "reference",
+  "title": "Салат з огірків і помідорів",
+  "description": "Літній салат зі сметаною й кропом.",
+  "servings": 2,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["salad", "quick", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "cs-i1",
+      "productId": "cucumber",
+      "name": "Огірки",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cs-i2",
+      "productId": "tomato",
+      "name": "Помідори",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cs-i3",
+      "productId": "sour-cream",
+      "name": "Сметана",
+      "amount": 3,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "cs-i4",
+      "productId": "dill",
+      "name": "Кріп",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "cs-i5",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "cs-board", "kind": "board", "label": "Дошка" },
+    { "id": "cs-bowl", "kind": "bowl", "label": "Салатниця" }
+  ],
+  "steps": [
+    {
+      "id": "cs-s1",
+      "trackId": "cs-board",
+      "title": "Ріжемо овочі",
+      "text": "Наріж огірки півкільцями, а помідори — часточками.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["cs-i1", "cs-i2"]
+    },
+    {
+      "id": "cs-s2",
+      "trackId": "cs-bowl",
+      "title": "Заправляємо",
+      "text": "Склади овочі в салатницю, посоли, додай сметану й порубаний кріп, перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["cs-s1"],
+      "ingredientIds": ["cs-i3", "cs-i4", "cs-i5"]
+    }
+  ]
+}

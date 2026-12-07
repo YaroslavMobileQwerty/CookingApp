@@ -1,0 +1,67 @@
+{
+  "recipeId": "ref-baked-chicken-potatoes",
+  "locale": "de",
+  "title": "Ofenhähnchen mit Kartoffeln",
+  "description": "Hähnchenschenkel mit Knoblauch und Paprika, zusammen mit Kartoffeln auf einem Blech gebacken. Während das Hähnchen mariniert, heizt der Ofen vor.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "bcp-i1": { "name": "Hähnchenschenkel" },
+    "bcp-i2": { "name": "Kartoffeln" },
+    "bcp-i3": { "name": "Zwiebel" },
+    "bcp-i4": { "name": "Knoblauch (Zehen)" },
+    "bcp-i5": { "name": "Pflanzenöl" },
+    "bcp-i6": { "name": "Paprikapulver, edelsüß" },
+    "bcp-i7": { "name": "Getrocknete Kräuter" },
+    "bcp-i8": { "name": "Salz" },
+    "bcp-i9": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "bcp-oven": "Ofen",
+    "bcp-bowl": "Schüssel",
+    "bcp-board": "Brett",
+    "bcp-tray": "Backblech"
+  },
+  "steps": {
+    "bcp-s1": {
+      "title": "Ofen vorheizen",
+      "text": "Heiz den Ofen auf 200 °C vor.",
+      "timerLabel": "Ofen",
+      "ringLabel": "Der Ofen ist heiß"
+    },
+    "bcp-s2": {
+      "title": "Hähnchen einreiben",
+      "text": "Tupf das Hähnchen trocken und reib es mit Salz, Pfeffer, Paprika, Kräutern, gepresstem Knoblauch und der Hälfte des Öls ein."
+    },
+    "bcp-s3": {
+      "title": "Hähnchen marinieren",
+      "text": "Lass das Hähnchen in der Schüssel bei Zimmertemperatur ziehen.",
+      "timerLabel": "Marinade",
+      "ringLabel": "Das Hähnchen ist bereit"
+    },
+    "bcp-s4": {
+      "title": "Kartoffeln schneiden",
+      "text": "Schäl die Kartoffeln und schneid sie in große Spalten, die Zwiebel in Halbringe."
+    },
+    "bcp-s5": {
+      "title": "Aufs Blech legen",
+      "text": "Leg Kartoffeln und Zwiebel aufs Blech, gieß das restliche Öl darüber, salze und misch alles. Leg das Hähnchen mit der Haut nach oben darauf."
+    },
+    "bcp-s6": {
+      "title": "Backen",
+      "text": "Schieb das Blech auf die mittlere Schiene und back alles, bis die Haut goldbraun und knusprig ist.",
+      "timerLabel": "Hähnchen",
+      "ringLabel": "Prüf das Hähnchen",
+      "reminders": ["Begieß das Hähnchen mit dem Bratensaft vom Blech"]
+    },
+    "bcp-s7": {
+      "title": "Garprobe machen",
+      "text": "Stich in den dicksten Schenkel: Der Saft muss klar sein und die Kartoffeln weich. Wenn nicht, back alles noch 10 Minuten."
+    },
+    "bcp-s8": {
+      "title": "Ruhen lassen",
+      "text": "Nimm das Blech aus dem Ofen und lass das Gericht kurz ruhen.",
+      "timerLabel": "Ruhezeit",
+      "ringLabel": "Bereit zum Servieren"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "recipeId": "ref-boiled-rice",
+  "locale": "en",
+  "title": "Boiled rice",
+  "description": "Fluffy rice for a side dish. You can rinse the rice while the kettle boils.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "ric-i1": { "name": "Long-grain rice" },
+    "ric-i2": { "name": "Butter" },
+    "ric-i3": { "name": "Salt" }
+  },
+  "tracks": {
+    "ric-kettle": "Kettle",
+    "ric-bowl": "Bowl",
+    "ric-pot": "Pot"
+  },
+  "steps": {
+    "ric-s1": {
+      "title": "Boil the water",
+      "text": "Fill the kettle with 500 ml of water and switch it on.",
+      "timerLabel": "kettle",
+      "ringLabel": "The water has boiled"
+    },
+    "ric-s2": {
+      "title": "Rinse the rice",
+      "text": "Rinse the rice in several changes of water until the water runs almost clear."
+    },
+    "ric-s3": {
+      "title": "Add boiling water",
+      "text": "Put the rice in the pot, pour in 400 ml of boiling water and add salt."
+    },
+    "ric-s4": {
+      "title": "Cook the rice",
+      "text": "Bring to a boil, cover with a lid and cook over the lowest heat. Don't lift the lid.",
+      "timerLabel": "rice",
+      "ringLabel": "Turn off the heat"
+    },
+    "ric-s5": {
+      "title": "Let it steam",
+      "text": "Take the pot off the heat and leave the rice covered.",
+      "timerLabel": "covered",
+      "ringLabel": "The rice is ready"
+    },
+    "ric-s6": {
+      "title": "Fluff the rice",
+      "text": "Add the butter and fluff the rice with a fork."
+    }
+  }
+}

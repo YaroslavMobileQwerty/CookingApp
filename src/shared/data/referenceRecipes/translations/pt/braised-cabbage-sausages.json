@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-braised-cabbage-sausages",
+  "locale": "pt",
+  "title": "Repolho refogado com linguicinha",
+  "description": "Repolho cozido com cenoura e tomate, e linguicinhas douradas. Enquanto o repolho cozinha, as linguicinhas ficam prontas na frigideira.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "bcs-i1": { "name": "Repolho branco" },
+    "bcs-i2": { "name": "Linguicinhas defumadas" },
+    "bcs-i3": { "name": "Cebola" },
+    "bcs-i4": { "name": "Cenoura" },
+    "bcs-i5": { "name": "Extrato de tomate" },
+    "bcs-i6": { "name": "Óleo" },
+    "bcs-i7": { "name": "Folha de louro" },
+    "bcs-i8": { "name": "Açúcar" },
+    "bcs-i9": { "name": "Sal" },
+    "bcs-i10": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "bcs-board": "Tábua",
+    "bcs-pot": "Caçarola",
+    "bcs-pan": "Frigideira"
+  },
+  "steps": {
+    "bcs-s1": {
+      "title": "Corte a cebola e a cenoura",
+      "text": "Descasque a cebola e a cenoura. Pique a cebola em cubos e rale a cenoura no ralo grosso."
+    },
+    "bcs-s2": {
+      "title": "Fatie o repolho",
+      "text": "Tire as folhas de fora e fatie o repolho bem fininho."
+    },
+    "bcs-s3": {
+      "title": "Refogue a cebola e a cenoura",
+      "text": "Aqueça 2 colheres de óleo na caçarola e refogue a cebola com a cenoura em fogo médio até amolecerem.",
+      "timerLabel": "refogado",
+      "ringLabel": "Junte o repolho",
+      "reminders": ["Mexa os legumes"]
+    },
+    "bcs-s4": {
+      "title": "Cozinhe o repolho",
+      "text": "Junte o repolho, tempere com sal, coloque 100 ml de água, tampe e cozinhe em fogo baixo.",
+      "timerLabel": "repolho",
+      "ringLabel": "Junte o tomate",
+      "reminders": ["Mexa o repolho"]
+    },
+    "bcs-s5": { "title": "Corte as linguicinhas", "text": "Corte as linguicinhas em rodelas." },
+    "bcs-s6": {
+      "title": "Doure as linguicinhas",
+      "text": "Aqueça o resto do óleo na frigideira e doure as linguicinhas.",
+      "timerLabel": "linguiça",
+      "ringLabel": "As linguicinhas estão prontas",
+      "reminders": ["Mexa as linguicinhas"]
+    },
+    "bcs-s7": {
+      "title": "Junte o tomate e a linguiça",
+      "text": "Junte o extrato de tomate, o açúcar, o louro, a pimenta e as linguicinhas. Misture e cozinhe sem tampa.",
+      "timerLabel": "tudo junto",
+      "ringLabel": "Pode servir"
+    },
+    "bcs-s8": { "title": "Sirva", "text": "Tire a folha de louro, misture e sirva nos pratos." }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-pumpkin-soup",
+  "locale": "de",
+  "title": "Kürbiscremesuppe",
+  "description": "Samtige Kürbissuppe mit Sahne und gerösteten Kernen.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "pum-i1": { "name": "Kürbis" },
+    "pum-i2": { "name": "Kartoffeln" },
+    "pum-i3": { "name": "Zwiebel" },
+    "pum-i4": { "name": "Möhre" },
+    "pum-i5": { "name": "Knoblauch, Zehen" },
+    "pum-i6": { "name": "Wasser oder Gemüsebrühe" },
+    "pum-i7": { "name": "Sahne (10 %)" },
+    "pum-i8": { "name": "Pflanzenöl" },
+    "pum-i9": { "name": "Salz" },
+    "pum-i10": { "name": "Schwarzer Pfeffer" },
+    "pum-i11": { "name": "Kürbiskerne", "group": "Zum Servieren" }
+  },
+  "tracks": {
+    "pum-board": "Brett",
+    "pum-pot": "Topf",
+    "pum-pan": "Pfanne"
+  },
+  "steps": {
+    "pum-s1": {
+      "title": "Zwiebel und Möhre schneiden",
+      "text": "Schäl Zwiebel, Möhre und Knoblauch. Die Zwiebel würfeln, die Möhre in Scheiben schneiden, den Knoblauch halbieren."
+    },
+    "pum-s2": {
+      "title": "Zwiebel und Möhre anbraten",
+      "text": "Erhitz Öl im Topf und brat Zwiebel, Möhre und Knoblauch bei mittlerer Hitze an.",
+      "timerLabel": "Zwiebel",
+      "ringLabel": "Kürbis dazugeben",
+      "reminders": ["Rühr das Gemüse um"]
+    },
+    "pum-s3": {
+      "title": "Kürbis und Kartoffeln schneiden",
+      "text": "Befrei den Kürbis von Schale und Kernen, schäl die Kartoffeln und schneid alles in 2-cm-Würfel."
+    },
+    "pum-s4": {
+      "title": "Gemüse kochen",
+      "text": "Gib Kürbis und Kartoffeln dazu, gieß so viel Wasser oder Brühe an, dass alles knapp bedeckt ist, salze und koch das Gemüse mit Deckel weich.",
+      "timerLabel": "Suppe",
+      "ringLabel": "Das Gemüse ist weich"
+    },
+    "pum-s5": {
+      "title": "Kerne rösten",
+      "text": "Röste die Kürbiskerne in einer trockenen Pfanne, bis sie anfangen zu knistern.",
+      "timerLabel": "Kerne",
+      "ringLabel": "Die Kerne sind fertig",
+      "reminders": ["Rühr die Kerne um"]
+    },
+    "pum-s6": {
+      "title": "Suppe pürieren",
+      "text": "Nimm den Topf vom Herd und püriere die Suppe mit dem Stabmixer glatt."
+    },
+    "pum-s7": {
+      "title": "Sahne dazugeben",
+      "text": "Gieß die Sahne dazu, pfeffere und erwärm die Suppe bei schwacher Hitze, ohne sie aufzukochen.",
+      "timerLabel": "Sahne",
+      "ringLabel": "Die Suppe ist fertig"
+    },
+    "pum-s8": {
+      "title": "Servieren",
+      "text": "Verteil die Suppe auf Teller und streu die Kerne darüber."
+    }
+  }
+}

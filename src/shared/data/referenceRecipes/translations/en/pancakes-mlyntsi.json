@@ -1,0 +1,53 @@
+{
+  "recipeId": "ref-pancakes-mlyntsi",
+  "locale": "en",
+  "title": "Crepes (mlyntsi)",
+  "description": "Thin crepes made with milk. The batter rests a little, then it's the frying pan and a stack of hot crepes.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "mly-i1": { "name": "Milk" },
+    "mly-i2": { "name": "Eggs" },
+    "mly-i3": { "name": "Flour" },
+    "mly-i4": { "name": "Sugar" },
+    "mly-i5": { "name": "Salt" },
+    "mly-i6": { "name": "Vegetable oil", "group": "For the batter" },
+    "mly-i7": { "name": "Vegetable oil", "group": "For the pan" },
+    "mly-i8": { "name": "Butter" }
+  },
+  "tracks": {
+    "mly-bowl": "Bowl",
+    "mly-pan": "Frying pan"
+  },
+  "steps": {
+    "mly-s1": {
+      "title": "Beat the eggs",
+      "text": "Beat the eggs with the sugar and salt, pour in half the milk and stir."
+    },
+    "mly-s2": {
+      "title": "Make the batter",
+      "text": "Gradually add the flour, whisking so there are no lumps. Pour in the rest of the milk and the oil."
+    },
+    "mly-s3": {
+      "title": "Rest the batter",
+      "text": "Let the batter stand so the flour can swell.",
+      "timerLabel": "batter",
+      "ringLabel": "The batter is ready"
+    },
+    "mly-s4": {
+      "title": "Heat the pan",
+      "text": "Grease the frying pan with oil and heat it over medium heat.",
+      "timerLabel": "pan",
+      "ringLabel": "The pan is hot"
+    },
+    "mly-s5": {
+      "title": "Fry the crepes",
+      "text": "Pour in half a ladle of batter, swirl it over the pan and fry for a minute on each side. Repeat until the batter is gone.",
+      "timerLabel": "crepes",
+      "ringLabel": "The crepes are ready"
+    },
+    "mly-s6": {
+      "title": "Serve",
+      "text": "Brush the crepes with butter, stack them up and serve."
+    }
+  }
+}

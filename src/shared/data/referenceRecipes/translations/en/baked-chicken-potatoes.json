@@ -1,0 +1,67 @@
+{
+  "recipeId": "ref-baked-chicken-potatoes",
+  "locale": "en",
+  "title": "Baked chicken with potatoes",
+  "description": "Chicken thighs with garlic and paprika, roasted on one tray with potatoes. The oven heats up while the chicken marinates.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "bcp-i1": { "name": "Chicken thighs" },
+    "bcp-i2": { "name": "Potatoes" },
+    "bcp-i3": { "name": "Onion" },
+    "bcp-i4": { "name": "Garlic (cloves)" },
+    "bcp-i5": { "name": "Vegetable oil" },
+    "bcp-i6": { "name": "Sweet paprika" },
+    "bcp-i7": { "name": "Dried herbs" },
+    "bcp-i8": { "name": "Salt" },
+    "bcp-i9": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "bcp-oven": "Oven",
+    "bcp-bowl": "Bowl",
+    "bcp-board": "Board",
+    "bcp-tray": "Baking tray"
+  },
+  "steps": {
+    "bcp-s1": {
+      "title": "Preheat the oven",
+      "text": "Turn the oven on to 200 °C.",
+      "timerLabel": "oven",
+      "ringLabel": "The oven is hot"
+    },
+    "bcp-s2": {
+      "title": "Season the chicken",
+      "text": "Pat the chicken dry and rub it with salt, pepper, paprika, herbs, crushed garlic and half the oil."
+    },
+    "bcp-s3": {
+      "title": "Marinate the chicken",
+      "text": "Leave the chicken in the bowl at room temperature.",
+      "timerLabel": "marinade",
+      "ringLabel": "The chicken is ready"
+    },
+    "bcp-s4": {
+      "title": "Cut the potatoes",
+      "text": "Peel the potatoes and cut them into large wedges. Slice the onion into half rings."
+    },
+    "bcp-s5": {
+      "title": "Fill the tray",
+      "text": "Spread the potatoes and onion on the tray, drizzle with the rest of the oil, salt and toss. Lay the chicken on top, skin side up."
+    },
+    "bcp-s6": {
+      "title": "Roast",
+      "text": "Put the tray on the middle rack and roast until golden and crisp.",
+      "timerLabel": "chicken",
+      "ringLabel": "Check the chicken",
+      "reminders": ["Baste the chicken with the pan juices"]
+    },
+    "bcp-s7": {
+      "title": "Check if it's done",
+      "text": "Pierce the thickest thigh: the juices should run clear and the potatoes should be soft. If not, roast for 10 more minutes."
+    },
+    "bcp-s8": {
+      "title": "Let it rest",
+      "text": "Take the tray out of the oven and let the dish stand.",
+      "timerLabel": "resting",
+      "ringLabel": "Ready to serve"
+    }
+  }
+}

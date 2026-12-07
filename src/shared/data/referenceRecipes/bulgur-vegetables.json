@@ -1,0 +1,176 @@
+{
+  "id": "ref-bulgur-vegetables",
+  "authorId": "reference",
+  "title": "Булгур з овочами",
+  "description": "Розсипчастий булгур з морквою, перцем і томатною пастою — гарнір або легка вечеря.",
+  "servings": 3,
+  "difficulty": "easy",
+  "cuisine": "mediterranean",
+  "tags": ["side", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "bul-i1",
+      "productId": "bulgur",
+      "name": "Булгур",
+      "amount": 200,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bul-i2",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bul-i3",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bul-i4",
+      "productId": "bell-pepper",
+      "name": "Болгарський перець",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bul-i5",
+      "productId": "tomato-paste",
+      "name": "Томатна паста",
+      "amount": 1,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bul-i6",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bul-i7",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "bul-i8",
+      "productId": "parsley",
+      "name": "Петрушка",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "bul-kettle", "kind": "kettle", "label": "Чайник" },
+    { "id": "bul-board", "kind": "board", "label": "Дошка" },
+    { "id": "bul-pan", "kind": "pan", "label": "Глибока сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "bul-s1",
+      "trackId": "bul-kettle",
+      "title": "Кип'ятимо воду",
+      "text": "Закип'яти в чайнику 500 мл води.",
+      "timerLabel": "чайник",
+      "ringLabel": "Чайник закипів",
+      "process": "kettle",
+      "durationSec": 180,
+      "attention": "passive",
+      "dependsOn": [],
+      "ingredientIds": []
+    },
+    {
+      "id": "bul-s2",
+      "trackId": "bul-board",
+      "title": "Ріжемо овочі",
+      "text": "Наріж цибулю й перець дрібним кубиком, моркву натри на крупній тертці.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bul-i2", "bul-i3", "bul-i4"]
+    },
+    {
+      "id": "bul-s3",
+      "trackId": "bul-pan",
+      "title": "Смажимо цибулю й моркву",
+      "text": "Розігрій олію на сковорідці й смаж цибулю з морквою на середньому вогні до м'якості.",
+      "timerLabel": "цибуля",
+      "ringLabel": "Додай перець",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bul-s2"],
+      "reminders": [{ "everySec": 120, "text": "Помішай овочі" }],
+      "ingredientIds": ["bul-i2", "bul-i3", "bul-i6"]
+    },
+    {
+      "id": "bul-s4",
+      "trackId": "bul-pan",
+      "title": "Додаємо перець і пасту",
+      "text": "Додай перець і томатну пасту, смаж ще дві хвилини, помішуючи.",
+      "timerLabel": "перець",
+      "ringLabel": "Всип булгур",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bul-s3"],
+      "ingredientIds": ["bul-i4", "bul-i5"]
+    },
+    {
+      "id": "bul-s5",
+      "trackId": "bul-pan",
+      "title": "Обсмажуємо булгур",
+      "text": "Всип булгур і помішуй хвилину, щоб крупа просочилась олією.",
+      "process": "fry",
+      "attention": "active",
+      "heat": "medium",
+      "dependsOn": ["bul-s4"],
+      "ingredientIds": ["bul-i1"]
+    },
+    {
+      "id": "bul-s6",
+      "trackId": "bul-pan",
+      "title": "Тушкуємо булгур",
+      "text": "Залий 400 мл окропу, посоли, накрий кришкою й тушкуй на слабкому вогні, доки вода не вбереться.",
+      "timerLabel": "булгур",
+      "ringLabel": "Вимикай вогонь",
+      "process": "simmer",
+      "durationSec": 900,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["bul-s1", "bul-s5"],
+      "ingredientIds": ["bul-i7"]
+    },
+    {
+      "id": "bul-s7",
+      "trackId": "bul-pan",
+      "title": "Даємо настоятися",
+      "text": "Зніми сковорідку з вогню й дай булгуру постояти під кришкою. Потім розпуш виделкою й посип петрушкою.",
+      "timerLabel": "настоюється",
+      "ringLabel": "Розпуш і подавай",
+      "process": "rest",
+      "durationSec": 600,
+      "attention": "passive",
+      "dependsOn": ["bul-s6"],
+      "ingredientIds": ["bul-i8"]
+    }
+  ]
+}

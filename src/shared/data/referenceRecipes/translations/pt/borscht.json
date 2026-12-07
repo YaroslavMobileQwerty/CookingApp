@@ -1,0 +1,88 @@
+{
+  "recipeId": "ref-borscht",
+  "locale": "pt",
+  "title": "Borscht ucraniano",
+  "description": "Borscht vermelho com carne de porco e refogado de beterraba. Enquanto o caldo cozinha, dá tempo de cortar os legumes e preparar o refogado.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "bor-i1": { "name": "Carne de porco com osso" },
+    "bor-i2": { "name": "Beterraba" },
+    "bor-i3": { "name": "Batatas" },
+    "bor-i4": { "name": "Repolho branco" },
+    "bor-i5": { "name": "Cenoura" },
+    "bor-i6": { "name": "Cebola" },
+    "bor-i7": { "name": "Extrato de tomate" },
+    "bor-i8": { "name": "Óleo" },
+    "bor-i9": { "name": "Vinagre 9 %" },
+    "bor-i10": { "name": "Alho (dentes)" },
+    "bor-i11": { "name": "Folha de louro" },
+    "bor-i12": { "name": "Sal" },
+    "bor-i13": { "name": "Creme azedo" },
+    "bor-i14": { "name": "Endro" }
+  },
+  "tracks": {
+    "bor-pot": "Panela",
+    "bor-pan": "Frigideira",
+    "bor-board": "Tábua"
+  },
+  "steps": {
+    "bor-s1": {
+      "title": "Faça o caldo",
+      "text": "Cubra a carne com 2,5 l de água fria e deixe ferver. Tire a espuma, abaixe o fogo e cozinhe com a panela tampada.",
+      "timerLabel": "caldo",
+      "ringLabel": "O caldo está pronto"
+    },
+    "bor-s2": {
+      "title": "Corte o refogado",
+      "text": "Descasque a beterraba, a cenoura e a cebola. Rale a beterraba e a cenoura no ralo grosso e pique a cebola em cubinhos."
+    },
+    "bor-s3": { "title": "Corte as batatas", "text": "Descasque as batatas e corte em cubos." },
+    "bor-s4": { "title": "Fatie o repolho", "text": "Fatie o repolho bem fininho." },
+    "bor-s5": {
+      "title": "Refogue a cebola e a cenoura",
+      "text": "Aqueça o óleo na frigideira e refogue a cebola com a cenoura em fogo médio até amolecerem.",
+      "timerLabel": "refogado",
+      "ringLabel": "Junte a beterraba",
+      "reminders": ["Mexa o refogado"]
+    },
+    "bor-s6": {
+      "title": "Refogue a beterraba",
+      "text": "Junte a beterraba, o extrato de tomate e o vinagre, coloque meio copo de água e cozinhe tampado em fogo baixo.",
+      "timerLabel": "beterraba",
+      "ringLabel": "O refogado está pronto",
+      "reminders": ["Mexa a beterraba"]
+    },
+    "bor-s7": {
+      "title": "Coloque as batatas",
+      "text": "Tire a carne do caldo, coloque as batatas e cozinhe em fogo médio.",
+      "timerLabel": "batatas",
+      "ringLabel": "Junte o repolho"
+    },
+    "bor-s8": {
+      "title": "Desfie a carne",
+      "text": "Separe a carne do osso e corte em pedaços pequenos."
+    },
+    "bor-s9": {
+      "title": "Junte o repolho",
+      "text": "Coloque o repolho na panela e cozinhe até ficar macio.",
+      "timerLabel": "repolho",
+      "ringLabel": "Junte o refogado"
+    },
+    "bor-s10": {
+      "title": "Junte o refogado",
+      "text": "Coloque na panela o refogado e a carne, junte o louro e tempere com sal. Cozinhe em fogo baixo.",
+      "timerLabel": "borscht",
+      "ringLabel": "Junte o alho"
+    },
+    "bor-s11": {
+      "title": "Deixe o borscht descansar",
+      "text": "Esprema o alho no borscht, desligue o fogo e deixe descansar tampado.",
+      "timerLabel": "descansando",
+      "ringLabel": "Pode servir"
+    },
+    "bor-s12": {
+      "title": "Sirva",
+      "text": "Sirva o borscht nos pratos com creme azedo e endro picado."
+    }
+  }
+}

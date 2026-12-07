@@ -12,7 +12,8 @@ interaction tables (`docs/06-interactions/`), one per row, in the last column.
 
 1. The interaction table row for the control you are wiring names the event and its properties.
 2. `src/shared/services/analytics/events.ts` holds the `AnalyticsEvents` type — one key per
-   event in the catalogue, with typed properties.
+   event in the catalogue, with typed properties. It is generated from the tables, together with
+   `screens.ts` (route → screen code); never edit either by hand.
 3. Code calls `track('event_name', { … })` from `~/shared/services/analytics`. A name or a
    property that is not in the type does not compile.
 
@@ -24,12 +25,14 @@ on your own.
 1. Edit the interaction table row: `` `object_action` {prop, prop} ``.
 2. Make sure every property is in the dictionary in `docs/07-analytics.md`; add a new one there
    first, with type and meaning.
-3. Run `node scripts/docs/build-event-catalog.mjs`.
-4. Update `AnalyticsEvents` to match.
-5. Call `track` and assert it in the screen or store test.
+3. Run `node scripts/docs/build-event-catalog.mjs`. It rewrites the catalogue, `events.ts` and
+   `screens.ts`. A property's type comes from the dictionary's type column; an `enum` with a
+   closed list of values becomes a union, and the per-event values of `source`, `method`, `kind`
+   and `choice` come from the table of overloaded properties.
+4. Call `track` and assert it in the screen or store test.
 
-`npm run docs:events` runs the script with `--check` and fails when the catalogue is stale or a
-property is undocumented.
+`npm run docs:events` runs the script with `--check` and fails when the catalogue or the
+generated code is stale, or a property is undocumented.
 
 ## Naming
 

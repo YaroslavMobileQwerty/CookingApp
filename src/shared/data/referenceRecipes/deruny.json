@@ -1,0 +1,194 @@
+{
+  "id": "ref-deruny",
+  "authorId": "reference",
+  "title": "Деруни",
+  "description": "Тонкі картопляні деруни з хрусткою скоринкою, зі сметаною.",
+  "servings": 4,
+  "difficulty": "medium",
+  "cuisine": "ukrainian",
+  "tags": ["dinner", "vegetarian", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "der-i1",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 1,
+      "unit": "kg",
+      "optional": false
+    },
+    {
+      "id": "der-i2",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "der-i3",
+      "productId": "egg",
+      "name": "Яйце",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "der-i4",
+      "productId": "flour",
+      "name": "Борошно",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "der-i5",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "der-i6",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "der-i7",
+      "productId": "sunflower-oil",
+      "name": "Олія для смаження",
+      "amount": 100,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "der-i8",
+      "productId": "sour-cream",
+      "name": "Сметана",
+      "amount": 200,
+      "unit": "g",
+      "group": "для подачі",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "der-board", "kind": "board", "label": "Дошка" },
+    { "id": "der-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "der-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "der-s1",
+      "trackId": "der-board",
+      "title": "Чистимо овочі",
+      "text": "Почисть картоплю й цибулю.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["der-i1", "der-i2"]
+    },
+    {
+      "id": "der-s2",
+      "trackId": "der-bowl",
+      "title": "Натираємо картоплю",
+      "text": "Натри картоплю й цибулю на дрібній тертці в миску. Цибуля не дасть картоплі потемніти.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": ["der-s1"],
+      "ingredientIds": ["der-i1", "der-i2"]
+    },
+    {
+      "id": "der-s3",
+      "trackId": "der-bowl",
+      "title": "Віджимаємо масу",
+      "text": "Злегка віджми масу руками й злий зайву рідину.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["der-s2"],
+      "ingredientIds": []
+    },
+    {
+      "id": "der-s4",
+      "trackId": "der-pan",
+      "title": "Розігріваємо олію",
+      "text": "Налий олію на сковорідку шаром 3–4 мм і розігрій на середньому вогні.",
+      "timerLabel": "олія",
+      "ringLabel": "Олія гаряча",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["der-s3"],
+      "ingredientIds": ["der-i7"]
+    },
+    {
+      "id": "der-s5",
+      "trackId": "der-bowl",
+      "title": "Замішуємо масу",
+      "text": "Додай яйце, борошно, сіль і перець, добре перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["der-s3"],
+      "ingredientIds": ["der-i3", "der-i4", "der-i5", "der-i6"]
+    },
+    {
+      "id": "der-s6",
+      "trackId": "der-pan",
+      "title": "Смажимо перший бік",
+      "text": "Викладай масу ложкою в гарячу олію, розрівнюй у тонкі коржики й смаж до золотистої скоринки.",
+      "timerLabel": "перший бік",
+      "ringLabel": "Перевертай",
+      "process": "fry",
+      "durationSec": 240,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["der-s4", "der-s5"],
+      "ingredientIds": []
+    },
+    {
+      "id": "der-s7",
+      "trackId": "der-pan",
+      "title": "Смажимо другий бік",
+      "text": "Переверни деруни й смаж другий бік до скоринки.",
+      "timerLabel": "другий бік",
+      "ringLabel": "Знімай на рушник",
+      "process": "fry",
+      "durationSec": 180,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["der-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "der-s8",
+      "trackId": "der-pan",
+      "title": "Смажимо решту",
+      "text": "Виклади готові деруни на паперовий рушник і так само підсмаж решту маси, доливаючи олію за потреби.",
+      "timerLabel": "решта дерунів",
+      "ringLabel": "Остання партія готова",
+      "process": "fry",
+      "durationSec": 840,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["der-s7"],
+      "reminders": [{ "everySec": 210, "text": "Переверни або зніми деруни" }],
+      "ingredientIds": []
+    },
+    {
+      "id": "der-s9",
+      "trackId": "der-pan",
+      "title": "Подаємо",
+      "text": "Подавай деруни гарячими зі сметаною.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["der-s8"],
+      "ingredientIds": ["der-i8"]
+    }
+  ]
+}

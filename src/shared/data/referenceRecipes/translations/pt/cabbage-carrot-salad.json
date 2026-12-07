@@ -1,0 +1,41 @@
+{
+  "recipeId": "ref-cabbage-carrot-salad",
+  "locale": "pt",
+  "title": "Salada de repolho e cenoura",
+  "description": "Uma salada crocante e cheia de vitaminas com óleo e vinagre, como a de restaurante por quilo, só que melhor.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "cab-i1": { "name": "Repolho branco" },
+    "cab-i2": { "name": "Cenoura" },
+    "cab-i3": { "name": "Óleo" },
+    "cab-i4": { "name": "Vinagre 9 %" },
+    "cab-i5": { "name": "Açúcar" },
+    "cab-i6": { "name": "Sal" },
+    "cab-i7": { "name": "Endro" }
+  },
+  "tracks": {
+    "cab-board": "Tábua",
+    "cab-bowl": "Tigela"
+  },
+  "steps": {
+    "cab-s1": {
+      "title": "Fatie o repolho",
+      "text": "Tire as folhas de fora e fatie o repolho bem fininho."
+    },
+    "cab-s2": {
+      "title": "Amasse o repolho",
+      "text": "Coloque o repolho na tigela, polvilhe sal e açúcar e esfregue com as mãos até soltar o suco."
+    },
+    "cab-s3": { "title": "Rale a cenoura", "text": "Descasque a cenoura e rale no ralo grosso." },
+    "cab-s4": {
+      "title": "Tempere",
+      "text": "Junte ao repolho a cenoura, o vinagre e o óleo e misture bem."
+    },
+    "cab-s5": {
+      "title": "Deixe descansar",
+      "text": "Deixe a salada descansar para o repolho amolecer e pegar o tempero. Antes de servir, polvilhe endro.",
+      "timerLabel": "salada",
+      "ringLabel": "A salada está pronta"
+    }
+  }
+}

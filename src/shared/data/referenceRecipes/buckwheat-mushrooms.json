@@ -1,0 +1,176 @@
+{
+  "id": "ref-buckwheat-mushrooms",
+  "authorId": "reference",
+  "title": "Гречка з грибами й цибулею",
+  "description": "Розсипчаста гречка з підсмаженими печерицями й цибулею. Поки вариться крупа, гриби встигають на сковорідці.",
+  "servings": 3,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["dinner", "vegetarian", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "bkw-i1",
+      "productId": "buckwheat",
+      "name": "Гречка",
+      "amount": 250,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bkw-i2",
+      "productId": "champignons",
+      "name": "Печериці",
+      "amount": 300,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bkw-i3",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bkw-i4",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 3,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bkw-i5",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 20,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bkw-i6",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "bkw-i7",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "bkw-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "bkw-pot", "kind": "pot", "label": "Каструля" },
+    { "id": "bkw-pan", "kind": "pan", "label": "Сковорідка" },
+    { "id": "bkw-board", "kind": "board", "label": "Дошка" }
+  ],
+  "steps": [
+    {
+      "id": "bkw-s1",
+      "trackId": "bkw-bowl",
+      "title": "Промиваємо гречку",
+      "text": "Перебери гречку й промий кілька разів холодною водою.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bkw-i1"]
+    },
+    {
+      "id": "bkw-s2",
+      "trackId": "bkw-pot",
+      "title": "Варимо гречку",
+      "text": "Всип гречку в каструлю, залий 500 мл води й посоли. Доведи до кипіння, накрий кришкою й вари на слабкому вогні.",
+      "timerLabel": "гречка",
+      "ringLabel": "Зніми з вогню",
+      "process": "simmer",
+      "durationSec": 1200,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["bkw-s1"],
+      "ingredientIds": ["bkw-i1", "bkw-i6"]
+    },
+    {
+      "id": "bkw-s3",
+      "trackId": "bkw-board",
+      "title": "Ріжемо цибулю",
+      "text": "Почисть цибулю й наріж півкільцями.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bkw-i3"]
+    },
+    {
+      "id": "bkw-s4",
+      "trackId": "bkw-board",
+      "title": "Ріжемо гриби",
+      "text": "Промий печериці, обсуши й наріж пластинками.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bkw-i2"]
+    },
+    {
+      "id": "bkw-s5",
+      "trackId": "bkw-pan",
+      "title": "Смажимо цибулю",
+      "text": "Розігрій олію на сковорідці й смаж цибулю на середньому вогні до золотистого кольору.",
+      "timerLabel": "цибуля",
+      "ringLabel": "Додай гриби",
+      "process": "fry",
+      "durationSec": 360,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bkw-s3"],
+      "reminders": [{ "everySec": 120, "text": "Помішай цибулю" }],
+      "ingredientIds": ["bkw-i3", "bkw-i4"]
+    },
+    {
+      "id": "bkw-s6",
+      "trackId": "bkw-pan",
+      "title": "Смажимо гриби",
+      "text": "Додай гриби до цибулі й смаж, доки не випарується рідина. Посоли й поперчи.",
+      "timerLabel": "гриби",
+      "ringLabel": "Гриби готові",
+      "process": "fry",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bkw-s5", "bkw-s4"],
+      "reminders": [{ "everySec": 180, "text": "Помішай гриби" }],
+      "ingredientIds": ["bkw-i2", "bkw-i6", "bkw-i7"]
+    },
+    {
+      "id": "bkw-s7",
+      "trackId": "bkw-pot",
+      "title": "Даємо гречці настоятися",
+      "text": "Зніми гречку з вогню, поклади масло й залиш під кришкою.",
+      "timerLabel": "під кришкою",
+      "ringLabel": "Гречка готова",
+      "process": "rest",
+      "durationSec": 300,
+      "attention": "passive",
+      "dependsOn": ["bkw-s2"],
+      "ingredientIds": ["bkw-i5"]
+    },
+    {
+      "id": "bkw-s8",
+      "trackId": "bkw-pan",
+      "title": "Змішуємо",
+      "text": "Переклади гречку на сковорідку до грибів, перемішай і прогрій хвилину.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["bkw-s6", "bkw-s7"],
+      "ingredientIds": []
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+
+import type { RecipeLocale } from '~/domain/recipe/types';
+import type { SearchFilters } from '~/domain/search/filters';
+import { SUGGEST_MIN_LENGTH } from '~/domain/search/match';
+
+import { keys } from '~/shared/api/keys';
+import {
+  SEARCH_PAGE_SIZE,
+  searchRecipes,
+  type ServerScope,
+  suggestRecipeTitles,
+} from '~/shared/api/search';
+
+// C1 · «Усі»: the server search, twenty to a page (plan 4.2). Search needs the network; the
+// screen checks it before it sends a query.
+const useLocale = (): RecipeLocale => useTranslation().i18n.language as RecipeLocale;
+
+export const useSearchResults = (
+  scope: ServerScope,
+  query: string,
+  filters: SearchFilters,
+  enabled: boolean,
+) => {
+  const locale = useLocale();
+  return useInfiniteQuery({
+    queryKey: keys.search.results(scope, query, locale, filters),
+    queryFn: ({ pageParam }) => searchRecipes({ scope, query, locale, filters, page: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) =>
+      pages.length * SEARCH_PAGE_SIZE < last.total ? pages.length : undefined,
+    enabled,
+    retry: false,
+  });
+};
+
+// C2 «Показати N рецептів»: how many the filters in the sheet would find.
+export const useSearchCount = (
+  scope: ServerScope,
+  query: string,
+  filters: SearchFilters,
+  enabled: boolean,
+) => {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: keys.search.count(scope, query, locale, filters),
+    queryFn: async () => (await searchRecipes({ scope, query, locale, filters, page: 0 })).total,
+    enabled,
+    retry: false,
+  });
+};
+
+// C1 «Введення»: recipe titles that contain what is typed (after the 300 ms pause).
+export const useTitleSuggestions = (typed: string) => {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: keys.search.suggestions(typed, locale),
+    queryFn: () => suggestRecipeTitles(typed, locale),
+    enabled: typed.trim().length >= SUGGEST_MIN_LENGTH,
+    retry: false,
+    staleTime: 60_000,
+  });
+};

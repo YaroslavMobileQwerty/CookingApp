@@ -1,0 +1,159 @@
+{
+  "id": "ref-baked-salmon",
+  "authorId": "reference",
+  "title": "Запечений лосось з лимоном",
+  "description": "Стейки лосося під лимоном і часником. Поки розігрівається духовка, встигаєш підготувати рибу й заправку.",
+  "servings": 2,
+  "difficulty": "easy",
+  "cuisine": "european",
+  "tags": ["dinner", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "sal-i1",
+      "productId": "salmon",
+      "name": "Стейки лосося",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "sal-i2",
+      "productId": "lemon",
+      "name": "Лимон",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "sal-i3",
+      "productId": "olive-oil",
+      "name": "Оливкова олія",
+      "amount": 1,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "sal-i4",
+      "productId": "garlic",
+      "name": "Часник, зубчик",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "sal-i5",
+      "productId": "dill",
+      "name": "Кріп",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "sal-i6",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "sal-i7",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "sal-oven", "kind": "oven", "label": "Духовка" },
+    { "id": "sal-board", "kind": "board", "label": "Дошка" },
+    { "id": "sal-bowl", "kind": "bowl", "label": "Мисочка" }
+  ],
+  "steps": [
+    {
+      "id": "sal-s1",
+      "trackId": "sal-oven",
+      "title": "Розігріваємо духовку",
+      "text": "Увімкни духовку на 200 °C.",
+      "timerLabel": "духовка",
+      "ringLabel": "Духовка розігріта",
+      "process": "bake",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": { "tempC": 200 },
+      "dependsOn": [],
+      "ingredientIds": []
+    },
+    {
+      "id": "sal-s2",
+      "trackId": "sal-board",
+      "title": "Готуємо рибу",
+      "text": "Обсуши стейки паперовим рушником, посоли й поперчи з обох боків.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["sal-i1", "sal-i6", "sal-i7"]
+    },
+    {
+      "id": "sal-s3",
+      "trackId": "sal-board",
+      "title": "Ріжемо лимон",
+      "text": "Половину лимона наріж тонкими кружальцями, з другої половини вичави сік.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["sal-i2"]
+    },
+    {
+      "id": "sal-s4",
+      "trackId": "sal-bowl",
+      "title": "Робимо заправку",
+      "text": "Змішай олію, лимонний сік, подрібнений часник і порубаний кріп.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["sal-s3"],
+      "ingredientIds": ["sal-i3", "sal-i4", "sal-i5"]
+    },
+    {
+      "id": "sal-s5",
+      "trackId": "sal-board",
+      "title": "Викладаємо у форму",
+      "text": "Виклади рибу у форму для запікання, полий заправкою й накрий кружальцями лимона.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["sal-s2", "sal-s4"],
+      "ingredientIds": []
+    },
+    {
+      "id": "sal-s6",
+      "trackId": "sal-oven",
+      "title": "Запікаємо",
+      "text": "Постав форму в розігріту духовку й запікай, доки риба не стане матовою всередині.",
+      "timerLabel": "лосось",
+      "ringLabel": "Пора виймати",
+      "process": "bake",
+      "durationSec": 900,
+      "attention": "passive",
+      "heat": { "tempC": 200 },
+      "dependsOn": ["sal-s1", "sal-s5"],
+      "ingredientIds": ["sal-i1"]
+    },
+    {
+      "id": "sal-s7",
+      "trackId": "sal-oven",
+      "title": "Даємо відпочити",
+      "text": "Вийми форму й дай рибі постояти, щоб сік розподілився.",
+      "timerLabel": "відпочинок",
+      "ringLabel": "Можна подавати",
+      "process": "rest",
+      "durationSec": 120,
+      "attention": "passive",
+      "dependsOn": ["sal-s6"],
+      "ingredientIds": []
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-pan-chicken-thighs",
+  "locale": "de",
+  "title": "Hähnchenschenkel aus der Pfanne",
+  "description": "Schenkel mit knuspriger Haut, Knoblauch und Thymian. Während sie marinieren, bereitest du die Beilage vor.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "thi-i1": { "name": "Hähnchenschenkel mit Haut" },
+    "thi-i2": { "name": "Knoblauch, Zehen" },
+    "thi-i3": { "name": "Paprikapulver, edelsüß" },
+    "thi-i4": { "name": "Salz" },
+    "thi-i5": { "name": "Schwarzer Pfeffer" },
+    "thi-i6": { "name": "Pflanzenöl" },
+    "thi-i7": { "name": "Butter" },
+    "thi-i8": { "name": "Thymian" }
+  },
+  "tracks": {
+    "thi-board": "Brett",
+    "thi-bowl": "Schüssel",
+    "thi-pan": "Große Pfanne"
+  },
+  "steps": {
+    "thi-s1": {
+      "title": "Schenkel trocken tupfen",
+      "text": "Tupf die Schenkel mit Küchenpapier trocken und schneid überschüssiges Fett ab, falls vorhanden."
+    },
+    "thi-s2": {
+      "title": "Marinieren",
+      "text": "Reib die Schenkel rundum mit Salz, Pfeffer und Paprika ein und lass sie bei Zimmertemperatur liegen.",
+      "timerLabel": "Marinade",
+      "ringLabel": "Bereit zum Braten"
+    },
+    "thi-s3": {
+      "title": "Knoblauch vorbereiten",
+      "text": "Drück die Knoblauchzehen ungeschält mit der flachen Messerseite an."
+    },
+    "thi-s4": {
+      "title": "Pfanne erhitzen",
+      "text": "Erhitz Öl in der Pfanne bei mittlerer Hitze.",
+      "timerLabel": "Pfanne",
+      "ringLabel": "Die Pfanne ist heiß"
+    },
+    "thi-s5": {
+      "title": "Auf der Hautseite braten",
+      "text": "Leg die Schenkel mit der Haut nach unten in die Pfanne und brat sie, ohne sie zu bewegen, bis die Haut goldbraun und knusprig ist.",
+      "timerLabel": "Haut",
+      "ringLabel": "Wenden"
+    },
+    "thi-s6": {
+      "title": "Unter dem Deckel garen",
+      "text": "Wende die Schenkel, gib Knoblauch und Thymian dazu, leg den Deckel auf und gar sie bei schwacher Hitze.",
+      "timerLabel": "Schenkel",
+      "ringLabel": "Prüf, ob sie gar sind"
+    },
+    "thi-s7": {
+      "title": "Mit Butter begießen",
+      "text": "Nimm den Deckel ab, gib die Butter dazu und begieß die Schenkel mehrmals mit dem Bratensaft. Beim Einstechen muss klarer Saft austreten."
+    },
+    "thi-s8": {
+      "title": "Ruhen lassen",
+      "text": "Leg die Schenkel auf einen Teller und lass sie ruhen.",
+      "timerLabel": "Ruhezeit",
+      "ringLabel": "Bereit zum Servieren"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "recipeId": "ref-boiled-rice",
+  "locale": "pt",
+  "title": "Arroz cozido",
+  "description": "Arroz soltinho para acompanhar. Enquanto a chaleira ferve, dá tempo de lavar o arroz.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "ric-i1": { "name": "Arroz agulhinha" },
+    "ric-i2": { "name": "Manteiga" },
+    "ric-i3": { "name": "Sal" }
+  },
+  "tracks": {
+    "ric-kettle": "Chaleira",
+    "ric-bowl": "Tigela",
+    "ric-pot": "Panela"
+  },
+  "steps": {
+    "ric-s1": {
+      "title": "Ferva a água",
+      "text": "Coloque 500 ml de água na chaleira e ligue.",
+      "timerLabel": "chaleira",
+      "ringLabel": "A água ferveu"
+    },
+    "ric-s2": {
+      "title": "Lave o arroz",
+      "text": "Lave o arroz em várias águas, até a água sair quase transparente."
+    },
+    "ric-s3": {
+      "title": "Cubra com água fervente",
+      "text": "Passe o arroz para a panela, cubra com 400 ml de água fervente e tempere com sal."
+    },
+    "ric-s4": {
+      "title": "Cozinhe o arroz",
+      "text": "Deixe ferver, tampe e cozinhe no fogo mais baixo. Não abra a tampa.",
+      "timerLabel": "arroz",
+      "ringLabel": "Desligue o fogo"
+    },
+    "ric-s5": {
+      "title": "Deixe descansar",
+      "text": "Tire a panela do fogo e deixe o arroz tampado.",
+      "timerLabel": "tampado",
+      "ringLabel": "O arroz está pronto"
+    },
+    "ric-s6": { "title": "Solte o arroz", "text": "Junte a manteiga e solte o arroz com um garfo." }
+  }
+}

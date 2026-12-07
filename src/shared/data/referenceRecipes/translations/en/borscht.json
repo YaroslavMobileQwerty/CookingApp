@@ -1,0 +1,94 @@
+{
+  "recipeId": "ref-borscht",
+  "locale": "en",
+  "title": "Ukrainian borscht",
+  "description": "Red borscht with pork and a beet sauté. While the broth simmers, you have time to cut the vegetables and make the sauté.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "bor-i1": { "name": "Bone-in pork" },
+    "bor-i2": { "name": "Beets" },
+    "bor-i3": { "name": "Potatoes" },
+    "bor-i4": { "name": "White cabbage" },
+    "bor-i5": { "name": "Carrot" },
+    "bor-i6": { "name": "Onion" },
+    "bor-i7": { "name": "Tomato paste" },
+    "bor-i8": { "name": "Vegetable oil" },
+    "bor-i9": { "name": "Vinegar 9 %" },
+    "bor-i10": { "name": "Garlic (cloves)" },
+    "bor-i11": { "name": "Bay leaves" },
+    "bor-i12": { "name": "Salt" },
+    "bor-i13": { "name": "Sour cream" },
+    "bor-i14": { "name": "Dill" }
+  },
+  "tracks": {
+    "bor-pot": "Pot",
+    "bor-pan": "Frying pan",
+    "bor-board": "Board"
+  },
+  "steps": {
+    "bor-s1": {
+      "title": "Make the broth",
+      "text": "Cover the meat with 2.5 l of cold water and bring to a boil. Skim off the foam, lower the heat and simmer with the lid on.",
+      "timerLabel": "broth",
+      "ringLabel": "The broth is ready"
+    },
+    "bor-s2": {
+      "title": "Cut the sauté vegetables",
+      "text": "Peel the beets, carrot and onion. Coarsely grate the beets and carrot, and finely dice the onion."
+    },
+    "bor-s3": {
+      "title": "Cut the potatoes",
+      "text": "Peel the potatoes and cut them into cubes."
+    },
+    "bor-s4": {
+      "title": "Shred the cabbage",
+      "text": "Shred the cabbage thinly."
+    },
+    "bor-s5": {
+      "title": "Fry the onion and carrot",
+      "text": "Heat the oil in the frying pan and fry the onion and carrot over medium heat until soft.",
+      "timerLabel": "sauté",
+      "ringLabel": "Add the beets",
+      "reminders": ["Stir the sauté"]
+    },
+    "bor-s6": {
+      "title": "Braise the beets",
+      "text": "Add the beets, tomato paste and vinegar, pour in half a cup of water and braise covered over low heat.",
+      "timerLabel": "beets",
+      "ringLabel": "The sauté is ready",
+      "reminders": ["Stir the beets"]
+    },
+    "bor-s7": {
+      "title": "Add the potatoes",
+      "text": "Take the meat out of the broth, add the potatoes and cook over medium heat.",
+      "timerLabel": "potatoes",
+      "ringLabel": "Add the cabbage"
+    },
+    "bor-s8": {
+      "title": "Pull the meat",
+      "text": "Take the meat off the bone and cut it into small pieces."
+    },
+    "bor-s9": {
+      "title": "Add the cabbage",
+      "text": "Add the cabbage to the pot and cook until it softens.",
+      "timerLabel": "cabbage",
+      "ringLabel": "Add the sauté"
+    },
+    "bor-s10": {
+      "title": "Add the sauté",
+      "text": "Add the sauté and the meat to the pot, put in the bay leaves and add salt. Simmer over low heat.",
+      "timerLabel": "borscht",
+      "ringLabel": "Add the garlic"
+    },
+    "bor-s11": {
+      "title": "Let the borscht rest",
+      "text": "Press the garlic into the borscht, turn off the heat and let it rest with the lid on.",
+      "timerLabel": "resting",
+      "ringLabel": "Ready to serve"
+    },
+    "bor-s12": {
+      "title": "Serve",
+      "text": "Ladle the borscht into bowls and add sour cream and chopped dill."
+    }
+  }
+}

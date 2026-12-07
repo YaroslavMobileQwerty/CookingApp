@@ -1,0 +1,185 @@
+{
+  "id": "ref-pan-chicken-thighs",
+  "authorId": "reference",
+  "title": "Курячі стегна на сковорідці",
+  "description": "Стегна з хрусткою шкіркою, часником і чебрецем. Поки вони маринуються, встигаєш підготувати гарнір.",
+  "servings": 3,
+  "difficulty": "easy",
+  "cuisine": "european",
+  "tags": ["dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "thi-i1",
+      "productId": "chicken-thighs",
+      "name": "Курячі стегна зі шкіркою",
+      "amount": 6,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "thi-i2",
+      "productId": "garlic",
+      "name": "Часник, зубчики",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "thi-i3",
+      "productId": "paprika",
+      "name": "Солодка паприка",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "thi-i4",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "thi-i5",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "thi-i6",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 1,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "thi-i7",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 20,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "thi-i8",
+      "productId": "thyme",
+      "name": "Чебрець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "thi-board", "kind": "board", "label": "Дошка" },
+    { "id": "thi-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "thi-pan", "kind": "pan", "label": "Велика сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "thi-s1",
+      "trackId": "thi-board",
+      "title": "Обсушуємо стегна",
+      "text": "Обсуши стегна паперовим рушником і зріж зайвий жир, якщо він є.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["thi-i1"]
+    },
+    {
+      "id": "thi-s2",
+      "trackId": "thi-bowl",
+      "title": "Маринуємо",
+      "text": "Натри стегна сіллю, перцем і паприкою з усіх боків і залиш при кімнатній температурі.",
+      "timerLabel": "маринад",
+      "ringLabel": "Можна смажити",
+      "process": "rest",
+      "durationSec": 900,
+      "attention": "passive",
+      "dependsOn": ["thi-s1"],
+      "ingredientIds": ["thi-i3", "thi-i4", "thi-i5"]
+    },
+    {
+      "id": "thi-s3",
+      "trackId": "thi-board",
+      "title": "Готуємо часник",
+      "text": "Розчави зубчики часнику плоским боком ножа, не чистячи.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["thi-i2"]
+    },
+    {
+      "id": "thi-s4",
+      "trackId": "thi-pan",
+      "title": "Розігріваємо сковорідку",
+      "text": "Розігрій олію на сковорідці на середньому вогні.",
+      "timerLabel": "сковорідка",
+      "ringLabel": "Сковорідка гаряча",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["thi-s2"],
+      "ingredientIds": ["thi-i6"]
+    },
+    {
+      "id": "thi-s5",
+      "trackId": "thi-pan",
+      "title": "Смажимо шкіркою донизу",
+      "text": "Виклади стегна шкіркою донизу й смаж, не рухаючи, доки шкірка не стане золотистою й хрусткою.",
+      "timerLabel": "шкірка",
+      "ringLabel": "Перевертай",
+      "process": "fry",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["thi-s4"],
+      "ingredientIds": ["thi-i1"]
+    },
+    {
+      "id": "thi-s6",
+      "trackId": "thi-pan",
+      "title": "Доводимо під кришкою",
+      "text": "Переверни стегна, додай часник і чебрець, накрий кришкою й готуй на слабкому вогні.",
+      "timerLabel": "стегна",
+      "ringLabel": "Перевір готовність",
+      "process": "fry",
+      "durationSec": 900,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["thi-s3", "thi-s5"],
+      "ingredientIds": ["thi-i2", "thi-i8"]
+    },
+    {
+      "id": "thi-s7",
+      "trackId": "thi-pan",
+      "title": "Поливаємо маслом",
+      "text": "Зніми кришку, додай масло й кілька разів полий стегна соком зі сковорідки. Сік із проколу має бути прозорим.",
+      "process": "fry",
+      "attention": "active",
+      "heat": "low",
+      "dependsOn": ["thi-s6"],
+      "ingredientIds": ["thi-i7"]
+    },
+    {
+      "id": "thi-s8",
+      "trackId": "thi-pan",
+      "title": "Даємо відпочити",
+      "text": "Переклади стегна на тарілку й дай їм відпочити.",
+      "timerLabel": "відпочинок",
+      "ringLabel": "Можна подавати",
+      "process": "rest",
+      "durationSec": 300,
+      "attention": "passive",
+      "dependsOn": ["thi-s7"],
+      "ingredientIds": []
+    }
+  ]
+}

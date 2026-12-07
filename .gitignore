@@ -43,3 +43,10 @@ yarn-error.*
 # Claude Code local settings
 .claude/settings.local.json
 coverage/
+
+# Firebase app config (docs/02-architecture.md, «Аналітика й помилки»). Not committed: EAS builds
+# get them from the file variables GOOGLE_SERVICES_JSON and GOOGLE_SERVICE_INFO_PLIST.
+/firebase/
+
+# recipe-base pipeline work folder
+scripts/recipe-base/work/

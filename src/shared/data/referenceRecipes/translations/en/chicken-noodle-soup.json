@@ -1,0 +1,58 @@
+{
+  "recipeId": "ref-chicken-noodle-soup",
+  "locale": "en",
+  "title": "Chicken noodle soup",
+  "description": "Clear chicken broth with vegetables and egg noodles. While the chicken simmers, you have time to peel the vegetables.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "cns-i1": { "name": "Chicken drumsticks" },
+    "cns-i2": { "name": "Potatoes" },
+    "cns-i3": { "name": "Carrot" },
+    "cns-i4": { "name": "Onion" },
+    "cns-i5": { "name": "Egg noodles" },
+    "cns-i6": { "name": "Bay leaf" },
+    "cns-i7": { "name": "Salt" },
+    "cns-i8": { "name": "Black pepper" },
+    "cns-i9": { "name": "Parsley or dill" }
+  },
+  "tracks": {
+    "cns-pot": "Pot",
+    "cns-board": "Board"
+  },
+  "steps": {
+    "cns-s1": {
+      "title": "Simmer the chicken",
+      "text": "Cover the chicken with 2 l of cold water and bring to a boil. Skim off the foam, lower the heat and simmer with the lid on.",
+      "timerLabel": "broth",
+      "ringLabel": "Take out the chicken"
+    },
+    "cns-s2": {
+      "title": "Prep the vegetables",
+      "text": "Peel the potatoes, carrot and onion. Cube the potatoes, slice the carrot into rounds and finely chop the onion."
+    },
+    "cns-s3": {
+      "title": "Chop the herbs",
+      "text": "Rinse the herbs, pat them dry and chop them finely."
+    },
+    "cns-s4": {
+      "title": "Add the vegetables",
+      "text": "Lift the chicken out onto a plate. Add the potatoes, carrot and onion to the broth, salt and simmer.",
+      "timerLabel": "veggies",
+      "ringLabel": "Add the noodles"
+    },
+    "cns-s5": {
+      "title": "Shred the chicken",
+      "text": "Take the meat off the bones and pull it into shreds."
+    },
+    "cns-s6": {
+      "title": "Cook the noodles",
+      "text": "Add the noodles, bay leaf and meat and cook until the noodles are done.",
+      "timerLabel": "noodles",
+      "ringLabel": "The noodles are ready"
+    },
+    "cns-s7": {
+      "title": "Serve",
+      "text": "Turn off the heat, add pepper and the herbs, and ladle into bowls."
+    }
+  }
+}

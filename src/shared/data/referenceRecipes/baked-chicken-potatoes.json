@@ -1,0 +1,190 @@
+{
+  "id": "ref-baked-chicken-potatoes",
+  "authorId": "reference",
+  "title": "Запечена курка з картоплею",
+  "description": "Курячі стегна з часником і паприкою, запечені на одному деку з картоплею. Поки курка маринується, гріється духовка.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "bcp-i1",
+      "productId": "chicken-thighs",
+      "name": "Курячі стегна",
+      "amount": 1,
+      "unit": "kg",
+      "optional": false
+    },
+    {
+      "id": "bcp-i2",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 1,
+      "unit": "kg",
+      "optional": false
+    },
+    {
+      "id": "bcp-i3",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bcp-i4",
+      "productId": "garlic",
+      "name": "Часник (зубчики)",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bcp-i5",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 4,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bcp-i6",
+      "productId": "paprika",
+      "name": "Солодка паприка",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "bcp-i7",
+      "productId": "dried-herbs",
+      "name": "Сушені трави",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": true
+    },
+    {
+      "id": "bcp-i8",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "bcp-i9",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "bcp-oven", "kind": "oven", "label": "Духовка" },
+    { "id": "bcp-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "bcp-board", "kind": "board", "label": "Дошка" },
+    { "id": "bcp-tray", "kind": "other", "label": "Деко" }
+  ],
+  "steps": [
+    {
+      "id": "bcp-s1",
+      "trackId": "bcp-oven",
+      "title": "Розігріваємо духовку",
+      "text": "Увімкни духовку на 200 °C.",
+      "timerLabel": "духовка",
+      "ringLabel": "Духовка гаряча",
+      "process": "bake",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": { "tempC": 200 },
+      "dependsOn": [],
+      "ingredientIds": []
+    },
+    {
+      "id": "bcp-s2",
+      "trackId": "bcp-bowl",
+      "title": "Натираємо курку",
+      "text": "Обсуши курку, натри сіллю, перцем, паприкою, травами, видавленим часником і половиною олії.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bcp-i1", "bcp-i4", "bcp-i5", "bcp-i6", "bcp-i7", "bcp-i8", "bcp-i9"]
+    },
+    {
+      "id": "bcp-s3",
+      "trackId": "bcp-bowl",
+      "title": "Курка маринується",
+      "text": "Залиш курку в мисці при кімнатній температурі.",
+      "timerLabel": "маринад",
+      "ringLabel": "Курка готова",
+      "process": "rest",
+      "durationSec": 900,
+      "attention": "passive",
+      "dependsOn": ["bcp-s2"],
+      "ingredientIds": []
+    },
+    {
+      "id": "bcp-s4",
+      "trackId": "bcp-board",
+      "title": "Ріжемо картоплю",
+      "text": "Почисть картоплю й наріж великими часточками, цибулю — півкільцями.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bcp-i2", "bcp-i3"]
+    },
+    {
+      "id": "bcp-s5",
+      "trackId": "bcp-tray",
+      "title": "Викладаємо на деко",
+      "text": "Склади картоплю й цибулю на деко, полий рештою олії, посоли й перемішай. Зверху виклади курку шкірою догори.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["bcp-s3", "bcp-s4"],
+      "ingredientIds": ["bcp-i2", "bcp-i3", "bcp-i5", "bcp-i8"]
+    },
+    {
+      "id": "bcp-s6",
+      "trackId": "bcp-oven",
+      "title": "Запікаємо",
+      "text": "Постав деко на середній рівень духовки й запікай до рум'яної скоринки.",
+      "timerLabel": "курка",
+      "ringLabel": "Перевір курку",
+      "process": "bake",
+      "durationSec": 2700,
+      "attention": "passive",
+      "heat": { "tempC": 200 },
+      "dependsOn": ["bcp-s1", "bcp-s5"],
+      "reminders": [{ "everySec": 1200, "text": "Полий курку соком з дека" }],
+      "ingredientIds": []
+    },
+    {
+      "id": "bcp-s7",
+      "trackId": "bcp-oven",
+      "title": "Перевіряємо готовність",
+      "text": "Проткни найтовще стегно: сік має бути прозорим, а картопля м'якою. Якщо ні, запікай ще 10 хвилин.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["bcp-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "bcp-s8",
+      "trackId": "bcp-tray",
+      "title": "Даємо відпочити",
+      "text": "Дістань деко з духовки й дай страві постояти.",
+      "timerLabel": "відпочинок",
+      "ringLabel": "Можна подавати",
+      "process": "rest",
+      "durationSec": 300,
+      "attention": "passive",
+      "dependsOn": ["bcp-s7"],
+      "ingredientIds": []
+    }
+  ]
+}

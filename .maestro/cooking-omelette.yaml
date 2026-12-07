@@ -1,0 +1,153 @@
+# End-to-end cooking run (docs/10 · 1.9): the spinach omelette from «Почати готувати» on D1
+# to «Смачного!» on F7. Timers are closed with «Готово раніше» so the run takes seconds.
+# Run against a development build with Metro up: `npm run e2e`.
+appId: com.yarapps.cookingapp
+name: Омлет зі шпинатом — від «Почати готувати» до «Смачного!»
+---
+- openLink: cookingapp://recipe/ref-spinach-omelette
+- extendedWaitUntil:
+    visible:
+      id: recipe-start
+    timeout: 20000
+    optional: true
+# A restored run with a timer that has rung opens F2 on top of D1 by itself (F9).
+- runFlow:
+    when:
+      visible:
+        id: screen-F2
+    file: subflows/end-leftover-run.yaml
+- extendedWaitUntil:
+    visible:
+      id: recipe-start
+    timeout: 20000
+
+# A run left over from before: D1 shows «Повернутись до готування» and opens F2.
+# End it through F6 («×» → «Завершити» → confirm) and come back to D1.
+- tapOn:
+    id: recipe-start
+    retryTapIfNoChange: true
+# Wait for whichever screen the tap opens: F1, F2 or the conflict sheet.
+- extendedWaitUntil:
+    visible:
+      id: 'prep-go|screen-F2|conflict-replace'
+    timeout: 10000
+- runFlow:
+    when:
+      visible:
+        id: screen-F2
+    file: subflows/end-leftover-run.yaml
+# Back on D1 after ending that run: start again.
+- runFlow:
+    when:
+      visible:
+        id: recipe-start
+      notVisible:
+        id: 'prep-go|conflict-replace'
+    commands:
+      - tapOn:
+          id: recipe-start
+          retryTapIfNoChange: true
+      - extendedWaitUntil:
+          visible:
+            id: 'prep-go|conflict-replace'
+          timeout: 10000
+
+# D1 · «Почати готувати». If another recipe is still cooking, end it first (conflict sheet).
+- runFlow:
+    when:
+      visible:
+        id: conflict-replace
+    commands:
+      - tapOn:
+          id: conflict-replace
+      - tapOn:
+          id: conflict-confirm-replace
+
+# F1 · «Поїхали»
+- extendedWaitUntil:
+    visible:
+      id: prep-go
+    timeout: 10000
+- tapOn:
+    id: prep-go
+# A5 · on the first start the notifications primer slides up over F1.
+- waitForAnimationToEnd:
+    timeout: 3000
+- runFlow:
+    when:
+      visible:
+        id: notifications-primer-not-now
+    commands:
+      - tapOn:
+          id: notifications-primer-not-now
+      # On a slow emulator the first tap can land while the sheet is still sliding up.
+      - runFlow:
+          when:
+            visible:
+              id: notifications-primer-not-now
+          commands:
+            - waitForAnimationToEnd:
+                timeout: 3000
+            - tapOn:
+                id: notifications-primer-not-now
+
+# F2 · one step at a time until the last page. The omelette's timers depend on each other
+# (сковорідка → шпинат → яйця), so they always start in this order; each one is closed with
+# «Готово раніше» right after it starts.
+- evalScript: ${output.timers = ['om-s3', 'om-s4', 'om-s5']; output.started = 0}
+- extendedWaitUntil:
+    visible:
+      id: screen-F2
+    timeout: 10000
+- repeat:
+    while:
+      notVisible:
+        id: final-page
+    times: 30
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: step-start-timer
+          commands:
+            - tapOn:
+                id: step-start-timer
+            - evalScript: ${output.started = output.started + 1}
+            - runFlow:
+                file: subflows/finish-timer-early.yaml
+                env:
+                  STEP: ${output.timers[output.started - 1]}
+      - runFlow:
+          when:
+            visible:
+              id: step-done
+          commands:
+            - tapOn:
+                id: step-done
+      - runFlow:
+          when:
+            visible:
+              id: step-next
+          commands:
+            - tapOn:
+                id: step-next
+
+# F2 · last page → F7 «Смачного!»
+- tapOn:
+    id: final-finish
+- runFlow:
+    when:
+      visible:
+        id: finish-confirm-confirm
+    commands:
+      - tapOn:
+          id: finish-confirm-confirm
+- extendedWaitUntil:
+    visible:
+      id: screen-F7
+    timeout: 10000
+# «Смачного!» — the F7 header; checked by id so the flow runs in any app language.
+- assertVisible:
+    id: finish-header
+- assertVisible:
+    id: finish-done

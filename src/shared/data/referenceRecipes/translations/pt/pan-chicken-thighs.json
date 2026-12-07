@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-pan-chicken-thighs",
+  "locale": "pt",
+  "title": "Sobrecoxas na frigideira",
+  "description": "Sobrecoxas com pele crocante, alho e tomilho. Enquanto elas marinam, dá tempo de preparar o acompanhamento.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "thi-i1": { "name": "Sobrecoxas de frango com pele" },
+    "thi-i2": { "name": "Alho, dentes" },
+    "thi-i3": { "name": "Páprica doce" },
+    "thi-i4": { "name": "Sal" },
+    "thi-i5": { "name": "Pimenta-do-reino" },
+    "thi-i6": { "name": "Óleo" },
+    "thi-i7": { "name": "Manteiga" },
+    "thi-i8": { "name": "Tomilho" }
+  },
+  "tracks": {
+    "thi-board": "Tábua",
+    "thi-bowl": "Tigela",
+    "thi-pan": "Frigideira grande"
+  },
+  "steps": {
+    "thi-s1": {
+      "title": "Seque as sobrecoxas",
+      "text": "Seque as sobrecoxas com papel-toalha e tire o excesso de gordura, se houver."
+    },
+    "thi-s2": {
+      "title": "Deixe marinar",
+      "text": "Esfregue as sobrecoxas com sal, pimenta e páprica por todos os lados e deixe em temperatura ambiente.",
+      "timerLabel": "marinada",
+      "ringLabel": "Pode fritar"
+    },
+    "thi-s3": {
+      "title": "Prepare o alho",
+      "text": "Amasse os dentes de alho com o lado da faca, sem descascar."
+    },
+    "thi-s4": {
+      "title": "Aqueça a frigideira",
+      "text": "Aqueça o óleo na frigideira em fogo médio.",
+      "timerLabel": "frigideira",
+      "ringLabel": "A frigideira está quente"
+    },
+    "thi-s5": {
+      "title": "Frite com a pele para baixo",
+      "text": "Coloque as sobrecoxas com a pele para baixo e frite sem mexer até a pele ficar dourada e crocante.",
+      "timerLabel": "pele",
+      "ringLabel": "Hora de virar"
+    },
+    "thi-s6": {
+      "title": "Termine tampado",
+      "text": "Vire as sobrecoxas, junte o alho e o tomilho, tampe e cozinhe em fogo baixo.",
+      "timerLabel": "sobrecoxas",
+      "ringLabel": "Confira o ponto"
+    },
+    "thi-s7": {
+      "title": "Regue com manteiga",
+      "text": "Tire a tampa, junte a manteiga e regue as sobrecoxas algumas vezes com o caldo da frigideira. O caldo deve sair transparente ao furar."
+    },
+    "thi-s8": {
+      "title": "Deixe descansar",
+      "text": "Passe as sobrecoxas para um prato e deixe descansar.",
+      "timerLabel": "descanso",
+      "ringLabel": "Pode servir"
+    }
+  }
+}

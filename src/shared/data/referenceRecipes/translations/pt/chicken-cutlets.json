@@ -1,0 +1,72 @@
+{
+  "recipeId": "ref-chicken-cutlets",
+  "locale": "pt",
+  "title": "Hambúrguer caseiro de frango",
+  "description": "Hambúrgueres de frango suculentos com pão molhado no leite, dourados e terminados com a frigideira tampada.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "cct-i1": { "name": "Frango moído" },
+    "cct-i2": { "name": "Cebola" },
+    "cct-i3": { "name": "Alho (dente)" },
+    "cct-i4": { "name": "Ovo" },
+    "cct-i5": { "name": "Pão branco ou pão de forma" },
+    "cct-i6": { "name": "Leite" },
+    "cct-i7": { "name": "Farinha de rosca" },
+    "cct-i8": { "name": "Óleo" },
+    "cct-i9": { "name": "Sal" },
+    "cct-i10": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "cct-bowl": "Tigela",
+    "cct-board": "Tábua",
+    "cct-pan": "Frigideira"
+  },
+  "steps": {
+    "cct-s1": {
+      "title": "Molhe o pão",
+      "text": "Tire a casca, coloque o pão na tigela e cubra com leite.",
+      "timerLabel": "pão",
+      "ringLabel": "O pão amoleceu"
+    },
+    "cct-s2": {
+      "title": "Corte a cebola",
+      "text": "Descasque a cebola e o alho. Rale a cebola no ralo fino ou pique bem miudinho e esprema o alho."
+    },
+    "cct-s3": {
+      "title": "Prepare a carne",
+      "text": "Esprema o pão de leve e junte à carne com a cebola, o alho e o ovo. Tempere com sal e pimenta e amasse bem."
+    },
+    "cct-s4": {
+      "title": "Modele os hambúrgueres",
+      "text": "Com as mãos molhadas, modele 10–12 hambúrgueres e passe na farinha de rosca."
+    },
+    "cct-s5": {
+      "title": "Aqueça o óleo",
+      "text": "Coloque o óleo na frigideira e aqueça em fogo médio.",
+      "timerLabel": "óleo",
+      "ringLabel": "O óleo está quente"
+    },
+    "cct-s6": {
+      "title": "Frite de um lado",
+      "text": "Coloque os hambúrgueres na frigideira e frite até dourar.",
+      "timerLabel": "hambúrguer",
+      "ringLabel": "Vire os hambúrgueres"
+    },
+    "cct-s7": {
+      "title": "Frite do outro lado",
+      "text": "Vire os hambúrgueres e frite até dourar.",
+      "timerLabel": "hambúrguer",
+      "ringLabel": "Tampe a frigideira"
+    },
+    "cct-s8": {
+      "title": "Termine tampado",
+      "text": "Abaixe o fogo, coloque 3 colheres de água, tampe e cozinhe até o caldo sair transparente.",
+      "timerLabel": "tampado",
+      "ringLabel": "Os hambúrgueres estão prontos"
+    },
+    "cct-s9": {
+      "title": "Sirva",
+      "text": "Passe os hambúrgueres para um prato e sirva com um acompanhamento."
+    }
+  }
+}

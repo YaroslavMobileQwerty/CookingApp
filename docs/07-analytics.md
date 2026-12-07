@@ -12,12 +12,12 @@
 6. **Час** — у секундах (`_sec`), мілісекундах (`_ms`) або хвилинах (`_min`); одиниця завжди в назві.
 7. **Івент шлеться після того, як дія відбулась**, а не при натисканні: `recipe_saved` — коли закладка справді змінила стан. Виняток — `…_tapped` і `…_opened`.
 8. **Режим готування пише івенти офлайн** у локальну чергу й надсилає, коли з'явиться мережа; час події зберігається той, коли вона сталась.
-9. Джерело правди — таблиці в `06-interactions`. Каталог унизу цього файлу генерується з них: `node scripts/docs/build-event-catalog.mjs`. У CI — той самий скрипт із `--check`.
+9. Джерело правди — таблиці в `06-interactions`. Каталог унизу цього файлу генерується з них: `node scripts/docs/build-event-catalog.mjs`. Той самий скрипт генерує типи івентів (`src/shared/services/analytics/events.ts`, тип властивості — з колонки «Тип» словника) і карту маршрутів до кодів екранів (`screens.ts`, з рядків «Маршрут:»). У CI — той самий скрипт із `--check`.
 
 ## Як це виглядає в коді
 
 ```ts
-// src/shared/services/analytics/events.ts — єдиний тип усіх івентів
+// src/shared/services/analytics/events.ts — єдиний тип усіх івентів, генерується скриптом
 export type AnalyticsEvents = {
   timer_started: {
     step_id: string;
@@ -92,9 +92,10 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `method` | enum | Яким способом виконано; залежить від івента |
 | `media_source` | enum | `camera`, `gallery` |
 | `kind` | enum | Різновид об'єкта; залежить від івента |
-| `type` | enum | Тип сповіщення: `timer_done`, `timer_reminder`, `start_reminder`, `comment`, `question`, `reply`, `friend_request`, `friend_cooked` |
+| `type` | enum | Тип сповіщення: `timer_done`, `timer_reminder`, `timers_ongoing` (постійне сповіщення Android з таймерами), `start_reminder`, `comment`, `question`, `reply`, `friend_request`, `friend_cooked` |
 | `state` | enum | Стан віджета або міні-панелі: `idle`, `running`, `ringing` |
 | `status` | enum | Стан кроку: `todo`, `running`, `ringing`, `done`, `skipped` |
+| `permission_status` | enum | Відповідь на системний запит дозволу: `granted`, `denied`, `undetermined` |
 | `app_state` | enum | `foreground`, `background` |
 | `mode` | enum | `asap`, `at_time` |
 | `target_mode` | enum | `asap`, `at_time` |
@@ -127,7 +128,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `polarity` | enum | `positive`, `negative` |
 | `option` | string | Код варіанта відповіді |
 | `question` | enum | `diet`, `cuisines`, `equipment`, `units` |
-| `place` | enum | Місце кроку: `pot`, `pan`, `oven`, `board`, `bowl`, `kettle`, `plate`, `other` |
+| `place` | enum | Місце кроку: `pot`, `pan`, `oven`, `grill`, `multicooker`, `board`, `bowl`, `kettle`, `other` |
 | `process` | enum | Тип процесу з каталогу анімацій (`boil`, `fry`, `bake`, …) |
 | `plan` | string | Код тарифу |
 | `visibility` | enum | `public`, `private` |
@@ -261,21 +262,36 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `cooking_step_viewed` | `method` | `auto`, `swipe`, `plan`, `peek`, `timer_detail` |
 | `cooking_prep_opened` | `source` | `recipe`, `history` |
 | `cooking_note_added`, `recipe_rated`, `recipe_shared` | `source` | `finish`, `final_step`, `recipe_menu`, `book` |
+| `cooked_photo_posted` | `source` | `finish`, `photos` |
 | `recipe_saved`, `recipe_unsaved` | `source` | `home`, `search`, `discover`, `recipe`, `book`, `profile` |
 | `shopping_items_added` | `source` | `recipe`, `discover_missing`, `add_recipes` |
 | `recipe_create_opened`, `quick_timer_opened` | `source` | `home`, `book` |
 | `recipe_generate_opened` | `source` | `search_empty`, `discover`, `create_sheet` |
+| `discover_wizard_opened` | `source` | `home_actions`, `home_suggestions`, `search` |
+| `discover_product_toggled` | `source` | `grid`, `search` |
 | `auth_method_tapped`, `auth_succeeded`, `auth_failed`, `auth_cancelled` | `method` | `apple`, `google`, `email` |
 | `recipe_create_method_selected`, `recipe_draft_created` | `method` | `manual`, `link`, `ai` |
 | `recipe_published` | `method` | `manual`, `import`, `ai`, `fork` |
+| `editor_ingredient_added` | `method` | `manual`, `paste` |
+| `notebook_opened` | `source` | `header`, `note` |
+| `collection_created` | `source` | `book`, `picker` |
+| `collection_opened` | `source` | `book` |
+| `collection_recipe_added` | `source` | `recipe_toast`, `recipe_menu`, `book`, `collection` |
+| `collection_cover_changed` | `media_source` | `recipe`, `gallery` |
 | `review_saved`, `review_discarded`, `review_edit_tapped` | `source` | `import`, `ai`, `parallelize` |
 | `nav_back_tapped` | `method` | `button`, `gesture`, `hardware` |
 | `onboarding_slide_viewed` | `method` | `swipe`, `button` |
 | `home_continue_tapped`, `home_continue_removed` | `kind` | `recipe`, `draft` |
 | `comment_posted`, `comment_deleted`, `comment_composer_focused` | `kind` | `comment`, `question` |
+| `comments_tab_changed` | `tab` | `comment`, `question` |
+| `comments_opened` | `source` | `preview`, `all`, `ask` |
+| `cooked_photos_opened` | `source` | `strip`, `all`, `profile` |
+| `cooked_photo_add_tapped` | `source` | `photos` |
+| `profile_opened` | `source` | `comments`, `photos`, `home_friends`, `friends`, `search` |
+| `home_friend_item_tapped` | `kind` | `photo`, `recipe` |
 | `notebook_edit_made`, `notebook_edit_reverted` | `kind` | `replace`, `strike`, `note`, `add` |
 | `prep_item_checked` | `kind` | `ingredient`, `cookware` |
-| `deep_link_opened` | `kind` | `recipe`, `profile`, `collection`, `invite` |
+| `deep_link_opened` | `kind` | `recipe`, `comments`, `photos`, `profile`, `invite`, `collection` — окремо для кожного виду посилання (06.12.2026) |
 | `editor_closed`, `notebook_closed` | `choice` | `save`, `discard`, `continue` |
 | `dependency_prompt_resolved` | `choice` | `stop_timer`, `keep_timer` |
 | `cooking_conflict_resolved` | `choice` | `return`, `replace` |
@@ -352,7 +368,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `camera_permission_result` | `status` | [C4](06-interactions/C-search.md) |
+| `camera_permission_result` | `permission_status` | [C4](06-interactions/C-search.md) |
 
 ### collection
 
@@ -362,7 +378,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `collection_created` | `source` | [H1](06-interactions/H-book.md) |
 | `collection_deleted` | `collection_id`, `recipes_count` | [H2](06-interactions/H-book.md) |
 | `collection_opened` | `collection_id`, `source` | [H1](06-interactions/H-book.md) |
-| `collection_recipe_added` | `collection_id`, `recipe_id`, `source` | [D1](06-interactions/D-recipe.md), [H2](06-interactions/H-book.md) |
+| `collection_recipe_added` | `collection_id`, `recipe_id`, `source` | [D1](06-interactions/D-recipe.md), [H1](06-interactions/H-book.md), [H2](06-interactions/H-book.md) |
 | `collection_recipe_removed` | `collection_id`, `recipe_id` | [H2](06-interactions/H-book.md) |
 | `collection_renamed` | `collection_id` | [H2](06-interactions/H-book.md) |
 | `collection_reordered` | `collection_id` | [H2](06-interactions/H-book.md) |
@@ -405,8 +421,8 @@ export const track = <Name extends keyof AnalyticsEvents>(
 |---|---|---|
 | `cooking_abandoned` | `recipe_ids`, `recipes_count`, `steps_done`, `steps_total`, `elapsed_sec`, `timers_running` | [F6](06-interactions/F-cooking.md) |
 | `cooking_backgrounded` | `timers_running` | [F2](06-interactions/F-cooking.md) |
-| `cooking_conflict_resolved` | `choice` | [D1](06-interactions/D-recipe.md) |
-| `cooking_conflict_shown` | `recipe_id`, `active_recipe_id` | [D1](06-interactions/D-recipe.md) |
+| `cooking_conflict_resolved` | `choice` | [D1](06-interactions/D-recipe.md), [F1](06-interactions/F-cooking.md) |
+| `cooking_conflict_shown` | `recipe_id`, `active_recipe_id` | [D1](06-interactions/D-recipe.md), [F1](06-interactions/F-cooking.md) |
 | `cooking_exit_opened` | `steps_done`, `timers_running` | [F2](06-interactions/F-cooking.md) |
 | `cooking_finish_closed` | `did_rate`, `did_photo`, `did_note`, `did_share` | [F7](06-interactions/F-cooking.md) |
 | `cooking_finished` | `recipe_ids`, `recipes_count`, `elapsed_sec`, `steps_done`, `steps_skipped`, `timers_count`, `max_concurrent_timers`, `overdue_total_sec` | [F2](06-interactions/F-cooking.md) |
@@ -640,7 +656,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 |---|---|---|
 | `notifications_all_read` | `count` | [I4](06-interactions/I-people.md) |
 | `notifications_opened` | `source`, `unread_count` | [B1](06-interactions/B-today.md), [I1](06-interactions/I-people.md) |
-| `notifications_permission_result` | `status` | [A5](06-interactions/A-entry.md) |
+| `notifications_permission_result` | `permission_status` | [A5](06-interactions/A-entry.md) |
 | `notifications_primer_accepted` | — | [A5](06-interactions/A-entry.md) |
 | `notifications_primer_dismissed` | — | [A5](06-interactions/A-entry.md) |
 | `notifications_settings_opened` | `source` | [A5](06-interactions/A-entry.md), [I4](06-interactions/I-people.md) |

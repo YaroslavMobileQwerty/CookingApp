@@ -1,0 +1,10 @@
+{
+  "imports": {
+    "../ai/model": "../ai/model.ts",
+    "../ai/remoteModels": "../ai/remoteModels.ts",
+    "./handler": "./handler.ts",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@^2.120.0",
+    "~/domain/moderation/check": "../../../src/domain/moderation/check.ts",
+    "zod": "npm:zod@^4.6.7"
+  }
+}

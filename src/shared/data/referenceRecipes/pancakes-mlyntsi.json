@@ -1,0 +1,158 @@
+{
+  "id": "ref-pancakes-mlyntsi",
+  "authorId": "reference",
+  "title": "Млинці",
+  "description": "Тонкі млинці на молоці. Тісто трохи відпочиває, а далі — сковорідка й стос гарячих млинців.",
+  "servings": 4,
+  "difficulty": "medium",
+  "cuisine": "ukrainian",
+  "tags": ["breakfast", "vegetarian"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "mly-i1",
+      "productId": "milk",
+      "name": "Молоко",
+      "amount": 500,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "mly-i2",
+      "productId": "egg",
+      "name": "Яйця",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "mly-i3",
+      "productId": "flour",
+      "name": "Борошно",
+      "amount": 200,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "mly-i4",
+      "productId": "sugar",
+      "name": "Цукор",
+      "amount": 1,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "mly-i5",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "mly-i6",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 2,
+      "unit": "tbsp",
+      "group": "для тіста",
+      "optional": false
+    },
+    {
+      "id": "mly-i7",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 1,
+      "unit": "tbsp",
+      "group": "для сковорідки",
+      "optional": false
+    },
+    {
+      "id": "mly-i8",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 30,
+      "unit": "g",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "mly-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "mly-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "mly-s1",
+      "trackId": "mly-bowl",
+      "title": "Збиваємо яйця",
+      "text": "Збий яйця з цукром і сіллю, влий половину молока й перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["mly-i1", "mly-i2", "mly-i4", "mly-i5"]
+    },
+    {
+      "id": "mly-s2",
+      "trackId": "mly-bowl",
+      "title": "Замішуємо тісто",
+      "text": "Поступово всип борошно, вимішуючи віночком без грудочок. Влий решту молока й олію.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["mly-s1"],
+      "ingredientIds": ["mly-i1", "mly-i3", "mly-i6"]
+    },
+    {
+      "id": "mly-s3",
+      "trackId": "mly-bowl",
+      "title": "Тісто відпочиває",
+      "text": "Залиш тісто постояти, щоб борошно набухло.",
+      "timerLabel": "тісто",
+      "ringLabel": "Тісто готове",
+      "process": "rest",
+      "durationSec": 900,
+      "attention": "passive",
+      "dependsOn": ["mly-s2"],
+      "ingredientIds": []
+    },
+    {
+      "id": "mly-s4",
+      "trackId": "mly-pan",
+      "title": "Розігріваємо сковорідку",
+      "text": "Змасти сковорідку олією й розігрій на середньому вогні.",
+      "timerLabel": "сковорідка",
+      "ringLabel": "Сковорідка гаряча",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["mly-s3"],
+      "ingredientIds": ["mly-i7"]
+    },
+    {
+      "id": "mly-s5",
+      "trackId": "mly-pan",
+      "title": "Смажимо млинці",
+      "text": "Налий пів черпака тіста, розподіли по сковорідці й смаж по хвилині з кожного боку. Повторюй, доки не закінчиться тісто.",
+      "timerLabel": "млинці",
+      "ringLabel": "Млинці готові",
+      "process": "fry",
+      "durationSec": 1200,
+      "attention": "active",
+      "heat": "medium",
+      "dependsOn": ["mly-s4"],
+      "ingredientIds": ["mly-i7"]
+    },
+    {
+      "id": "mly-s6",
+      "trackId": "mly-pan",
+      "title": "Подаємо",
+      "text": "Змасти млинці маслом, склади стосом і подавай.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["mly-s5"],
+      "ingredientIds": ["mly-i8"]
+    }
+  ]
+}

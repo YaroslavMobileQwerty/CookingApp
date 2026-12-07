@@ -1,0 +1,59 @@
+{
+  "recipeId": "ref-syrnyky",
+  "locale": "pt",
+  "title": "Panquequinhas de ricota",
+  "description": "Panquequinhas de ricota douradas para o café da manhã. Enquanto você modela, a frigideira esquenta.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "syr-i1": { "name": "Ricota" },
+    "syr-i2": { "name": "Ovo" },
+    "syr-i3": { "name": "Açúcar" },
+    "syr-i4": { "name": "Farinha de trigo", "group": "para a massa" },
+    "syr-i5": { "name": "Farinha de trigo", "group": "para empanar" },
+    "syr-i6": { "name": "Açúcar de baunilha" },
+    "syr-i7": { "name": "Sal" },
+    "syr-i8": { "name": "Óleo" },
+    "syr-i9": { "name": "Creme azedo" }
+  },
+  "tracks": {
+    "syr-bowl": "Tigela",
+    "syr-board": "Tábua",
+    "syr-pan": "Frigideira"
+  },
+  "steps": {
+    "syr-s1": {
+      "title": "Amasse a ricota",
+      "text": "Amasse a ricota com um garfo até ficar homogênea, sem pelotas."
+    },
+    "syr-s2": {
+      "title": "Prepare a massa",
+      "text": "Junte o ovo, o açúcar, o açúcar de baunilha e o sal e misture. Adicione a farinha e sove até ficar homogêneo."
+    },
+    "syr-s3": {
+      "title": "Modele as panquequinhas",
+      "text": "Faça 10 bolinhas com a massa, passe na farinha e achate em discos de 1,5 cm de altura."
+    },
+    "syr-s4": {
+      "title": "Aqueça o óleo",
+      "text": "Coloque o óleo na frigideira e aqueça em fogo médio.",
+      "timerLabel": "óleo",
+      "ringLabel": "O óleo está quente"
+    },
+    "syr-s5": {
+      "title": "Frite de um lado",
+      "text": "Coloque as panquequinhas na frigideira e frite até dourar.",
+      "timerLabel": "1º lado",
+      "ringLabel": "Vire as panquequinhas"
+    },
+    "syr-s6": {
+      "title": "Frite do outro lado",
+      "text": "Vire as panquequinhas, abaixe o fogo, tampe e frite até ficarem prontas.",
+      "timerLabel": "2º lado",
+      "ringLabel": "Estão prontas"
+    },
+    "syr-s7": {
+      "title": "Sirva",
+      "text": "Passe as panquequinhas para um prato e sirva com creme azedo."
+    }
+  }
+}

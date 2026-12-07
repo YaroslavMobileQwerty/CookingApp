@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-pumpkin-soup",
+  "locale": "en",
+  "title": "Creamy pumpkin soup",
+  "description": "A velvety pumpkin soup with cream and toasted seeds.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "pum-i1": { "name": "Pumpkin" },
+    "pum-i2": { "name": "Potatoes" },
+    "pum-i3": { "name": "Onion" },
+    "pum-i4": { "name": "Carrot" },
+    "pum-i5": { "name": "Garlic cloves" },
+    "pum-i6": { "name": "Water or vegetable broth" },
+    "pum-i7": { "name": "Light cream 10 %" },
+    "pum-i8": { "name": "Vegetable oil" },
+    "pum-i9": { "name": "Salt" },
+    "pum-i10": { "name": "Black pepper" },
+    "pum-i11": { "name": "Pumpkin seeds", "group": "For serving" }
+  },
+  "tracks": {
+    "pum-board": "Board",
+    "pum-pot": "Pot",
+    "pum-pan": "Frying pan"
+  },
+  "steps": {
+    "pum-s1": {
+      "title": "Cut the onion and carrot",
+      "text": "Peel the onion, carrot and garlic. Dice the onion, slice the carrot into rounds and cut the garlic in half."
+    },
+    "pum-s2": {
+      "title": "Fry the onion and carrot",
+      "text": "Heat the oil in the pot and fry the onion, carrot and garlic over medium heat.",
+      "timerLabel": "onion",
+      "ringLabel": "Add the pumpkin",
+      "reminders": ["Stir the vegetables"]
+    },
+    "pum-s3": {
+      "title": "Cut the pumpkin and potatoes",
+      "text": "Remove the skin and seeds from the pumpkin, peel the potatoes, and cut everything into 2 cm cubes."
+    },
+    "pum-s4": {
+      "title": "Simmer the vegetables",
+      "text": "Add the pumpkin and potatoes, pour in water or broth to just cover, add salt and simmer covered until soft.",
+      "timerLabel": "soup",
+      "ringLabel": "The vegetables are soft"
+    },
+    "pum-s5": {
+      "title": "Toast the seeds",
+      "text": "Toast the pumpkin seeds in a dry frying pan until they start to pop.",
+      "timerLabel": "seeds",
+      "ringLabel": "The seeds are ready",
+      "reminders": ["Stir the seeds"]
+    },
+    "pum-s6": {
+      "title": "Blend the soup",
+      "text": "Take the pot off the heat and blend the soup with an immersion blender until smooth."
+    },
+    "pum-s7": {
+      "title": "Add the cream",
+      "text": "Pour in the cream, add pepper and warm over low heat without letting it boil.",
+      "timerLabel": "cream",
+      "ringLabel": "The soup is ready"
+    },
+    "pum-s8": {
+      "title": "Serve",
+      "text": "Ladle the soup into bowls and sprinkle with the seeds."
+    }
+  }
+}

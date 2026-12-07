@@ -1,0 +1,283 @@
+{
+  "id": "ref-borscht",
+  "authorId": "reference",
+  "title": "Борщ український",
+  "description": "Червоний борщ на свинині з буряковою зажаркою. Поки вариться бульйон, встигаєш нарізати овочі й підготувати зажарку.",
+  "servings": 4,
+  "difficulty": "medium",
+  "cuisine": "ukrainian",
+  "tags": ["soup", "dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "bor-i1",
+      "productId": "pork",
+      "name": "Свинина на кістці",
+      "amount": 500,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bor-i2",
+      "productId": "beetroot",
+      "name": "Буряк",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bor-i3",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bor-i4",
+      "productId": "cabbage",
+      "name": "Капуста білокачанна",
+      "amount": 300,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bor-i5",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bor-i6",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bor-i7",
+      "productId": "tomato-paste",
+      "name": "Томатна паста",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bor-i8",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bor-i9",
+      "productId": "vinegar",
+      "name": "Оцет 9 %",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "bor-i10",
+      "productId": "garlic",
+      "name": "Часник (зубчики)",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bor-i11",
+      "productId": "bay-leaf",
+      "name": "Лавровий лист",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bor-i12",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "bor-i13",
+      "productId": "sour-cream",
+      "name": "Сметана",
+      "amount": 4,
+      "unit": "tbsp",
+      "optional": true
+    },
+    {
+      "id": "bor-i14",
+      "productId": "dill",
+      "name": "Кріп",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "bor-pot", "kind": "pot", "label": "Каструля" },
+    { "id": "bor-pan", "kind": "pan", "label": "Сковорідка" },
+    { "id": "bor-board", "kind": "board", "label": "Дошка" }
+  ],
+  "steps": [
+    {
+      "id": "bor-s1",
+      "trackId": "bor-pot",
+      "title": "Варимо бульйон",
+      "text": "Залий м'ясо 2,5 л холодної води й доведи до кипіння. Зніми піну, зменш вогонь і вари під кришкою.",
+      "timerLabel": "бульйон",
+      "ringLabel": "Бульйон готовий",
+      "process": "simmer",
+      "durationSec": 3600,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": [],
+      "ingredientIds": ["bor-i1"]
+    },
+    {
+      "id": "bor-s2",
+      "trackId": "bor-board",
+      "title": "Ріжемо зажарку",
+      "text": "Почисть буряк, моркву й цибулю. Буряк і моркву натри на великій тертці, цибулю наріж дрібним кубиком.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bor-i2", "bor-i5", "bor-i6"]
+    },
+    {
+      "id": "bor-s3",
+      "trackId": "bor-board",
+      "title": "Ріжемо картоплю",
+      "text": "Почисть картоплю й наріж кубиками.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bor-i3"]
+    },
+    {
+      "id": "bor-s4",
+      "trackId": "bor-board",
+      "title": "Шаткуємо капусту",
+      "text": "Тонко нашаткуй капусту.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bor-i4"]
+    },
+    {
+      "id": "bor-s5",
+      "trackId": "bor-pan",
+      "title": "Смажимо цибулю й моркву",
+      "text": "Розігрій олію на сковорідці й смаж цибулю з морквою на середньому вогні до м'якості.",
+      "timerLabel": "зажарка",
+      "ringLabel": "Додай буряк",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bor-s2"],
+      "reminders": [{ "everySec": 120, "text": "Помішай зажарку" }],
+      "ingredientIds": ["bor-i5", "bor-i6", "bor-i8"]
+    },
+    {
+      "id": "bor-s6",
+      "trackId": "bor-pan",
+      "title": "Тушкуємо буряк",
+      "text": "Додай буряк, томатну пасту й оцет, влий пів склянки води й тушкуй під кришкою на слабкому вогні.",
+      "timerLabel": "буряк",
+      "ringLabel": "Зажарка готова",
+      "process": "simmer",
+      "durationSec": 900,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["bor-s5"],
+      "reminders": [{ "everySec": 300, "text": "Помішай буряк" }],
+      "ingredientIds": ["bor-i2", "bor-i7", "bor-i9"]
+    },
+    {
+      "id": "bor-s7",
+      "trackId": "bor-pot",
+      "title": "Кладемо картоплю",
+      "text": "Дістань м'ясо з бульйону, всип картоплю й вари на середньому вогні.",
+      "timerLabel": "картопля",
+      "ringLabel": "Додай капусту",
+      "process": "boil",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bor-s1", "bor-s3"],
+      "ingredientIds": ["bor-i3"]
+    },
+    {
+      "id": "bor-s8",
+      "trackId": "bor-board",
+      "title": "Розбираємо м'ясо",
+      "text": "Відділи м'ясо від кістки й наріж невеликими шматочками.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": ["bor-s1"],
+      "ingredientIds": ["bor-i1"]
+    },
+    {
+      "id": "bor-s9",
+      "trackId": "bor-pot",
+      "title": "Додаємо капусту",
+      "text": "Всип капусту в каструлю й вари, доки вона не зм'якне.",
+      "timerLabel": "капуста",
+      "ringLabel": "Додай зажарку",
+      "process": "boil",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bor-s7", "bor-s4"],
+      "ingredientIds": ["bor-i4"]
+    },
+    {
+      "id": "bor-s10",
+      "trackId": "bor-pot",
+      "title": "Додаємо зажарку",
+      "text": "Виклади в каструлю зажарку й м'ясо, поклади лавровий лист і посоли. Вари на слабкому вогні.",
+      "timerLabel": "борщ",
+      "ringLabel": "Додай часник",
+      "process": "simmer",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["bor-s9", "bor-s6", "bor-s8"],
+      "ingredientIds": ["bor-i1", "bor-i11", "bor-i12"]
+    },
+    {
+      "id": "bor-s11",
+      "trackId": "bor-pot",
+      "title": "Настоюємо борщ",
+      "text": "Видави в борщ часник, вимкни вогонь і дай настоятися під кришкою.",
+      "timerLabel": "настоюється",
+      "ringLabel": "Можна подавати",
+      "process": "rest",
+      "durationSec": 900,
+      "attention": "passive",
+      "dependsOn": ["bor-s10"],
+      "ingredientIds": ["bor-i10"]
+    },
+    {
+      "id": "bor-s12",
+      "trackId": "bor-pot",
+      "title": "Подаємо",
+      "text": "Розлий борщ по тарілках, додай сметану й порубаний кріп.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["bor-s11"],
+      "ingredientIds": ["bor-i13", "bor-i14"]
+    }
+  ]
+}

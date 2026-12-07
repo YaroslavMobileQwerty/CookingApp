@@ -1,0 +1,59 @@
+{
+  "recipeId": "ref-syrnyky",
+  "locale": "de",
+  "title": "Quarkpfannkuchen",
+  "description": "Goldbraune Quarkpfannkuchen zum Frühstück. Während du sie formst, heizt die Pfanne vor.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "syr-i1": { "name": "Quark" },
+    "syr-i2": { "name": "Ei" },
+    "syr-i3": { "name": "Zucker" },
+    "syr-i4": { "name": "Mehl", "group": "Für den Teig" },
+    "syr-i5": { "name": "Mehl", "group": "Zum Wälzen" },
+    "syr-i6": { "name": "Vanillezucker" },
+    "syr-i7": { "name": "Salz" },
+    "syr-i8": { "name": "Pflanzenöl" },
+    "syr-i9": { "name": "Schmand" }
+  },
+  "tracks": {
+    "syr-bowl": "Schüssel",
+    "syr-board": "Brett",
+    "syr-pan": "Pfanne"
+  },
+  "steps": {
+    "syr-s1": {
+      "title": "Quark zerdrücken",
+      "text": "Zerdrück den Quark mit einer Gabel, bis keine Klümpchen mehr übrig sind."
+    },
+    "syr-s2": {
+      "title": "Masse anrühren",
+      "text": "Gib Ei, Zucker, Vanillezucker und Salz dazu und verrühr alles. Gib das Mehl dazu und knete die Masse glatt."
+    },
+    "syr-s3": {
+      "title": "Pfannkuchen formen",
+      "text": "Roll aus der Masse 10 Kugeln, wälz sie in Mehl und drück sie zu 1,5 cm dicken Talern flach."
+    },
+    "syr-s4": {
+      "title": "Öl erhitzen",
+      "text": "Gieß Öl in die Pfanne und erhitz es bei mittlerer Hitze.",
+      "timerLabel": "Öl",
+      "ringLabel": "Das Öl ist heiß"
+    },
+    "syr-s5": {
+      "title": "Erste Seite braten",
+      "text": "Leg die Pfannkuchen in die Pfanne und brat sie, bis sie eine goldene Kruste haben.",
+      "timerLabel": "Pfannkuchen",
+      "ringLabel": "Pfannkuchen wenden"
+    },
+    "syr-s6": {
+      "title": "Zweite Seite braten",
+      "text": "Wende die Pfannkuchen, reduzier die Hitze, leg den Deckel auf und brat sie fertig.",
+      "timerLabel": "Pfannkuchen",
+      "ringLabel": "Die Pfannkuchen sind fertig"
+    },
+    "syr-s7": {
+      "title": "Servieren",
+      "text": "Leg die Pfannkuchen auf einen Teller und servier sie mit Schmand."
+    }
+  }
+}

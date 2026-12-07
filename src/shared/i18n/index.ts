@@ -7,6 +7,7 @@ import de from './locales/de.json';
 import en from './locales/en.json';
 import pt from './locales/pt.json';
 import uk from './locales/uk.json';
+import { installPluralRules } from './pluralRules';
 
 export const resources = {
   uk: { translation: uk },
@@ -20,6 +21,9 @@ declare module 'i18next' {
     resources: (typeof resources)['uk'];
   }
 }
+
+// Before init: i18next reads the plural rules when it resolves the first plural key.
+installPluralRules();
 
 // eslint-disable-next-line import/no-named-as-default-member -- i18next's documented API
 i18n.use(initReactI18next).init({

@@ -1,0 +1,57 @@
+{
+  "recipeId": "ref-baked-salmon",
+  "locale": "de",
+  "title": "Ofenlachs mit Zitrone",
+  "description": "Lachssteaks mit Zitrone und Knoblauch. Während der Ofen vorheizt, bereitest du Fisch und Dressing vor.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "sal-i1": { "name": "Lachssteaks" },
+    "sal-i2": { "name": "Zitrone" },
+    "sal-i3": { "name": "Olivenöl" },
+    "sal-i4": { "name": "Knoblauch, Zehe" },
+    "sal-i5": { "name": "Dill" },
+    "sal-i6": { "name": "Salz" },
+    "sal-i7": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "sal-oven": "Ofen",
+    "sal-board": "Brett",
+    "sal-bowl": "Schälchen"
+  },
+  "steps": {
+    "sal-s1": {
+      "title": "Ofen vorheizen",
+      "text": "Heiz den Ofen auf 200 °C vor.",
+      "timerLabel": "Ofen",
+      "ringLabel": "Der Ofen ist vorgeheizt"
+    },
+    "sal-s2": {
+      "title": "Fisch vorbereiten",
+      "text": "Tupf die Steaks mit Küchenpapier trocken, salze und pfeffere sie von beiden Seiten."
+    },
+    "sal-s3": {
+      "title": "Zitrone schneiden",
+      "text": "Schneid eine Zitronenhälfte in dünne Scheiben und press die andere Hälfte aus."
+    },
+    "sal-s4": {
+      "title": "Dressing anrühren",
+      "text": "Verrühr Öl, Zitronensaft, gehackten Knoblauch und gehackten Dill."
+    },
+    "sal-s5": {
+      "title": "In die Form legen",
+      "text": "Leg den Fisch in eine Auflaufform, gieß das Dressing darüber und bedeck ihn mit Zitronenscheiben."
+    },
+    "sal-s6": {
+      "title": "Backen",
+      "text": "Stell die Form in den heißen Ofen und back den Fisch, bis er innen nicht mehr glasig ist.",
+      "timerLabel": "Lachs",
+      "ringLabel": "Zeit zum Herausnehmen"
+    },
+    "sal-s7": {
+      "title": "Ruhen lassen",
+      "text": "Nimm die Form heraus und lass den Fisch kurz ruhen, damit sich der Saft verteilt.",
+      "timerLabel": "Ruhezeit",
+      "ringLabel": "Bereit zum Servieren"
+    }
+  }
+}

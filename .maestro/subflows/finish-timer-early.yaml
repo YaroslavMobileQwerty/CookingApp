@@ -1,0 +1,25 @@
+# Subflow: if the timer of step ${STEP} is in the timers block, open its sheet and press
+# «Готово раніше». A chip only expands the block (F2 · таймер-«таблетка»); the card opens the sheet.
+appId: com.yarapps.cookingapp
+---
+- runFlow:
+    when:
+      visible:
+        id: timer-chip-${STEP}
+    commands:
+      - tapOn:
+          id: timer-chip-${STEP}
+- runFlow:
+    when:
+      visible:
+        id: timer-card-${STEP}
+    commands:
+      - tapOn:
+          id: timer-card-${STEP}
+      - runFlow:
+          when:
+            visible:
+              id: detail-finish-early
+          commands:
+            - tapOn:
+                id: detail-finish-early

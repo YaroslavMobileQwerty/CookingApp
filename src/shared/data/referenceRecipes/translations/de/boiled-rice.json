@@ -1,0 +1,49 @@
+{
+  "recipeId": "ref-boiled-rice",
+  "locale": "de",
+  "title": "Gekochter Reis",
+  "description": "Lockerer Reis als Beilage. Während der Wasserkocher kocht, wäschst du den Reis.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "ric-i1": { "name": "Langkornreis" },
+    "ric-i2": { "name": "Butter" },
+    "ric-i3": { "name": "Salz" }
+  },
+  "tracks": {
+    "ric-kettle": "Wasserkocher",
+    "ric-bowl": "Schüssel",
+    "ric-pot": "Topf"
+  },
+  "steps": {
+    "ric-s1": {
+      "title": "Wasser kochen",
+      "text": "Füll 500 ml Wasser in den Wasserkocher und schalt ihn ein.",
+      "timerLabel": "Wasser",
+      "ringLabel": "Das Wasser kocht"
+    },
+    "ric-s2": {
+      "title": "Reis waschen",
+      "text": "Wasch den Reis in mehreren Wassern, bis das Wasser fast klar bleibt."
+    },
+    "ric-s3": {
+      "title": "Mit kochendem Wasser aufgießen",
+      "text": "Gib den Reis in den Topf, gieß 400 ml kochendes Wasser dazu und salze."
+    },
+    "ric-s4": {
+      "title": "Reis kochen",
+      "text": "Bring alles zum Kochen, leg den Deckel auf und lass den Reis bei kleinster Hitze garen. Den Deckel nicht abnehmen.",
+      "timerLabel": "Reis",
+      "ringLabel": "Herd ausschalten"
+    },
+    "ric-s5": {
+      "title": "Quellen lassen",
+      "text": "Nimm den Topf vom Herd und lass den Reis unter dem Deckel stehen.",
+      "timerLabel": "Nachziehen",
+      "ringLabel": "Der Reis ist fertig"
+    },
+    "ric-s6": {
+      "title": "Auflockern",
+      "text": "Gib die Butter dazu und lockere den Reis mit einer Gabel auf."
+    }
+  }
+}

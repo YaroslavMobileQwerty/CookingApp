@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-carbonara",
+  "locale": "pt",
+  "title": "Espaguete à carbonara",
+  "description": "Espaguete com guanciale crocante num molho cremoso de ovos e queijo, sem creme de leite.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "car-i1": { "name": "Espaguete" },
+    "car-i2": { "name": "Guanciale ou bacon" },
+    "car-i3": { "name": "Ovos" },
+    "car-i4": { "name": "Pecorino ou parmesão" },
+    "car-i5": { "name": "Sal" },
+    "car-i6": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "car-pot": "Panela",
+    "car-pan": "Frigideira",
+    "car-board": "Tábua",
+    "car-bowl": "Tigela"
+  },
+  "steps": {
+    "car-s1": {
+      "title": "Coloque a água no fogo",
+      "text": "Coloque 2 l de água na panela, tempere com sal e leve ao fogo alto com a tampa.",
+      "timerLabel": "água",
+      "ringLabel": "A água ferveu"
+    },
+    "car-s2": {
+      "title": "Corte o guanciale",
+      "text": "Corte o guanciale ou o bacon em tirinhas de meio centímetro de largura."
+    },
+    "car-s3": { "title": "Rale o queijo", "text": "Rale o queijo no ralo fino dentro da tigela." },
+    "car-s4": {
+      "title": "Prepare o molho",
+      "text": "Junte ao queijo um ovo inteiro e duas gemas, capriche na pimenta e bata com um garfo até ficar homogêneo."
+    },
+    "car-s5": {
+      "title": "Frite o guanciale",
+      "text": "Coloque o guanciale na frigideira seca e frite em fogo médio até a gordura derreter e os pedaços ficarem crocantes.",
+      "timerLabel": "guanciale",
+      "ringLabel": "O guanciale está crocante",
+      "reminders": ["Mexa o guanciale"]
+    },
+    "car-s6": {
+      "title": "Cozinhe o espaguete",
+      "text": "Coloque o espaguete na água fervente e cozinhe um minuto a menos do que diz a embalagem, normalmente 8 minutos.",
+      "timerLabel": "espaguete",
+      "ringLabel": "Hora de escorrer"
+    },
+    "car-s7": {
+      "title": "Escorra a água",
+      "text": "Separe um copo da água do cozimento e escorra o espaguete."
+    },
+    "car-s8": {
+      "title": "Misture com o guanciale",
+      "text": "Tire a frigideira do fogo, passe o espaguete para junto do guanciale e misture."
+    },
+    "car-s9": {
+      "title": "Junte o molho",
+      "text": "Despeje o molho de ovos e 3–4 colheres da água do cozimento e mexa rápido até o molho ficar cremoso. Não leve ao fogo, para os ovos não talharem."
+    }
+  }
+}

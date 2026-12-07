@@ -1,0 +1,130 @@
+{
+  "id": "ref-cabbage-carrot-salad",
+  "authorId": "reference",
+  "title": "Салат з капусти й моркви",
+  "description": "Хрусткий вітамінний салат з олією й оцтом, як у їдальні, тільки краще.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["salad", "side", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "cab-i1",
+      "productId": "cabbage",
+      "name": "Білокачанна капуста",
+      "amount": 500,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "cab-i2",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cab-i3",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 3,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "cab-i4",
+      "productId": "vinegar",
+      "name": "Оцет 9 %",
+      "amount": 1,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "cab-i5",
+      "productId": "sugar",
+      "name": "Цукор",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "cab-i6",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 2,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "cab-i7",
+      "productId": "dill",
+      "name": "Кріп",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "cab-board", "kind": "board", "label": "Дошка" },
+    { "id": "cab-bowl", "kind": "bowl", "label": "Миска" }
+  ],
+  "steps": [
+    {
+      "id": "cab-s1",
+      "trackId": "cab-board",
+      "title": "Шаткуємо капусту",
+      "text": "Зніми верхнє листя й тонко наший капусту.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["cab-i1"]
+    },
+    {
+      "id": "cab-s2",
+      "trackId": "cab-bowl",
+      "title": "Перетираємо капусту",
+      "text": "Склади капусту в миску, посип сіллю й цукром і перетри руками, доки вона не пустить сік.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["cab-s1"],
+      "ingredientIds": ["cab-i5", "cab-i6"]
+    },
+    {
+      "id": "cab-s3",
+      "trackId": "cab-board",
+      "title": "Натираємо моркву",
+      "text": "Почисть моркву й натри на крупній тертці.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["cab-i2"]
+    },
+    {
+      "id": "cab-s4",
+      "trackId": "cab-bowl",
+      "title": "Заправляємо",
+      "text": "Додай до капусти моркву, оцет і олію, добре перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["cab-s2", "cab-s3"],
+      "ingredientIds": ["cab-i2", "cab-i3", "cab-i4"]
+    },
+    {
+      "id": "cab-s5",
+      "trackId": "cab-bowl",
+      "title": "Даємо настоятися",
+      "text": "Дай салату постояти, щоб капуста зм'якла й просочилась. Перед подачею посип кропом.",
+      "timerLabel": "салат",
+      "ringLabel": "Салат готовий",
+      "process": "rest",
+      "durationSec": 900,
+      "attention": "passive",
+      "dependsOn": ["cab-s4"],
+      "ingredientIds": ["cab-i7"]
+    }
+  ]
+}

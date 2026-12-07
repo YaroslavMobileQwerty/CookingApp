@@ -1,0 +1,77 @@
+{
+  "recipeId": "ref-vegetable-stew",
+  "locale": "en",
+  "title": "Vegetable stew",
+  "description": "Potatoes, zucchini, eggplant and bell pepper braised with tomatoes. While the potatoes braise, you have time to fry the other vegetables.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "veg-i1": { "name": "Potatoes" },
+    "veg-i2": { "name": "Zucchini" },
+    "veg-i3": { "name": "Eggplant" },
+    "veg-i4": { "name": "Bell pepper" },
+    "veg-i5": { "name": "Onion" },
+    "veg-i6": { "name": "Carrot" },
+    "veg-i7": { "name": "Tomatoes" },
+    "veg-i8": { "name": "Garlic cloves" },
+    "veg-i9": { "name": "Vegetable oil" },
+    "veg-i10": { "name": "Salt" },
+    "veg-i11": { "name": "Black pepper" },
+    "veg-i12": { "name": "Dill" }
+  },
+  "tracks": {
+    "veg-board": "Board",
+    "veg-pot": "Heavy-bottomed pot",
+    "veg-pan": "Frying pan"
+  },
+  "steps": {
+    "veg-s1": {
+      "title": "Cut the potatoes",
+      "text": "Peel the potatoes and cut them into 2 cm cubes."
+    },
+    "veg-s2": {
+      "title": "Braise the potatoes",
+      "text": "Put the potatoes in the pot, pour in 200 ml of water, add salt and braise covered over medium heat.",
+      "timerLabel": "potatoes",
+      "ringLabel": "Add the vegetables"
+    },
+    "veg-s3": {
+      "title": "Cut the onion and carrot",
+      "text": "Dice the onion and slice the carrot into thin half-moons."
+    },
+    "veg-s4": {
+      "title": "Fry the onion and carrot",
+      "text": "Heat the oil in the frying pan and fry the onion and carrot over medium heat until soft.",
+      "timerLabel": "onion",
+      "ringLabel": "Add the zucchini",
+      "reminders": ["Stir the onion"]
+    },
+    "veg-s5": {
+      "title": "Cut the other vegetables",
+      "text": "Cut the zucchini, eggplant and pepper into 2 cm cubes, the tomatoes a bit smaller, and mince the garlic."
+    },
+    "veg-s6": {
+      "title": "Fry the zucchini and eggplant",
+      "text": "Add the eggplant, zucchini and pepper to the onion and fry over medium heat.",
+      "timerLabel": "veggies",
+      "ringLabel": "Move them to the pot",
+      "reminders": ["Stir the vegetables"]
+    },
+    "veg-s7": {
+      "title": "Put the stew together",
+      "text": "Move the vegetables from the frying pan to the potatoes, add the tomatoes and garlic and stir."
+    },
+    "veg-s8": {
+      "title": "Braise together",
+      "text": "Braise covered over low heat until the potatoes are soft. Season with salt and pepper at the end.",
+      "timerLabel": "stew",
+      "ringLabel": "The stew is ready",
+      "reminders": ["Gently stir the stew"]
+    },
+    "veg-s9": {
+      "title": "Let it rest",
+      "text": "Take the pot off the heat and let the stew stand covered. Sprinkle with dill before serving.",
+      "timerLabel": "resting",
+      "ringLabel": "Ready to serve"
+    }
+  }
+}

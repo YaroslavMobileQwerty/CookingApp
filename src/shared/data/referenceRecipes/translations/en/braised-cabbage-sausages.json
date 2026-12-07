@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-braised-cabbage-sausages",
+  "locale": "en",
+  "title": "Braised cabbage with sausages",
+  "description": "Cabbage braised with carrot and tomato, with pan-fried sausages. The sausages are done in the frying pan while the cabbage braises.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "bcs-i1": { "name": "White cabbage" },
+    "bcs-i2": { "name": "Smoked sausages" },
+    "bcs-i3": { "name": "Onion" },
+    "bcs-i4": { "name": "Carrot" },
+    "bcs-i5": { "name": "Tomato paste" },
+    "bcs-i6": { "name": "Vegetable oil" },
+    "bcs-i7": { "name": "Bay leaf" },
+    "bcs-i8": { "name": "Sugar" },
+    "bcs-i9": { "name": "Salt" },
+    "bcs-i10": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "bcs-board": "Board",
+    "bcs-pot": "Dutch oven",
+    "bcs-pan": "Frying pan"
+  },
+  "steps": {
+    "bcs-s1": {
+      "title": "Cut the onion and carrot",
+      "text": "Peel the onion and carrot. Dice the onion and coarsely grate the carrot."
+    },
+    "bcs-s2": {
+      "title": "Shred the cabbage",
+      "text": "Remove the outer leaves and shred the cabbage thinly."
+    },
+    "bcs-s3": {
+      "title": "Fry the onion and carrot",
+      "text": "Heat 2 tablespoons of oil in the Dutch oven and fry the onion and carrot over medium heat until soft.",
+      "timerLabel": "veggies",
+      "ringLabel": "Add the cabbage",
+      "reminders": ["Stir the vegetables"]
+    },
+    "bcs-s4": {
+      "title": "Braise the cabbage",
+      "text": "Add the cabbage and salt, pour in 100 ml of water, cover and braise over low heat.",
+      "timerLabel": "cabbage",
+      "ringLabel": "Add the tomato",
+      "reminders": ["Stir the cabbage"]
+    },
+    "bcs-s5": {
+      "title": "Slice the sausages",
+      "text": "Cut the sausages into rounds."
+    },
+    "bcs-s6": {
+      "title": "Brown the sausages",
+      "text": "Heat the rest of the oil in the frying pan and fry the sausages until browned.",
+      "timerLabel": "sausages",
+      "ringLabel": "The sausages are ready",
+      "reminders": ["Stir the sausages"]
+    },
+    "bcs-s7": {
+      "title": "Add the tomato and sausages",
+      "text": "Add the tomato paste, sugar, bay leaf, pepper and sausages. Stir and braise uncovered.",
+      "timerLabel": "together",
+      "ringLabel": "Ready to serve"
+    },
+    "bcs-s8": {
+      "title": "Serve",
+      "text": "Remove the bay leaf, stir and spoon onto plates."
+    }
+  }
+}

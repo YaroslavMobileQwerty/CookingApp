@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-carbonara",
+  "locale": "de",
+  "title": "Spaghetti Carbonara",
+  "description": "Spaghetti mit knusprigem Speck in cremiger Soße aus Eiern und Käse, ohne Sahne.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "car-i1": { "name": "Spaghetti" },
+    "car-i2": { "name": "Guanciale oder Bacon" },
+    "car-i3": { "name": "Eier" },
+    "car-i4": { "name": "Pecorino oder Parmesan" },
+    "car-i5": { "name": "Salz" },
+    "car-i6": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "car-pot": "Topf",
+    "car-pan": "Pfanne",
+    "car-board": "Brett",
+    "car-bowl": "Schüssel"
+  },
+  "steps": {
+    "car-s1": {
+      "title": "Wasser aufsetzen",
+      "text": "Füll 2 l Wasser in den Topf, salze und stell ihn mit Deckel auf hohe Hitze.",
+      "timerLabel": "Wasser",
+      "ringLabel": "Das Wasser kocht"
+    },
+    "car-s2": {
+      "title": "Speck schneiden",
+      "text": "Schneid Guanciale oder Bacon in einen halben Zentimeter breite Streifen."
+    },
+    "car-s3": {
+      "title": "Käse reiben",
+      "text": "Reib den Käse fein in die Schüssel."
+    },
+    "car-s4": {
+      "title": "Soße anrühren",
+      "text": "Gib ein ganzes Ei und zwei Eigelb zum Käse, pfeffere kräftig und verquirl alles mit einer Gabel glatt."
+    },
+    "car-s5": {
+      "title": "Speck braten",
+      "text": "Gib den Speck in die trockene Pfanne und brat ihn bei mittlerer Hitze, bis das Fett ausgelassen ist und die Stücke knusprig sind.",
+      "timerLabel": "Speck",
+      "ringLabel": "Der Speck ist knusprig",
+      "reminders": ["Rühr den Speck um"]
+    },
+    "car-s6": {
+      "title": "Spaghetti kochen",
+      "text": "Gib die Spaghetti ins kochende Wasser und koch sie eine Minute kürzer als auf der Packung angegeben, meist 8 Minuten.",
+      "timerLabel": "Spaghetti",
+      "ringLabel": "Zeit zum Abgießen"
+    },
+    "car-s7": {
+      "title": "Abgießen",
+      "text": "Schöpf ein Glas Nudelwasser ab und gieß die Spaghetti in ein Sieb."
+    },
+    "car-s8": {
+      "title": "Mit dem Speck mischen",
+      "text": "Nimm die Pfanne vom Herd, gib die Spaghetti zum Speck und misch alles."
+    },
+    "car-s9": {
+      "title": "Soße dazugeben",
+      "text": "Gieß die Eiersoße und 3–4 Esslöffel Nudelwasser dazu und rühr schnell, bis die Soße cremig ist. Nicht zurück auf den Herd stellen, sonst stocken die Eier."
+    }
+  }
+}

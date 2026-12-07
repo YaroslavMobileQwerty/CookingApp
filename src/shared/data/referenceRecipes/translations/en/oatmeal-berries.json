@@ -1,0 +1,48 @@
+{
+  "recipeId": "ref-oatmeal-berries",
+  "locale": "en",
+  "title": "Oatmeal with berries",
+  "description": "Oatmeal cooked in milk with berries and honey for a quick breakfast.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "oat-i1": { "name": "Rolled oats" },
+    "oat-i2": { "name": "Milk" },
+    "oat-i3": { "name": "Berries, fresh or frozen" },
+    "oat-i4": { "name": "Honey" },
+    "oat-i5": { "name": "Butter" },
+    "oat-i6": { "name": "Salt" }
+  },
+  "tracks": {
+    "oat-pot": "Saucepan",
+    "oat-bowl": "Bowl"
+  },
+  "steps": {
+    "oat-s1": {
+      "title": "Heat the milk",
+      "text": "Pour the milk into the saucepan, add salt and bring to a boil over medium heat.",
+      "timerLabel": "milk",
+      "ringLabel": "The milk is boiling"
+    },
+    "oat-s2": {
+      "title": "Prep the berries",
+      "text": "Rinse the berries. Leave frozen ones in the bowl to thaw."
+    },
+    "oat-s3": {
+      "title": "Cook the oatmeal",
+      "text": "Add the oats to the milk and cook over low heat, stirring.",
+      "timerLabel": "oatmeal",
+      "ringLabel": "Take it off the heat",
+      "reminders": ["Stir the oatmeal"]
+    },
+    "oat-s4": {
+      "title": "Let it rest",
+      "text": "Add the butter, cover with a lid and leave the oatmeal to stand.",
+      "timerLabel": "covered",
+      "ringLabel": "Ready to serve"
+    },
+    "oat-s5": {
+      "title": "Serve",
+      "text": "Spoon the oatmeal into bowls, top with the berries and drizzle with honey."
+    }
+  }
+}

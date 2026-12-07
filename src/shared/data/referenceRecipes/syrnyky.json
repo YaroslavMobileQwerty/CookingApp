@@ -1,0 +1,178 @@
+{
+  "id": "ref-syrnyky",
+  "authorId": "reference",
+  "title": "Сирники",
+  "description": "Рум'яні сирники з кисломолочного сиру на сніданок. Поки формуєш, розігрівається сковорідка.",
+  "servings": 3,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["breakfast", "vegetarian"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "syr-i1",
+      "productId": "cottage-cheese",
+      "name": "Кисломолочний сир",
+      "amount": 500,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "syr-i2",
+      "productId": "egg",
+      "name": "Яйце",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "syr-i3",
+      "productId": "sugar",
+      "name": "Цукор",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "syr-i4",
+      "productId": "flour",
+      "name": "Борошно",
+      "amount": 4,
+      "unit": "tbsp",
+      "group": "для тіста",
+      "optional": false
+    },
+    {
+      "id": "syr-i5",
+      "productId": "flour",
+      "name": "Борошно",
+      "amount": 3,
+      "unit": "tbsp",
+      "group": "для обвалювання",
+      "optional": false
+    },
+    {
+      "id": "syr-i6",
+      "productId": "vanilla-sugar",
+      "name": "Ванільний цукор",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": true
+    },
+    {
+      "id": "syr-i7",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "syr-i8",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 4,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "syr-i9",
+      "productId": "sour-cream",
+      "name": "Сметана",
+      "amount": 4,
+      "unit": "tbsp",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "syr-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "syr-board", "kind": "board", "label": "Дошка" },
+    { "id": "syr-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "syr-s1",
+      "trackId": "syr-bowl",
+      "title": "Розминаємо сир",
+      "text": "Розімни сир виделкою до однорідності, щоб не лишилося грудочок.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["syr-i1"]
+    },
+    {
+      "id": "syr-s2",
+      "trackId": "syr-bowl",
+      "title": "Замішуємо масу",
+      "text": "Додай яйце, цукор, ванільний цукор і сіль, перемішай. Всип борошно й вимісь до однорідності.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["syr-s1"],
+      "ingredientIds": ["syr-i2", "syr-i3", "syr-i4", "syr-i6", "syr-i7"]
+    },
+    {
+      "id": "syr-s3",
+      "trackId": "syr-board",
+      "title": "Формуємо сирники",
+      "text": "Скачай з маси 10 кульок, обваляй у борошні й сплющ у шайби завтовшки 1,5 см.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["syr-s2"],
+      "ingredientIds": ["syr-i5"]
+    },
+    {
+      "id": "syr-s4",
+      "trackId": "syr-pan",
+      "title": "Розігріваємо олію",
+      "text": "Налий олію на сковорідку й розігрій на середньому вогні.",
+      "timerLabel": "олія",
+      "ringLabel": "Олія гаряча",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["syr-s2"],
+      "ingredientIds": ["syr-i8"]
+    },
+    {
+      "id": "syr-s5",
+      "trackId": "syr-pan",
+      "title": "Смажимо з одного боку",
+      "text": "Виклади сирники на сковорідку й смаж до золотистої скоринки.",
+      "timerLabel": "сирники",
+      "ringLabel": "Переверни сирники",
+      "process": "fry",
+      "durationSec": 240,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["syr-s3", "syr-s4"],
+      "ingredientIds": []
+    },
+    {
+      "id": "syr-s6",
+      "trackId": "syr-pan",
+      "title": "Смажимо з другого боку",
+      "text": "Переверни сирники, зменш вогонь, накрий кришкою й смаж до готовності.",
+      "timerLabel": "сирники",
+      "ringLabel": "Сирники готові",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["syr-s5"],
+      "ingredientIds": []
+    },
+    {
+      "id": "syr-s7",
+      "trackId": "syr-pan",
+      "title": "Подаємо",
+      "text": "Виклади сирники на тарілку й подавай зі сметаною.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["syr-s6"],
+      "ingredientIds": ["syr-i9"]
+    }
+  ]
+}

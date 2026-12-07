@@ -1,0 +1,47 @@
+{
+  "recipeId": "ref-spinach-omelette",
+  "locale": "pt",
+  "title": "Omelete de espinafre",
+  "description": "Uma omelete macia de espinafre para o café da manhã em quinze minutos.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "om-i1": { "name": "Ovos" },
+    "om-i2": { "name": "Leite" },
+    "om-i3": { "name": "Espinafre" },
+    "om-i4": { "name": "Manteiga" },
+    "om-i5": { "name": "Sal" }
+  },
+  "tracks": {
+    "om-bowl": "Tigela",
+    "om-pan": "Frigideira"
+  },
+  "steps": {
+    "om-s1": {
+      "title": "Lave o espinafre",
+      "text": "Lave o espinafre em água fria e seque com um pano."
+    },
+    "om-s2": {
+      "title": "Bata os ovos",
+      "text": "Bata os ovos com o leite e o sal com um garfo até ficar homogêneo."
+    },
+    "om-s3": {
+      "title": "Aqueça a frigideira",
+      "text": "Derreta a manteiga na frigideira em fogo médio.",
+      "timerLabel": "frigideira",
+      "ringLabel": "A frigideira está quente"
+    },
+    "om-s4": {
+      "title": "Murche o espinafre",
+      "text": "Coloque o espinafre na frigideira e deixe até as folhas murcharem.",
+      "timerLabel": "espinafre",
+      "ringLabel": "O espinafre está pronto"
+    },
+    "om-s5": {
+      "title": "Despeje os ovos",
+      "text": "Despeje os ovos sobre o espinafre, tampe e cozinhe em fogo baixo até firmar por cima.",
+      "timerLabel": "omelete",
+      "ringLabel": "Hora de tirar"
+    },
+    "om-s6": { "title": "Sirva", "text": "Dobre a omelete ao meio e passe para um prato." }
+  }
+}

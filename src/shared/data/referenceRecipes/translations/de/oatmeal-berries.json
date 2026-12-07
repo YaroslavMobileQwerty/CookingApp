@@ -1,0 +1,48 @@
+{
+  "recipeId": "ref-oatmeal-berries",
+  "locale": "de",
+  "title": "Haferbrei mit Beeren",
+  "description": "Haferbrei mit Milch, Beeren und Honig für ein schnelles Frühstück.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "oat-i1": { "name": "Haferflocken" },
+    "oat-i2": { "name": "Milch" },
+    "oat-i3": { "name": "Beeren, frisch oder tiefgekühlt" },
+    "oat-i4": { "name": "Honig" },
+    "oat-i5": { "name": "Butter" },
+    "oat-i6": { "name": "Salz" }
+  },
+  "tracks": {
+    "oat-pot": "Stieltopf",
+    "oat-bowl": "Schüssel"
+  },
+  "steps": {
+    "oat-s1": {
+      "title": "Milch erhitzen",
+      "text": "Gieß die Milch in den Stieltopf, salze und bring sie bei mittlerer Hitze zum Kochen.",
+      "timerLabel": "Milch",
+      "ringLabel": "Die Milch kocht gleich"
+    },
+    "oat-s2": {
+      "title": "Beeren vorbereiten",
+      "text": "Wasch die Beeren. Tiefgekühlte lässt du in der Schüssel auftauen."
+    },
+    "oat-s3": {
+      "title": "Haferbrei kochen",
+      "text": "Gib die Haferflocken in die Milch und koch sie unter Rühren bei schwacher Hitze.",
+      "timerLabel": "Haferbrei",
+      "ringLabel": "Vom Herd nehmen",
+      "reminders": ["Rühr den Haferbrei um"]
+    },
+    "oat-s4": {
+      "title": "Quellen lassen",
+      "text": "Gib die Butter dazu, leg den Deckel auf und lass den Brei stehen.",
+      "timerLabel": "Nachziehen",
+      "ringLabel": "Bereit zum Servieren"
+    },
+    "oat-s5": {
+      "title": "Servieren",
+      "text": "Verteil den Haferbrei auf Schalen, leg die Beeren darauf und träufel Honig darüber."
+    }
+  }
+}

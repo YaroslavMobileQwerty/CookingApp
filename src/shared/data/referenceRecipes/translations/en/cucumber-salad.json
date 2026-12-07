@@ -1,0 +1,28 @@
+{
+  "recipeId": "ref-cucumber-salad",
+  "locale": "en",
+  "title": "Cucumber and tomato salad",
+  "description": "A summer salad with sour cream and dill.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "cs-i1": { "name": "Cucumbers" },
+    "cs-i2": { "name": "Tomatoes" },
+    "cs-i3": { "name": "Sour cream" },
+    "cs-i4": { "name": "Dill" },
+    "cs-i5": { "name": "Salt" }
+  },
+  "tracks": {
+    "cs-board": "Board",
+    "cs-bowl": "Salad bowl"
+  },
+  "steps": {
+    "cs-s1": {
+      "title": "Cut the vegetables",
+      "text": "Slice the cucumbers into half-moons and cut the tomatoes into wedges."
+    },
+    "cs-s2": {
+      "title": "Dress the salad",
+      "text": "Put the vegetables in the salad bowl, add salt, sour cream and chopped dill, and mix."
+    }
+  }
+}

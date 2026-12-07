@@ -1,0 +1,59 @@
+{
+  "recipeId": "ref-syrnyky",
+  "locale": "en",
+  "title": "Cheese pancakes (syrnyky)",
+  "description": "Golden farmer's cheese pancakes for breakfast. The pan heats up while you shape them.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "syr-i1": { "name": "Farmer's cheese" },
+    "syr-i2": { "name": "Egg" },
+    "syr-i3": { "name": "Sugar" },
+    "syr-i4": { "name": "Flour", "group": "For the dough" },
+    "syr-i5": { "name": "Flour", "group": "For coating" },
+    "syr-i6": { "name": "Vanilla sugar" },
+    "syr-i7": { "name": "Salt" },
+    "syr-i8": { "name": "Vegetable oil" },
+    "syr-i9": { "name": "Sour cream" }
+  },
+  "tracks": {
+    "syr-bowl": "Bowl",
+    "syr-board": "Board",
+    "syr-pan": "Frying pan"
+  },
+  "steps": {
+    "syr-s1": {
+      "title": "Mash the cheese",
+      "text": "Mash the farmer's cheese with a fork until smooth, with no lumps left."
+    },
+    "syr-s2": {
+      "title": "Make the dough",
+      "text": "Add the egg, sugar, vanilla sugar and salt and stir. Add the flour and mix until smooth."
+    },
+    "syr-s3": {
+      "title": "Shape the pancakes",
+      "text": "Roll the dough into 10 balls, coat them in flour and flatten them into discs 1.5 cm thick."
+    },
+    "syr-s4": {
+      "title": "Heat the oil",
+      "text": "Pour the oil into the frying pan and heat it over medium heat.",
+      "timerLabel": "oil",
+      "ringLabel": "The oil is hot"
+    },
+    "syr-s5": {
+      "title": "Fry the first side",
+      "text": "Put the pancakes in the pan and fry until golden.",
+      "timerLabel": "syrnyky",
+      "ringLabel": "Flip the pancakes"
+    },
+    "syr-s6": {
+      "title": "Fry the second side",
+      "text": "Flip the pancakes, lower the heat, cover with a lid and fry until cooked through.",
+      "timerLabel": "syrnyky",
+      "ringLabel": "The pancakes are ready"
+    },
+    "syr-s7": {
+      "title": "Serve",
+      "text": "Put the pancakes on a plate and serve with sour cream."
+    }
+  }
+}

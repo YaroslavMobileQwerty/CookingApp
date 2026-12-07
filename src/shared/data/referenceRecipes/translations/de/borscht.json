@@ -1,0 +1,94 @@
+{
+  "recipeId": "ref-borscht",
+  "locale": "de",
+  "title": "Ukrainischer Borschtsch",
+  "description": "Roter Borschtsch mit Schweinefleisch und geschmorter Rote Bete. Während die Brühe kocht, schneidest du das Gemüse und bereitest das Röstgemüse vor.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "bor-i1": { "name": "Schweinefleisch mit Knochen" },
+    "bor-i2": { "name": "Rote Bete" },
+    "bor-i3": { "name": "Kartoffeln" },
+    "bor-i4": { "name": "Weißkohl" },
+    "bor-i5": { "name": "Möhren" },
+    "bor-i6": { "name": "Zwiebel" },
+    "bor-i7": { "name": "Tomatenmark" },
+    "bor-i8": { "name": "Pflanzenöl" },
+    "bor-i9": { "name": "Essig (9 %)" },
+    "bor-i10": { "name": "Knoblauch (Zehen)" },
+    "bor-i11": { "name": "Lorbeerblatt" },
+    "bor-i12": { "name": "Salz" },
+    "bor-i13": { "name": "Schmand" },
+    "bor-i14": { "name": "Dill" }
+  },
+  "tracks": {
+    "bor-pot": "Topf",
+    "bor-pan": "Pfanne",
+    "bor-board": "Brett"
+  },
+  "steps": {
+    "bor-s1": {
+      "title": "Brühe kochen",
+      "text": "Bedeck das Fleisch mit 2,5 l kaltem Wasser und bring es zum Kochen. Schöpf den Schaum ab, reduzier die Hitze und lass es mit Deckel köcheln.",
+      "timerLabel": "Brühe",
+      "ringLabel": "Die Brühe ist fertig"
+    },
+    "bor-s2": {
+      "title": "Röstgemüse schneiden",
+      "text": "Schäl Rote Bete, Möhren und Zwiebel. Rote Bete und Möhren grob reiben, die Zwiebel fein würfeln."
+    },
+    "bor-s3": {
+      "title": "Kartoffeln schneiden",
+      "text": "Schäl die Kartoffeln und schneid sie in Würfel."
+    },
+    "bor-s4": {
+      "title": "Kohl hobeln",
+      "text": "Schneid den Kohl in feine Streifen."
+    },
+    "bor-s5": {
+      "title": "Zwiebel und Möhren braten",
+      "text": "Erhitz Öl in der Pfanne und brat Zwiebel und Möhren bei mittlerer Hitze weich.",
+      "timerLabel": "Röstgemüse",
+      "ringLabel": "Rote Bete dazugeben",
+      "reminders": ["Rühr das Röstgemüse um"]
+    },
+    "bor-s6": {
+      "title": "Rote Bete schmoren",
+      "text": "Gib Rote Bete, Tomatenmark und Essig dazu, gieß ein halbes Glas Wasser an und lass alles mit Deckel bei schwacher Hitze schmoren.",
+      "timerLabel": "Rote Bete",
+      "ringLabel": "Das Röstgemüse ist fertig",
+      "reminders": ["Rühr die Rote Bete um"]
+    },
+    "bor-s7": {
+      "title": "Kartoffeln dazugeben",
+      "text": "Nimm das Fleisch aus der Brühe, gib die Kartoffeln hinein und lass sie bei mittlerer Hitze kochen.",
+      "timerLabel": "Kartoffeln",
+      "ringLabel": "Kohl dazugeben"
+    },
+    "bor-s8": {
+      "title": "Fleisch zerteilen",
+      "text": "Lös das Fleisch vom Knochen und schneid es in kleine Stücke."
+    },
+    "bor-s9": {
+      "title": "Kohl dazugeben",
+      "text": "Gib den Kohl in den Topf und koch ihn, bis er weich ist.",
+      "timerLabel": "Kohl",
+      "ringLabel": "Röstgemüse dazugeben"
+    },
+    "bor-s10": {
+      "title": "Röstgemüse dazugeben",
+      "text": "Gib Röstgemüse und Fleisch in den Topf, leg das Lorbeerblatt dazu und salze. Lass alles bei schwacher Hitze köcheln.",
+      "timerLabel": "Borschtsch",
+      "ringLabel": "Knoblauch dazugeben"
+    },
+    "bor-s11": {
+      "title": "Borschtsch ziehen lassen",
+      "text": "Press den Knoblauch in den Borschtsch, schalt den Herd aus und lass alles mit Deckel ziehen.",
+      "timerLabel": "Ziehen",
+      "ringLabel": "Bereit zum Servieren"
+    },
+    "bor-s12": {
+      "title": "Servieren",
+      "text": "Verteil den Borschtsch auf Teller und gib Schmand und gehackten Dill dazu."
+    }
+  }
+}

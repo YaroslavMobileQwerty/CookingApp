@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-olivier-salad",
+  "locale": "pt",
+  "title": "Salada Olivier",
+  "description": "Uma salada de festa com mortadela, legumes e ervilhas. Os legumes e os ovos cozinham ao mesmo tempo em duas panelas.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "oli-i1": { "name": "Batatas" },
+    "oli-i2": { "name": "Cenoura" },
+    "oli-i3": { "name": "Ovos" },
+    "oli-i4": { "name": "Mortadela" },
+    "oli-i5": { "name": "Pepinos em conserva" },
+    "oli-i6": { "name": "Ervilhas em conserva" },
+    "oli-i7": { "name": "Maionese" },
+    "oli-i8": { "name": "Cebolinha" },
+    "oli-i9": { "name": "Sal" }
+  },
+  "tracks": {
+    "oli-pot": "Panela dos legumes",
+    "oli-pot2": "Panelinha dos ovos",
+    "oli-board": "Tábua",
+    "oli-bowl": "Saladeira"
+  },
+  "steps": {
+    "oli-s1": {
+      "title": "Cozinhe os legumes",
+      "text": "Lave as batatas e a cenoura, cubra com água fria, com casca, e cozinhe até ficarem macias.",
+      "timerLabel": "legumes",
+      "ringLabel": "Confira as batatas"
+    },
+    "oli-s2": {
+      "title": "Cozinhe os ovos",
+      "text": "Coloque os ovos em água fria, deixe ferver e cozinhe até ficarem duros.",
+      "timerLabel": "ovos",
+      "ringLabel": "Escorra a água quente"
+    },
+    "oli-s3": {
+      "title": "Esfrie os ovos",
+      "text": "Escorra a água quente e cubra os ovos com água fria.",
+      "timerLabel": "ovos frios",
+      "ringLabel": "Os ovos esfriaram"
+    },
+    "oli-s4": {
+      "title": "Corte a mortadela e os pepinos",
+      "text": "Corte a mortadela e os pepinos em conserva em cubinhos."
+    },
+    "oli-s5": {
+      "title": "Esfrie os legumes",
+      "text": "Escorra a água e deixe as batatas e a cenoura esfriarem por completo.",
+      "timerLabel": "legumes",
+      "ringLabel": "Os legumes esfriaram"
+    },
+    "oli-s6": { "title": "Corte os ovos", "text": "Descasque os ovos e corte em cubinhos." },
+    "oli-s7": {
+      "title": "Corte os legumes",
+      "text": "Descasque as batatas e a cenoura e corte em cubinhos."
+    },
+    "oli-s8": {
+      "title": "Monte a salada",
+      "text": "Coloque tudo na saladeira, junte as ervilhas escorridas e a cebolinha picada. Tempere com sal, junte a maionese e misture."
+    },
+    "oli-s9": {
+      "title": "Gele a salada",
+      "text": "Cubra a saladeira e leve à geladeira.",
+      "timerLabel": "salada",
+      "ringLabel": "Pode servir"
+    }
+  }
+}

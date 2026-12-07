@@ -1,0 +1,72 @@
+{
+  "recipeId": "ref-olivier-salad",
+  "locale": "de",
+  "title": "Olivier-Salat",
+  "description": "Festlicher Salat mit Fleischwurst, Gemüse und Erbsen. Gemüse und Eier kochen gleichzeitig in zwei Töpfen.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "oli-i1": { "name": "Kartoffeln" },
+    "oli-i2": { "name": "Möhren" },
+    "oli-i3": { "name": "Eier" },
+    "oli-i4": { "name": "Fleischwurst" },
+    "oli-i5": { "name": "Gewürzgurken" },
+    "oli-i6": { "name": "Erbsen aus der Dose" },
+    "oli-i7": { "name": "Mayonnaise" },
+    "oli-i8": { "name": "Frühlingszwiebeln" },
+    "oli-i9": { "name": "Salz" }
+  },
+  "tracks": {
+    "oli-pot": "Topf für Gemüse",
+    "oli-pot2": "Topf für Eier",
+    "oli-board": "Brett",
+    "oli-bowl": "Salatschüssel"
+  },
+  "steps": {
+    "oli-s1": {
+      "title": "Gemüse kochen",
+      "text": "Wasch Kartoffeln und Möhren, bedeck sie ungeschält mit kaltem Wasser und koch sie weich.",
+      "timerLabel": "Gemüse",
+      "ringLabel": "Prüf die Kartoffeln"
+    },
+    "oli-s2": {
+      "title": "Eier kochen",
+      "text": "Leg die Eier in kaltes Wasser, bring es zum Kochen und koch die Eier hart.",
+      "timerLabel": "Eier",
+      "ringLabel": "Wasser abgießen"
+    },
+    "oli-s3": {
+      "title": "Eier abschrecken",
+      "text": "Gieß das heiße Wasser ab und bedeck die Eier mit kaltem Wasser.",
+      "timerLabel": "Eier kühlen",
+      "ringLabel": "Die Eier sind abgekühlt"
+    },
+    "oli-s4": {
+      "title": "Wurst und Gurken schneiden",
+      "text": "Schneid Wurst und Gewürzgurken in kleine Würfel."
+    },
+    "oli-s5": {
+      "title": "Gemüse abkühlen lassen",
+      "text": "Gieß das Wasser ab und lass Kartoffeln und Möhren vollständig abkühlen.",
+      "timerLabel": "Gemüse kühlt",
+      "ringLabel": "Das Gemüse ist abgekühlt"
+    },
+    "oli-s6": {
+      "title": "Eier schneiden",
+      "text": "Pell die Eier und schneid sie in kleine Würfel."
+    },
+    "oli-s7": {
+      "title": "Gemüse schneiden",
+      "text": "Schäl Kartoffeln und Möhren und schneid sie in kleine Würfel."
+    },
+    "oli-s8": {
+      "title": "Salat anrichten",
+      "text": "Gib alles in die Salatschüssel, füg die abgetropften Erbsen und die gehackten Frühlingszwiebeln hinzu. Salzen, mit Mayonnaise anmachen und umrühren."
+    },
+    "oli-s9": {
+      "title": "Salat kühlen",
+      "text": "Deck die Salatschüssel ab und stell sie in den Kühlschrank.",
+      "timerLabel": "Salat",
+      "ringLabel": "Bereit zum Servieren"
+    }
+  }
+}

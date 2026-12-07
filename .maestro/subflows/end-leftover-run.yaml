@@ -1,0 +1,35 @@
+# Subflow: F2 is open with a run left over from before. End it through F6
+# («×» → «Завершити готування» → confirm) and open D1 of the omelette again.
+# F2 redraws every second while a timer runs, so Maestro never sees the screen settle and a tap
+# made while a sheet is still sliding up can be lost: each tap repeats until the next sheet shows.
+appId: com.yarapps.cookingapp
+---
+- repeat:
+    while:
+      notVisible:
+        id: exit-finish
+    times: 4
+    commands:
+      - tapOn:
+          id: cooking-close
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1500
+- repeat:
+    while:
+      notVisible:
+        id: exit-confirm-confirm
+    times: 4
+    commands:
+      - tapOn:
+          id: exit-finish
+          optional: true
+      - waitForAnimationToEnd:
+          timeout: 1500
+- tapOn:
+    id: exit-confirm-confirm
+- openLink: cookingapp://recipe/ref-spinach-omelette
+- extendedWaitUntil:
+    visible:
+      id: recipe-start
+    timeout: 20000

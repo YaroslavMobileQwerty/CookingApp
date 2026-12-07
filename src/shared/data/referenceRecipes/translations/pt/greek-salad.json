@@ -1,0 +1,46 @@
+{
+  "recipeId": "ref-greek-salad",
+  "locale": "pt",
+  "title": "Salada grega",
+  "description": "Legumes suculentos, azeitonas e queijo feta com azeite e orégano.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "grk-i1": { "name": "Tomates" },
+    "grk-i2": { "name": "Pepino" },
+    "grk-i3": { "name": "Pimentão" },
+    "grk-i4": { "name": "Cebola roxa" },
+    "grk-i5": { "name": "Azeitonas pretas sem caroço" },
+    "grk-i6": { "name": "Queijo feta" },
+    "grk-i7": { "name": "Azeite" },
+    "grk-i8": { "name": "Suco de limão" },
+    "grk-i9": { "name": "Orégano seco" },
+    "grk-i10": { "name": "Sal" }
+  },
+  "tracks": {
+    "grk-board": "Tábua",
+    "grk-cup": "Tigelinha",
+    "grk-bowl": "Saladeira"
+  },
+  "steps": {
+    "grk-s1": {
+      "title": "Corte os tomates e o pepino",
+      "text": "Corte os tomates em gomos grandes e o pepino em meias-luas grossas."
+    },
+    "grk-s2": {
+      "title": "Corte o pimentão e a cebola",
+      "text": "Corte o pimentão em tiras e a cebola em meias-luas finas."
+    },
+    "grk-s3": {
+      "title": "Faça o molho",
+      "text": "Misture o azeite, o suco de limão, o orégano e o sal."
+    },
+    "grk-s4": {
+      "title": "Monte a salada",
+      "text": "Coloque os legumes na saladeira, junte as azeitonas e misture com cuidado."
+    },
+    "grk-s5": {
+      "title": "Junte o feta",
+      "text": "Coloque o feta por cima em pedaços grandes e regue com o molho. Não misture mais."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "recipeId": "ref-cabbage-carrot-salad",
+  "locale": "de",
+  "title": "Krautsalat mit Möhren",
+  "description": "Knackiger Vitaminsalat mit Öl und Essig, wie aus der Kantine, nur besser.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "cab-i1": { "name": "Weißkohl" },
+    "cab-i2": { "name": "Möhre" },
+    "cab-i3": { "name": "Pflanzenöl" },
+    "cab-i4": { "name": "Essig (9 %)" },
+    "cab-i5": { "name": "Zucker" },
+    "cab-i6": { "name": "Salz" },
+    "cab-i7": { "name": "Dill" }
+  },
+  "tracks": {
+    "cab-board": "Brett",
+    "cab-bowl": "Schüssel"
+  },
+  "steps": {
+    "cab-s1": {
+      "title": "Kohl hobeln",
+      "text": "Entfern die äußeren Blätter und schneid den Kohl in feine Streifen."
+    },
+    "cab-s2": {
+      "title": "Kohl durchkneten",
+      "text": "Gib den Kohl in die Schüssel, streu Salz und Zucker darüber und knete ihn mit den Händen, bis er Saft zieht."
+    },
+    "cab-s3": {
+      "title": "Möhre reiben",
+      "text": "Schäl die Möhre und reib sie grob."
+    },
+    "cab-s4": {
+      "title": "Anmachen",
+      "text": "Gib Möhre, Essig und Öl zum Kohl und misch alles gut."
+    },
+    "cab-s5": {
+      "title": "Durchziehen lassen",
+      "text": "Lass den Salat stehen, damit der Kohl weich wird und durchzieht. Vor dem Servieren mit Dill bestreuen.",
+      "timerLabel": "Salat",
+      "ringLabel": "Der Salat ist fertig"
+    }
+  }
+}

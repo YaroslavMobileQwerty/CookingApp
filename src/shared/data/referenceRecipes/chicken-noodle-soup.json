@@ -1,0 +1,175 @@
+{
+  "id": "ref-chicken-noodle-soup",
+  "authorId": "reference",
+  "title": "Курячий бульйон з локшиною",
+  "description": "Прозорий курячий бульйон з овочами й яєчною локшиною. Поки вариться курка, встигаєш почистити овочі.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["soup", "lunch", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "cns-i1",
+      "productId": "chicken-drumsticks",
+      "name": "Курячі гомілки",
+      "amount": 600,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "cns-i2",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cns-i3",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cns-i4",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cns-i5",
+      "productId": "egg-noodles",
+      "name": "Яєчна локшина",
+      "amount": 100,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "cns-i6",
+      "productId": "bay-leaf",
+      "name": "Лавровий лист",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cns-i7",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "cns-i8",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "cns-i9",
+      "productId": "parsley",
+      "name": "Петрушка або кріп",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "cns-pot", "kind": "pot", "label": "Каструля" },
+    { "id": "cns-board", "kind": "board", "label": "Дошка" }
+  ],
+  "steps": [
+    {
+      "id": "cns-s1",
+      "trackId": "cns-pot",
+      "title": "Варимо курку",
+      "text": "Залий курку 2 л холодної води й доведи до кипіння. Зніми піну, зменш вогонь і вари під кришкою.",
+      "timerLabel": "бульйон",
+      "ringLabel": "Дістань курку",
+      "process": "simmer",
+      "durationSec": 2400,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": [],
+      "ingredientIds": ["cns-i1"]
+    },
+    {
+      "id": "cns-s2",
+      "trackId": "cns-board",
+      "title": "Чистимо овочі",
+      "text": "Почисть картоплю, моркву й цибулю. Картоплю наріж кубиками, моркву — кружальцями, цибулю — дрібно.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["cns-i2", "cns-i3", "cns-i4"]
+    },
+    {
+      "id": "cns-s3",
+      "trackId": "cns-board",
+      "title": "Рубаємо зелень",
+      "text": "Промий зелень, обсуши й дрібно поруб.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["cns-i9"]
+    },
+    {
+      "id": "cns-s4",
+      "trackId": "cns-pot",
+      "title": "Додаємо овочі",
+      "text": "Дістань курку на тарілку. Поклади в бульйон картоплю, моркву й цибулю, посоли й вари.",
+      "timerLabel": "овочі",
+      "ringLabel": "Додай локшину",
+      "process": "boil",
+      "durationSec": 900,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["cns-s1", "cns-s2"],
+      "ingredientIds": ["cns-i2", "cns-i3", "cns-i4", "cns-i7"]
+    },
+    {
+      "id": "cns-s5",
+      "trackId": "cns-board",
+      "title": "Розбираємо курку",
+      "text": "Відділи м'ясо від кісток і розбери на волокна.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["cns-s1"],
+      "ingredientIds": ["cns-i1"]
+    },
+    {
+      "id": "cns-s6",
+      "trackId": "cns-pot",
+      "title": "Варимо локшину",
+      "text": "Всип локшину, поклади лавровий лист і м'ясо й вари до готовності локшини.",
+      "timerLabel": "локшина",
+      "ringLabel": "Локшина готова",
+      "process": "boil",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["cns-s4", "cns-s5"],
+      "ingredientIds": ["cns-i5", "cns-i6", "cns-i1"]
+    },
+    {
+      "id": "cns-s7",
+      "trackId": "cns-pot",
+      "title": "Подаємо",
+      "text": "Вимкни вогонь, поперчи, додай зелень і розлий по тарілках.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["cns-s6", "cns-s3"],
+      "ingredientIds": ["cns-i8", "cns-i9"]
+    }
+  ]
+}

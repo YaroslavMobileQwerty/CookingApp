@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-braised-cabbage-sausages",
+  "locale": "de",
+  "title": "Schmorkohl mit Würstchen",
+  "description": "Kohl, mit Möhren und Tomate geschmort, dazu angebratene Würstchen. Während der Kohl schmort, brutzeln die Würstchen in der Pfanne.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "bcs-i1": { "name": "Weißkohl" },
+    "bcs-i2": { "name": "Rauchwürstchen" },
+    "bcs-i3": { "name": "Zwiebel" },
+    "bcs-i4": { "name": "Möhre" },
+    "bcs-i5": { "name": "Tomatenmark" },
+    "bcs-i6": { "name": "Pflanzenöl" },
+    "bcs-i7": { "name": "Lorbeerblatt" },
+    "bcs-i8": { "name": "Zucker" },
+    "bcs-i9": { "name": "Salz" },
+    "bcs-i10": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "bcs-board": "Brett",
+    "bcs-pot": "Schmortopf",
+    "bcs-pan": "Pfanne"
+  },
+  "steps": {
+    "bcs-s1": {
+      "title": "Zwiebel und Möhre schneiden",
+      "text": "Schäl Zwiebel und Möhre. Die Zwiebel würfeln, die Möhre grob reiben."
+    },
+    "bcs-s2": {
+      "title": "Kohl hobeln",
+      "text": "Entfern die äußeren Blätter und schneid den Kohl in feine Streifen."
+    },
+    "bcs-s3": {
+      "title": "Zwiebel und Möhre braten",
+      "text": "Erhitz 2 Esslöffel Öl im Schmortopf und brat Zwiebel und Möhre bei mittlerer Hitze weich.",
+      "timerLabel": "Gemüse",
+      "ringLabel": "Kohl dazugeben",
+      "reminders": ["Rühr das Gemüse um"]
+    },
+    "bcs-s4": {
+      "title": "Kohl schmoren",
+      "text": "Gib den Kohl dazu, salze, gieß 100 ml Wasser an, leg den Deckel auf und lass ihn bei schwacher Hitze schmoren.",
+      "timerLabel": "Kohl",
+      "ringLabel": "Tomatenmark dazugeben",
+      "reminders": ["Rühr den Kohl um"]
+    },
+    "bcs-s5": {
+      "title": "Würstchen schneiden",
+      "text": "Schneid die Würstchen in Scheiben."
+    },
+    "bcs-s6": {
+      "title": "Würstchen anbraten",
+      "text": "Erhitz das restliche Öl in der Pfanne und brat die Würstchen goldbraun an.",
+      "timerLabel": "Würstchen",
+      "ringLabel": "Die Würstchen sind fertig",
+      "reminders": ["Rühr die Würstchen um"]
+    },
+    "bcs-s7": {
+      "title": "Tomatenmark und Würstchen dazugeben",
+      "text": "Gib Tomatenmark, Zucker, Lorbeerblatt, Pfeffer und die Würstchen dazu. Umrühren und ohne Deckel weiterschmoren.",
+      "timerLabel": "Zusammen",
+      "ringLabel": "Bereit zum Servieren"
+    },
+    "bcs-s8": {
+      "title": "Servieren",
+      "text": "Nimm das Lorbeerblatt heraus, rühr um und verteil alles auf Teller."
+    }
+  }
+}

@@ -14,6 +14,7 @@ export const palette = {
   rule: '#EEEAE2',
   track: '#ECE7DD',
   paperShadow: '#E2DCD1',
+  blueOnInk: '#AFC3EA',
 } as const;
 
 // `ink` (#2A2320) and `blue` (#2B4C8C) as RGB, for translucent fills.
@@ -44,6 +45,7 @@ export const scale = {
     s8: 8,
     s10: 10,
     s12: 12,
+    s14: 14,
     s16: 16,
     s20: 20,
     s24: 24,

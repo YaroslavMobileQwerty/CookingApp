@@ -1,0 +1,37 @@
+{
+  "recipeId": "ref-mashed-potatoes",
+  "locale": "de",
+  "title": "Kartoffelpüree",
+  "description": "Klassisches Püree mit Milch und Butter – eine Beilage, die zu allem passt.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "mp-i1": { "name": "Kartoffeln" },
+    "mp-i2": { "name": "Milch" },
+    "mp-i3": { "name": "Butter" },
+    "mp-i4": { "name": "Salz" }
+  },
+  "tracks": {
+    "mp-board": "Brett",
+    "mp-pot": "Topf"
+  },
+  "steps": {
+    "mp-s1": {
+      "title": "Kartoffeln schälen",
+      "text": "Schäl die Kartoffeln und halbier große Knollen."
+    },
+    "mp-s2": {
+      "title": "Kartoffeln kochen",
+      "text": "Bedeck die Kartoffeln mit kaltem Wasser, salze und koch sie nach dem Aufkochen weich.",
+      "timerLabel": "Kartoffeln",
+      "ringLabel": "Zeit zum Abgießen"
+    },
+    "mp-s3": {
+      "title": "Abgießen",
+      "text": "Gieß das Wasser ab und lass die Kartoffeln eine Minute im Topf ausdampfen."
+    },
+    "mp-s4": {
+      "title": "Püree stampfen",
+      "text": "Gib Butter und heiße Milch dazu und stampf die Kartoffeln glatt."
+    }
+  }
+}

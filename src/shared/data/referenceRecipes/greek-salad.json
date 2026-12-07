@@ -1,0 +1,152 @@
+{
+  "id": "ref-greek-salad",
+  "authorId": "reference",
+  "title": "Грецький салат",
+  "description": "Соковиті овочі, маслини й фета з оливковою олією та орегано.",
+  "servings": 2,
+  "difficulty": "easy",
+  "cuisine": "mediterranean",
+  "tags": ["salad", "quick", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "grk-i1",
+      "productId": "tomato",
+      "name": "Помідори",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "grk-i2",
+      "productId": "cucumber",
+      "name": "Огірок",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "grk-i3",
+      "productId": "bell-pepper",
+      "name": "Болгарський перець",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "grk-i4",
+      "productId": "red-onion",
+      "name": "Червона цибуля",
+      "amount": 0.5,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "grk-i5",
+      "productId": "olives",
+      "name": "Маслини без кісточок",
+      "amount": 80,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "grk-i6",
+      "productId": "feta",
+      "name": "Фета",
+      "amount": 150,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "grk-i7",
+      "productId": "olive-oil",
+      "name": "Оливкова олія",
+      "amount": 3,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "grk-i8",
+      "productId": "lemon-juice",
+      "name": "Лимонний сік",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": true
+    },
+    {
+      "id": "grk-i9",
+      "productId": "oregano",
+      "name": "Сушене орегано",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "grk-i10",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "grk-board", "kind": "board", "label": "Дошка" },
+    { "id": "grk-cup", "kind": "bowl", "label": "Мисочка" },
+    { "id": "grk-bowl", "kind": "bowl", "label": "Салатниця" }
+  ],
+  "steps": [
+    {
+      "id": "grk-s1",
+      "trackId": "grk-board",
+      "title": "Ріжемо помідори й огірок",
+      "text": "Наріж помідори великими часточками, а огірок — товстими півкільцями.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["grk-i1", "grk-i2"]
+    },
+    {
+      "id": "grk-s2",
+      "trackId": "grk-board",
+      "title": "Ріжемо перець і цибулю",
+      "text": "Наріж перець смужками, а цибулю — тонкими півкільцями.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["grk-i3", "grk-i4"]
+    },
+    {
+      "id": "grk-s3",
+      "trackId": "grk-cup",
+      "title": "Робимо заправку",
+      "text": "Змішай олію, лимонний сік, орегано й сіль.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["grk-i7", "grk-i8", "grk-i9", "grk-i10"]
+    },
+    {
+      "id": "grk-s4",
+      "trackId": "grk-bowl",
+      "title": "Збираємо салат",
+      "text": "Склади овочі в салатницю, додай маслини й обережно перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["grk-s1", "grk-s2"],
+      "ingredientIds": ["grk-i5"]
+    },
+    {
+      "id": "grk-s5",
+      "trackId": "grk-bowl",
+      "title": "Додаємо фету",
+      "text": "Виклади зверху фету великими шматками й полий заправкою. Більше не перемішуй.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["grk-s3", "grk-s4"],
+      "ingredientIds": ["grk-i6"]
+    }
+  ]
+}

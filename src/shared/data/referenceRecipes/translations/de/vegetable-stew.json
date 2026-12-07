@@ -1,0 +1,77 @@
+{
+  "recipeId": "ref-vegetable-stew",
+  "locale": "de",
+  "title": "Gemüseeintopf",
+  "description": "Kartoffeln, Zucchini, Aubergine und Paprika, mit Tomaten geschmort. Während die Kartoffeln schmoren, brätst du das restliche Gemüse an.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "veg-i1": { "name": "Kartoffeln" },
+    "veg-i2": { "name": "Zucchini" },
+    "veg-i3": { "name": "Aubergine" },
+    "veg-i4": { "name": "Paprikaschote" },
+    "veg-i5": { "name": "Zwiebel" },
+    "veg-i6": { "name": "Möhre" },
+    "veg-i7": { "name": "Tomaten" },
+    "veg-i8": { "name": "Knoblauch, Zehen" },
+    "veg-i9": { "name": "Pflanzenöl" },
+    "veg-i10": { "name": "Salz" },
+    "veg-i11": { "name": "Schwarzer Pfeffer" },
+    "veg-i12": { "name": "Dill" }
+  },
+  "tracks": {
+    "veg-board": "Brett",
+    "veg-pot": "Topf mit dickem Boden",
+    "veg-pan": "Pfanne"
+  },
+  "steps": {
+    "veg-s1": {
+      "title": "Kartoffeln schneiden",
+      "text": "Schäl die Kartoffeln und schneid sie in 2-cm-Würfel."
+    },
+    "veg-s2": {
+      "title": "Kartoffeln schmoren",
+      "text": "Gib die Kartoffeln in den Topf, gieß 200 ml Wasser dazu, salze und lass sie mit Deckel bei mittlerer Hitze schmoren.",
+      "timerLabel": "Kartoffeln",
+      "ringLabel": "Gemüse dazugeben"
+    },
+    "veg-s3": {
+      "title": "Zwiebel und Möhre schneiden",
+      "text": "Würfel die Zwiebel und schneid die Möhre in dünne Halbscheiben."
+    },
+    "veg-s4": {
+      "title": "Zwiebel und Möhre braten",
+      "text": "Erhitz Öl in der Pfanne und brat Zwiebel und Möhre bei mittlerer Hitze weich.",
+      "timerLabel": "Zwiebel",
+      "ringLabel": "Zucchini dazugeben",
+      "reminders": ["Rühr die Zwiebel um"]
+    },
+    "veg-s5": {
+      "title": "Restliches Gemüse schneiden",
+      "text": "Schneid Zucchini, Aubergine und Paprika in 2-cm-Würfel, die Tomaten etwas kleiner, und hack den Knoblauch."
+    },
+    "veg-s6": {
+      "title": "Zucchini und Aubergine braten",
+      "text": "Gib Aubergine, Zucchini und Paprika zur Zwiebel und brat alles bei mittlerer Hitze.",
+      "timerLabel": "Gemüse",
+      "ringLabel": "Ab in den Topf",
+      "reminders": ["Rühr das Gemüse um"]
+    },
+    "veg-s7": {
+      "title": "Eintopf zusammenstellen",
+      "text": "Gib das Gemüse aus der Pfanne zu den Kartoffeln, füg Tomaten und Knoblauch hinzu und rühr um."
+    },
+    "veg-s8": {
+      "title": "Zusammen schmoren",
+      "text": "Lass alles mit Deckel bei schwacher Hitze schmoren, bis die Kartoffeln weich sind. Zum Schluss mit Salz und Pfeffer würzen.",
+      "timerLabel": "Eintopf",
+      "ringLabel": "Der Eintopf ist fertig",
+      "reminders": ["Rühr den Eintopf vorsichtig um"]
+    },
+    "veg-s9": {
+      "title": "Ziehen lassen",
+      "text": "Nimm den Topf vom Herd und lass den Eintopf mit Deckel stehen. Vor dem Servieren mit Dill bestreuen.",
+      "timerLabel": "Ziehen",
+      "ringLabel": "Bereit zum Servieren"
+    }
+  }
+}

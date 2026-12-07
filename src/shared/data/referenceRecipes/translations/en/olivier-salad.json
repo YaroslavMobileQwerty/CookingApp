@@ -1,0 +1,72 @@
+{
+  "recipeId": "ref-olivier-salad",
+  "locale": "en",
+  "title": "Olivier salad",
+  "description": "A festive salad with bologna, vegetables and peas. The vegetables and eggs cook at the same time in two pots.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "oli-i1": { "name": "Potatoes" },
+    "oli-i2": { "name": "Carrot" },
+    "oli-i3": { "name": "Eggs" },
+    "oli-i4": { "name": "Bologna" },
+    "oli-i5": { "name": "Dill pickles" },
+    "oli-i6": { "name": "Canned green peas" },
+    "oli-i7": { "name": "Mayonnaise" },
+    "oli-i8": { "name": "Green onions" },
+    "oli-i9": { "name": "Salt" }
+  },
+  "tracks": {
+    "oli-pot": "Vegetable pot",
+    "oli-pot2": "Egg saucepan",
+    "oli-board": "Board",
+    "oli-bowl": "Salad bowl"
+  },
+  "steps": {
+    "oli-s1": {
+      "title": "Boil the vegetables",
+      "text": "Wash the potatoes and carrot, cover them with cold water in their skins and cook until soft.",
+      "timerLabel": "veggies",
+      "ringLabel": "Check the potatoes"
+    },
+    "oli-s2": {
+      "title": "Boil the eggs",
+      "text": "Put the eggs in cold water, bring to a boil and hard-boil them.",
+      "timerLabel": "eggs",
+      "ringLabel": "Drain the hot water"
+    },
+    "oli-s3": {
+      "title": "Cool the eggs",
+      "text": "Drain the hot water and cover the eggs with cold water.",
+      "timerLabel": "eggs cooling",
+      "ringLabel": "The eggs have cooled"
+    },
+    "oli-s4": {
+      "title": "Dice the bologna and pickles",
+      "text": "Finely dice the bologna and pickles."
+    },
+    "oli-s5": {
+      "title": "Cool the vegetables",
+      "text": "Drain the water and let the potatoes and carrot cool completely.",
+      "timerLabel": "veg cooling",
+      "ringLabel": "The vegetables have cooled"
+    },
+    "oli-s6": {
+      "title": "Dice the eggs",
+      "text": "Peel the eggs and dice them finely."
+    },
+    "oli-s7": {
+      "title": "Dice the vegetables",
+      "text": "Peel the potatoes and carrot and dice them finely."
+    },
+    "oli-s8": {
+      "title": "Put the salad together",
+      "text": "Put everything in the salad bowl, add the drained peas and chopped green onions. Salt, dress with mayonnaise and mix."
+    },
+    "oli-s9": {
+      "title": "Chill the salad",
+      "text": "Cover the salad bowl and put it in the fridge.",
+      "timerLabel": "salad",
+      "ringLabel": "Ready to serve"
+    }
+  }
+}

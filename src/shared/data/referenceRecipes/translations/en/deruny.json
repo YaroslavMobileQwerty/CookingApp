@@ -1,0 +1,69 @@
+{
+  "recipeId": "ref-deruny",
+  "locale": "en",
+  "title": "Potato pancakes (deruny)",
+  "description": "Thin potato pancakes with a crispy crust, served with sour cream.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "der-i1": { "name": "Potatoes" },
+    "der-i2": { "name": "Onion" },
+    "der-i3": { "name": "Egg" },
+    "der-i4": { "name": "Flour" },
+    "der-i5": { "name": "Salt" },
+    "der-i6": { "name": "Black pepper" },
+    "der-i7": { "name": "Oil for frying" },
+    "der-i8": { "name": "Sour cream", "group": "For serving" }
+  },
+  "tracks": {
+    "der-board": "Board",
+    "der-bowl": "Bowl",
+    "der-pan": "Frying pan"
+  },
+  "steps": {
+    "der-s1": {
+      "title": "Peel the vegetables",
+      "text": "Peel the potatoes and onion."
+    },
+    "der-s2": {
+      "title": "Grate the potatoes",
+      "text": "Finely grate the potatoes and onion into the bowl. The onion keeps the potatoes from turning dark."
+    },
+    "der-s3": {
+      "title": "Squeeze the mixture",
+      "text": "Lightly squeeze the mixture with your hands and pour off the extra liquid."
+    },
+    "der-s4": {
+      "title": "Heat the oil",
+      "text": "Pour a 3–4 mm layer of oil into the frying pan and heat it over medium heat.",
+      "timerLabel": "oil",
+      "ringLabel": "The oil is hot"
+    },
+    "der-s5": {
+      "title": "Mix the batter",
+      "text": "Add the egg, flour, salt and pepper and mix well."
+    },
+    "der-s6": {
+      "title": "Fry the first side",
+      "text": "Spoon the mixture into the hot oil, spread it into thin rounds and fry until golden and crisp.",
+      "timerLabel": "first side",
+      "ringLabel": "Time to flip"
+    },
+    "der-s7": {
+      "title": "Fry the second side",
+      "text": "Flip the pancakes and fry the second side until crisp.",
+      "timerLabel": "second side",
+      "ringLabel": "Move them to a towel"
+    },
+    "der-s8": {
+      "title": "Fry the rest",
+      "text": "Put the finished pancakes on a paper towel and fry the rest of the mixture the same way, adding oil as needed.",
+      "timerLabel": "the rest",
+      "ringLabel": "The last batch is done",
+      "reminders": ["Flip or remove the pancakes"]
+    },
+    "der-s9": {
+      "title": "Serve",
+      "text": "Serve the pancakes hot with sour cream."
+    }
+  }
+}

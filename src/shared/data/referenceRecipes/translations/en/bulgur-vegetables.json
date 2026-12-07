@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-bulgur-vegetables",
+  "locale": "en",
+  "title": "Bulgur with vegetables",
+  "description": "Fluffy bulgur with carrot, bell pepper and tomato paste, as a side dish or a light dinner.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "bul-i1": { "name": "Bulgur" },
+    "bul-i2": { "name": "Onion" },
+    "bul-i3": { "name": "Carrot" },
+    "bul-i4": { "name": "Bell pepper" },
+    "bul-i5": { "name": "Tomato paste" },
+    "bul-i6": { "name": "Vegetable oil" },
+    "bul-i7": { "name": "Salt" },
+    "bul-i8": { "name": "Parsley" }
+  },
+  "tracks": {
+    "bul-kettle": "Kettle",
+    "bul-board": "Board",
+    "bul-pan": "Deep frying pan"
+  },
+  "steps": {
+    "bul-s1": {
+      "title": "Boil the water",
+      "text": "Boil 500 ml of water in the kettle.",
+      "timerLabel": "kettle",
+      "ringLabel": "The kettle has boiled"
+    },
+    "bul-s2": {
+      "title": "Cut the vegetables",
+      "text": "Finely dice the onion and pepper, and coarsely grate the carrot."
+    },
+    "bul-s3": {
+      "title": "Fry the onion and carrot",
+      "text": "Heat the oil in the frying pan and fry the onion and carrot over medium heat until soft.",
+      "timerLabel": "onion",
+      "ringLabel": "Add the pepper",
+      "reminders": ["Stir the vegetables"]
+    },
+    "bul-s4": {
+      "title": "Add the pepper and paste",
+      "text": "Add the pepper and tomato paste and fry for two more minutes, stirring.",
+      "timerLabel": "pepper",
+      "ringLabel": "Add the bulgur"
+    },
+    "bul-s5": {
+      "title": "Toast the bulgur",
+      "text": "Add the bulgur and stir for a minute so the grains soak up the oil."
+    },
+    "bul-s6": {
+      "title": "Simmer the bulgur",
+      "text": "Pour in 400 ml of boiling water, add salt, cover and simmer over low heat until the water is absorbed.",
+      "timerLabel": "bulgur",
+      "ringLabel": "Turn off the heat"
+    },
+    "bul-s7": {
+      "title": "Let it rest",
+      "text": "Take the pan off the heat and let the bulgur stand covered. Then fluff it with a fork and sprinkle with parsley.",
+      "timerLabel": "resting",
+      "ringLabel": "Fluff and serve"
+    }
+  }
+}

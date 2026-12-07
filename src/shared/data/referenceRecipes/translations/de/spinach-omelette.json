@@ -1,0 +1,50 @@
+{
+  "recipeId": "ref-spinach-omelette",
+  "locale": "de",
+  "title": "Omelett mit Spinat",
+  "description": "Zartes Omelett mit Spinat zum Frühstück in fünfzehn Minuten.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "om-i1": { "name": "Eier" },
+    "om-i2": { "name": "Milch" },
+    "om-i3": { "name": "Spinat" },
+    "om-i4": { "name": "Butter" },
+    "om-i5": { "name": "Salz" }
+  },
+  "tracks": {
+    "om-bowl": "Schüssel",
+    "om-pan": "Pfanne"
+  },
+  "steps": {
+    "om-s1": {
+      "title": "Spinat waschen",
+      "text": "Wasch den Spinat mit kaltem Wasser und tupf ihn mit einem Tuch trocken."
+    },
+    "om-s2": {
+      "title": "Eier verquirlen",
+      "text": "Verquirl die Eier mit Milch und Salz mit einer Gabel, bis alles glatt ist."
+    },
+    "om-s3": {
+      "title": "Pfanne erhitzen",
+      "text": "Lass die Butter in der Pfanne bei mittlerer Hitze schmelzen.",
+      "timerLabel": "Pfanne",
+      "ringLabel": "Die Pfanne ist heiß"
+    },
+    "om-s4": {
+      "title": "Spinat andünsten",
+      "text": "Gib den Spinat in die Pfanne und lass ihn darin, bis die Blätter zusammenfallen.",
+      "timerLabel": "Spinat",
+      "ringLabel": "Der Spinat ist fertig"
+    },
+    "om-s5": {
+      "title": "Eier dazugießen",
+      "text": "Gieß die Eier über den Spinat, leg den Deckel auf und gar alles bei schwacher Hitze, bis die Oberfläche gestockt ist.",
+      "timerLabel": "Omelett",
+      "ringLabel": "Vom Herd nehmen"
+    },
+    "om-s6": {
+      "title": "Servieren",
+      "text": "Klapp das Omelett zur Hälfte zusammen und lass es auf einen Teller gleiten."
+    }
+  }
+}

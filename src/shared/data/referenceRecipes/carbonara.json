@@ -1,0 +1,174 @@
+{
+  "id": "ref-carbonara",
+  "authorId": "reference",
+  "title": "Паста карбонара",
+  "description": "Спагеті з хрусткою грудинкою в кремовому соусі з яєць і сиру, без вершків.",
+  "servings": 2,
+  "difficulty": "medium",
+  "cuisine": "italian",
+  "tags": ["quick", "dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "car-i1",
+      "productId": "spaghetti",
+      "name": "Спагеті",
+      "amount": 200,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "car-i2",
+      "productId": "bacon",
+      "name": "Гуанчале або бекон",
+      "amount": 100,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "car-i3",
+      "productId": "egg",
+      "name": "Яйця",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "car-i4",
+      "productId": "parmesan",
+      "name": "Пекоріно або пармезан",
+      "amount": 50,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "car-i5",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "car-i6",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "car-pot", "kind": "pot", "label": "Каструля" },
+    { "id": "car-pan", "kind": "pan", "label": "Сковорідка" },
+    { "id": "car-board", "kind": "board", "label": "Дошка" },
+    { "id": "car-bowl", "kind": "bowl", "label": "Миска" }
+  ],
+  "steps": [
+    {
+      "id": "car-s1",
+      "trackId": "car-pot",
+      "title": "Ставимо воду",
+      "text": "Налий у каструлю 2 л води, посоли й постав на сильний вогонь під кришкою.",
+      "timerLabel": "вода",
+      "ringLabel": "Вода закипіла",
+      "process": "boil",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "high",
+      "dependsOn": [],
+      "ingredientIds": ["car-i5"]
+    },
+    {
+      "id": "car-s2",
+      "trackId": "car-board",
+      "title": "Ріжемо грудинку",
+      "text": "Наріж гуанчале або бекон смужками завширшки пів сантиметра.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["car-i2"]
+    },
+    {
+      "id": "car-s3",
+      "trackId": "car-bowl",
+      "title": "Натираємо сир",
+      "text": "Натри сир на дрібній тертці в миску.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["car-i4"]
+    },
+    {
+      "id": "car-s4",
+      "trackId": "car-bowl",
+      "title": "Готуємо соус",
+      "text": "Додай до сиру одне ціле яйце й два жовтки, щедро поперчи й збий виделкою до однорідності.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["car-s3"],
+      "ingredientIds": ["car-i3", "car-i6"]
+    },
+    {
+      "id": "car-s5",
+      "trackId": "car-pan",
+      "title": "Смажимо грудинку",
+      "text": "Виклади грудинку на суху сковорідку й смаж на середньому вогні, доки жир не розтопиться, а шматочки не стануть хрусткими.",
+      "timerLabel": "грудинка",
+      "ringLabel": "Грудинка хрустка",
+      "process": "fry",
+      "durationSec": 420,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["car-s2"],
+      "reminders": [{ "everySec": 120, "text": "Помішай грудинку" }],
+      "ingredientIds": ["car-i2"]
+    },
+    {
+      "id": "car-s6",
+      "trackId": "car-pot",
+      "title": "Варимо спагеті",
+      "text": "Всип спагеті в окріп і вари на хвилину менше, ніж написано на пачці, зазвичай 8 хвилин.",
+      "timerLabel": "спагеті",
+      "ringLabel": "Пора злити",
+      "process": "boil",
+      "durationSec": 480,
+      "attention": "passive",
+      "heat": "high",
+      "dependsOn": ["car-s1"],
+      "ingredientIds": ["car-i1"]
+    },
+    {
+      "id": "car-s7",
+      "trackId": "car-pot",
+      "title": "Зливаємо воду",
+      "text": "Відбери склянку води з-під пасти, а спагеті відкинь на друшляк.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["car-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "car-s8",
+      "trackId": "car-pan",
+      "title": "Змішуємо з грудинкою",
+      "text": "Зніми сковорідку з вогню, переклади спагеті до грудинки й перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["car-s5", "car-s7"],
+      "ingredientIds": []
+    },
+    {
+      "id": "car-s9",
+      "trackId": "car-pan",
+      "title": "Додаємо соус",
+      "text": "Влий яєчний соус і 3–4 ложки води з-під пасти, швидко перемішуй, доки соус не стане кремовим. Не став на вогонь, щоб яйця не згорнулись.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["car-s4", "car-s8"],
+      "ingredientIds": []
+    }
+  ]
+}

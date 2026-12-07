@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-pumpkin-soup",
+  "locale": "pt",
+  "title": "Creme de abóbora",
+  "description": "Uma sopa aveludada de abóbora com creme de leite e sementes tostadas.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "pum-i1": { "name": "Abóbora" },
+    "pum-i2": { "name": "Batatas" },
+    "pum-i3": { "name": "Cebola" },
+    "pum-i4": { "name": "Cenoura" },
+    "pum-i5": { "name": "Alho, dentes" },
+    "pum-i6": { "name": "Água ou caldo de legumes" },
+    "pum-i7": { "name": "Creme de leite 10 %" },
+    "pum-i8": { "name": "Óleo" },
+    "pum-i9": { "name": "Sal" },
+    "pum-i10": { "name": "Pimenta-do-reino" },
+    "pum-i11": { "name": "Sementes de abóbora", "group": "para servir" }
+  },
+  "tracks": {
+    "pum-board": "Tábua",
+    "pum-pot": "Panela",
+    "pum-pan": "Frigideira"
+  },
+  "steps": {
+    "pum-s1": {
+      "title": "Corte a cebola e a cenoura",
+      "text": "Descasque a cebola, a cenoura e o alho. Pique a cebola em cubos, corte a cenoura em rodelas e o alho ao meio."
+    },
+    "pum-s2": {
+      "title": "Refogue a cebola e a cenoura",
+      "text": "Aqueça o óleo na panela e refogue a cebola, a cenoura e o alho em fogo médio.",
+      "timerLabel": "cebola",
+      "ringLabel": "Junte a abóbora",
+      "reminders": ["Mexa os legumes"]
+    },
+    "pum-s3": {
+      "title": "Corte a abóbora e as batatas",
+      "text": "Tire a casca e as sementes da abóbora, descasque as batatas e corte tudo em cubos de 2 cm."
+    },
+    "pum-s4": {
+      "title": "Cozinhe os legumes",
+      "text": "Junte a abóbora e as batatas, cubra com água ou caldo só até encobrir, tempere com sal e cozinhe tampado até amolecer.",
+      "timerLabel": "sopa",
+      "ringLabel": "Os legumes estão macios"
+    },
+    "pum-s5": {
+      "title": "Toste as sementes",
+      "text": "Toste as sementes de abóbora numa frigideira seca até começarem a estalar.",
+      "timerLabel": "sementes",
+      "ringLabel": "As sementes estão prontas",
+      "reminders": ["Mexa as sementes"]
+    },
+    "pum-s6": {
+      "title": "Bata a sopa",
+      "text": "Tire a panela do fogo e bata a sopa com um mixer de mão até ficar lisa."
+    },
+    "pum-s7": {
+      "title": "Junte o creme de leite",
+      "text": "Junte o creme de leite, tempere com pimenta e aqueça em fogo baixo, sem deixar ferver.",
+      "timerLabel": "creme",
+      "ringLabel": "A sopa está pronta"
+    },
+    "pum-s8": { "title": "Sirva", "text": "Sirva a sopa nos pratos e polvilhe as sementes." }
+  }
+}

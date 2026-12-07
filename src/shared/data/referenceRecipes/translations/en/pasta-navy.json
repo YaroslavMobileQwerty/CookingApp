@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-pasta-navy",
+  "locale": "en",
+  "title": "Navy-style pasta",
+  "description": "Pasta with browned ground meat and onion. While the water comes to a boil, you have time to fry everything in the pan.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "pn-i1": { "name": "Pasta" },
+    "pn-i2": { "name": "Ground pork and beef" },
+    "pn-i3": { "name": "Onions" },
+    "pn-i4": { "name": "Vegetable oil" },
+    "pn-i5": { "name": "Salt" },
+    "pn-i6": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "pn-pot": "Pot",
+    "pn-pan": "Frying pan",
+    "pn-board": "Board"
+  },
+  "steps": {
+    "pn-s1": {
+      "title": "Put the water on",
+      "text": "Pour 3 l of water into the pot, add salt and set it over high heat with the lid on.",
+      "timerLabel": "water",
+      "ringLabel": "The water has boiled"
+    },
+    "pn-s2": {
+      "title": "Cut the onions",
+      "text": "Peel the onions and dice them finely."
+    },
+    "pn-s3": {
+      "title": "Fry the onions",
+      "text": "Heat the oil in the frying pan and fry the onions over medium heat until translucent.",
+      "timerLabel": "onions",
+      "ringLabel": "Add the meat",
+      "reminders": ["Stir the onions"]
+    },
+    "pn-s4": {
+      "title": "Add the meat",
+      "text": "Add the ground meat to the onions, break it up into small pieces with a spatula and fry until cooked through. Season with salt and pepper.",
+      "timerLabel": "meat",
+      "ringLabel": "The meat is ready",
+      "reminders": ["Stir the meat"]
+    },
+    "pn-s5": {
+      "title": "Cook the pasta",
+      "text": "Add the pasta to the boiling water, stir and cook as the package says, usually 9 minutes.",
+      "timerLabel": "pasta",
+      "ringLabel": "Time to drain"
+    },
+    "pn-s6": {
+      "title": "Drain the pasta",
+      "text": "Drain the pasta in a colander. Save half a cup of the water in case the dish turns out dry."
+    },
+    "pn-s7": {
+      "title": "Mix together",
+      "text": "Move the pasta into the frying pan with the meat and mix well."
+    },
+    "pn-s8": {
+      "title": "Warm it through",
+      "text": "Warm everything together over low heat so the pasta soaks up the meat juices.",
+      "timerLabel": "together",
+      "ringLabel": "Ready to serve"
+    }
+  }
+}

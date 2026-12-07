@@ -1,0 +1,31 @@
+import { StyleSheet } from 'react-native-unistyles';
+
+const styles = StyleSheet.create(theme => ({
+  body: {
+    flex: 1,
+  },
+  // A gap under the header buttons and their shadow, so the block does not touch them.
+  timers: {
+    paddingHorizontal: theme.space.s16,
+    paddingTop: theme.space.s12,
+    paddingBottom: theme.space.s8,
+  },
+  // The expanded block lies over the pages, so the step under it does not move.
+  overlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 1,
+    paddingHorizontal: theme.space.s16,
+    paddingTop: theme.space.s12,
+    paddingBottom: theme.space.s12,
+    backgroundColor: theme.colors.background.paper,
+    boxShadow: theme.shadows.paperSm,
+  },
+  pager: {
+    flex: 1,
+  },
+}));
+
+export default styles;

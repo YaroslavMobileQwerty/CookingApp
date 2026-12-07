@@ -1,0 +1,28 @@
+{
+  "recipeId": "ref-cucumber-salad",
+  "locale": "de",
+  "title": "Gurken-Tomaten-Salat",
+  "description": "Sommersalat mit Schmand und Dill.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "cs-i1": { "name": "Gurken" },
+    "cs-i2": { "name": "Tomaten" },
+    "cs-i3": { "name": "Schmand" },
+    "cs-i4": { "name": "Dill" },
+    "cs-i5": { "name": "Salz" }
+  },
+  "tracks": {
+    "cs-board": "Brett",
+    "cs-bowl": "Salatschüssel"
+  },
+  "steps": {
+    "cs-s1": {
+      "title": "Gemüse schneiden",
+      "text": "Schneid die Gurken in Halbscheiben und die Tomaten in Spalten."
+    },
+    "cs-s2": {
+      "title": "Anmachen",
+      "text": "Gib das Gemüse in die Salatschüssel, salze, gib Schmand und gehackten Dill dazu und misch alles."
+    }
+  }
+}

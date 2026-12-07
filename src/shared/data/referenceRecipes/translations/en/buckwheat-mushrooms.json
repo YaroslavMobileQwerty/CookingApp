@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-buckwheat-mushrooms",
+  "locale": "en",
+  "title": "Buckwheat with mushrooms and onion",
+  "description": "Fluffy buckwheat with pan-fried mushrooms and onion. The mushrooms are done in the frying pan while the buckwheat cooks.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "bkw-i1": { "name": "Buckwheat" },
+    "bkw-i2": { "name": "White mushrooms" },
+    "bkw-i3": { "name": "Onions" },
+    "bkw-i4": { "name": "Vegetable oil" },
+    "bkw-i5": { "name": "Butter" },
+    "bkw-i6": { "name": "Salt" },
+    "bkw-i7": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "bkw-bowl": "Bowl",
+    "bkw-pot": "Pot",
+    "bkw-pan": "Frying pan",
+    "bkw-board": "Board"
+  },
+  "steps": {
+    "bkw-s1": {
+      "title": "Rinse the buckwheat",
+      "text": "Sort through the buckwheat and rinse it a few times in cold water."
+    },
+    "bkw-s2": {
+      "title": "Cook the buckwheat",
+      "text": "Put the buckwheat in the pot, pour in 500 ml of water and add salt. Bring to a boil, cover and cook over low heat.",
+      "timerLabel": "buckwheat",
+      "ringLabel": "Take it off the heat"
+    },
+    "bkw-s3": {
+      "title": "Cut the onions",
+      "text": "Peel the onions and slice them into half rings."
+    },
+    "bkw-s4": {
+      "title": "Slice the mushrooms",
+      "text": "Rinse the mushrooms, pat them dry and slice them."
+    },
+    "bkw-s5": {
+      "title": "Fry the onions",
+      "text": "Heat the oil in the frying pan and fry the onions over medium heat until golden.",
+      "timerLabel": "onions",
+      "ringLabel": "Add the mushrooms",
+      "reminders": ["Stir the onions"]
+    },
+    "bkw-s6": {
+      "title": "Fry the mushrooms",
+      "text": "Add the mushrooms to the onions and fry until the liquid cooks off. Season with salt and pepper.",
+      "timerLabel": "mushrooms",
+      "ringLabel": "The mushrooms are ready",
+      "reminders": ["Stir the mushrooms"]
+    },
+    "bkw-s7": {
+      "title": "Let the buckwheat steam",
+      "text": "Take the buckwheat off the heat, add the butter and leave it covered.",
+      "timerLabel": "covered",
+      "ringLabel": "The buckwheat is ready"
+    },
+    "bkw-s8": {
+      "title": "Mix together",
+      "text": "Move the buckwheat into the frying pan with the mushrooms, stir and warm through for a minute."
+    }
+  }
+}

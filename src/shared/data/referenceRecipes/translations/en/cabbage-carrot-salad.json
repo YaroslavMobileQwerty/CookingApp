@@ -1,0 +1,44 @@
+{
+  "recipeId": "ref-cabbage-carrot-salad",
+  "locale": "en",
+  "title": "Cabbage and carrot salad",
+  "description": "A crunchy fresh salad with oil and vinegar, like the cafeteria classic, only better.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "cab-i1": { "name": "White cabbage" },
+    "cab-i2": { "name": "Carrot" },
+    "cab-i3": { "name": "Vegetable oil" },
+    "cab-i4": { "name": "Vinegar 9 %" },
+    "cab-i5": { "name": "Sugar" },
+    "cab-i6": { "name": "Salt" },
+    "cab-i7": { "name": "Dill" }
+  },
+  "tracks": {
+    "cab-board": "Board",
+    "cab-bowl": "Bowl"
+  },
+  "steps": {
+    "cab-s1": {
+      "title": "Shred the cabbage",
+      "text": "Remove the outer leaves and shred the cabbage thinly."
+    },
+    "cab-s2": {
+      "title": "Massage the cabbage",
+      "text": "Put the cabbage in the bowl, sprinkle with salt and sugar and squeeze it with your hands until it releases its juice."
+    },
+    "cab-s3": {
+      "title": "Grate the carrot",
+      "text": "Peel the carrot and grate it coarsely."
+    },
+    "cab-s4": {
+      "title": "Dress the salad",
+      "text": "Add the carrot, vinegar and oil to the cabbage and mix well."
+    },
+    "cab-s5": {
+      "title": "Let it rest",
+      "text": "Let the salad stand so the cabbage softens and soaks up the dressing. Sprinkle with dill before serving.",
+      "timerLabel": "salad",
+      "ringLabel": "The salad is ready"
+    }
+  }
+}

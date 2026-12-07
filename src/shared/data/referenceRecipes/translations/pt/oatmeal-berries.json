@@ -1,0 +1,48 @@
+{
+  "recipeId": "ref-oatmeal-berries",
+  "locale": "pt",
+  "title": "Mingau de aveia com frutas vermelhas",
+  "description": "Mingau de aveia com leite, frutas vermelhas e mel para um café da manhã rápido.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "oat-i1": { "name": "Aveia em flocos" },
+    "oat-i2": { "name": "Leite" },
+    "oat-i3": { "name": "Frutas vermelhas, frescas ou congeladas" },
+    "oat-i4": { "name": "Mel" },
+    "oat-i5": { "name": "Manteiga" },
+    "oat-i6": { "name": "Sal" }
+  },
+  "tracks": {
+    "oat-pot": "Panelinha",
+    "oat-bowl": "Tigela"
+  },
+  "steps": {
+    "oat-s1": {
+      "title": "Aqueça o leite",
+      "text": "Coloque o leite na panelinha, tempere com sal e deixe ferver em fogo médio.",
+      "timerLabel": "leite",
+      "ringLabel": "O leite está fervendo"
+    },
+    "oat-s2": {
+      "title": "Prepare as frutas",
+      "text": "Lave as frutas. Se forem congeladas, deixe descongelar na tigela."
+    },
+    "oat-s3": {
+      "title": "Cozinhe o mingau",
+      "text": "Junte a aveia ao leite e cozinhe em fogo baixo, mexendo.",
+      "timerLabel": "mingau",
+      "ringLabel": "Tire do fogo",
+      "reminders": ["Mexa o mingau"]
+    },
+    "oat-s4": {
+      "title": "Deixe descansar",
+      "text": "Junte a manteiga, tampe e deixe o mingau descansar.",
+      "timerLabel": "tampado",
+      "ringLabel": "Pode servir"
+    },
+    "oat-s5": {
+      "title": "Sirva",
+      "text": "Sirva o mingau nos pratos, coloque as frutas por cima e regue com mel."
+    }
+  }
+}

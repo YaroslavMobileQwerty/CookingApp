@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-bulgur-vegetables",
+  "locale": "pt",
+  "title": "Triguilho com legumes",
+  "description": "Triguilho soltinho com cenoura, pimentão e extrato de tomate: um acompanhamento ou um jantar leve.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "bul-i1": { "name": "Triguilho (bulgur)" },
+    "bul-i2": { "name": "Cebola" },
+    "bul-i3": { "name": "Cenoura" },
+    "bul-i4": { "name": "Pimentão" },
+    "bul-i5": { "name": "Extrato de tomate" },
+    "bul-i6": { "name": "Óleo" },
+    "bul-i7": { "name": "Sal" },
+    "bul-i8": { "name": "Salsinha" }
+  },
+  "tracks": {
+    "bul-kettle": "Chaleira",
+    "bul-board": "Tábua",
+    "bul-pan": "Frigideira funda"
+  },
+  "steps": {
+    "bul-s1": {
+      "title": "Ferva a água",
+      "text": "Ferva 500 ml de água na chaleira.",
+      "timerLabel": "chaleira",
+      "ringLabel": "A água ferveu"
+    },
+    "bul-s2": {
+      "title": "Corte os legumes",
+      "text": "Pique a cebola e o pimentão em cubinhos e rale a cenoura no ralo grosso."
+    },
+    "bul-s3": {
+      "title": "Refogue a cebola e a cenoura",
+      "text": "Aqueça o óleo na frigideira e refogue a cebola com a cenoura em fogo médio até amolecerem.",
+      "timerLabel": "cebola",
+      "ringLabel": "Junte o pimentão",
+      "reminders": ["Mexa os legumes"]
+    },
+    "bul-s4": {
+      "title": "Junte o pimentão e o extrato",
+      "text": "Junte o pimentão e o extrato de tomate e refogue por mais dois minutos, mexendo.",
+      "timerLabel": "pimentão",
+      "ringLabel": "Junte o triguilho"
+    },
+    "bul-s5": {
+      "title": "Toste o triguilho",
+      "text": "Junte o triguilho e mexa por um minuto, para o grão pegar o óleo."
+    },
+    "bul-s6": {
+      "title": "Cozinhe o triguilho",
+      "text": "Cubra com 400 ml de água fervente, tempere com sal, tampe e cozinhe em fogo baixo até a água ser absorvida.",
+      "timerLabel": "triguilho",
+      "ringLabel": "Desligue o fogo"
+    },
+    "bul-s7": {
+      "title": "Deixe descansar",
+      "text": "Tire a frigideira do fogo e deixe o triguilho descansar tampado. Depois solte com um garfo e polvilhe a salsinha.",
+      "timerLabel": "descansando",
+      "ringLabel": "Solte e sirva"
+    }
+  }
+}

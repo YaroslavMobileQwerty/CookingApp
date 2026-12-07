@@ -1,0 +1,68 @@
+{
+  "recipeId": "ref-banana-bread",
+  "locale": "en",
+  "title": "Banana bread",
+  "description": "A moist loaf made from overripe bananas. The batter is ready by the time the oven heats up.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "ban-i1": { "name": "Ripe bananas" },
+    "ban-i2": { "name": "Flour" },
+    "ban-i3": { "name": "Sugar" },
+    "ban-i4": { "name": "Eggs" },
+    "ban-i5": { "name": "Butter" },
+    "ban-i6": { "name": "Baking powder" },
+    "ban-i7": { "name": "Salt" },
+    "ban-i8": { "name": "Cinnamon" },
+    "ban-i9": { "name": "Walnuts" }
+  },
+  "tracks": {
+    "ban-oven": "Oven",
+    "ban-pot": "Saucepan",
+    "ban-dry": "Small bowl",
+    "ban-bowl": "Large bowl"
+  },
+  "steps": {
+    "ban-s1": {
+      "title": "Preheat the oven",
+      "text": "Turn the oven on to 180 °C.",
+      "timerLabel": "oven",
+      "ringLabel": "The oven is hot"
+    },
+    "ban-s2": {
+      "title": "Melt the butter",
+      "text": "Melt 80 g of the butter over low heat and take it off to cool a little. Keep the rest for the pan."
+    },
+    "ban-s3": {
+      "title": "Mix the dry ingredients",
+      "text": "Mix the flour, baking powder, salt and cinnamon."
+    },
+    "ban-s4": {
+      "title": "Mash the bananas",
+      "text": "Mash the bananas with a fork until smooth."
+    },
+    "ban-s5": {
+      "title": "Add the eggs and butter",
+      "text": "Add the eggs, sugar and melted butter to the bananas and stir until smooth."
+    },
+    "ban-s6": {
+      "title": "Make the batter",
+      "text": "Add the dry ingredients and fold with a spatula just until no flour is left. Stir in the chopped walnuts at the end."
+    },
+    "ban-s7": {
+      "title": "Fill the pan",
+      "text": "Grease a loaf pan with the rest of the butter, pour in the batter and smooth the top."
+    },
+    "ban-s8": {
+      "title": "Bake",
+      "text": "Put the pan in the hot oven and bake until a wooden skewer comes out dry.",
+      "timerLabel": "bread",
+      "ringLabel": "Test with a skewer"
+    },
+    "ban-s9": {
+      "title": "Let it cool",
+      "text": "Take the bread out and let it cool in the pan, then move it to a wire rack.",
+      "timerLabel": "cooling",
+      "ringLabel": "Take it out of the pan"
+    }
+  }
+}

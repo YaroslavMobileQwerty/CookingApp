@@ -1,0 +1,67 @@
+{
+  "recipeId": "ref-shakshuka",
+  "locale": "pt",
+  "title": "Shakshuka",
+  "description": "Ovos cozidos num molho de tomate encorpado com pimentão e especiarias, direto na frigideira.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "shk-i1": { "name": "Ovos" },
+    "shk-i2": { "name": "Tomates" },
+    "shk-i3": { "name": "Pimentão" },
+    "shk-i4": { "name": "Cebola" },
+    "shk-i5": { "name": "Alho, dentes" },
+    "shk-i6": { "name": "Extrato de tomate" },
+    "shk-i7": { "name": "Cominho" },
+    "shk-i8": { "name": "Páprica doce" },
+    "shk-i9": { "name": "Azeite" },
+    "shk-i10": { "name": "Sal" },
+    "shk-i11": { "name": "Pimenta-do-reino" },
+    "shk-i12": { "name": "Salsinha ou coentro" }
+  },
+  "tracks": {
+    "shk-board": "Tábua",
+    "shk-pan": "Frigideira com tampa"
+  },
+  "steps": {
+    "shk-s1": {
+      "title": "Corte a cebola e o pimentão",
+      "text": "Pique a cebola e o pimentão em cubinhos e pique o alho."
+    },
+    "shk-s2": {
+      "title": "Refogue a cebola e o pimentão",
+      "text": "Aqueça o azeite na frigideira e refogue a cebola com o pimentão em fogo médio até amolecerem.",
+      "timerLabel": "cebola",
+      "ringLabel": "Junte as especiarias",
+      "reminders": ["Mexa os legumes"]
+    },
+    "shk-s3": {
+      "title": "Corte os tomates",
+      "text": "Corte os tomates em cubinhos, guardando o suco."
+    },
+    "shk-s4": {
+      "title": "Junte as especiarias",
+      "text": "Junte o alho, o cominho, a páprica e o extrato de tomate e refogue por um minuto, mexendo."
+    },
+    "shk-s5": {
+      "title": "Apure o molho",
+      "text": "Junte os tomates, tempere com sal e cozinhe em fogo médio sem tampa até o molho engrossar.",
+      "timerLabel": "molho",
+      "ringLabel": "O molho engrossou",
+      "reminders": ["Mexa o molho"]
+    },
+    "shk-s6": {
+      "title": "Quebre os ovos",
+      "text": "Faça quatro covinhas no molho com uma colher e quebre os ovos nelas com cuidado."
+    },
+    "shk-s7": {
+      "title": "Cozinhe os ovos",
+      "text": "Tampe e cozinhe em fogo baixo até a clara firmar e a gema continuar mole.",
+      "timerLabel": "ovos",
+      "ringLabel": "Hora de tirar"
+    },
+    "shk-s8": {
+      "title": "Sirva",
+      "text": "Tempere com pimenta, polvilhe as ervas e sirva direto na frigideira."
+    }
+  }
+}

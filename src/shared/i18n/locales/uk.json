@@ -1,4 +1,15 @@
 {
+  "common": {
+    "a11y": {
+      "close": "Закрити",
+      "decrease": "Менше",
+      "increase": "Більше",
+      "back": "Назад"
+    },
+    "retry": "Спробувати ще",
+    "undo": "Скасувати",
+    "cancel": "Скасувати"
+  },
   "tabs": {
     "today": "Сьогодні",
     "search": "Пошук",
@@ -22,6 +33,1496 @@
     "pinch_few": "дрібки",
     "pinch_many": "дрібок",
     "pinch_other": "дрібки",
-    "toTaste": "до смаку"
+    "toTaste": "до смаку",
+    "oz": "унц.",
+    "lb": "фунт.",
+    "flOz": "рід. унц."
+  },
+  "devGallery": {
+    "open": "Галерея набору",
+    "title": "Набір",
+    "hint": "Звіряй з макетами: збільш текст до 130 % у налаштуваннях телефона й перемкни мову на DE.",
+    "stepTitle": "Збий яйця з молоком",
+    "body": "Обсмаж цибулю на середньому вогні до золотистого кольору.",
+    "done": "Готово",
+    "startTimer": "Запустити таймер на 5 хв",
+    "addToShopping": "Додати в покупки",
+    "later": "Пізніше",
+    "deleteRecipe": "Видалити рецепт",
+    "quick": "Швидко",
+    "vegetarian": "Вегетаріанське",
+    "noDairy": "Без молочного",
+    "eggs": "3 яйця",
+    "minutes": "25 хв",
+    "saved": "Збережено",
+    "vibration": "Вібрація",
+    "remember": "Запам’ятати вибір",
+    "metric": "Метричні",
+    "imperial": "Імперські",
+    "steps": "Кроки",
+    "ingredients": "Інгредієнти",
+    "servings": "порції",
+    "recipeName": "Назва рецепта",
+    "recipePlaceholder": "Наприклад, бабусин борщ",
+    "searchPlaceholder": "Паста, суп, курка",
+    "nameRequired": "Напиши назву",
+    "notePlaceholder": "Твоя нотатка до кроку",
+    "cardTitle": "Омлет зі шпинатом",
+    "units": "Одиниці",
+    "notifications": "Сповіщення",
+    "deleteAccount": "Видалити акаунт",
+    "milk": "Молоко",
+    "milkQuantity": "200 мл",
+    "spinach": "Шпинат",
+    "spinachQuantity": "100 г",
+    "progress": "Крок 3 з 6",
+    "personName": "Олена",
+    "recipeDeleted": "Рецепт видалено",
+    "undo": "Скасувати",
+    "emptyTitle": "Тут будуть твої рецепти",
+    "emptyMessage": "Запиши бабусин борщ або збережи рецепт із пошуку.",
+    "emptyAction": "Написати перший",
+    "emptySecondary": "Знайти рецепти",
+    "errorTitle": "Рецепт не завантажився",
+    "errorMessage": "Перевір мережу й спробуй ще раз.",
+    "openSheet": "Відкрити шторку",
+    "sheetTitle": "Цибуля",
+    "goOffline": "Імітувати офлайн",
+    "goOnline": "Повернути мережу"
+  },
+  "entry": {
+    "welcome": {
+      "quote": "Готувати легко\nз Cooking App",
+      "start": "Почати",
+      "signIn": "У мене вже є акаунт"
+    },
+    "onboarding": {
+      "skip": "Пропустити",
+      "next": "Далі",
+      "start": "Почати",
+      "progress": "Слайд {{current}} з {{total}}",
+      "slides": {
+        "parallel": {
+          "title": "Процеси йдуть паралельно",
+          "text": "Запустив таймер — він злітає вгору й рахує сам. Ти вже робиш наступний крок."
+        },
+        "notebook": {
+          "title": "Рецепт під себе",
+          "text": "Закресли зайве, допиши своє. Оригінал лишається поруч, а готуєш за своєю версією."
+        },
+        "discover": {
+          "title": "Підкажемо, що приготувати",
+          "text": "Обери, що є вдома, — підберемо рецепт. Чого бракує, одним тапом піде в список покупок."
+        }
+      }
+    },
+    "tastes": {
+      "skip": "Пропустити",
+      "next": "Далі",
+      "progress": "Питання {{current}} з {{total}}",
+      "diet": {
+        "title": "Є обмеження в їжі?",
+        "subtitle": "Рецепти, що їм не відповідають, не покажемо. Змінити можна в налаштуваннях.",
+        "group": "Харчування"
+      },
+      "cuisines": {
+        "title": "Що любиш їсти?",
+        "subtitle": "Улюблені кухні піднімемо вище, а те, чого не їси, сховаємо з підбору.",
+        "favourites": "Улюблені кухні",
+        "avoided": "Не їм",
+        "allergens": "Алергії й непереносимість",
+        "addOwn": "Додати своє",
+        "addOwnPlaceholder": "Назва продукту"
+      },
+      "equipment": {
+        "title": "Що є на кухні?",
+        "subtitle": "Планувальник не запропонує три каструлі на дві конфорки.",
+        "burners": "Конфорки",
+        "burnersUnit_one": "конфорка",
+        "burnersUnit_few": "конфорки",
+        "burnersUnit_many": "конфорок",
+        "burnersUnit_other": "конфорки"
+      },
+      "units": {
+        "title": "Які одиниці?",
+        "subtitle": "Кількості в рецептах переведемо самі. За замовчуванням — як прийнято у твоїй країні.",
+        "metric": "Метричні",
+        "metricExamples": "г, кг, мл, л, °C",
+        "imperial": "Імперські",
+        "imperialExamples": "oz, lb, cups, °F"
+      },
+      "options": {
+        "vegetarian": "вегетаріанське",
+        "vegan": "веганське",
+        "pescatarian": "пескетаріанське",
+        "halal": "халяль",
+        "kosher": "кошер",
+        "ukrainian": "українська",
+        "italian": "італійська",
+        "asian": "азійська",
+        "georgian": "грузинська",
+        "mexican": "мексиканська",
+        "french": "французька",
+        "mediterranean": "середземноморська",
+        "mushrooms": "гриби",
+        "liver": "печінка",
+        "cilantro": "кінза",
+        "olives": "оливки",
+        "gluten": "без глютену",
+        "lactose": "без лактози",
+        "nuts": "горіхи",
+        "peanuts": "арахіс",
+        "eggs": "яйця",
+        "seafood": "морепродукти",
+        "oven": "Духовка",
+        "multicooker": "Мультиварка",
+        "blender": "Блендер",
+        "microwave": "Мікрохвильовка",
+        "grill": "Гриль"
+      },
+      "save": "Зберегти"
+    },
+    "signIn": {
+      "title": "Збережемо твою книгу",
+      "body": "Акаунт потрібен, щоб публікувати рецепти, коментувати й додавати друзів. Усе, що ти вже зберіг, залишиться.",
+      "apple": "Продовжити з Apple",
+      "google": "Продовжити з Google",
+      "email": "Електронною поштою",
+      "emailPlaceholder": "Твоя пошта",
+      "emailInvalid": "Перевір адресу пошти",
+      "sendCode": "Надіслати код",
+      "codeSent": "Код надіслано на {{email}}",
+      "codePlaceholder": "Шість цифр із листа",
+      "codeInvalid": "Код не підійшов",
+      "resend": "Надіслати ще раз",
+      "resendIn": "Надіслати ще раз через {{seconds}} с",
+      "changeEmail": "Змінити пошту",
+      "skip": "Продовжити без акаунта",
+      "legalPrefix": "Продовжуючи, ти погоджуєшся з ",
+      "legalJoin": " і ",
+      "terms": "Умовами",
+      "privacy": "Політикою конфіденційності",
+      "legalSuffix": ".",
+      "failed": "Не вдалося увійти. Перевір мережу й спробуй ще раз."
+    }
+  },
+  "authGate": {
+    "reasons": {
+      "comment_post": "Щоб коментувати, увійди",
+      "photo_post": "Щоб показати фото всім, увійди",
+      "collection_share": "Щоб поділитись колекцією, увійди",
+      "search_friends": "Щоб бачити рецепти друзів, увійди",
+      "profile": "Щоб мати профіль і друзів, увійди",
+      "friend_request": "Щоб додавати друзів, увійди",
+      "friend_invite": "Щоб прийняти запрошення в друзі, увійди",
+      "like": "Щоб вподобати, увійди"
+    }
+  },
+  "notificationsPrimer": {
+    "title": "Скажемо, коли макарони готові",
+    "body": "Навіть якщо телефон заблоковано. Сповіщення приходять лише від твоїх таймерів і нагадувань.",
+    "enable": "Увімкнути сповіщення",
+    "notNow": "Не зараз",
+    "openSettings": "Відкрити налаштування",
+    "sample": {
+      "app": "COOKING APP",
+      "now": "зараз",
+      "title": "Пора зняти: макарони",
+      "body": "Макарони по-флотськи · крок 5 з 8",
+      "done": "Готово",
+      "plusMinute": "+1 хв"
+    }
+  },
+  "settings": {
+    "title": "Налаштування",
+    "tastes": "Смаки та обладнання",
+    "units": "Одиниці",
+    "language": "Мова",
+    "saved": "Збережено",
+    "account": {
+      "title": "Акаунт",
+      "email": "Пошта",
+      "methods": "Входи",
+      "methodNames": {
+        "apple": "Apple",
+        "google": "Google",
+        "email": "Пошта"
+      },
+      "signOut": "Вийти"
+    },
+    "signOut": {
+      "title": "Вийти з акаунта?",
+      "body": "Рецепти й книга залишаться в акаунті. На цьому телефоні застосунок почне спочатку, доки не увійдеш знову.",
+      "confirm": "Вийти",
+      "cancel": "Скасувати",
+      "failed": "Не вдалося вийти. Спробуй ще раз."
+    },
+    "languages": {
+      "uk": "Українська",
+      "en": "English",
+      "de": "Deutsch",
+      "pt": "Português"
+    },
+    "cooking": {
+      "title": "Таймери",
+      "timerSound": "Звук таймерів",
+      "processSounds": "Звуки за процесами",
+      "processes": {
+        "pot": "Каструля",
+        "pan": "Сковорідка",
+        "oven": "Духовка",
+        "kettle": "Чайник",
+        "other": "Інше"
+      },
+      "repeatAlarm": "Повторювати, доки не підтверджу",
+      "soundInSilent": "Звук у беззвучному режимі",
+      "vibration": "Вібрація",
+      "keepAwake": "Не гасити екран під час готування",
+      "timerNotifications": "Таймери й нагадування"
+    },
+    "subscription": "Підписка",
+    "saveFailed": "Не вдалося зберегти. Спробуй ще раз",
+    "notifications": {
+      "title": "Сповіщення",
+      "comments": "Коментарі й питання",
+      "friends": "Друзі",
+      "systemOff": "Сповіщення вимкнені в налаштуваннях телефона",
+      "enable": "Увімкнути"
+    },
+    "visibility": {
+      "title": "Нові рецепти бачать",
+      "public": "Усі",
+      "private": "Лише я"
+    },
+    "blocked": {
+      "title": "Заблоковані",
+      "unblock": "Розблокувати",
+      "empty": "Нікого не заблоковано"
+    },
+    "deleteAccount": {
+      "row": "Видалити акаунт",
+      "title": "Видалити акаунт",
+      "body": "Назавжди буде видалено твої рецепти, фото, коментарі, книгу, список покупок і друзів. Повернути їх не вийде.",
+      "confirmHint": "Щоб підтвердити, введи слово {{word}}",
+      "word": "ВИДАЛИТИ",
+      "confirm": "Видалити назавжди",
+      "failed": "Не вдалося видалити акаунт. Спробуй ще раз"
+    }
+  },
+  "offline": {
+    "banner": "Немає мережі",
+    "bannerHint": "Відкриває твою книгу, вона працює без мережі",
+    "actionBlocked": "Потрібна мережа"
+  },
+  "cooking": {
+    "ring": {
+      "default": "Готово!",
+      "chip": "пора!",
+      "done": "готово"
+    },
+    "notification": {
+      "timerTitle": "Пора зняти: {{label}}",
+      "timerTitleDish": "Пора зняти: {{label}} · {{dish}}",
+      "timerBody": "{{recipe}} · крок {{index}} з {{total}}",
+      "actionDone": "Готово",
+      "actionExtend": "+1 хв",
+      "quickTimerBody": "Швидкий таймер"
+    },
+    "ongoing": {
+      "channel": "Таймери, що йдуть",
+      "title_one": "Іде {{count}} таймер",
+      "title_few": "Ідуть {{count}} таймери",
+      "title_many": "Ідуть {{count}} таймерів",
+      "title_other": "Ідуть {{count}} таймера",
+      "running": "{{label}} — до {{time}}",
+      "ringing": "{{label}} — пора зняти",
+      "labelDish": "{{label}} · {{dish}}"
+    },
+    "quickTimer": {
+      "title": "Швидкий таймер",
+      "process": {
+        "boil": "варю",
+        "fry": "смажу",
+        "bake": "запікаю",
+        "rest": "настоюю",
+        "other": "інше"
+      },
+      "minutes": "хв",
+      "seconds": "с",
+      "name": "Назва",
+      "start": "Запустити"
+    },
+    "duration": {
+      "min": "{{count}} хв",
+      "hour": "{{count}} год",
+      "hourMin": "{{hours}} год {{minutes}} хв",
+      "sec": "{{count}} с",
+      "approx": "≈ {{time}}"
+    },
+    "header": {
+      "allSteps": "Усі кроки",
+      "dishOf": "страва {{index}} з {{total}}",
+      "exit": "Вийти з готування"
+    },
+    "timers": {
+      "empty": "тут з'являться таймери",
+      "running": "{{label}}, лишилось {{time}}",
+      "ringing": "{{label}}: {{call}}. Натисни, щоб підтвердити",
+      "done": "{{label}}: готово",
+      "expand": "Розгорнути таймери",
+      "collapse": "Згорнути таймери",
+      "overdue": "+{{time}}"
+    },
+    "step": {
+      "counter": "Крок {{index}} / {{total}}",
+      "counterTrack": "Крок {{index}} / {{total}} · {{track}}",
+      "done": "Готово",
+      "startTimer": "Старт",
+      "withDuration": "{{action}} · {{duration}}",
+      "next": "Наступний крок",
+      "undo": "Повернути",
+      "nextHint": "далі: {{title}}",
+      "stateDone": "зроблено",
+      "stateRunning": "таймер уже вгорі — іди далі",
+      "stillRunning": "ще йде: {{label}} · {{time}}",
+      "skipped": "пропущено"
+    },
+    "dependency": {
+      "title": "{{label}} ще на таймері — {{time}}",
+      "stop": "Зняти таймер і продовжити",
+      "letRun": "Нехай іде"
+    },
+    "final": {
+      "title": "Смачного!",
+      "finish": "Завершити готування",
+      "note": "Дописати нотатку",
+      "confirmTitle_one": "Ще йде {{count}} таймер. Завершити все?",
+      "confirmTitle_few": "Ще йдуть {{count}} таймери. Завершити все?",
+      "confirmTitle_many": "Ще йде {{count}} таймерів. Завершити все?",
+      "confirmTitle_other": "Ще йде {{count}} таймера. Завершити все?",
+      "confirm": "Завершити",
+      "cancel": "Скасувати"
+    },
+    "detail": {
+      "minus": "−1 хв",
+      "plus": "+1 хв",
+      "finishEarly": "Готово раніше",
+      "cancel": "Скасувати таймер",
+      "cancelConfirmTitle": "Скасувати таймер?",
+      "cancelConfirmBody": "Крок повернеться в чергу, таймер зникне з блоку.",
+      "cancelConfirm": "Скасувати таймер",
+      "keep": "Залишити",
+      "goToStep": "Перейти до кроку",
+      "done": "Готово",
+      "extend": "Ще хвилину",
+      "overdue": "перетримано {{time}}",
+      "noteLabel": "моя нотатка: {{text}}"
+    },
+    "exit": {
+      "title": "Вийти з готування?",
+      "timersRunning_one": "Ще йде {{count}} таймер. Згорнуте готування видно на панелі внизу.",
+      "timersRunning_few": "Ще йдуть {{count}} таймери. Згорнуте готування видно на панелі внизу.",
+      "timersRunning_many": "Ще йде {{count}} таймерів. Згорнуте готування видно на панелі внизу.",
+      "timersRunning_other": "Ще йде {{count}} таймера. Згорнуте готування видно на панелі внизу.",
+      "noTimers": "Згорнуте готування видно на панелі внизу.",
+      "minimize": "Згорнути",
+      "finish": "Завершити готування",
+      "confirmTitle": "Таймери зупиняться",
+      "confirmBody": "Готування закриється, сповіщення приберуться.",
+      "confirm": "Завершити",
+      "cancel": "Скасувати",
+      "finishedToast": "Готування завершено"
+    },
+    "plan": {
+      "title": "Усі кроки",
+      "list": "Список",
+      "timeline": "Шкала",
+      "forecast": "Буде готово о {{time}}",
+      "markDone": "Зроблено",
+      "skip": "Пропустити",
+      "undo": "Повернути",
+      "status": {
+        "todo": "попереду",
+        "running": "іде",
+        "ringing": "пора!",
+        "done": "зроблено",
+        "skipped": "пропущено"
+      }
+    },
+    "prep": {
+      "title": "Підготовка",
+      "total": "≈ {{time}}",
+      "sequential": "по черзі було б {{time}}",
+      "together_one": "{{count}} страва",
+      "together_few": "{{count}} страви одночасно",
+      "together_many": "{{count}} страв одночасно",
+      "together_other": "{{count}} страви одночасно",
+      "addDish": "Додати ще страву",
+      "removeDish": "Прибрати {{title}}",
+      "sharedCookware": "Обидві страви займають {{cookware}}",
+      "sharedCookwareMany": "Кілька страв займають {{cookware}}",
+      "checklist": "Що треба",
+      "checkAll": "Відмітити все",
+      "servings_one": "порція",
+      "servings_few": "порції",
+      "servings_many": "порцій",
+      "servings_other": "порції",
+      "prepSteps": "Можна зробити зараз",
+      "steps": "Кроки",
+      "timerTag": "таймер {{time}}",
+      "go": "Поїхали",
+      "pickerTitle": "Додати страву",
+      "pickerEmpty": "У книзі поки немає інших рецептів",
+      "inSession": "Уже в готуванні",
+      "cookware": {
+        "oven": "духовку",
+        "grill": "гриль",
+        "multicooker": "мультиварку"
+      }
+    },
+    "finish": {
+      "title": "Смачного!",
+      "summary": "{{title}} · готували {{time}}",
+      "rateTitle": "Як вийшло?",
+      "star": "{{count}} з 5",
+      "photo": "Сфотографувати страву",
+      "notePlaceholder": "наступного разу менше солі",
+      "noteHint": "нотатка ляже в зошит цього рецепта",
+      "share": "Поділитись",
+      "done": "Готово",
+      "photoPublic": "Фото видно всім",
+      "photoPrivate": "Фото лише для тебе"
+    },
+    "note": {
+      "title": "Нотатка",
+      "placeholder": "наступного разу менше солі",
+      "save": "Зберегти"
+    },
+    "mini": {
+      "step": "Крок {{index}} з {{total}} · {{title}}",
+      "more": "+{{count}}",
+      "open": "Відкрити готування",
+      "acknowledge": "Підтвердити {{label}}"
+    },
+    "missing": "Цього готування вже немає",
+    "toHome": "На головну",
+    "ingredient": "{{name}} · {{quantity}}",
+    "quantity": "{{amount}} {{unit}}",
+    "photo": {
+      "title": "Фото страви",
+      "camera": "Камера",
+      "library": "Галерея",
+      "caption": "Підпис до фото",
+      "public": "Показати всім",
+      "private": "Лише для себе",
+      "shareFailed": "Не вдалося показати фото всім. Воно є в історії"
+    }
+  },
+  "recipe": {
+    "difficulty": {
+      "easy": "легко",
+      "medium": "середньо",
+      "hard": "складно"
+    },
+    "ingredients": "Що треба",
+    "steps": "Як готуємо",
+    "stepHint": "Показує повний текст кроку",
+    "start": "Почати готувати",
+    "resume": "Повернутись до готування",
+    "conflict": {
+      "title": "Вже готуєш “{{title}}”",
+      "return": "Повернутись до готування",
+      "replace": "Завершити й почати це"
+    },
+    "unavailable": {
+      "title": "Рецепт недоступний",
+      "message": "Його видалили або зробили приватним"
+    },
+    "error": "Рецепт не завантажився",
+    "writeOwn": "Дописати своє",
+    "save": "Зберегти в книгу",
+    "unsave": "Прибрати з книги",
+    "savedToast": "Збережено в книгу",
+    "toCollection": "До колекції",
+    "basedOn": "за рецептом «{{title}}»",
+    "originalUnavailable": "Оригінал більше недоступний",
+    "menu": {
+      "title": "Меню рецепта",
+      "share": "Поділитись",
+      "privateHint": "Рецепт приватний",
+      "addToCollection": "Додати в колекцію",
+      "edit": "Редагувати",
+      "makePrivate": "Зробити приватним",
+      "makePublic": "Зробити публічним",
+      "delete": "Видалити",
+      "report": "Поскаржитись"
+    },
+    "visibilityToast": {
+      "private": "Рецепт тепер приватний",
+      "public": "Рецепт тепер бачать усі"
+    },
+    "delete": {
+      "title": "Видалити назавжди?",
+      "message": "Рецепт зникне з книги. Копії, які переписали інші, лишаться"
+    },
+    "source": {
+      "from": "За матеріалами: {{name}}",
+      "license": "Ліцензія: {{license}}",
+      "modified": "Текст змінено",
+      "photo": "Фото: {{credit}}"
+    },
+    "toShopping": "У список покупок",
+    "shoppingAdded_one": "Додано {{count}} позицію",
+    "shoppingAdded_few": "Додано {{count}} позиції",
+    "shoppingAdded_many": "Додано {{count}} позицій",
+    "shoppingAdded_other": "Додано {{count}} позиції",
+    "shoppingOpen": "Відкрити",
+    "allAtHome": "Усе вже є вдома",
+    "translate": "Перекласти",
+    "showOriginalText": "Показати оригінал",
+    "translateFailed": "Не вдалося перекласти рецепт",
+    "community": {
+      "title": "Спільнота",
+      "empty": "Коментарів ще немає",
+      "allComments": "Усі коментарі ({{n}})",
+      "ask": "Запитати",
+      "cooked": "Приготували",
+      "allPhotos": "Усі фото"
+    }
+  },
+  "book": {
+    "count_one": "{{count}} рецепт",
+    "count_few": "{{count}} рецепти",
+    "count_many": "{{count}} рецептів",
+    "count_other": "{{count}} рецепта",
+    "parallel_one": "{{count}} процес",
+    "parallel_few": "{{count}} процеси паралельно",
+    "parallel_many": "{{count}} процесів паралельно",
+    "parallel_other": "{{count}} процесу паралельно",
+    "history": "Історія готувань",
+    "historyScreen": {
+      "title": "Історія готувань",
+      "emptyTitle": "Тут з'являться страви, які ти приготуєш",
+      "emptyMessage": "Заверши готування, і запис ляже сюди",
+      "elapsed": "Готувалось {{duration}}",
+      "servings_one": "{{count}} порція",
+      "servings_few": "{{count}} порції",
+      "servings_many": "{{count}} порцій",
+      "servings_other": "{{count}} порції",
+      "notes": "Нотатки",
+      "photo": "Фото страви",
+      "cookAgain": "Приготувати знову",
+      "deleted": "Запис видалено",
+      "delete": "Видалити запис"
+    },
+    "addRecipe": "Додати рецепт",
+    "searchPlaceholder": "Пошук за назвою чи інгредієнтом",
+    "sections": {
+      "mine": "Мої",
+      "saved": "Збережені",
+      "rewritten": "Переписані",
+      "drafts": "Чернетки"
+    },
+    "sort": {
+      "title": "За назвою",
+      "newest": "Нові спершу",
+      "cooked": "Часто готую"
+    },
+    "menu": {
+      "title": "Меню рецепта",
+      "addToCollection": "Додати в колекцію",
+      "share": "Поділитись",
+      "unsave": "Прибрати з книги",
+      "delete": "Видалити"
+    },
+    "unsaved": "Прибрано з книги",
+    "deleteDraft": {
+      "title": "Видалити чернетку?"
+    },
+    "collections": {
+      "create": "+ Колекція",
+      "new": "Нова колекція",
+      "addTo": "Додати в колекцію",
+      "namePlaceholder": "Назва колекції",
+      "submitCreate": "Створити",
+      "createAndAdd": "Створити й додати"
+    },
+    "empty": {
+      "find": "Знайти рецепти",
+      "write": "Написати перший",
+      "noResults": "Нічого не знайшлось",
+      "noResultsHint": "Спробуй іншу назву чи інгредієнт",
+      "clearSearch": "Очистити пошук",
+      "mine": {
+        "title": "Тут будуть твої рецепти",
+        "message": "Запиши рецепт, який готуєш найчастіше"
+      },
+      "saved": {
+        "title": "Збережених поки немає",
+        "message": "Збережи рецепт закладкою на його сторінці"
+      },
+      "rewritten": {
+        "title": "Переписаних поки немає",
+        "message": "Відкрий рецепт і натисни «Дописати своє»"
+      },
+      "drafts": {
+        "title": "Чернеток немає",
+        "message": "Незакінчений рецепт збережеться тут сам"
+      }
+    },
+    "sortSheet": "Сортування"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Доброго ранку",
+      "day": "Добрий день",
+      "evening": "Добрий вечір",
+      "night": "Доброї ночі"
+    },
+    "notifications": "Сповіщення",
+    "active": {
+      "label": "готуєш зараз",
+      "more_one": "ще {{count}} таймер",
+      "more_few": "ще {{count}} таймери",
+      "more_many": "ще {{count}} таймерів",
+      "more_other": "ще {{count}} таймера",
+      "return": "Повернутись"
+    },
+    "continue": {
+      "title": "Продовжити",
+      "remove": "Прибрати «{{title}}» з «Продовжити»"
+    },
+    "cookingMode": {
+      "label": "режим готування",
+      "title": "Кілька страв — одночасно",
+      "text": "Один крок на екрані, таймери вгорі рахують самі.",
+      "search": "Знайди рецепт",
+      "start": "Почати готування",
+      "sample": {
+        "pasta": "паста",
+        "mince": "фарш",
+        "onion": "цибуля"
+      }
+    },
+    "quickStart": {
+      "title": "Що можна зробити",
+      "addRecipe": "Додати рецепт",
+      "discover": "Не знаю, що хочу",
+      "quickTimer": "Швидкий таймер",
+      "shopping": "Список покупок"
+    },
+    "quickActions": {
+      "title": "Швидкі дії",
+      "addRecipe": "Додати рецепт",
+      "quickTimer": "Швидкий таймер"
+    },
+    "suggestions": {
+      "title": "Що приготувати сьогодні",
+      "discover": "Не знаю, що хочу"
+    },
+    "friends": {
+      "title": "Від друзів",
+      "hint": "Додай друзів, і тут з'являться страви, які вони приготували",
+      "find": "Знайди друзів",
+      "empty": "Друзі ще нічого не показали"
+    }
+  },
+  "editor": {
+    "untitled": "Без назви",
+    "next": "Далі",
+    "progress": "Крок {{current}} з {{total}}",
+    "steps": {
+      "basics": "Основа",
+      "ingredients": "Інгредієнти",
+      "steps": "Кроки"
+    },
+    "create": {
+      "title": "Як додати рецепт",
+      "manual": "Написати самому",
+      "link": "З посилання",
+      "ai": "Згенерувати з AI",
+      "resume": "Продовжити чернетку",
+      "draftsTitle": "Чернетки",
+      "draftsCount_one": "{{count}} чернетка",
+      "draftsCount_few": "{{count}} чернетки",
+      "draftsCount_many": "{{count}} чернеток",
+      "draftsCount_other": "{{count}} чернетки"
+    },
+    "close": {
+      "title": "Вийти з редактора?",
+      "save": "Зберегти чернетку й вийти",
+      "delete": "Видалити чернетку",
+      "continue": "Продовжити",
+      "confirmTitle": "Видалити чернетку?",
+      "confirmDelete": "Видалити",
+      "cancelDelete": "Скасувати"
+    },
+    "photo": {
+      "title": "Фото",
+      "camera": "Камера",
+      "library": "Галерея",
+      "replace": "Замінити",
+      "remove": "Видалити"
+    },
+    "basics": {
+      "title": "Назва",
+      "titlePlaceholder": "Назва рецепта",
+      "titleMissing": "Дай рецепту назву",
+      "addPhoto": "Додати фото",
+      "cover": "Обкладинка",
+      "description": "Опис",
+      "descriptionPlaceholder": "Кілька слів про страву",
+      "servings": "Порції",
+      "servingsUnit_one": "порція",
+      "servingsUnit_few": "порції",
+      "servingsUnit_many": "порцій",
+      "servingsUnit_other": "порції",
+      "visibility": "Бачать усі",
+      "visibilityPublic": "Рецепт буде в пошуку й у твоєму профілі",
+      "visibilityPrivate": "Рецепт бачиш лише ти",
+      "visibilityGuest": "Увійди, щоб публікувати",
+      "category": "Категорія",
+      "categoryNone": "Не вибрано",
+      "categories": {
+        "breakfast": "Сніданок",
+        "lunch": "Обід",
+        "dinner": "Вечеря",
+        "soup": "Суп",
+        "salad": "Салат",
+        "side": "Гарнір",
+        "baking": "Випічка"
+      }
+    },
+    "removed": "Видалено",
+    "undo": "Скасувати",
+    "remove": "Видалити",
+    "dragHandle": "Перетягнути: {{name}}",
+    "moveUp": "Вище",
+    "moveDown": "Нижче",
+    "ingredients": {
+      "name": "Назва",
+      "amount": "Кількість",
+      "unit": "Одиниця: {{unit}}",
+      "unitTitle": "Одиниця",
+      "menu": "Меню інгредієнта",
+      "optional": "необов'язковий",
+      "optionalToggle": "Необов'язковий",
+      "group": "Група",
+      "groupPlaceholder": "для соусу",
+      "add": "Додати інгредієнт",
+      "addGroup": "Додати групу",
+      "paste": "Вставити списком",
+      "pasteTitle": "Вставити списком",
+      "pastePlaceholder": "Кожен інгредієнт з нового рядка: «борошно — 200 г»",
+      "pasteParse": "Розібрати",
+      "pasteUnread": "Не вдалося прочитати: {{line}}",
+      "pasteAdd_one": "Додати {{count}}",
+      "pasteAdd_few": "Додати {{count}}",
+      "pasteAdd_many": "Додати {{count}}",
+      "pasteAdd_other": "Додати {{count}}",
+      "emptyWarning": "Без інгредієнтів не вийде список покупок",
+      "emptyAdd": "Додати",
+      "emptyContinue": "Все одно далі"
+    },
+    "places": {
+      "pot": "Каструля",
+      "pan": "Сковорідка",
+      "oven": "Духовка",
+      "board": "Дошка",
+      "bowl": "Миска",
+      "kettle": "Чайник",
+      "other": "Інше",
+      "grill": "Гриль",
+      "multicooker": "Мультиварка"
+    },
+    "ring": {
+      "done": "Готово!",
+      "takeOff": "Пора зняти",
+      "drain": "Пора злити",
+      "takeOut": "Пора дістати",
+      "flip": "Пора перевернути"
+    },
+    "stepsScreen": {
+      "stepNumber": "Крок {{index}}",
+      "title": "Коротко",
+      "titlePlaceholder": "Обсмаж шпинат",
+      "titleMissing": "Назви крок коротко",
+      "text": "Докладно",
+      "textPlaceholder": "Як саме це зробити",
+      "photo": "Фото кроку",
+      "place": "Де",
+      "duration": "Тривалість",
+      "timerLabel": "Назва таймера",
+      "timerLabelPlaceholder": "шпинат",
+      "ring": "Що написати, коли готово",
+      "attention": "Треба стояти поруч",
+      "reminders": "Нагадування",
+      "ingredients": "Інгредієнти кроку",
+      "after": "Після кроку…",
+      "minutes": "Хвилини",
+      "seconds": "Секунди",
+      "zero": "0",
+      "durationSet": "Готово",
+      "noTimer": "Без таймера",
+      "ringCustom": "Свій текст",
+      "ringCustomPlaceholder": "До 14 символів",
+      "every": "Кожні",
+      "minutesShort": "хв",
+      "reminderText": "Текст",
+      "reminderPlaceholder": "помішай",
+      "noReminder": "Без нагадування",
+      "noIngredients": "У рецепті ще немає інгредієнтів",
+      "reminderValue": "кожні {{minutes}} хв · {{text}}",
+      "none": "Немає",
+      "count_one": "{{count}}",
+      "count_few": "{{count}}",
+      "count_many": "{{count}}",
+      "count_other": "{{count}}",
+      "add": "Додати крок",
+      "stepsMissing": "Додай хоча б один крок",
+      "viewList": "Список",
+      "viewTimeline": "Шкала",
+      "parallelGain": "{{parallel}} хв замість {{sequential}}",
+      "parallelize": "Розкласти паралельно",
+      "revert": "Скасувати розкладку",
+      "parallelFailed": "Не вдалося розкласти — спробуй ще",
+      "publish": "Опублікувати",
+      "save": "Зберегти",
+      "saveDraft": "Зберегти як чернетку"
+    },
+    "review": {
+      "title": "Перевірка плану",
+      "stepTitle": "{{index}}. {{title}}",
+      "checkHint": "Перевірити значення",
+      "ok": "Гаразд",
+      "discardTitle": "Відкинути рецепт?",
+      "discard": "Відкинути",
+      "active": "треба стояти поруч",
+      "passive": "можна відійти",
+      "after": "після кроку {{steps}}",
+      "atOnce": "одразу",
+      "viewTracks": "Доріжки",
+      "confirmAll": "Підтвердити все ({{count}})",
+      "save": "Виглядає добре — зберегти",
+      "edit": "Редагувати",
+      "regenerate": "Згенерувати ще раз"
+    }
+  },
+  "notebook": {
+    "rowHint": "Відкриває правки рядка",
+    "noteLabel": "Нотатка: {{note}}",
+    "titlePlaceholder": "Нова назва",
+    "stepPlaceholder": "Що робимо",
+    "minutesPlaceholder": "Хвилин",
+    "notePlaceholder": "Нотатка на полях",
+    "stepWithTime": "{{text}} · {{time}}",
+    "done": "Готово",
+    "cancel": "Скасувати",
+    "replace": "Замінити",
+    "strike": "Закреслити",
+    "note": "Нотатка",
+    "change": "Змінити",
+    "revert": "Повернути як було",
+    "undo": "Назад",
+    "redo": "Вперед",
+    "showOriginal": "Показати оригінал",
+    "showEdits": "Показати мої правки",
+    "addIngredient": "Дописати інгредієнт",
+    "addStep": "Дописати крок",
+    "save": "Зберегти в мою книгу",
+    "close": {
+      "title": "Зберегти правки?",
+      "save": "Зберегти",
+      "discard": "Відкинути правки",
+      "continue": "Продовжити"
+    }
+  },
+  "collection": {
+    "missing": "Колекції більше немає",
+    "addRecipes": "Додати рецепти",
+    "add": {
+      "title": "Додати рецепти",
+      "empty": "Усі рецепти книги вже в цій колекції",
+      "submit_one": "Додати {{count}}",
+      "submit_few": "Додати {{count}}",
+      "submit_many": "Додати {{count}}",
+      "submit_other": "Додати {{count}}"
+    },
+    "removed": "Прибрано з колекції",
+    "remove": "Прибрати з колекції",
+    "menu": {
+      "title": "Меню колекції",
+      "rename": "Перейменувати",
+      "cover": "Змінити обкладинку",
+      "reorder": "Змінити порядок",
+      "share": "Поділитись",
+      "delete": "Видалити колекцію"
+    },
+    "renameSubmit": "Зберегти",
+    "reorderDone": "Готово",
+    "dragHandle": "Перетягнути: {{title}}",
+    "cover": {
+      "title": "Обкладинка"
+    },
+    "delete": {
+      "title": "Видалити колекцію «{{name}}»?",
+      "message": "Рецепти лишаться в книзі"
+    },
+    "empty": {
+      "title": "Колекція порожня",
+      "message": "Додай сюди рецепти з книги"
+    }
+  },
+  "shopping": {
+    "itemLabel": "{{name}} — {{quantity}}",
+    "a11y": {
+      "openItem": "Відкриває позицію"
+    },
+    "fromRecipes_one": "з рецепта: {{titles}}",
+    "fromRecipes_few": "з рецептів: {{titles}}",
+    "fromRecipes_many": "з рецептів: {{titles}}",
+    "fromRecipes_other": "з рецептів: {{titles}}",
+    "manual": "Додано вручну",
+    "departments": {
+      "produce": "Овочі й фрукти",
+      "bakery": "Хліб і випічка",
+      "meatFish": "М'ясо й риба",
+      "dairyEggs": "Молочне та яйця",
+      "grocery": "Бакалія",
+      "spices": "Спеції й соуси",
+      "frozen": "Заморожене",
+      "drinks": "Напої",
+      "other": "Інше"
+    },
+    "addRecipes": "Додати рецепти",
+    "addPlaceholder": "Додати продукт",
+    "deleted": "Видалено",
+    "delete": "Видалити",
+    "sectionLabel": "{{title}}, {{count}}",
+    "bought": "Куплено",
+    "clearBought": "Очистити куплене",
+    "share": "Поділитись",
+    "shareNote": "{{line}} ({{note}})",
+    "menu": {
+      "title": "Меню списку",
+      "byDepartment": "За відділами",
+      "byRecipe": "За рецептами",
+      "clearAll": "Очистити все"
+    },
+    "sourcesTitle": "Рецепти",
+    "empty": {
+      "title": "Список порожній",
+      "message": "Додай продукти вручну або одразу з рецептів"
+    },
+    "item": {
+      "amount": "Кількість",
+      "amountPlaceholder": "Наприклад, 1/2",
+      "amountError": "Введи число або дріб",
+      "unit": "Одиниця",
+      "department": "Відділ",
+      "note": "Примітка",
+      "notePlaceholder": "Наприклад, без лактози",
+      "save": "Зберегти",
+      "delete": "Видалити"
+    },
+    "clearBoughtConfirm": {
+      "title": "Очистити куплене?",
+      "message_one": "{{count}} позиція зникне зі списку",
+      "message_few": "{{count}} позиції зникнуть зі списку",
+      "message_many": "{{count}} позицій зникнуть зі списку",
+      "message_other": "{{count}} позиції зникнуть зі списку"
+    },
+    "clearAllConfirm": {
+      "title": "Видалити всі позиції?",
+      "message": "Список стане порожнім"
+    },
+    "add": {
+      "title": "Додати рецепти",
+      "tabs": {
+        "book": "Книга",
+        "recent": "Нещодавні",
+        "search": "Пошук"
+      },
+      "searchPlaceholder": "Назва рецепта",
+      "searchHint": "Введи назву й натисни «Пошук»",
+      "emptyBook": "У книзі ще немає рецептів",
+      "emptyRecent": "Нещодавніх рецептів поки немає",
+      "emptySearch": "Нічого не знайшлося",
+      "preview": "Переглянути ({{count}})",
+      "previewTitle": "Що додасться",
+      "together": "разом із «{{titles}}» · {{quantity}}",
+      "inList": "уже в списку · разом {{quantity}}",
+      "submit_one": "Додати {{count}} позицію",
+      "submit_few": "Додати {{count}} позиції",
+      "submit_many": "Додати {{count}} позицій",
+      "submit_other": "Додати {{count}} позиції"
+    }
+  },
+  "discover": {
+    "skip": "Пропустити",
+    "next": "Далі",
+    "nextCount": "Далі ({{selected}})",
+    "submit": "Підібрати",
+    "progress": "Крок {{current}} з {{total}}",
+    "steps": {
+      "1": "Що є вдома?",
+      "2": "Чого хочеться?",
+      "3": "Скільки часу й на скількох?"
+    },
+    "products": {
+      "search": "Знайти продукт",
+      "frequent": "Часті",
+      "none": "Такого продукту поки немає в довіднику"
+    },
+    "photo": {
+      "open": "Сфотографувати",
+      "title": "Сфотографуй продукти",
+      "hint": "Холодильник, полицю чи стіл: знайдемо, що є на фото.",
+      "shutter": "Зняти",
+      "gallery": "Галерея",
+      "deniedTitle": "Немає доступу до камери",
+      "deniedText": "Дозволь камеру в налаштуваннях або обери фото з галереї.",
+      "pickGallery": "Обрати з галереї",
+      "recognizing": "Розпізнаємо продукти…",
+      "foundTitle_one": "Знайшли {{count}} продукт",
+      "foundTitle_few": "Знайшли {{count}} продукти",
+      "foundTitle_many": "Знайшли {{count}} продуктів",
+      "foundTitle_other": "Знайшли {{count}} продукту",
+      "foundHint": "Прибери зайве й додай пропущене.",
+      "remove": "Прибрати: {{name}}",
+      "addMissing": "Додати пропущене",
+      "confirm_one": "Додати {{count}} продукт",
+      "confirm_few": "Додати {{count}} продукти",
+      "confirm_many": "Додати {{count}} продуктів",
+      "confirm_other": "Додати {{count}} продукту",
+      "emptyTitle": "Нічого не знайшли",
+      "emptyText": "Спробуй зняти ближче й при кращому світлі.",
+      "retake": "Зняти ще раз",
+      "manual": "Обрати вручну",
+      "offlineTitle": "Немає мережі",
+      "offlineText": "Без мережі фото не розпізнати. Відміть продукти вручну.",
+      "errorTitle": "Не вдалося розпізнати фото"
+    },
+    "pantry": {
+      "title": "Завжди є вдома",
+      "change": "Змінити",
+      "done": "Готово",
+      "empty": "Нічого не вибрано",
+      "hint": "Ці продукти вважаємо наявними: вони не потрапляють у «бракує»."
+    },
+    "mood": {
+      "positiveTitle": "Хочеться",
+      "negativeTitle": "Не хочеться",
+      "positive": {
+        "quick": "швидке",
+        "hearty": "ситне",
+        "light": "легке",
+        "asian": "азійське",
+        "baked": "запечене"
+      },
+      "negative": {
+        "noMeat": "без м'яса",
+        "notSpicy": "не гостре",
+        "noOven": "без духовки",
+        "vegan": "веганське",
+        "noPork": "без свинини",
+        "avoid_mushrooms": "без грибів",
+        "avoid_liver": "без печінки",
+        "avoid_cilantro": "без кінзи",
+        "avoid_olives": "без маслин",
+        "allergen_gluten": "без глютену",
+        "allergen_lactose": "без лактози",
+        "allergen_nuts": "без горіхів",
+        "allergen_peanuts": "без арахісу",
+        "allergen_eggs": "без яєць",
+        "allergen_seafood": "без морепродуктів",
+        "custom": "без: {{name}}"
+      }
+    },
+    "time": {
+      "title": "Час",
+      "upTo": "до {{minutes}} хв",
+      "atLeast": "{{minutes}}+ хв"
+    },
+    "servings": {
+      "title": "Порції",
+      "unit_one": "порція",
+      "unit_few": "порції",
+      "unit_many": "порцій",
+      "unit_other": "порції"
+    },
+    "results": {
+      "title": "Що можна приготувати",
+      "editProducts": "Змінити продукти",
+      "sortMatch": "За збігом",
+      "sortTime": "За часом",
+      "hasAll": "Є все",
+      "missing": "Бракує: {{names}}",
+      "addMissing": "Додати в покупки",
+      "emptyTitle": "Нічого не підібрали",
+      "emptyText": "Прибери якусь умову або дай собі більше часу.",
+      "relax": "Послабити умови",
+      "generate": "Згенерувати рецепт із цих продуктів",
+      "generateHint": "Не те, що хотілося? Складемо рецепт із того, що є."
+    }
+  },
+  "generate": {
+    "title": "Згенерувати рецепт",
+    "placeholder": "Чого хочеться? Наприклад, щось швидке з куркою й рисом",
+    "examples": {
+      "0": "щось швидке з куркою",
+      "1": "суп на всю родину",
+      "2": "вечеря без м'яса"
+    },
+    "productsTitle": "Продукти",
+    "removeProduct": "Прибрати «{{name}}»",
+    "chipsTitle": "Уточнити",
+    "chips": {
+      "quick": "До 30 хв",
+      "forOne": "На одного",
+      "forFour": "На чотирьох",
+      "ukrainian": "Українська",
+      "italian": "Італійська",
+      "asian": "Азійська"
+    },
+    "useTastes": "Врахувати мої смаки",
+    "submit": "Згенерувати",
+    "waiting": "Складаємо рецепт…",
+    "failed": "Не вдалося згенерувати рецепт",
+    "retry": "Спробувати ще",
+    "remaining": "Залишилось: {{left}}",
+    "remainingHint": "Стільки AI-дій залишилось на сьогодні: генерація, розкладання й переклад. Ліміт оновлюється щодня"
+  },
+  "ai": {
+    "limitReached": "Ліміт на сьогодні вичерпано, оновиться завтра"
+  },
+  "paywall": {
+    "title": "Готуй без обмежень",
+    "benefits": {
+      "cooking": "Готування без обмежень",
+      "ai": "AI складає рецепти, розкладає кроки на доріжки й перекладає",
+      "book": "Скільки завгодно рецептів у книзі",
+      "shopping": "Покупки з кількох рецептів одразу"
+    },
+    "plans": {
+      "weekly": "Тиждень",
+      "annual": "Рік"
+    },
+    "introBadge": "−{{percent}}% на перший тиждень",
+    "annualBadge": "вигідніше на {{percent}}%",
+    "weeklyThen": "далі {{price}} щотижня",
+    "annualPerWeek": "{{perWeek}} на тиждень замість {{weekly}}",
+    "firstWeek": "за перший тиждень",
+    "perWeek": "на тиждень",
+    "perYear": "на рік",
+    "continue": "Продовжити · {{price}}",
+    "continuePlain": "Продовжити",
+    "restore": "Відновити покупки",
+    "restored": "Підписку відновлено",
+    "notRestored": "Активних покупок не знайдено",
+    "restoreFailed": "Не вдалося перевірити покупки. Спробуй ще раз",
+    "failed": {
+      "offline": "Немає мережі. Спробуй ще раз, коли вона з'явиться",
+      "notAllowed": "Покупки на цьому пристрої вимкнено",
+      "other": "Не вдалося завершити покупку. Спробуй ще раз"
+    },
+    "loadFailed": "Не вдалося завантажити ціни",
+    "loadFailedHint": "Перевір мережу й спробуй ще раз",
+    "renewal": "Підписка продовжується сама, скасувати можна будь-коли в налаштуваннях магазину. ",
+    "terms": "Умови",
+    "legalJoin": " · ",
+    "privacy": "Конфіденційність"
+  },
+  "report": {
+    "title": "Скарга",
+    "reasons": {
+      "spam": "Спам",
+      "offensive": "Образливий вміст",
+      "dangerous": "Небезпечна порада",
+      "not_author": "Чуже авторство",
+      "other": "Інше"
+    },
+    "commentOptional": "Що саме не так? Можна не писати",
+    "commentRequired": "Що саме не так?",
+    "submit": "Надіслати",
+    "thanks": "Дякуємо, перевіримо",
+    "blockAuthor": "Заблокувати автора",
+    "done": "Готово",
+    "failed": "Не вдалося надіслати скаргу. Спробуй ще раз",
+    "blockFailed": "Не вдалося заблокувати. Спробуй ще раз",
+    "blocked": "Автора заблоковано",
+    "blockConfirm": {
+      "title": "Заблокувати автора?",
+      "message": "Не бачитимете рецепти й коментарі одне одного",
+      "confirm": "Заблокувати"
+    }
+  },
+  "search": {
+    "placeholder": "Рецепт або продукт",
+    "cancel": "Скасувати",
+    "clearField": "Очистити поле",
+    "recentTitle": "Останні запити",
+    "recentsClear": "Очистити",
+    "recentRemove": "Прибрати «{{query}}»",
+    "categoriesTitle": "Швидко знайти",
+    "categories": {
+      "breakfast": "сніданок",
+      "twentyMinutes": "за 20 хвилин",
+      "forTwo": "на двох"
+    },
+    "discoverBanner": {
+      "title": "Не знаю, що хочу",
+      "hint": "Підберемо рецепт із того, що є вдома"
+    },
+    "scope": {
+      "all": "Усі",
+      "friends": "Друзі",
+      "book": "Моя книга"
+    },
+    "filtersButton": "Фільтри",
+    "filtersButtonCount": "Фільтри, увімкнено: {{count}}",
+    "chip": {
+      "servings": "на {{count}}",
+      "removeHint": "Прибрати фільтр «{{label}}»"
+    },
+    "empty": {
+      "title": "Нічого не знайшли",
+      "message": "Спробуй інші слова або зніми фільтри",
+      "reset": "Скинути фільтри",
+      "generate": "Згенерувати рецепт"
+    },
+    "error": {
+      "title": "Не вдалося знайти",
+      "message": "Перевір мережу й спробуй ще раз",
+      "retry": "Спробувати ще"
+    },
+    "save": "Зберегти",
+    "unsave": "Прибрати зі збережених",
+    "dishTypes": {
+      "breakfast": "сніданок",
+      "lunch": "обід",
+      "dinner": "вечеря",
+      "soup": "суп",
+      "salad": "салат",
+      "side": "гарнір",
+      "baking": "випічка"
+    },
+    "withoutProduct": "без: {{name}}",
+    "sheet": {
+      "title": "Фільтри",
+      "time": "Час",
+      "anyTime": "будь-який",
+      "difficulty": "Складність",
+      "cuisine": "Кухня",
+      "dishType": "Тип страви",
+      "diet": "Дієта",
+      "equipment": "Обладнання",
+      "without": "Без…",
+      "withoutMore": "Без чого ще",
+      "withoutPlaceholder": "Назва продукту",
+      "show_one": "Показати {{count}} рецепт",
+      "show_few": "Показати {{count}} рецепти",
+      "show_many": "Показати {{count}} рецептів",
+      "show_other": "Показати {{count}} рецепта",
+      "nothing": "Нічого не знайдено",
+      "reset": "Скинути",
+      "apply": "Показати рецепти"
+    }
+  },
+  "people": {
+    "noName": "Без імені",
+    "failed": "Не вдалося. Спробуй ще раз",
+    "remove": {
+      "title": "Видалити з друзів?",
+      "confirm": "Видалити",
+      "cancel": "Скасувати"
+    },
+    "block": {
+      "title": "Заблокувати {{name}}?",
+      "message": "Не бачитимете рецепти й коментарі одне одного",
+      "confirm": "Заблокувати",
+      "cancel": "Скасувати",
+      "done": "Заблоковано"
+    }
+  },
+  "profile": {
+    "title": "Профіль",
+    "guest": {
+      "title": "Твій профіль",
+      "text": "Увійди, щоб мати профіль, додавати друзів і ділитися рецептами",
+      "signIn": "Увійти або створити акаунт"
+    },
+    "edit": "Редагувати",
+    "addName": "Додай ім'я, щоб друзі тебе знайшли",
+    "friends": "Друзі ({{count}})",
+    "share": "Поділитись профілем",
+    "shareOwn": "Мої рецепти — тут",
+    "shareOther": "Рецепти {{name}} — тут",
+    "tabs": {
+      "recipes": "Рецепти",
+      "photos": "Фото"
+    },
+    "empty": {
+      "recipesOwn": "Тут з'являться рецепти, які ти покажеш усім",
+      "recipesOther": "Публічних рецептів ще немає",
+      "photos": "Фото страв ще немає"
+    },
+    "loadFailed": "Не вдалося завантажити профіль",
+    "notFound": "Профіль недоступний",
+    "a11y": {
+      "notifications": "Сповіщення",
+      "notificationsUnread": "Сповіщення, є непрочитані",
+      "settings": "Налаштування",
+      "more": "Ще",
+      "editAvatar": "Змінити фото профілю"
+    }
+  },
+  "profileEdit": {
+    "title": "Редагувати профіль",
+    "name": "Ім'я",
+    "namePlaceholder": "Як тебе звати",
+    "bio": "Про себе",
+    "bioPlaceholder": "Що любиш готувати",
+    "save": "Зберегти",
+    "failed": "Не вдалося зберегти. Спробуй ще раз"
+  },
+  "userProfile": {
+    "add": "Додати в друзі",
+    "sent": "Запит надіслано",
+    "accept": "Прийняти",
+    "decline": "Відхилити",
+    "friends": "Друзі",
+    "cancelRequest": {
+      "title": "Скасувати запит?",
+      "confirm": "Скасувати запит",
+      "cancel": "Залишити"
+    },
+    "menu": {
+      "share": "Поділитись профілем",
+      "report": "Поскаржитись",
+      "block": "Заблокувати"
+    },
+    "invite": {
+      "accepted": "Тепер ви друзі",
+      "invalid": "Запрошення недійсне"
+    },
+    "goBack": "Повернутися"
+  },
+  "friends": {
+    "title": "Друзі",
+    "tabs": {
+      "friends": "Друзі",
+      "requests": "Запити"
+    },
+    "searchPlaceholder": "Знайти людей за ім'ям",
+    "searchHint": "Введи щонайменше два символи",
+    "noResults": "Нікого не знайдено",
+    "add": "Додати",
+    "added": "Надіслано",
+    "requestSubtitle": "Хоче дружити",
+    "sentSubtitle": "Запит надіслано",
+    "emptyFriends": "Друзів поки немає. Знайди людей за ім'ям або запроси посиланням",
+    "emptyRequests": "Нових запитів немає",
+    "invite": "Запросити посиланням",
+    "inviteMessage": "Готуймо разом — додай мене в друзі",
+    "remove": "Видалити з друзів",
+    "loadFailed": "Не вдалося завантажити друзів"
+  },
+  "notifications": {
+    "title": "Сповіщення",
+    "markAll": "Позначити все прочитаним",
+    "empty": "Тут з'являться коментарі, питання й запити в друзі",
+    "loadFailed": "Не вдалося завантажити сповіщення",
+    "kinds": {
+      "comment": "Коментар від {{name}}",
+      "question": "Питання від {{name}}",
+      "answer": "Відповідь від {{name}}",
+      "friend_request": "Запит у друзі від {{name}}",
+      "friend_cooked": "{{name}} — готували за твоїм рецептом"
+    },
+    "someone": "Хтось",
+    "banner": {
+      "text": "Увімкни сповіщення, щоб не пропустити відповіді й запити",
+      "action": "Увімкнути"
+    },
+    "a11y": {
+      "unread": "Непрочитане"
+    }
+  },
+  "comments": {
+    "title": "Коментарі й питання",
+    "tabs": {
+      "comment": "Коментарі",
+      "question": "Питання"
+    },
+    "kinds": {
+      "comment": "Коментар",
+      "question": "Питання"
+    },
+    "placeholder": {
+      "comment": "Напиши коментар",
+      "question": "Запитай про рецепт"
+    },
+    "empty": {
+      "comment": "Ще ніхто не коментував. Будь першим",
+      "question": "Питань ще немає. Запитай першим"
+    },
+    "loadFailed": "Не вдалося завантажити коментарі",
+    "failed": "Не вдалося. Спробуй ще раз",
+    "sending": "Надсилається…",
+    "notSent": "Не надіслано",
+    "retry": "Повторити",
+    "answer": "Відповідь",
+    "reply": "Відповісти",
+    "replyTo": "Відповідь для {{name}}",
+    "showReplies": "Показати відповіді ({{n}})",
+    "menu": {
+      "report": "Поскаржитись",
+      "delete": "Видалити",
+      "markAnswer": "Позначити відповіддю",
+      "unmarkAnswer": "Зняти позначку відповіді"
+    },
+    "delete": {
+      "title": "Видалити запис?",
+      "message": "Разом із ним зникнуть і відповіді.",
+      "confirm": "Видалити"
+    },
+    "a11y": {
+      "like": "Вподобати",
+      "more": "Ще дії",
+      "photo": "Фото в записі",
+      "photoBy": "Фото від {{name}}",
+      "attach": "Додати фото",
+      "removePhoto": "Прибрати фото",
+      "send": "Надіслати",
+      "cancelReply": "Скасувати відповідь"
+    }
+  },
+  "cookedPhotos": {
+    "title": "Приготували",
+    "add": "Додати своє фото",
+    "empty": "Фото ще немає. Приготуй і покажи першим",
+    "loadFailed": "Не вдалося завантажити фото",
+    "caption": {
+      "title": "Підпис до фото",
+      "placeholder": "Як вийшло?",
+      "publish": "Опублікувати"
+    },
+    "menu": {
+      "report": "Поскаржитись",
+      "delete": "Видалити"
+    },
+    "delete": {
+      "title": "Видалити фото?",
+      "confirm": "Видалити"
+    },
+    "a11y": {
+      "photoBy": "Фото від {{name}}",
+      "newPhoto": "Нове фото"
+    }
+  },
+  "photoPick": {
+    "cameraDenied": "Немає доступу до камери",
+    "openSettings": "Відкрити налаштування"
   }
 }

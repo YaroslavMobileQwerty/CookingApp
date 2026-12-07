@@ -1,0 +1,63 @@
+{
+  "recipeId": "ref-pasta-navy",
+  "locale": "pt",
+  "title": "Macarrão com carne moída",
+  "description": "Macarrão com carne moída e cebola refogadas. Enquanto a água ferve, dá tempo de refogar tudo na frigideira.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "pn-i1": { "name": "Macarrão" },
+    "pn-i2": { "name": "Carne moída de porco e boi" },
+    "pn-i3": { "name": "Cebola" },
+    "pn-i4": { "name": "Óleo" },
+    "pn-i5": { "name": "Sal" },
+    "pn-i6": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "pn-pot": "Panela",
+    "pn-pan": "Frigideira",
+    "pn-board": "Tábua"
+  },
+  "steps": {
+    "pn-s1": {
+      "title": "Coloque a água no fogo",
+      "text": "Coloque 3 l de água na panela, tempere com sal e leve ao fogo alto com a tampa.",
+      "timerLabel": "água",
+      "ringLabel": "A água ferveu"
+    },
+    "pn-s2": { "title": "Corte a cebola", "text": "Descasque a cebola e pique em cubinhos." },
+    "pn-s3": {
+      "title": "Refogue a cebola",
+      "text": "Aqueça o óleo na frigideira e refogue a cebola em fogo médio até ficar transparente.",
+      "timerLabel": "cebola",
+      "ringLabel": "Junte a carne",
+      "reminders": ["Mexa a cebola"]
+    },
+    "pn-s4": {
+      "title": "Junte a carne moída",
+      "text": "Coloque a carne moída com a cebola, solte em pedacinhos com a espátula e frite até cozinhar. Tempere com sal e pimenta.",
+      "timerLabel": "carne",
+      "ringLabel": "A carne está pronta",
+      "reminders": ["Mexa a carne"]
+    },
+    "pn-s5": {
+      "title": "Cozinhe o macarrão",
+      "text": "Coloque o macarrão na água fervente, mexa e cozinhe como diz a embalagem, normalmente 9 minutos.",
+      "timerLabel": "macarrão",
+      "ringLabel": "Hora de escorrer"
+    },
+    "pn-s6": {
+      "title": "Escorra a água",
+      "text": "Escorra o macarrão. Guarde meio copo da água, caso o prato fique seco."
+    },
+    "pn-s7": {
+      "title": "Misture",
+      "text": "Passe o macarrão para a frigideira com a carne e misture bem."
+    },
+    "pn-s8": {
+      "title": "Aqueça tudo junto",
+      "text": "Aqueça tudo junto em fogo baixo para o macarrão pegar o caldo da carne.",
+      "timerLabel": "tudo junto",
+      "ringLabel": "Pode servir"
+    }
+  }
+}

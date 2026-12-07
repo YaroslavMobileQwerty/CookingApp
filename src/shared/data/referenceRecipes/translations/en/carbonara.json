@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-carbonara",
+  "locale": "en",
+  "title": "Pasta carbonara",
+  "description": "Spaghetti with crispy pork in a creamy egg and cheese sauce, no cream.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "car-i1": { "name": "Spaghetti" },
+    "car-i2": { "name": "Guanciale or bacon" },
+    "car-i3": { "name": "Eggs" },
+    "car-i4": { "name": "Pecorino or Parmesan" },
+    "car-i5": { "name": "Salt" },
+    "car-i6": { "name": "Black pepper" }
+  },
+  "tracks": {
+    "car-pot": "Pot",
+    "car-pan": "Frying pan",
+    "car-board": "Board",
+    "car-bowl": "Bowl"
+  },
+  "steps": {
+    "car-s1": {
+      "title": "Put the water on",
+      "text": "Pour 2 l of water into the pot, add salt and set it over high heat with the lid on.",
+      "timerLabel": "water",
+      "ringLabel": "The water has boiled"
+    },
+    "car-s2": {
+      "title": "Cut the pork",
+      "text": "Cut the guanciale or bacon into strips half a centimeter wide."
+    },
+    "car-s3": {
+      "title": "Grate the cheese",
+      "text": "Finely grate the cheese into the bowl."
+    },
+    "car-s4": {
+      "title": "Make the sauce",
+      "text": "Add one whole egg and two yolks to the cheese, season generously with pepper and whisk with a fork until smooth."
+    },
+    "car-s5": {
+      "title": "Fry the pork",
+      "text": "Put the pork in a dry frying pan and fry over medium heat until the fat melts and the pieces turn crispy.",
+      "timerLabel": "pork",
+      "ringLabel": "The pork is crispy",
+      "reminders": ["Stir the pork"]
+    },
+    "car-s6": {
+      "title": "Cook the spaghetti",
+      "text": "Add the spaghetti to the boiling water and cook one minute less than the package says, usually 8 minutes.",
+      "timerLabel": "spaghetti",
+      "ringLabel": "Time to drain"
+    },
+    "car-s7": {
+      "title": "Drain the pasta",
+      "text": "Save a cup of the pasta water, then drain the spaghetti in a colander."
+    },
+    "car-s8": {
+      "title": "Toss with the pork",
+      "text": "Take the frying pan off the heat, add the spaghetti to the pork and toss."
+    },
+    "car-s9": {
+      "title": "Add the sauce",
+      "text": "Pour in the egg sauce and 3–4 tablespoons of pasta water and stir quickly until the sauce turns creamy. Keep it off the heat so the eggs don't scramble."
+    }
+  }
+}

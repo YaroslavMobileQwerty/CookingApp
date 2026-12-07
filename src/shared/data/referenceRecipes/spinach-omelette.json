@@ -1,0 +1,133 @@
+{
+  "id": "ref-spinach-omelette",
+  "authorId": "reference",
+  "title": "Омлет зі шпинатом",
+  "description": "Ніжний омлет зі шпинатом на сніданок за п'ятнадцять хвилин.",
+  "servings": 2,
+  "difficulty": "easy",
+  "cuisine": "european",
+  "tags": ["breakfast", "quick", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "om-i1",
+      "productId": "egg",
+      "name": "Яйця",
+      "amount": 4,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "om-i2",
+      "productId": "milk",
+      "name": "Молоко",
+      "amount": 60,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "om-i3",
+      "productId": "spinach",
+      "name": "Шпинат",
+      "amount": 80,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "om-i4",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 15,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "om-i5",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "om-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "om-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "om-s1",
+      "trackId": "om-bowl",
+      "title": "Миємо шпинат",
+      "text": "Промий шпинат холодною водою й обсуши рушником.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["om-i3"]
+    },
+    {
+      "id": "om-s2",
+      "trackId": "om-bowl",
+      "title": "Збиваємо яйця",
+      "text": "Збий яйця з молоком і сіллю виделкою до однорідності.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["om-i1", "om-i2", "om-i5"]
+    },
+    {
+      "id": "om-s3",
+      "trackId": "om-pan",
+      "title": "Розігріваємо сковорідку",
+      "text": "Розтопи масло на сковорідці на середньому вогні.",
+      "timerLabel": "сковорідка",
+      "ringLabel": "Сковорідка гаряча",
+      "process": "fry",
+      "durationSec": 60,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": [],
+      "ingredientIds": ["om-i4"]
+    },
+    {
+      "id": "om-s4",
+      "trackId": "om-pan",
+      "title": "Обсмажуємо шпинат",
+      "text": "Виклади шпинат на сковорідку й тримай, доки листя не зм'якне.",
+      "timerLabel": "шпинат",
+      "ringLabel": "Шпинат готовий",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["om-s1", "om-s3"],
+      "ingredientIds": ["om-i3"]
+    },
+    {
+      "id": "om-s5",
+      "trackId": "om-pan",
+      "title": "Виливаємо яйця",
+      "text": "Влий яйця до шпинату, накрий кришкою й готуй на слабкому вогні, доки верх не схопиться.",
+      "timerLabel": "омлет",
+      "ringLabel": "Пора зняти",
+      "process": "fry",
+      "durationSec": 240,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["om-s2", "om-s4"],
+      "ingredientIds": ["om-i1"]
+    },
+    {
+      "id": "om-s6",
+      "trackId": "om-pan",
+      "title": "Подаємо",
+      "text": "Згорни омлет навпіл і переклади на тарілку.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["om-s5"],
+      "ingredientIds": []
+    }
+  ]
+}

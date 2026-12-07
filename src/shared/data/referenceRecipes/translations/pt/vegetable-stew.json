@@ -1,0 +1,77 @@
+{
+  "recipeId": "ref-vegetable-stew",
+  "locale": "pt",
+  "title": "Ensopado de legumes",
+  "description": "Batata, abobrinha, berinjela e pimentão cozidos com tomate. Enquanto a batata cozinha, dá tempo de refogar o resto dos legumes.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "veg-i1": { "name": "Batatas" },
+    "veg-i2": { "name": "Abobrinha" },
+    "veg-i3": { "name": "Berinjela" },
+    "veg-i4": { "name": "Pimentão" },
+    "veg-i5": { "name": "Cebola" },
+    "veg-i6": { "name": "Cenoura" },
+    "veg-i7": { "name": "Tomates" },
+    "veg-i8": { "name": "Alho, dentes" },
+    "veg-i9": { "name": "Óleo" },
+    "veg-i10": { "name": "Sal" },
+    "veg-i11": { "name": "Pimenta-do-reino" },
+    "veg-i12": { "name": "Endro" }
+  },
+  "tracks": {
+    "veg-board": "Tábua",
+    "veg-pot": "Panela de fundo grosso",
+    "veg-pan": "Frigideira"
+  },
+  "steps": {
+    "veg-s1": {
+      "title": "Corte as batatas",
+      "text": "Descasque as batatas e corte em cubos de 2 cm."
+    },
+    "veg-s2": {
+      "title": "Cozinhe as batatas",
+      "text": "Coloque as batatas na panela, junte 200 ml de água, tempere com sal e cozinhe tampado em fogo médio.",
+      "timerLabel": "batatas",
+      "ringLabel": "Junte os legumes"
+    },
+    "veg-s3": {
+      "title": "Corte a cebola e a cenoura",
+      "text": "Pique a cebola em cubos e corte a cenoura em meias-luas finas."
+    },
+    "veg-s4": {
+      "title": "Refogue a cebola e a cenoura",
+      "text": "Aqueça o óleo na frigideira e refogue a cebola com a cenoura em fogo médio até amolecerem.",
+      "timerLabel": "cebola",
+      "ringLabel": "Junte a abobrinha",
+      "reminders": ["Mexa a cebola"]
+    },
+    "veg-s5": {
+      "title": "Corte o resto dos legumes",
+      "text": "Corte a abobrinha, a berinjela e o pimentão em cubos de 2 cm, os tomates em pedaços menores e pique o alho."
+    },
+    "veg-s6": {
+      "title": "Refogue a abobrinha e a berinjela",
+      "text": "Junte à cebola a berinjela, a abobrinha e o pimentão e refogue em fogo médio.",
+      "timerLabel": "legumes",
+      "ringLabel": "Passe para a panela",
+      "reminders": ["Mexa os legumes"]
+    },
+    "veg-s7": {
+      "title": "Monte o ensopado",
+      "text": "Passe os legumes da frigideira para a panela com as batatas, junte os tomates e o alho e misture."
+    },
+    "veg-s8": {
+      "title": "Cozinhe tudo junto",
+      "text": "Cozinhe tampado em fogo baixo até a batata ficar macia. No final, tempere com sal e pimenta.",
+      "timerLabel": "ensopado",
+      "ringLabel": "O ensopado está pronto",
+      "reminders": ["Mexa o ensopado com cuidado"]
+    },
+    "veg-s9": {
+      "title": "Deixe descansar",
+      "text": "Tire a panela do fogo e deixe o ensopado descansar tampado. Antes de servir, polvilhe endro.",
+      "timerLabel": "descansando",
+      "ringLabel": "Pode servir"
+    }
+  }
+}

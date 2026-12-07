@@ -1,0 +1,67 @@
+{
+  "recipeId": "ref-shakshuka",
+  "locale": "de",
+  "title": "Shakshuka",
+  "description": "Eier, in dicker Tomatensoße mit Paprika und Gewürzen gegart, direkt in der Pfanne.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "shk-i1": { "name": "Eier" },
+    "shk-i2": { "name": "Tomaten" },
+    "shk-i3": { "name": "Paprikaschote" },
+    "shk-i4": { "name": "Zwiebel" },
+    "shk-i5": { "name": "Knoblauch, Zehen" },
+    "shk-i6": { "name": "Tomatenmark" },
+    "shk-i7": { "name": "Kreuzkümmel" },
+    "shk-i8": { "name": "Paprikapulver, edelsüß" },
+    "shk-i9": { "name": "Olivenöl" },
+    "shk-i10": { "name": "Salz" },
+    "shk-i11": { "name": "Schwarzer Pfeffer" },
+    "shk-i12": { "name": "Petersilie oder Koriander" }
+  },
+  "tracks": {
+    "shk-board": "Brett",
+    "shk-pan": "Pfanne mit Deckel"
+  },
+  "steps": {
+    "shk-s1": {
+      "title": "Zwiebel und Paprika schneiden",
+      "text": "Würfel Zwiebel und Paprika fein, hack den Knoblauch."
+    },
+    "shk-s2": {
+      "title": "Zwiebel und Paprika braten",
+      "text": "Erhitz Öl in der Pfanne und brat Zwiebel und Paprika bei mittlerer Hitze weich.",
+      "timerLabel": "Zwiebel",
+      "ringLabel": "Gewürze dazugeben",
+      "reminders": ["Rühr das Gemüse um"]
+    },
+    "shk-s3": {
+      "title": "Tomaten schneiden",
+      "text": "Würfel die Tomaten fein und fang dabei den Saft auf."
+    },
+    "shk-s4": {
+      "title": "Gewürze dazugeben",
+      "text": "Gib Knoblauch, Kreuzkümmel, Paprikapulver und Tomatenmark dazu und brat alles unter Rühren eine Minute."
+    },
+    "shk-s5": {
+      "title": "Soße einkochen",
+      "text": "Gib die Tomaten dazu, salze und lass die Soße ohne Deckel bei mittlerer Hitze köcheln, bis sie eindickt.",
+      "timerLabel": "Soße",
+      "ringLabel": "Die Soße ist eingedickt",
+      "reminders": ["Rühr die Soße um"]
+    },
+    "shk-s6": {
+      "title": "Eier aufschlagen",
+      "text": "Drück mit einem Löffel vier Mulden in die Soße und schlag die Eier vorsichtig hinein."
+    },
+    "shk-s7": {
+      "title": "Eier garen",
+      "text": "Leg den Deckel auf und gar die Eier bei schwacher Hitze, bis das Eiweiß gestockt und das Eigelb noch flüssig ist.",
+      "timerLabel": "Eier",
+      "ringLabel": "Vom Herd nehmen"
+    },
+    "shk-s8": {
+      "title": "Servieren",
+      "text": "Pfeffere, streu die Kräuter darüber und servier die Shakshuka direkt in der Pfanne."
+    }
+  }
+}

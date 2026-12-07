@@ -1,0 +1,197 @@
+{
+  "id": "ref-banana-bread",
+  "authorId": "reference",
+  "title": "Банановий хліб",
+  "description": "Вологий банановий кекс із перестиглих бананів. Поки гріється духовка, тісто вже готове.",
+  "servings": 8,
+  "difficulty": "easy",
+  "cuisine": "european",
+  "tags": ["breakfast", "baking", "vegetarian"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "ban-i1",
+      "productId": "banana",
+      "name": "Стиглі банани",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "ban-i2",
+      "productId": "flour",
+      "name": "Борошно",
+      "amount": 250,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "ban-i3",
+      "productId": "sugar",
+      "name": "Цукор",
+      "amount": 100,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "ban-i4",
+      "productId": "egg",
+      "name": "Яйця",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "ban-i5",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 90,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "ban-i6",
+      "productId": "baking-powder",
+      "name": "Розпушувач",
+      "amount": 2,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "ban-i7",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "ban-i8",
+      "productId": "cinnamon",
+      "name": "Кориця",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": true
+    },
+    {
+      "id": "ban-i9",
+      "productId": "walnut",
+      "name": "Волоські горіхи",
+      "amount": 50,
+      "unit": "g",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "ban-oven", "kind": "oven", "label": "Духовка" },
+    { "id": "ban-pot", "kind": "pot", "label": "Ківшик" },
+    { "id": "ban-dry", "kind": "bowl", "label": "Мала миска" },
+    { "id": "ban-bowl", "kind": "bowl", "label": "Велика миска" }
+  ],
+  "steps": [
+    {
+      "id": "ban-s1",
+      "trackId": "ban-oven",
+      "title": "Розігріваємо духовку",
+      "text": "Увімкни духовку на 180 °C.",
+      "timerLabel": "духовка",
+      "ringLabel": "Духовка розігріта",
+      "process": "bake",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": { "tempC": 180 },
+      "dependsOn": [],
+      "ingredientIds": []
+    },
+    {
+      "id": "ban-s2",
+      "trackId": "ban-pot",
+      "title": "Розтоплюємо масло",
+      "text": "Розтопи 80 г масла на слабкому вогні й зніми, щоб трохи охололо. Решту залиш для форми.",
+      "process": "other",
+      "attention": "active",
+      "heat": "low",
+      "dependsOn": [],
+      "ingredientIds": ["ban-i5"]
+    },
+    {
+      "id": "ban-s3",
+      "trackId": "ban-dry",
+      "title": "Змішуємо сухі інгредієнти",
+      "text": "Змішай борошно, розпушувач, сіль і корицю.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["ban-i2", "ban-i6", "ban-i7", "ban-i8"]
+    },
+    {
+      "id": "ban-s4",
+      "trackId": "ban-bowl",
+      "title": "Розминаємо банани",
+      "text": "Розімни банани виделкою до пюре.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["ban-i1"]
+    },
+    {
+      "id": "ban-s5",
+      "trackId": "ban-bowl",
+      "title": "Додаємо яйця й масло",
+      "text": "Додай до бананів яйця, цукор і розтоплене масло, перемішай до однорідності.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["ban-s2", "ban-s4"],
+      "ingredientIds": ["ban-i3", "ban-i4"]
+    },
+    {
+      "id": "ban-s6",
+      "trackId": "ban-bowl",
+      "title": "Замішуємо тісто",
+      "text": "Всип сухі інгредієнти й перемішай лопаткою лише до зникнення борошна. Наприкінці додай подрібнені горіхи.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["ban-s3", "ban-s5"],
+      "ingredientIds": ["ban-i9"]
+    },
+    {
+      "id": "ban-s7",
+      "trackId": "ban-bowl",
+      "title": "Викладаємо у форму",
+      "text": "Змасти форму для хліба рештою масла й виклади тісто, розрівняй верх.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["ban-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "ban-s8",
+      "trackId": "ban-oven",
+      "title": "Випікаємо",
+      "text": "Постав форму в розігріту духовку й печи, доки дерев'яна шпажка не вийде сухою.",
+      "timerLabel": "хліб",
+      "ringLabel": "Перевір шпажкою",
+      "process": "bake",
+      "durationSec": 3300,
+      "attention": "passive",
+      "heat": { "tempC": 180 },
+      "dependsOn": ["ban-s1", "ban-s7"],
+      "ingredientIds": []
+    },
+    {
+      "id": "ban-s9",
+      "trackId": "ban-oven",
+      "title": "Охолоджуємо",
+      "text": "Вийми хліб і дай йому охолонути у формі, потім переклади на решітку.",
+      "timerLabel": "охолоджується",
+      "ringLabel": "Виймай з форми",
+      "process": "rest",
+      "durationSec": 600,
+      "attention": "passive",
+      "dependsOn": ["ban-s8"],
+      "ingredientIds": []
+    }
+  ]
+}

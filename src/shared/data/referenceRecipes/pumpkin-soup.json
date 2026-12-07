@@ -1,0 +1,209 @@
+{
+  "id": "ref-pumpkin-soup",
+  "authorId": "reference",
+  "title": "Гарбузовий крем-суп",
+  "description": "Оксамитовий суп з гарбуза з вершками й підсмаженим насінням.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "european",
+  "tags": ["soup", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "pum-i1",
+      "productId": "pumpkin",
+      "name": "Гарбуз",
+      "amount": 800,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "pum-i2",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "pum-i3",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "pum-i4",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "pum-i5",
+      "productId": "garlic",
+      "name": "Часник, зубчики",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "pum-i6",
+      "productId": "vegetable-broth",
+      "name": "Вода або овочевий бульйон",
+      "amount": 1,
+      "unit": "l",
+      "optional": false
+    },
+    {
+      "id": "pum-i7",
+      "productId": "cream",
+      "name": "Вершки 10 %",
+      "amount": 200,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "pum-i8",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "pum-i9",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "pum-i10",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "pum-i11",
+      "productId": "pumpkin-seeds",
+      "name": "Гарбузове насіння",
+      "amount": 2,
+      "unit": "tbsp",
+      "group": "для подачі",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "pum-board", "kind": "board", "label": "Дошка" },
+    { "id": "pum-pot", "kind": "pot", "label": "Каструля" },
+    { "id": "pum-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "pum-s1",
+      "trackId": "pum-board",
+      "title": "Ріжемо цибулю й моркву",
+      "text": "Почисть цибулю, моркву й часник. Цибулю наріж кубиком, моркву — кружальцями, часник розріж навпіл.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["pum-i3", "pum-i4", "pum-i5"]
+    },
+    {
+      "id": "pum-s2",
+      "trackId": "pum-pot",
+      "title": "Обсмажуємо цибулю й моркву",
+      "text": "Розігрій олію в каструлі й смаж цибулю, моркву й часник на середньому вогні.",
+      "timerLabel": "цибуля",
+      "ringLabel": "Додай гарбуз",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["pum-s1"],
+      "reminders": [{ "everySec": 120, "text": "Помішай овочі" }],
+      "ingredientIds": ["pum-i3", "pum-i4", "pum-i5", "pum-i8"]
+    },
+    {
+      "id": "pum-s3",
+      "trackId": "pum-board",
+      "title": "Ріжемо гарбуз і картоплю",
+      "text": "Почисть гарбуз від шкірки й насіння, картоплю — від шкірки, наріж усе кубиками по 2 см.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["pum-i1", "pum-i2"]
+    },
+    {
+      "id": "pum-s4",
+      "trackId": "pum-pot",
+      "title": "Варимо овочі",
+      "text": "Додай гарбуз і картоплю, залий водою або бульйоном так, щоб ледь покрило, посоли й вари під кришкою до м'якості.",
+      "timerLabel": "суп",
+      "ringLabel": "Овочі м'які",
+      "process": "simmer",
+      "durationSec": 1200,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["pum-s2", "pum-s3"],
+      "ingredientIds": ["pum-i1", "pum-i2", "pum-i6", "pum-i9"]
+    },
+    {
+      "id": "pum-s5",
+      "trackId": "pum-pan",
+      "title": "Підсушуємо насіння",
+      "text": "Підсмаж гарбузове насіння на сухій сковорідці, доки воно не почне потріскувати.",
+      "timerLabel": "насіння",
+      "ringLabel": "Насіння готове",
+      "process": "fry",
+      "durationSec": 180,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": [],
+      "reminders": [{ "everySec": 60, "text": "Помішай насіння" }],
+      "ingredientIds": ["pum-i11"]
+    },
+    {
+      "id": "pum-s6",
+      "trackId": "pum-pot",
+      "title": "Пюруємо суп",
+      "text": "Зніми каструлю з вогню й збий суп заглибним блендером до гладкості.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["pum-s4"],
+      "ingredientIds": []
+    },
+    {
+      "id": "pum-s7",
+      "trackId": "pum-pot",
+      "title": "Додаємо вершки",
+      "text": "Влий вершки, поперчи й прогрій на слабкому вогні, не доводячи до кипіння.",
+      "timerLabel": "вершки",
+      "ringLabel": "Суп готовий",
+      "process": "simmer",
+      "durationSec": 180,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["pum-s6"],
+      "ingredientIds": ["pum-i7", "pum-i10"]
+    },
+    {
+      "id": "pum-s8",
+      "trackId": "pum-pot",
+      "title": "Подаємо",
+      "text": "Розлий суп по тарілках і посип насінням.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["pum-s5", "pum-s7"],
+      "ingredientIds": []
+    }
+  ]
+}

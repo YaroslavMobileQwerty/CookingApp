@@ -1,0 +1,116 @@
+{
+  "id": "ref-boiled-rice",
+  "authorId": "reference",
+  "title": "Відварний рис",
+  "description": "Розсипчастий рис на гарнір. Поки закипає чайник, встигаєш промити крупу.",
+  "servings": 3,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["side", "vegetarian"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "ric-i1",
+      "productId": "rice",
+      "name": "Довгозернистий рис",
+      "amount": 250,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "ric-i2",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 20,
+      "unit": "g",
+      "optional": true
+    },
+    {
+      "id": "ric-i3",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "ric-kettle", "kind": "kettle", "label": "Чайник" },
+    { "id": "ric-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "ric-pot", "kind": "pot", "label": "Каструля" }
+  ],
+  "steps": [
+    {
+      "id": "ric-s1",
+      "trackId": "ric-kettle",
+      "title": "Кип'ятимо воду",
+      "text": "Набери в чайник 500 мл води й увімкни.",
+      "timerLabel": "чайник",
+      "ringLabel": "Вода закипіла",
+      "process": "kettle",
+      "durationSec": 180,
+      "attention": "passive",
+      "dependsOn": [],
+      "ingredientIds": []
+    },
+    {
+      "id": "ric-s2",
+      "trackId": "ric-bowl",
+      "title": "Промиваємо рис",
+      "text": "Промий рис у кількох водах, доки вода не стане майже прозорою.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["ric-i1"]
+    },
+    {
+      "id": "ric-s3",
+      "trackId": "ric-pot",
+      "title": "Заливаємо окропом",
+      "text": "Переклади рис у каструлю, залий 400 мл окропу й посоли.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["ric-s1", "ric-s2"],
+      "ingredientIds": ["ric-i1", "ric-i3"]
+    },
+    {
+      "id": "ric-s4",
+      "trackId": "ric-pot",
+      "title": "Варимо рис",
+      "text": "Доведи до кипіння, накрий кришкою й вари на найслабшому вогні. Кришку не відкривай.",
+      "timerLabel": "рис",
+      "ringLabel": "Вимкни вогонь",
+      "process": "simmer",
+      "durationSec": 900,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["ric-s3"],
+      "ingredientIds": []
+    },
+    {
+      "id": "ric-s5",
+      "trackId": "ric-pot",
+      "title": "Даємо настоятися",
+      "text": "Зніми каструлю з вогню й залиш рис під кришкою.",
+      "timerLabel": "під кришкою",
+      "ringLabel": "Рис готовий",
+      "process": "rest",
+      "durationSec": 600,
+      "attention": "passive",
+      "dependsOn": ["ric-s4"],
+      "ingredientIds": []
+    },
+    {
+      "id": "ric-s6",
+      "trackId": "ric-pot",
+      "title": "Розпушуємо",
+      "text": "Додай масло й розпуши рис виделкою.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["ric-s5"],
+      "ingredientIds": ["ric-i2"]
+    }
+  ]
+}

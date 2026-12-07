@@ -1,0 +1,50 @@
+{
+  "recipeId": "ref-spinach-omelette",
+  "locale": "en",
+  "title": "Spinach omelette",
+  "description": "A soft spinach omelette for breakfast in fifteen minutes.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "om-i1": { "name": "Eggs" },
+    "om-i2": { "name": "Milk" },
+    "om-i3": { "name": "Spinach" },
+    "om-i4": { "name": "Butter" },
+    "om-i5": { "name": "Salt" }
+  },
+  "tracks": {
+    "om-bowl": "Bowl",
+    "om-pan": "Frying pan"
+  },
+  "steps": {
+    "om-s1": {
+      "title": "Wash the spinach",
+      "text": "Rinse the spinach in cold water and pat it dry with a towel."
+    },
+    "om-s2": {
+      "title": "Beat the eggs",
+      "text": "Beat the eggs with the milk and salt with a fork until smooth."
+    },
+    "om-s3": {
+      "title": "Heat the pan",
+      "text": "Melt the butter in the pan over medium heat.",
+      "timerLabel": "pan",
+      "ringLabel": "The pan is hot"
+    },
+    "om-s4": {
+      "title": "Wilt the spinach",
+      "text": "Put the spinach in the pan and keep it there until the leaves soften.",
+      "timerLabel": "spinach",
+      "ringLabel": "The spinach is ready"
+    },
+    "om-s5": {
+      "title": "Pour in the eggs",
+      "text": "Pour the eggs over the spinach, cover with a lid and cook over low heat until the top sets.",
+      "timerLabel": "omelette",
+      "ringLabel": "Time to take it off"
+    },
+    "om-s6": {
+      "title": "Serve",
+      "text": "Fold the omelette in half and slide it onto a plate."
+    }
+  }
+}

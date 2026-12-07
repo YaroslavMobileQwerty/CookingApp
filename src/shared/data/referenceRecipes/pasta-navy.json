@@ -1,0 +1,172 @@
+{
+  "id": "ref-pasta-navy",
+  "authorId": "reference",
+  "title": "Макарони по-флотськи",
+  "description": "Макарони з обсмаженим фаршем і цибулею. Поки закипає вода, встигаєш підсмажити все на сковорідці.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["quick", "dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "pn-i1",
+      "productId": "pasta",
+      "name": "Макарони",
+      "amount": 400,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "pn-i2",
+      "productId": "minced-meat",
+      "name": "Фарш свинно-яловичий",
+      "amount": 500,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "pn-i3",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "pn-i4",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "pn-i5",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "pn-i6",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "pn-pot", "kind": "pot", "label": "Каструля" },
+    { "id": "pn-pan", "kind": "pan", "label": "Сковорідка" },
+    { "id": "pn-board", "kind": "board", "label": "Дошка" }
+  ],
+  "steps": [
+    {
+      "id": "pn-s1",
+      "trackId": "pn-pot",
+      "title": "Ставимо воду",
+      "text": "Налий у каструлю 3 л води, посоли й постав на сильний вогонь під кришкою.",
+      "timerLabel": "вода",
+      "ringLabel": "Вода закипіла",
+      "process": "boil",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "high",
+      "dependsOn": [],
+      "ingredientIds": ["pn-i5"]
+    },
+    {
+      "id": "pn-s2",
+      "trackId": "pn-board",
+      "title": "Ріжемо цибулю",
+      "text": "Почисть цибулю й наріж дрібним кубиком.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["pn-i3"]
+    },
+    {
+      "id": "pn-s3",
+      "trackId": "pn-pan",
+      "title": "Смажимо цибулю",
+      "text": "Розігрій олію на сковорідці й смаж цибулю на середньому вогні до прозорості.",
+      "timerLabel": "цибуля",
+      "ringLabel": "Додай фарш",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["pn-s2"],
+      "reminders": [{ "everySec": 120, "text": "Помішай цибулю" }],
+      "ingredientIds": ["pn-i3", "pn-i4"]
+    },
+    {
+      "id": "pn-s4",
+      "trackId": "pn-pan",
+      "title": "Додаємо фарш",
+      "text": "Виклади фарш до цибулі, розбий лопаткою на дрібні шматочки й смаж до готовності. Посоли й поперчи.",
+      "timerLabel": "фарш",
+      "ringLabel": "Фарш готовий",
+      "process": "fry",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["pn-s3"],
+      "reminders": [{ "everySec": 180, "text": "Помішай фарш" }],
+      "ingredientIds": ["pn-i2", "pn-i5", "pn-i6"]
+    },
+    {
+      "id": "pn-s5",
+      "trackId": "pn-pot",
+      "title": "Варимо макарони",
+      "text": "Всип макарони в окріп, помішай і вари за інструкцією на пачці, зазвичай 9 хвилин.",
+      "timerLabel": "макарони",
+      "ringLabel": "Пора злити",
+      "process": "boil",
+      "durationSec": 540,
+      "attention": "passive",
+      "heat": "high",
+      "dependsOn": ["pn-s1"],
+      "ingredientIds": ["pn-i1"]
+    },
+    {
+      "id": "pn-s6",
+      "trackId": "pn-pot",
+      "title": "Зливаємо воду",
+      "text": "Відкинь макарони на друшляк. Залиш пів склянки води, якщо страва вийде сухою.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["pn-s5"],
+      "ingredientIds": []
+    },
+    {
+      "id": "pn-s7",
+      "trackId": "pn-pan",
+      "title": "Змішуємо",
+      "text": "Переклади макарони на сковорідку з фаршем і добре перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["pn-s4", "pn-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "pn-s8",
+      "trackId": "pn-pan",
+      "title": "Прогріваємо разом",
+      "text": "Прогрій усе разом на слабкому вогні, щоб макарони вбрали сік фаршу.",
+      "timerLabel": "разом",
+      "ringLabel": "Можна подавати",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["pn-s7"],
+      "ingredientIds": []
+    }
+  ]
+}

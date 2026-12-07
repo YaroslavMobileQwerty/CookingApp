@@ -1,0 +1,52 @@
+{
+  "recipeId": "ref-chicken-noodle-soup",
+  "locale": "pt",
+  "title": "Sopa de frango com macarrão",
+  "description": "Caldo de frango claro com legumes e macarrão de ovos. Enquanto o frango cozinha, dá tempo de descascar os legumes.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "cns-i1": { "name": "Coxas de frango" },
+    "cns-i2": { "name": "Batatas" },
+    "cns-i3": { "name": "Cenoura" },
+    "cns-i4": { "name": "Cebola" },
+    "cns-i5": { "name": "Macarrão de ovos" },
+    "cns-i6": { "name": "Folha de louro" },
+    "cns-i7": { "name": "Sal" },
+    "cns-i8": { "name": "Pimenta-do-reino" },
+    "cns-i9": { "name": "Salsinha ou endro" }
+  },
+  "tracks": {
+    "cns-pot": "Panela",
+    "cns-board": "Tábua"
+  },
+  "steps": {
+    "cns-s1": {
+      "title": "Cozinhe o frango",
+      "text": "Cubra o frango com 2 l de água fria e deixe ferver. Tire a espuma, abaixe o fogo e cozinhe com a panela tampada.",
+      "timerLabel": "caldo",
+      "ringLabel": "Tire o frango"
+    },
+    "cns-s2": {
+      "title": "Descasque os legumes",
+      "text": "Descasque as batatas, a cenoura e a cebola. Corte as batatas em cubos, a cenoura em rodelas e pique a cebola."
+    },
+    "cns-s3": { "title": "Pique as ervas", "text": "Lave as ervas, seque e pique bem fininho." },
+    "cns-s4": {
+      "title": "Junte os legumes",
+      "text": "Tire o frango para um prato. Coloque no caldo as batatas, a cenoura e a cebola, tempere com sal e cozinhe.",
+      "timerLabel": "legumes",
+      "ringLabel": "Junte o macarrão"
+    },
+    "cns-s5": { "title": "Desfie o frango", "text": "Separe a carne dos ossos e desfie." },
+    "cns-s6": {
+      "title": "Cozinhe o macarrão",
+      "text": "Junte o macarrão, o louro e a carne e cozinhe até o macarrão ficar pronto.",
+      "timerLabel": "macarrão",
+      "ringLabel": "O macarrão está pronto"
+    },
+    "cns-s7": {
+      "title": "Sirva",
+      "text": "Desligue o fogo, tempere com pimenta, junte as ervas e sirva nos pratos."
+    }
+  }
+}

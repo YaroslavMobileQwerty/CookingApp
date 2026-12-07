@@ -1,0 +1,50 @@
+{
+  "recipeId": "ref-pancakes-mlyntsi",
+  "locale": "pt",
+  "title": "Panquecas finas",
+  "description": "Panquecas finas de leite. A massa descansa um pouco, depois é só frigideira e uma pilha de panquecas quentinhas.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "mly-i1": { "name": "Leite" },
+    "mly-i2": { "name": "Ovos" },
+    "mly-i3": { "name": "Farinha de trigo" },
+    "mly-i4": { "name": "Açúcar" },
+    "mly-i5": { "name": "Sal" },
+    "mly-i6": { "name": "Óleo", "group": "para a massa" },
+    "mly-i7": { "name": "Óleo", "group": "para a frigideira" },
+    "mly-i8": { "name": "Manteiga" }
+  },
+  "tracks": {
+    "mly-bowl": "Tigela",
+    "mly-pan": "Frigideira"
+  },
+  "steps": {
+    "mly-s1": {
+      "title": "Bata os ovos",
+      "text": "Bata os ovos com o açúcar e o sal, junte metade do leite e misture."
+    },
+    "mly-s2": {
+      "title": "Prepare a massa",
+      "text": "Junte a farinha aos poucos, mexendo com um batedor de arame para não empelotar. Junte o resto do leite e o óleo."
+    },
+    "mly-s3": {
+      "title": "Deixe a massa descansar",
+      "text": "Deixe a massa descansar para a farinha hidratar.",
+      "timerLabel": "massa",
+      "ringLabel": "A massa está pronta"
+    },
+    "mly-s4": {
+      "title": "Aqueça a frigideira",
+      "text": "Unte a frigideira com óleo e aqueça em fogo médio.",
+      "timerLabel": "frigideira",
+      "ringLabel": "A frigideira está quente"
+    },
+    "mly-s5": {
+      "title": "Frite as panquecas",
+      "text": "Coloque meia concha de massa, espalhe pela frigideira e frite um minuto de cada lado. Repita até acabar a massa.",
+      "timerLabel": "panquecas",
+      "ringLabel": "As panquecas estão prontas"
+    },
+    "mly-s6": { "title": "Sirva", "text": "Pincele as panquecas com manteiga, empilhe e sirva." }
+  }
+}

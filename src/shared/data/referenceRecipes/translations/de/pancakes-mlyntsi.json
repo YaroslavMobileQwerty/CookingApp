@@ -1,0 +1,53 @@
+{
+  "recipeId": "ref-pancakes-mlyntsi",
+  "locale": "de",
+  "title": "Dünne Pfannkuchen",
+  "description": "Dünne Pfannkuchen mit Milch. Der Teig ruht kurz, dann kommen Pfanne und ein Stapel heißer Pfannkuchen.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "mly-i1": { "name": "Milch" },
+    "mly-i2": { "name": "Eier" },
+    "mly-i3": { "name": "Mehl" },
+    "mly-i4": { "name": "Zucker" },
+    "mly-i5": { "name": "Salz" },
+    "mly-i6": { "name": "Pflanzenöl", "group": "Für den Teig" },
+    "mly-i7": { "name": "Pflanzenöl", "group": "Für die Pfanne" },
+    "mly-i8": { "name": "Butter" }
+  },
+  "tracks": {
+    "mly-bowl": "Schüssel",
+    "mly-pan": "Pfanne"
+  },
+  "steps": {
+    "mly-s1": {
+      "title": "Eier verquirlen",
+      "text": "Verquirl die Eier mit Zucker und Salz, gieß die Hälfte der Milch dazu und verrühr alles."
+    },
+    "mly-s2": {
+      "title": "Teig anrühren",
+      "text": "Gib das Mehl nach und nach dazu und rühr mit dem Schneebesen, bis keine Klümpchen mehr da sind. Gieß die restliche Milch und das Öl dazu."
+    },
+    "mly-s3": {
+      "title": "Teig ruhen lassen",
+      "text": "Lass den Teig stehen, damit das Mehl quillt.",
+      "timerLabel": "Teig",
+      "ringLabel": "Der Teig ist fertig"
+    },
+    "mly-s4": {
+      "title": "Pfanne erhitzen",
+      "text": "Fette die Pfanne mit Öl ein und erhitz sie bei mittlerer Hitze.",
+      "timerLabel": "Pfanne",
+      "ringLabel": "Die Pfanne ist heiß"
+    },
+    "mly-s5": {
+      "title": "Pfannkuchen backen",
+      "text": "Gieß eine halbe Kelle Teig in die Pfanne, verteil ihn und back jede Seite eine Minute. Wiederhol das, bis der Teig aufgebraucht ist.",
+      "timerLabel": "Pfannkuchen",
+      "ringLabel": "Die Pfannkuchen sind fertig"
+    },
+    "mly-s6": {
+      "title": "Servieren",
+      "text": "Bestreich die Pfannkuchen mit Butter, stapel sie und servier sie."
+    }
+  }
+}

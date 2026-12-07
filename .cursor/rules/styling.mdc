@@ -57,12 +57,12 @@ export default styles;
 
 | Need | Token |
 | --- | --- |
-| Spacing, gap, padding | `theme.space.{s2,s4,s6,s8,s10,s12,s16,s20,s24,s32,s40,s48}` |
+| Spacing, gap, padding | `theme.space.{s2,s4,s6,s8,s10,s12,s14,s16,s20,s24,s32,s40,s48}` |
 | Border radius | `theme.radius.{sm,md,lg,full}` |
 | Border width | `theme.borderWidth.{hairline,regular}` |
 | Typography | `theme.typography.<variant>` — used only inside `StyledText` |
 | Font family | `theme.fonts.{text,textSemiBold,textBold,textItalic,hand,handBold}` |
-| Shadow | `theme.shadows.{paper,ink}` |
+| Shadow | `theme.shadows.{paper,paperSm,ink,accent}` |
 | Component size | `theme.metrics.*` (`buttonLg`, `timerRing`, `timerChip`, `stepIcon`, …) |
 | Animation duration | `theme.durations.{fast,normal,slow}` |
 | Hit slop | `theme.hitSlop.{sm,md,lg}` |

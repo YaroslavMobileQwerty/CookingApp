@@ -1,0 +1,201 @@
+{
+  "id": "ref-braised-cabbage-sausages",
+  "authorId": "reference",
+  "title": "Тушкована капуста з ковбасками",
+  "description": "Капуста, тушкована з морквою й томатом, і підсмажені ковбаски. Поки тушкується капуста, ковбаски встигають на сковорідці.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "bcs-i1",
+      "productId": "cabbage",
+      "name": "Капуста білокачанна",
+      "amount": 1,
+      "unit": "kg",
+      "optional": false
+    },
+    {
+      "id": "bcs-i2",
+      "productId": "smoked-sausages",
+      "name": "Мисливські ковбаски",
+      "amount": 400,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "bcs-i3",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bcs-i4",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bcs-i5",
+      "productId": "tomato-paste",
+      "name": "Томатна паста",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bcs-i6",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 3,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "bcs-i7",
+      "productId": "bay-leaf",
+      "name": "Лавровий лист",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "bcs-i8",
+      "productId": "sugar",
+      "name": "Цукор",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "bcs-i9",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "bcs-i10",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "bcs-board", "kind": "board", "label": "Дошка" },
+    { "id": "bcs-pot", "kind": "pot", "label": "Казанок" },
+    { "id": "bcs-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "bcs-s1",
+      "trackId": "bcs-board",
+      "title": "Ріжемо цибулю й моркву",
+      "text": "Почисть цибулю й моркву. Цибулю наріж кубиком, моркву натри на великій тертці.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bcs-i3", "bcs-i4"]
+    },
+    {
+      "id": "bcs-s2",
+      "trackId": "bcs-board",
+      "title": "Шаткуємо капусту",
+      "text": "Зніми верхнє листя й тонко нашаткуй капусту.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bcs-i1"]
+    },
+    {
+      "id": "bcs-s3",
+      "trackId": "bcs-pot",
+      "title": "Смажимо цибулю й моркву",
+      "text": "Розігрій 2 ложки олії в казанку й смаж цибулю з морквою на середньому вогні до м'якості.",
+      "timerLabel": "цибуля й морква",
+      "ringLabel": "Додай капусту",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bcs-s1"],
+      "reminders": [{ "everySec": 120, "text": "Помішай овочі" }],
+      "ingredientIds": ["bcs-i3", "bcs-i4", "bcs-i6"]
+    },
+    {
+      "id": "bcs-s4",
+      "trackId": "bcs-pot",
+      "title": "Тушкуємо капусту",
+      "text": "Додай капусту, посоли, влий 100 мл води, накрий кришкою й тушкуй на слабкому вогні.",
+      "timerLabel": "капуста",
+      "ringLabel": "Додай томат",
+      "process": "simmer",
+      "durationSec": 1500,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["bcs-s3", "bcs-s2"],
+      "reminders": [{ "everySec": 480, "text": "Помішай капусту" }],
+      "ingredientIds": ["bcs-i1", "bcs-i9"]
+    },
+    {
+      "id": "bcs-s5",
+      "trackId": "bcs-board",
+      "title": "Ріжемо ковбаски",
+      "text": "Наріж ковбаски кружальцями.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["bcs-i2"]
+    },
+    {
+      "id": "bcs-s6",
+      "trackId": "bcs-pan",
+      "title": "Обсмажуємо ковбаски",
+      "text": "Розігрій решту олії на сковорідці й обсмаж ковбаски до рум'яності.",
+      "timerLabel": "ковбаски",
+      "ringLabel": "Ковбаски готові",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["bcs-s5"],
+      "reminders": [{ "everySec": 120, "text": "Помішай ковбаски" }],
+      "ingredientIds": ["bcs-i2", "bcs-i6"]
+    },
+    {
+      "id": "bcs-s7",
+      "trackId": "bcs-pot",
+      "title": "Додаємо томат і ковбаски",
+      "text": "Додай томатну пасту, цукор, лавровий лист, перець і ковбаски. Перемішай і тушкуй без кришки.",
+      "timerLabel": "разом",
+      "ringLabel": "Можна подавати",
+      "process": "simmer",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["bcs-s4", "bcs-s6"],
+      "ingredientIds": ["bcs-i2", "bcs-i5", "bcs-i7", "bcs-i8", "bcs-i10"]
+    },
+    {
+      "id": "bcs-s8",
+      "trackId": "bcs-pot",
+      "title": "Подаємо",
+      "text": "Вийми лавровий лист, перемішай і розклади по тарілках.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["bcs-s7"],
+      "ingredientIds": []
+    }
+  ]
+}

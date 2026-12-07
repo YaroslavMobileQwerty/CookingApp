@@ -1,0 +1,68 @@
+{
+  "recipeId": "ref-banana-bread",
+  "locale": "pt",
+  "title": "Pão de banana",
+  "description": "Um bolo de banana úmido, feito com bananas bem maduras. Enquanto o forno esquenta, a massa já fica pronta.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "ban-i1": { "name": "Bananas maduras" },
+    "ban-i2": { "name": "Farinha de trigo" },
+    "ban-i3": { "name": "Açúcar" },
+    "ban-i4": { "name": "Ovos" },
+    "ban-i5": { "name": "Manteiga" },
+    "ban-i6": { "name": "Fermento em pó" },
+    "ban-i7": { "name": "Sal" },
+    "ban-i8": { "name": "Canela" },
+    "ban-i9": { "name": "Nozes" }
+  },
+  "tracks": {
+    "ban-oven": "Forno",
+    "ban-pot": "Panelinha",
+    "ban-dry": "Tigela pequena",
+    "ban-bowl": "Tigela grande"
+  },
+  "steps": {
+    "ban-s1": {
+      "title": "Preaqueça o forno",
+      "text": "Ligue o forno a 180 °C.",
+      "timerLabel": "forno",
+      "ringLabel": "O forno está quente"
+    },
+    "ban-s2": {
+      "title": "Derreta a manteiga",
+      "text": "Derreta 80 g de manteiga em fogo baixo e tire do fogo para amornar. Guarde o resto para untar a fôrma."
+    },
+    "ban-s3": {
+      "title": "Misture os secos",
+      "text": "Misture a farinha, o fermento, o sal e a canela."
+    },
+    "ban-s4": {
+      "title": "Amasse as bananas",
+      "text": "Amasse as bananas com um garfo até virar purê."
+    },
+    "ban-s5": {
+      "title": "Junte os ovos e a manteiga",
+      "text": "Junte às bananas os ovos, o açúcar e a manteiga derretida e misture até ficar homogêneo."
+    },
+    "ban-s6": {
+      "title": "Prepare a massa",
+      "text": "Adicione os secos e misture com uma espátula só até a farinha sumir. No final, junte as nozes picadas."
+    },
+    "ban-s7": {
+      "title": "Coloque na fôrma",
+      "text": "Unte a fôrma de pão com o resto da manteiga, despeje a massa e alise a superfície."
+    },
+    "ban-s8": {
+      "title": "Asse",
+      "text": "Leve a fôrma ao forno quente e asse até um palito de madeira sair seco.",
+      "timerLabel": "pão",
+      "ringLabel": "Teste com um palito"
+    },
+    "ban-s9": {
+      "title": "Deixe esfriar",
+      "text": "Tire o pão e deixe esfriar na fôrma, depois passe para uma grade.",
+      "timerLabel": "esfriando",
+      "ringLabel": "Desenforme"
+    }
+  }
+}

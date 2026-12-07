@@ -7,3 +7,4 @@ docs/
 .cursor/
 *.md
 package-lock.json
+scripts/recipe-base/work/

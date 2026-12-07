@@ -1,0 +1,212 @@
+{
+  "id": "ref-shakshuka",
+  "authorId": "reference",
+  "title": "Шакшука",
+  "description": "Яйця, запечені в густому томатному соусі з перцем і спеціями, просто на сковорідці.",
+  "servings": 2,
+  "difficulty": "easy",
+  "cuisine": "mediterranean",
+  "tags": ["breakfast", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "shk-i1",
+      "productId": "egg",
+      "name": "Яйця",
+      "amount": 4,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "shk-i2",
+      "productId": "tomato",
+      "name": "Помідори",
+      "amount": 4,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "shk-i3",
+      "productId": "bell-pepper",
+      "name": "Болгарський перець",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "shk-i4",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "shk-i5",
+      "productId": "garlic",
+      "name": "Часник, зубчики",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "shk-i6",
+      "productId": "tomato-paste",
+      "name": "Томатна паста",
+      "amount": 1,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "shk-i7",
+      "productId": "cumin",
+      "name": "Зіра (кумин)",
+      "amount": 1,
+      "unit": "pinch",
+      "optional": false
+    },
+    {
+      "id": "shk-i8",
+      "productId": "paprika",
+      "name": "Солодка паприка",
+      "amount": 1,
+      "unit": "tsp",
+      "optional": false
+    },
+    {
+      "id": "shk-i9",
+      "productId": "olive-oil",
+      "name": "Оливкова олія",
+      "amount": 2,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "shk-i10",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "shk-i11",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "shk-i12",
+      "productId": "parsley",
+      "name": "Петрушка або кінза",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "shk-board", "kind": "board", "label": "Дошка" },
+    { "id": "shk-pan", "kind": "pan", "label": "Сковорідка з кришкою" }
+  ],
+  "steps": [
+    {
+      "id": "shk-s1",
+      "trackId": "shk-board",
+      "title": "Ріжемо цибулю й перець",
+      "text": "Наріж цибулю й перець дрібним кубиком, часник подрібни.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["shk-i3", "shk-i4", "shk-i5"]
+    },
+    {
+      "id": "shk-s2",
+      "trackId": "shk-pan",
+      "title": "Смажимо цибулю й перець",
+      "text": "Розігрій олію на сковорідці й смаж цибулю з перцем на середньому вогні до м'якості.",
+      "timerLabel": "цибуля",
+      "ringLabel": "Додай спеції",
+      "process": "fry",
+      "durationSec": 420,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["shk-s1"],
+      "reminders": [{ "everySec": 120, "text": "Помішай овочі" }],
+      "ingredientIds": ["shk-i3", "shk-i4", "shk-i9"]
+    },
+    {
+      "id": "shk-s3",
+      "trackId": "shk-board",
+      "title": "Ріжемо помідори",
+      "text": "Наріж помідори дрібним кубиком, зберігаючи сік.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["shk-i2"]
+    },
+    {
+      "id": "shk-s4",
+      "trackId": "shk-pan",
+      "title": "Додаємо спеції",
+      "text": "Додай часник, зіру, паприку й томатну пасту, смаж хвилину, помішуючи.",
+      "process": "fry",
+      "attention": "active",
+      "heat": "medium",
+      "dependsOn": ["shk-s2"],
+      "ingredientIds": ["shk-i5", "shk-i6", "shk-i7", "shk-i8"]
+    },
+    {
+      "id": "shk-s5",
+      "trackId": "shk-pan",
+      "title": "Тушкуємо соус",
+      "text": "Додай помідори, посоли й тушкуй на середньому вогні без кришки, доки соус не загусне.",
+      "timerLabel": "соус",
+      "ringLabel": "Соус загус",
+      "process": "simmer",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["shk-s3", "shk-s4"],
+      "reminders": [{ "everySec": 180, "text": "Помішай соус" }],
+      "ingredientIds": ["shk-i2", "shk-i10"]
+    },
+    {
+      "id": "shk-s6",
+      "trackId": "shk-pan",
+      "title": "Вбиваємо яйця",
+      "text": "Зроби ложкою чотири заглиблення в соусі й обережно вбий у них яйця.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["shk-s5"],
+      "ingredientIds": ["shk-i1"]
+    },
+    {
+      "id": "shk-s7",
+      "trackId": "shk-pan",
+      "title": "Готуємо яйця",
+      "text": "Накрий кришкою й готуй на слабкому вогні, доки білок не схопиться, а жовток лишиться рідким.",
+      "timerLabel": "яйця",
+      "ringLabel": "Пора зняти",
+      "process": "simmer",
+      "durationSec": 360,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["shk-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "shk-s8",
+      "trackId": "shk-pan",
+      "title": "Подаємо",
+      "text": "Поперчи, посип зеленню й подавай просто на сковорідці.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["shk-s7"],
+      "ingredientIds": ["shk-i11", "shk-i12"]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "id": "ref-olivier-salad",
+  "authorId": "reference",
+  "title": "Салат «Олів'є»",
+  "description": "Святковий салат з вареною ковбасою, овочами й горошком. Овочі й яйця варяться одночасно у двох каструлях.",
+  "servings": 4,
+  "difficulty": "medium",
+  "cuisine": "ukrainian",
+  "tags": ["salad", "holiday", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "oli-i1",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "oli-i2",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "oli-i3",
+      "productId": "egg",
+      "name": "Яйця",
+      "amount": 4,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "oli-i4",
+      "productId": "boiled-sausage",
+      "name": "Варена ковбаса",
+      "amount": 300,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "oli-i5",
+      "productId": "pickled-cucumber",
+      "name": "Мариновані огірки",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "oli-i6",
+      "productId": "canned-peas",
+      "name": "Консервований зелений горошок",
+      "amount": 200,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "oli-i7",
+      "productId": "mayonnaise",
+      "name": "Майонез",
+      "amount": 150,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "oli-i8",
+      "productId": "green-onion",
+      "name": "Зелена цибуля",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "oli-i9",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "oli-pot", "kind": "pot", "label": "Каструля для овочів" },
+    { "id": "oli-pot2", "kind": "pot", "label": "Ківшик для яєць" },
+    { "id": "oli-board", "kind": "board", "label": "Дошка" },
+    { "id": "oli-bowl", "kind": "bowl", "label": "Салатниця" }
+  ],
+  "steps": [
+    {
+      "id": "oli-s1",
+      "trackId": "oli-pot",
+      "title": "Варимо овочі",
+      "text": "Помий картоплю й моркву, залий холодною водою в шкірці й вари до м'якості.",
+      "timerLabel": "овочі",
+      "ringLabel": "Перевір картоплю",
+      "process": "boil",
+      "durationSec": 1800,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": [],
+      "ingredientIds": ["oli-i1", "oli-i2"]
+    },
+    {
+      "id": "oli-s2",
+      "trackId": "oli-pot2",
+      "title": "Варимо яйця",
+      "text": "Поклади яйця в холодну воду, доведи до кипіння й вари круто.",
+      "timerLabel": "яйця",
+      "ringLabel": "Злий окріп",
+      "process": "boil",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": [],
+      "ingredientIds": ["oli-i3"]
+    },
+    {
+      "id": "oli-s3",
+      "trackId": "oli-pot2",
+      "title": "Остуджуємо яйця",
+      "text": "Злий окріп і залий яйця холодною водою.",
+      "timerLabel": "яйця холонуть",
+      "ringLabel": "Яйця охололи",
+      "process": "chill",
+      "durationSec": 600,
+      "attention": "passive",
+      "dependsOn": ["oli-s2"],
+      "ingredientIds": []
+    },
+    {
+      "id": "oli-s4",
+      "trackId": "oli-board",
+      "title": "Ріжемо ковбасу й огірки",
+      "text": "Наріж ковбасу й мариновані огірки дрібним кубиком.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["oli-i4", "oli-i5"]
+    },
+    {
+      "id": "oli-s5",
+      "trackId": "oli-pot",
+      "title": "Остуджуємо овочі",
+      "text": "Злий воду й дай картоплі й моркві повністю охолонути.",
+      "timerLabel": "овочі холонуть",
+      "ringLabel": "Овочі охололи",
+      "process": "chill",
+      "durationSec": 1800,
+      "attention": "passive",
+      "dependsOn": ["oli-s1"],
+      "ingredientIds": []
+    },
+    {
+      "id": "oli-s6",
+      "trackId": "oli-board",
+      "title": "Ріжемо яйця",
+      "text": "Почисть яйця й наріж дрібним кубиком.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": ["oli-s3"],
+      "ingredientIds": ["oli-i3"]
+    },
+    {
+      "id": "oli-s7",
+      "trackId": "oli-board",
+      "title": "Ріжемо овочі",
+      "text": "Почисть картоплю й моркву, наріж дрібним кубиком.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": ["oli-s5"],
+      "ingredientIds": ["oli-i1", "oli-i2"]
+    },
+    {
+      "id": "oli-s8",
+      "trackId": "oli-bowl",
+      "title": "Збираємо салат",
+      "text": "Склади все в салатницю, додай горошок без рідини й порубану зелену цибулю. Посоли, заправ майонезом і перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["oli-s4", "oli-s6", "oli-s7"],
+      "ingredientIds": ["oli-i6", "oli-i7", "oli-i8", "oli-i9"]
+    },
+    {
+      "id": "oli-s9",
+      "trackId": "oli-bowl",
+      "title": "Охолоджуємо салат",
+      "text": "Накрий салатницю й постав у холодильник.",
+      "timerLabel": "салат",
+      "ringLabel": "Можна подавати",
+      "process": "chill",
+      "durationSec": 1800,
+      "attention": "passive",
+      "dependsOn": ["oli-s8"],
+      "ingredientIds": []
+    }
+  ]
+}

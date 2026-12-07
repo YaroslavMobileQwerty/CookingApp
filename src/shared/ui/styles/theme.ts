@@ -11,6 +11,7 @@ const colors = {
   surface: {
     card: palette.white,
     accent: palette.blue,
+    inverse: palette.ink,
   },
   text: {
     primary: palette.ink,
@@ -19,6 +20,8 @@ const colors = {
     onAccent: palette.white,
     success: palette.green,
     danger: palette.red,
+    onInverse: palette.white,
+    accentOnInverse: palette.blueOnInk,
   },
   border: {
     strong: palette.ink,
@@ -33,6 +36,8 @@ const colors = {
     track: palette.track,
     disabled: palette.paperShadow,
     done: palette.ink,
+    leader: palette.paperShadow,
+    handle: palette.inkMuted,
   },
   icon: {
     stroke: palette.ink,
@@ -70,6 +75,7 @@ const typography = {
   display: { fontFamily: fonts.handBold, fontSize: 64, lineHeight: 64 },
   titleXl: { fontFamily: fonts.handBold, fontSize: 44, lineHeight: 44 },
   titleLg: { fontFamily: fonts.handBold, fontSize: 40, lineHeight: 40 },
+  heading: { fontFamily: fonts.handBold, fontSize: 34, lineHeight: 36 },
   titleMd: { fontFamily: fonts.handBold, fontSize: 27, lineHeight: 28 },
   titleSm: { fontFamily: fonts.handBold, fontSize: 26, lineHeight: 28 },
   noteLg: { fontFamily: fonts.hand, fontSize: 22, lineHeight: 24 },
@@ -91,15 +97,25 @@ const typography = {
   },
   micro: { fontFamily: fonts.text, fontSize: 11, lineHeight: 14 },
   button: { fontFamily: fonts.textBold, fontSize: 17, lineHeight: 22 },
+  buttonSm: { fontFamily: fonts.textBold, fontSize: 15, lineHeight: 22 },
   tag: { fontFamily: fonts.textBold, fontSize: 12, lineHeight: 16 },
   timerLg: { fontFamily: fonts.textBold, fontSize: 22, lineHeight: 26, fontVariant: TABULAR_NUMS },
   timerSm: { fontFamily: fonts.textBold, fontSize: 15, lineHeight: 16, fontVariant: TABULAR_NUMS },
+  // The sample pills on B1, three in a row inside a card.
+  timerXs: { fontFamily: fonts.textBold, fontSize: 13, lineHeight: 16, fontVariant: TABULAR_NUMS },
+  // The lock-screen clock in the A5 sample notification.
+  primerClock: { fontFamily: fonts.textSemiBold, fontSize: 60, lineHeight: 64 },
 } as const;
 
 const metrics = {
   touchMin: 44,
   buttonLg: 56,
   buttonMd: 44,
+  onboardingButton: 160,
+  primerIllustration: 330,
+  primerAppIcon: 38,
+  iconButtonSm: 32,
+  iconButtonSmGlyph: 16,
   timerRing: 72,
   timerRingInner: 60,
   timerChip: 44,
@@ -109,15 +125,64 @@ const metrics = {
   timerGap: 8,
   stepIcon: 124,
   stepIconGlyph: 78,
+  // F2 · a step photo stands where the big icon stands, with the icon small in its corner.
+  stepPhoto: 250,
+  stepPhotoBadge: 48,
+  stepPhotoBadgeGlyph: 30,
   progressDot: 8,
   progressDotActiveWidth: 20,
   ruleStep: 32,
   cookingHeader: 168,
+  field: 52,
+  fieldMultiline: 104,
+  fieldMultilineInput: 78,
+  listItem: 56,
+  control: 24,
+  controlDot: 12,
+  toggleWidth: 52,
+  toggleHeight: 32,
+  toggleKnob: 24,
+  badge: 18,
+  badgeDot: 10,
+  sheetHandleWidth: 40,
+  sheetHandleHeight: 4,
+  toast: 52,
+  avatarSm: 26,
+  avatar: 44,
+  avatarLg: 76,
+  stateIllustration: 120,
+  stepperValueMin: 54,
+  leaderStroke: 2,
+  progressDotGap: 5,
+  tag: 22,
+  tabBar: 64,
+  tabBarItem: 54,
+  tabBarIcon: 22,
+  tabBarIconStroke: 1.8,
+  tabBarIconStrokeActive: 2.2,
+  finishBadge: 96,
+  finishBadgeGlyph: 48,
+  ratingStar: 30,
+  photoThumb: 72,
+  miniPanel: 60,
+  miniPanelRing: 46,
+  miniPanelRingInner: 36,
+  // B1 · «Готуєш зараз» and the «Продовжити» cards.
+  homeCookingRing: 64,
+  homeCookingRingInner: 52,
+  homeCard: 150,
+  homeCardPhoto: 110,
+  // Editor covers and step photos are cropped to 4:3 (E2, E4).
+  photoAspect: 4 / 3,
+  // A place in the «Де» sheet (E4): its icon and name.
+  placeTile: 76,
 } as const;
 
 const shadows = {
   paper: `0 3px 0 ${colors.shadow.paper}`,
+  paperSm: `0 2px 0 ${colors.shadow.paper}`,
   ink: `0 3px 0 ${colors.shadow.ink}`,
+  accent: `0 3px 0 ${colors.fill.accent}`,
 } as const;
 
 // Liquid-glass tab bar (docs/09-design-system.md, «Нижня панель»). Values come from the approved

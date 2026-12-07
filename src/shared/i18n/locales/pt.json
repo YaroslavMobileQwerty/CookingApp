@@ -1,4 +1,15 @@
 {
+  "common": {
+    "a11y": {
+      "close": "Fechar",
+      "decrease": "Menos",
+      "increase": "Mais",
+      "back": "Voltar"
+    },
+    "retry": "Tentar novamente",
+    "undo": "Desfazer",
+    "cancel": "Cancelar"
+  },
   "tabs": {
     "today": "Hoje",
     "search": "Buscar",
@@ -20,6 +31,1473 @@
     "pinch_one": "pitada",
     "pinch_many": "pitadas",
     "pinch_other": "pitadas",
-    "toTaste": "a gosto"
+    "toTaste": "a gosto",
+    "oz": "oz",
+    "lb": "lb",
+    "flOz": "fl oz"
+  },
+  "devGallery": {
+    "open": "Galeria do kit",
+    "title": "Kit",
+    "hint": "Compare com os protótipos: aumente o texto para 130 % nos ajustes do telefone e mude para DE.",
+    "stepTitle": "Bata os ovos com leite",
+    "body": "Doure a cebola em fogo médio até ficar dourada.",
+    "done": "Pronto",
+    "startTimer": "Iniciar timer de 5 min",
+    "addToShopping": "Adicionar às compras",
+    "later": "Mais tarde",
+    "deleteRecipe": "Excluir receita",
+    "quick": "Rápido",
+    "vegetarian": "Vegetariano",
+    "noDairy": "Sem laticínios",
+    "eggs": "3 ovos",
+    "minutes": "25 min",
+    "saved": "Salvo",
+    "vibration": "Vibração",
+    "remember": "Lembrar minha escolha",
+    "metric": "Métrico",
+    "imperial": "Imperial",
+    "steps": "Etapas",
+    "ingredients": "Ingredientes",
+    "servings": "porções",
+    "recipeName": "Nome da receita",
+    "recipePlaceholder": "Por exemplo, o borsch da vovó",
+    "searchPlaceholder": "Massa, sopa, frango",
+    "nameRequired": "Digite um nome",
+    "notePlaceholder": "Sua nota para esta etapa",
+    "cardTitle": "Omelete de espinafre",
+    "units": "Unidades",
+    "notifications": "Notificações",
+    "deleteAccount": "Excluir conta",
+    "milk": "Leite",
+    "milkQuantity": "200 ml",
+    "spinach": "Espinafre",
+    "spinachQuantity": "100 g",
+    "progress": "Etapa 3 de 6",
+    "personName": "Olena",
+    "recipeDeleted": "Receita excluída",
+    "undo": "Desfazer",
+    "emptyTitle": "Suas receitas aparecerão aqui",
+    "emptyMessage": "Anote o borsch da vovó ou salve uma receita da busca.",
+    "emptyAction": "Escrever a primeira",
+    "emptySecondary": "Encontrar receitas",
+    "errorTitle": "A receita não carregou",
+    "errorMessage": "Verifique sua conexão e tente novamente.",
+    "openSheet": "Abrir painel",
+    "sheetTitle": "Cebola",
+    "goOffline": "Simular offline",
+    "goOnline": "Voltar a rede"
+  },
+  "entry": {
+    "welcome": {
+      "quote": "Cozinhar fica fácil\ncom o Cooking App",
+      "start": "Começar",
+      "signIn": "Já tenho uma conta"
+    },
+    "onboarding": {
+      "skip": "Pular",
+      "next": "Próximo",
+      "start": "Começar",
+      "progress": "Slide {{current}} de {{total}}",
+      "slides": {
+        "parallel": {
+          "title": "Tudo acontece em paralelo",
+          "text": "Ligou o timer, ele sobe e conta sozinho. Você já está no próximo passo."
+        },
+        "notebook": {
+          "title": "A receita do seu jeito",
+          "text": "Risque o que não quer, escreva o seu. O original fica do lado, e você cozinha a sua versão."
+        },
+        "discover": {
+          "title": "A gente sugere o que cozinhar",
+          "text": "Escolha o que tem em casa e achamos uma receita. O que faltar vai para a lista de compras com um toque."
+        }
+      }
+    },
+    "tastes": {
+      "skip": "Pular",
+      "next": "Próximo",
+      "progress": "Pergunta {{current}} de {{total}}",
+      "diet": {
+        "title": "Tem alguma restrição?",
+        "subtitle": "Não vamos mostrar receitas que não combinam. Dá para mudar nas configurações.",
+        "group": "Alimentação"
+      },
+      "cuisines": {
+        "title": "O que você gosta de comer?",
+        "subtitle": "As cozinhas favoritas aparecem primeiro, e o que você não come some das sugestões.",
+        "favourites": "Cozinhas favoritas",
+        "avoided": "Não como",
+        "allergens": "Alergias e intolerâncias",
+        "addOwn": "Adicionar outro",
+        "addOwnPlaceholder": "Nome do produto"
+      },
+      "equipment": {
+        "title": "O que tem na sua cozinha?",
+        "subtitle": "O planejador não vai sugerir três panelas para duas bocas.",
+        "burners": "Bocas do fogão",
+        "burnersUnit_one": "boca",
+        "burnersUnit_many": "bocas",
+        "burnersUnit_other": "bocas"
+      },
+      "units": {
+        "title": "Quais unidades?",
+        "subtitle": "A gente converte as quantidades das receitas. Por padrão, como é comum no seu país.",
+        "metric": "Métricas",
+        "metricExamples": "g, kg, ml, l, °C",
+        "imperial": "Imperiais",
+        "imperialExamples": "oz, lb, cups, °F"
+      },
+      "options": {
+        "vegetarian": "vegetariana",
+        "vegan": "vegana",
+        "pescatarian": "pescetariana",
+        "halal": "halal",
+        "kosher": "kosher",
+        "ukrainian": "ucraniana",
+        "italian": "italiana",
+        "asian": "asiática",
+        "georgian": "georgiana",
+        "mexican": "mexicana",
+        "french": "francesa",
+        "mediterranean": "mediterrânea",
+        "mushrooms": "cogumelos",
+        "liver": "fígado",
+        "cilantro": "coentro",
+        "olives": "azeitonas",
+        "gluten": "sem glúten",
+        "lactose": "sem lactose",
+        "nuts": "castanhas",
+        "peanuts": "amendoim",
+        "eggs": "ovos",
+        "seafood": "frutos do mar",
+        "oven": "Forno",
+        "multicooker": "Panela elétrica",
+        "blender": "Liquidificador",
+        "microwave": "Micro-ondas",
+        "grill": "Grill"
+      },
+      "save": "Salvar"
+    },
+    "signIn": {
+      "title": "Vamos guardar seu livro de receitas",
+      "body": "A conta é necessária para publicar receitas, comentar e adicionar amigos. Tudo o que você já salvou continua aqui.",
+      "apple": "Continuar com a Apple",
+      "google": "Continuar com o Google",
+      "email": "Por e-mail",
+      "emailPlaceholder": "Seu e-mail",
+      "emailInvalid": "Confira o endereço de e-mail",
+      "sendCode": "Enviar código",
+      "codeSent": "Código enviado para {{email}}",
+      "codePlaceholder": "Seis dígitos do e-mail",
+      "codeInvalid": "O código não funcionou",
+      "resend": "Enviar de novo",
+      "resendIn": "Enviar de novo em {{seconds}} s",
+      "changeEmail": "Trocar e-mail",
+      "skip": "Continuar sem conta",
+      "legalPrefix": "Ao continuar, você concorda com os ",
+      "legalJoin": " e a ",
+      "terms": "Termos",
+      "privacy": "Política de Privacidade",
+      "legalSuffix": ".",
+      "failed": "Não foi possível entrar. Confira a conexão e tente de novo."
+    }
+  },
+  "authGate": {
+    "reasons": {
+      "comment_post": "Entre para comentar",
+      "photo_post": "Entre para mostrar sua foto para todos",
+      "collection_share": "Entre para compartilhar uma coleção",
+      "search_friends": "Entre para ver as receitas dos seus amigos",
+      "profile": "Entre para ter um perfil e amigos",
+      "friend_request": "Entre para adicionar amigos",
+      "friend_invite": "Entre para aceitar o convite de amizade",
+      "like": "Entre para curtir"
+    }
+  },
+  "notificationsPrimer": {
+    "title": "Avisamos quando o macarrão estiver pronto",
+    "body": "Mesmo com o celular bloqueado. As notificações vêm só dos seus timers e lembretes.",
+    "enable": "Ativar notificações",
+    "notNow": "Agora não",
+    "openSettings": "Abrir ajustes",
+    "sample": {
+      "app": "COOKING APP",
+      "now": "agora",
+      "title": "Hora de tirar: macarrão",
+      "body": "Macarrão à moda da marinha · passo 5 de 8",
+      "done": "Pronto",
+      "plusMinute": "+1 min"
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "tastes": "Gostos e equipamentos",
+    "units": "Unidades",
+    "language": "Idioma",
+    "saved": "Salvo",
+    "account": {
+      "title": "Conta",
+      "email": "E-mail",
+      "methods": "Formas de entrar",
+      "methodNames": {
+        "apple": "Apple",
+        "google": "Google",
+        "email": "E-mail"
+      },
+      "signOut": "Sair"
+    },
+    "signOut": {
+      "title": "Sair da conta?",
+      "body": "Suas receitas e seu livro ficam na conta. Neste celular o app começa do zero até você entrar de novo.",
+      "confirm": "Sair",
+      "cancel": "Cancelar",
+      "failed": "Não foi possível sair. Tente de novo."
+    },
+    "languages": {
+      "uk": "Українська",
+      "en": "English",
+      "de": "Deutsch",
+      "pt": "Português"
+    },
+    "cooking": {
+      "title": "Timers",
+      "timerSound": "Som dos timers",
+      "processSounds": "Sons por processo",
+      "processes": {
+        "pot": "Panela",
+        "pan": "Frigideira",
+        "oven": "Forno",
+        "kettle": "Chaleira",
+        "other": "Outro"
+      },
+      "repeatAlarm": "Repetir até eu confirmar",
+      "soundInSilent": "Som no modo silencioso",
+      "vibration": "Vibração",
+      "keepAwake": "Manter a tela ligada ao cozinhar",
+      "timerNotifications": "Timers e lembretes"
+    },
+    "subscription": "Assinatura",
+    "saveFailed": "Não foi possível salvar. Tente de novo",
+    "notifications": {
+      "title": "Notificações",
+      "comments": "Comentários e perguntas",
+      "friends": "Amigos",
+      "systemOff": "As notificações estão desativadas nas configurações do celular",
+      "enable": "Ativar"
+    },
+    "visibility": {
+      "title": "Novas receitas são vistas por",
+      "public": "Todos",
+      "private": "Só eu"
+    },
+    "blocked": {
+      "title": "Bloqueados",
+      "unblock": "Desbloquear",
+      "empty": "Ninguém está bloqueado"
+    },
+    "deleteAccount": {
+      "row": "Excluir conta",
+      "title": "Excluir conta",
+      "body": "Suas receitas, fotos, comentários, livro, lista de compras e amigos serão excluídos para sempre. Não dá para recuperar.",
+      "confirmHint": "Para confirmar, digite {{word}}",
+      "word": "EXCLUIR",
+      "confirm": "Excluir para sempre",
+      "failed": "Não foi possível excluir a conta. Tente de novo"
+    }
+  },
+  "offline": {
+    "banner": "Sem conexão",
+    "bannerHint": "Abre o seu livro, que funciona sem internet",
+    "actionBlocked": "Precisa de conexão"
+  },
+  "cooking": {
+    "ring": {
+      "default": "Pronto!",
+      "chip": "agora!",
+      "done": "pronto"
+    },
+    "notification": {
+      "timerTitle": "Hora de tirar: {{label}}",
+      "timerTitleDish": "Hora de tirar: {{label}} · {{dish}}",
+      "timerBody": "{{recipe}} · passo {{index}} de {{total}}",
+      "actionDone": "Pronto",
+      "actionExtend": "+1 min",
+      "quickTimerBody": "Timer rápido"
+    },
+    "ongoing": {
+      "channel": "Timers em andamento",
+      "title_one": "{{count}} timer em andamento",
+      "title_many": "{{count}} timers em andamento",
+      "title_other": "{{count}} timers em andamento",
+      "running": "{{label}} — até {{time}}",
+      "ringing": "{{label}} — hora de tirar",
+      "labelDish": "{{label}} · {{dish}}"
+    },
+    "quickTimer": {
+      "title": "Timer rápido",
+      "process": {
+        "boil": "cozinhando",
+        "fry": "fritando",
+        "bake": "assando",
+        "rest": "descansando",
+        "other": "outro"
+      },
+      "minutes": "min",
+      "seconds": "s",
+      "name": "Nome",
+      "start": "Iniciar"
+    },
+    "duration": {
+      "min": "{{count}} min",
+      "hour": "{{count}} h",
+      "hourMin": "{{hours}} h {{minutes}} min",
+      "sec": "{{count}} s",
+      "approx": "≈ {{time}}"
+    },
+    "header": {
+      "allSteps": "Todos os passos",
+      "dishOf": "prato {{index}} de {{total}}",
+      "exit": "Sair do preparo"
+    },
+    "timers": {
+      "empty": "os timers aparecem aqui",
+      "running": "{{label}}, faltam {{time}}",
+      "ringing": "{{label}}: {{call}}. Toque para confirmar",
+      "done": "{{label}}: pronto",
+      "expand": "Abrir timers",
+      "collapse": "Recolher timers",
+      "overdue": "+{{time}}"
+    },
+    "step": {
+      "counter": "Passo {{index}} / {{total}}",
+      "counterTrack": "Passo {{index}} / {{total}} · {{track}}",
+      "done": "Pronto",
+      "startTimer": "Iniciar",
+      "withDuration": "{{action}} · {{duration}}",
+      "next": "Próximo passo",
+      "undo": "Desfazer",
+      "nextHint": "depois: {{title}}",
+      "stateDone": "feito",
+      "stateRunning": "o timer está lá em cima — siga em frente",
+      "stillRunning": "ainda rodando: {{label}} · {{time}}",
+      "skipped": "pulado"
+    },
+    "dependency": {
+      "title": "{{label}} ainda está no timer — {{time}}",
+      "stop": "Parar o timer e continuar",
+      "letRun": "Deixar rodar"
+    },
+    "final": {
+      "title": "Bom apetite!",
+      "finish": "Terminar o preparo",
+      "note": "Escrever uma nota",
+      "confirmTitle_one": "Ainda há {{count}} timer rodando. Terminar tudo?",
+      "confirmTitle_many": "Ainda há {{count}} timers rodando. Terminar tudo?",
+      "confirmTitle_other": "Ainda há {{count}} timers rodando. Terminar tudo?",
+      "confirm": "Terminar",
+      "cancel": "Cancelar"
+    },
+    "detail": {
+      "minus": "−1 min",
+      "plus": "+1 min",
+      "finishEarly": "Pronto antes",
+      "cancel": "Cancelar timer",
+      "cancelConfirmTitle": "Cancelar o timer?",
+      "cancelConfirmBody": "O passo volta para a fila e o timer sai do bloco.",
+      "cancelConfirm": "Cancelar timer",
+      "keep": "Manter",
+      "goToStep": "Ir para o passo",
+      "done": "Pronto",
+      "extend": "Mais um minuto",
+      "overdue": "passou {{time}}",
+      "noteLabel": "minha nota: {{text}}"
+    },
+    "exit": {
+      "title": "Sair do preparo?",
+      "timersRunning_one": "Ainda há {{count}} timer rodando. O preparo minimizado fica na barra abaixo.",
+      "timersRunning_many": "Ainda há {{count}} timers rodando. O preparo minimizado fica na barra abaixo.",
+      "timersRunning_other": "Ainda há {{count}} timers rodando. O preparo minimizado fica na barra abaixo.",
+      "noTimers": "O preparo minimizado fica na barra abaixo.",
+      "minimize": "Minimizar",
+      "finish": "Terminar o preparo",
+      "confirmTitle": "Os timers vão parar",
+      "confirmBody": "O preparo fecha e as notificações somem.",
+      "confirm": "Terminar",
+      "cancel": "Cancelar",
+      "finishedToast": "Preparo terminado"
+    },
+    "plan": {
+      "title": "Todos os passos",
+      "list": "Lista",
+      "timeline": "Linha do tempo",
+      "forecast": "Pronto às {{time}}",
+      "markDone": "Feito",
+      "skip": "Pular",
+      "undo": "Desfazer",
+      "status": {
+        "todo": "a seguir",
+        "running": "rodando",
+        "ringing": "agora!",
+        "done": "feito",
+        "skipped": "pulado"
+      }
+    },
+    "prep": {
+      "title": "Preparação",
+      "total": "≈ {{time}}",
+      "sequential": "um depois do outro seriam {{time}}",
+      "together_one": "{{count}} prato",
+      "together_many": "{{count}} pratos ao mesmo tempo",
+      "together_other": "{{count}} pratos ao mesmo tempo",
+      "addDish": "Adicionar outro prato",
+      "removeDish": "Remover {{title}}",
+      "sharedCookware": "Os dois pratos usam {{cookware}}",
+      "sharedCookwareMany": "Vários pratos usam {{cookware}}",
+      "checklist": "O que você precisa",
+      "checkAll": "Marcar tudo",
+      "servings_one": "porção",
+      "servings_many": "porções",
+      "servings_other": "porções",
+      "prepSteps": "Dá para fazer agora",
+      "steps": "Passos",
+      "timerTag": "timer {{time}}",
+      "go": "Vamos lá",
+      "pickerTitle": "Adicionar prato",
+      "pickerEmpty": "Ainda não há outras receitas no livro",
+      "inSession": "Já no preparo",
+      "cookware": {
+        "oven": "o forno",
+        "grill": "a grelha",
+        "multicooker": "a panela elétrica"
+      }
+    },
+    "finish": {
+      "title": "Bom apetite!",
+      "summary": "{{title}} · preparado em {{time}}",
+      "rateTitle": "Como ficou?",
+      "star": "{{count}} de 5",
+      "photo": "Fotografar o prato",
+      "notePlaceholder": "menos sal da próxima vez",
+      "noteHint": "a nota vai para o caderno desta receita",
+      "share": "Compartilhar",
+      "done": "Pronto",
+      "photoPublic": "Foto visível para todos",
+      "photoPrivate": "Foto só para você"
+    },
+    "note": {
+      "title": "Nota",
+      "placeholder": "menos sal da próxima vez",
+      "save": "Salvar"
+    },
+    "mini": {
+      "step": "Passo {{index}} de {{total}} · {{title}}",
+      "more": "+{{count}}",
+      "open": "Abrir preparo",
+      "acknowledge": "Confirmar {{label}}"
+    },
+    "missing": "Este preparo não existe mais",
+    "toHome": "Ir para o início",
+    "ingredient": "{{name}} · {{quantity}}",
+    "quantity": "{{amount}} {{unit}}",
+    "photo": {
+      "title": "Foto do prato",
+      "camera": "Câmera",
+      "library": "Galeria",
+      "caption": "Legenda da foto",
+      "public": "Mostrar para todos",
+      "private": "Só para mim",
+      "shareFailed": "Não foi possível mostrar a foto para todos. Ela está no seu histórico"
+    }
+  },
+  "recipe": {
+    "difficulty": {
+      "easy": "fácil",
+      "medium": "média",
+      "hard": "difícil"
+    },
+    "ingredients": "Do que você precisa",
+    "steps": "Como fazemos",
+    "stepHint": "Mostra o texto completo do passo",
+    "start": "Começar a cozinhar",
+    "resume": "Voltar ao preparo",
+    "conflict": {
+      "title": "Você já está cozinhando “{{title}}”",
+      "return": "Voltar a cozinhar",
+      "replace": "Encerrar e começar esta"
+    },
+    "unavailable": {
+      "title": "Receita indisponível",
+      "message": "Foi apagada ou ficou privada"
+    },
+    "error": "A receita não carregou",
+    "writeOwn": "Fazer do meu jeito",
+    "save": "Salvar no livro",
+    "unsave": "Tirar do livro",
+    "savedToast": "Salva no livro",
+    "toCollection": "Para a coleção",
+    "basedOn": "a partir da receita “{{title}}”",
+    "originalUnavailable": "O original não está mais disponível",
+    "menu": {
+      "title": "Menu da receita",
+      "share": "Compartilhar",
+      "privateHint": "A receita é privada",
+      "addToCollection": "Adicionar à coleção",
+      "edit": "Editar",
+      "makePrivate": "Tornar privada",
+      "makePublic": "Tornar pública",
+      "delete": "Excluir",
+      "report": "Denunciar"
+    },
+    "visibilityToast": {
+      "private": "A receita agora é privada",
+      "public": "Agora todos veem a receita"
+    },
+    "delete": {
+      "title": "Excluir para sempre?",
+      "message": "A receita sai do seu livro. As cópias reescritas por outros continuam"
+    },
+    "source": {
+      "from": "Com base em material de {{name}}",
+      "license": "Licença: {{license}}",
+      "modified": "Texto alterado",
+      "photo": "Foto: {{credit}}"
+    },
+    "toShopping": "Para a lista de compras",
+    "shoppingAdded_one": "{{count}} item adicionado",
+    "shoppingAdded_many": "{{count}} itens adicionados",
+    "shoppingAdded_other": "{{count}} itens adicionados",
+    "shoppingOpen": "Abrir",
+    "allAtHome": "Você já tem tudo em casa",
+    "translate": "Traduzir",
+    "showOriginalText": "Mostrar original",
+    "translateFailed": "Não foi possível traduzir a receita",
+    "community": {
+      "title": "Comunidade",
+      "empty": "Ainda não há comentários",
+      "allComments": "Todos os comentários ({{n}})",
+      "ask": "Perguntar",
+      "cooked": "Quem fez",
+      "allPhotos": "Todas as fotos"
+    }
+  },
+  "book": {
+    "count_one": "{{count}} receita",
+    "count_many": "{{count}} receitas",
+    "count_other": "{{count}} receitas",
+    "parallel_one": "{{count}} processo",
+    "parallel_many": "{{count}} processos em paralelo",
+    "parallel_other": "{{count}} processos em paralelo",
+    "history": "Histórico de preparos",
+    "historyScreen": {
+      "title": "Histórico de preparos",
+      "emptyTitle": "Os pratos que você preparar aparecem aqui",
+      "emptyMessage": "Termine o preparo e o registro vem para cá",
+      "elapsed": "Levou {{duration}}",
+      "servings_one": "{{count}} porção",
+      "servings_many": "{{count}} porções",
+      "servings_other": "{{count}} porções",
+      "notes": "Notas",
+      "photo": "Foto do prato",
+      "cookAgain": "Preparar de novo",
+      "deleted": "Registro excluído",
+      "delete": "Excluir registro"
+    },
+    "addRecipe": "Adicionar receita",
+    "searchPlaceholder": "Buscar por nome ou ingrediente",
+    "sections": {
+      "mine": "Minhas",
+      "saved": "Salvas",
+      "rewritten": "Reescritas",
+      "drafts": "Rascunhos"
+    },
+    "sort": {
+      "title": "Por nome",
+      "newest": "Mais novas primeiro",
+      "cooked": "Mais preparadas"
+    },
+    "menu": {
+      "title": "Menu da receita",
+      "addToCollection": "Adicionar à coleção",
+      "share": "Compartilhar",
+      "unsave": "Tirar do livro",
+      "delete": "Excluir"
+    },
+    "unsaved": "Tirada do livro",
+    "deleteDraft": {
+      "title": "Excluir rascunho?"
+    },
+    "collections": {
+      "create": "+ Coleção",
+      "new": "Nova coleção",
+      "addTo": "Adicionar à coleção",
+      "namePlaceholder": "Nome da coleção",
+      "submitCreate": "Criar",
+      "createAndAdd": "Criar e adicionar"
+    },
+    "empty": {
+      "find": "Encontrar receitas",
+      "write": "Escrever a primeira",
+      "noResults": "Nada encontrado",
+      "noResultsHint": "Tente outro nome ou ingrediente",
+      "clearSearch": "Limpar busca",
+      "mine": {
+        "title": "Suas receitas vão ficar aqui",
+        "message": "Anote a receita que você mais prepara"
+      },
+      "saved": {
+        "title": "Nada salvo ainda",
+        "message": "Salve uma receita com o marcador na página dela"
+      },
+      "rewritten": {
+        "title": "Nada reescrito ainda",
+        "message": "Abra uma receita e toque em “Escrever a minha”"
+      },
+      "drafts": {
+        "title": "Sem rascunhos",
+        "message": "Uma receita inacabada fica salva aqui sozinha"
+      }
+    },
+    "sortSheet": "Ordenar"
+  },
+  "home": {
+    "greeting": {
+      "morning": "Bom dia",
+      "day": "Boa tarde",
+      "evening": "Boa noite",
+      "night": "Boa madrugada"
+    },
+    "notifications": "Notificações",
+    "active": {
+      "label": "cozinhando agora",
+      "more_one": "mais {{count}} timer",
+      "more_many": "mais {{count}} timers",
+      "more_other": "mais {{count}} timers",
+      "return": "Voltar"
+    },
+    "continue": {
+      "title": "Continuar",
+      "remove": "Tirar “{{title}}” de Continuar"
+    },
+    "cookingMode": {
+      "label": "modo de preparo",
+      "title": "Vários pratos ao mesmo tempo",
+      "text": "Um passo na tela, os timers no topo contam sozinhos.",
+      "search": "Encontre uma receita",
+      "start": "Começar a cozinhar",
+      "sample": {
+        "pasta": "massa",
+        "mince": "carne moída",
+        "onion": "cebola"
+      }
+    },
+    "quickStart": {
+      "title": "O que dá para fazer",
+      "addRecipe": "Adicionar receita",
+      "discover": "Não sei o que quero",
+      "quickTimer": "Timer rápido",
+      "shopping": "Lista de compras"
+    },
+    "quickActions": {
+      "title": "Ações rápidas",
+      "addRecipe": "Adicionar receita",
+      "quickTimer": "Timer rápido"
+    },
+    "suggestions": {
+      "title": "O que cozinhar hoje",
+      "discover": "Não sei o que quero"
+    },
+    "friends": {
+      "title": "Dos amigos",
+      "hint": "Adicione amigos e os pratos que eles fizeram aparecem aqui",
+      "find": "Encontrar amigos",
+      "empty": "Seus amigos ainda não mostraram nada"
+    }
+  },
+  "editor": {
+    "untitled": "Sem título",
+    "next": "Próximo",
+    "progress": "Passo {{current}} de {{total}}",
+    "steps": {
+      "basics": "Básico",
+      "ingredients": "Ingredientes",
+      "steps": "Passos"
+    },
+    "create": {
+      "title": "Adicionar receita",
+      "manual": "Escrever eu mesmo",
+      "link": "De um link",
+      "ai": "Gerar com IA",
+      "resume": "Continuar rascunho",
+      "draftsTitle": "Rascunhos",
+      "draftsCount_one": "{{count}} rascunho",
+      "draftsCount_other": "{{count}} rascunhos",
+      "draftsCount_many": "{{count}} rascunhos"
+    },
+    "close": {
+      "title": "Sair do editor?",
+      "save": "Salvar rascunho e sair",
+      "delete": "Excluir rascunho",
+      "continue": "Continuar escrevendo",
+      "confirmTitle": "Excluir rascunho?",
+      "confirmDelete": "Excluir",
+      "cancelDelete": "Cancelar"
+    },
+    "photo": {
+      "title": "Foto",
+      "camera": "Câmera",
+      "library": "Galeria",
+      "replace": "Substituir",
+      "remove": "Remover"
+    },
+    "basics": {
+      "title": "Título",
+      "titlePlaceholder": "Nome da receita",
+      "titleMissing": "Dê um título à receita",
+      "addPhoto": "Adicionar foto",
+      "cover": "Foto de capa",
+      "description": "Descrição",
+      "descriptionPlaceholder": "Algumas palavras sobre o prato",
+      "servings": "Porções",
+      "servingsUnit_one": "porção",
+      "servingsUnit_other": "porções",
+      "visibility": "Visível para todos",
+      "visibilityPublic": "A receita aparece na busca e no seu perfil",
+      "visibilityPrivate": "Só você vê esta receita",
+      "visibilityGuest": "Entre para publicar",
+      "servingsUnit_many": "porções",
+      "category": "Categoria",
+      "categoryNone": "Nenhuma",
+      "categories": {
+        "breakfast": "Café da manhã",
+        "lunch": "Almoço",
+        "dinner": "Jantar",
+        "soup": "Sopa",
+        "salad": "Salada",
+        "side": "Acompanhamento",
+        "baking": "Forno e confeitaria"
+      }
+    },
+    "removed": "Excluído",
+    "undo": "Desfazer",
+    "remove": "Excluir",
+    "dragHandle": "Arrastar: {{name}}",
+    "moveUp": "Mover para cima",
+    "moveDown": "Mover para baixo",
+    "ingredients": {
+      "name": "Nome",
+      "amount": "Quantidade",
+      "unit": "Unidade: {{unit}}",
+      "unitTitle": "Unidade",
+      "menu": "Menu do ingrediente",
+      "optional": "opcional",
+      "optionalToggle": "Opcional",
+      "group": "Grupo",
+      "groupPlaceholder": "para o molho",
+      "add": "Adicionar ingrediente",
+      "addGroup": "Adicionar grupo",
+      "paste": "Colar uma lista",
+      "pasteTitle": "Colar uma lista",
+      "pastePlaceholder": "Um ingrediente por linha: “farinha — 200 g”",
+      "pasteParse": "Ler a lista",
+      "pasteUnread": "Não foi possível ler: {{line}}",
+      "pasteAdd_one": "Adicionar {{count}}",
+      "pasteAdd_other": "Adicionar {{count}}",
+      "emptyWarning": "Sem ingredientes não há lista de compras",
+      "emptyAdd": "Adicionar",
+      "emptyContinue": "Continuar mesmo assim",
+      "pasteAdd_many": "Adicionar {{count}}"
+    },
+    "places": {
+      "pot": "Panela",
+      "pan": "Frigideira",
+      "oven": "Forno",
+      "board": "Tábua",
+      "bowl": "Tigela",
+      "kettle": "Chaleira",
+      "other": "Outro",
+      "grill": "Grelha",
+      "multicooker": "Panela elétrica"
+    },
+    "ring": {
+      "done": "Pronto!",
+      "takeOff": "Hora de tirar",
+      "drain": "Hora de escorrer",
+      "takeOut": "Hora de retirar",
+      "flip": "Hora de virar"
+    },
+    "stepsScreen": {
+      "stepNumber": "Passo {{index}}",
+      "title": "Resumo",
+      "titlePlaceholder": "Refogue o espinafre",
+      "titleMissing": "Dê um nome curto ao passo",
+      "text": "Em detalhe",
+      "textPlaceholder": "Como fazer exatamente",
+      "photo": "Foto do passo",
+      "place": "Onde",
+      "duration": "Duração",
+      "timerLabel": "Nome do timer",
+      "timerLabelPlaceholder": "espinafre",
+      "ring": "O que dizer quando estiver pronto",
+      "attention": "Ficar por perto",
+      "reminders": "Lembretes",
+      "ingredients": "Ingredientes do passo",
+      "after": "Depois do passo…",
+      "minutes": "Minutos",
+      "seconds": "Segundos",
+      "zero": "0",
+      "durationSet": "Pronto",
+      "noTimer": "Sem timer",
+      "ringCustom": "Texto próprio",
+      "ringCustomPlaceholder": "Até 14 caracteres",
+      "every": "A cada",
+      "minutesShort": "min",
+      "reminderText": "Texto",
+      "reminderPlaceholder": "mexa",
+      "noReminder": "Sem lembrete",
+      "noIngredients": "A receita ainda não tem ingredientes",
+      "reminderValue": "a cada {{minutes}} min · {{text}}",
+      "none": "Nenhum",
+      "count_one": "{{count}}",
+      "count_other": "{{count}}",
+      "add": "Adicionar passo",
+      "stepsMissing": "Adicione pelo menos um passo",
+      "viewList": "Lista",
+      "viewTimeline": "Linha do tempo",
+      "parallelGain": "{{parallel}} min em vez de {{sequential}}",
+      "parallelize": "Organizar em paralelo",
+      "revert": "Desfazer organização",
+      "parallelFailed": "Não deu para organizar — tente de novo",
+      "publish": "Publicar",
+      "save": "Salvar",
+      "saveDraft": "Salvar como rascunho",
+      "count_many": "{{count}}"
+    },
+    "review": {
+      "title": "Revisar o plano",
+      "stepTitle": "{{index}}. {{title}}",
+      "checkHint": "Verificar este valor",
+      "ok": "OK",
+      "discardTitle": "Descartar a receita?",
+      "discard": "Descartar",
+      "active": "ficar por perto",
+      "passive": "pode se afastar",
+      "after": "depois do passo {{steps}}",
+      "atOnce": "na hora",
+      "viewTracks": "Faixas",
+      "confirmAll": "Confirmar tudo ({{count}})",
+      "save": "Está bom — salvar",
+      "edit": "Editar",
+      "regenerate": "Gerar de novo"
+    }
+  },
+  "notebook": {
+    "rowHint": "Abre as edições desta linha",
+    "noteLabel": "Nota: {{note}}",
+    "titlePlaceholder": "Novo título",
+    "stepPlaceholder": "O que fazer",
+    "minutesPlaceholder": "Minutos",
+    "notePlaceholder": "Nota na margem",
+    "stepWithTime": "{{text}} · {{time}}",
+    "done": "Pronto",
+    "cancel": "Cancelar",
+    "replace": "Substituir",
+    "strike": "Riscar",
+    "note": "Nota",
+    "change": "Alterar",
+    "revert": "Desfazer edição",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "showOriginal": "Mostrar original",
+    "showEdits": "Mostrar minhas edições",
+    "addIngredient": "Adicionar ingrediente",
+    "addStep": "Adicionar passo",
+    "save": "Salvar no meu livro",
+    "close": {
+      "title": "Salvar as edições?",
+      "save": "Salvar",
+      "discard": "Descartar edições",
+      "continue": "Continuar editando"
+    }
+  },
+  "collection": {
+    "missing": "Esta coleção não existe mais",
+    "addRecipes": "Adicionar receitas",
+    "add": {
+      "title": "Adicionar receitas",
+      "empty": "Todas as receitas do livro já estão aqui",
+      "submit_one": "Adicionar {{count}}",
+      "submit_many": "Adicionar {{count}}",
+      "submit_other": "Adicionar {{count}}"
+    },
+    "removed": "Tirada da coleção",
+    "remove": "Tirar da coleção",
+    "menu": {
+      "title": "Menu da coleção",
+      "rename": "Renomear",
+      "cover": "Mudar capa",
+      "reorder": "Mudar ordem",
+      "share": "Compartilhar",
+      "delete": "Excluir coleção"
+    },
+    "renameSubmit": "Salvar",
+    "reorderDone": "Pronto",
+    "dragHandle": "Arrastar: {{title}}",
+    "cover": {
+      "title": "Capa"
+    },
+    "delete": {
+      "title": "Excluir “{{name}}”?",
+      "message": "As receitas continuam no livro"
+    },
+    "empty": {
+      "title": "A coleção está vazia",
+      "message": "Adicione receitas do seu livro"
+    }
+  },
+  "shopping": {
+    "itemLabel": "{{name}} — {{quantity}}",
+    "a11y": {
+      "openItem": "Abre o item"
+    },
+    "fromRecipes_one": "da receita: {{titles}}",
+    "fromRecipes_many": "das receitas: {{titles}}",
+    "fromRecipes_other": "das receitas: {{titles}}",
+    "manual": "Adicionado à mão",
+    "departments": {
+      "produce": "Hortifrúti",
+      "bakery": "Padaria",
+      "meatFish": "Carnes e peixes",
+      "dairyEggs": "Laticínios e ovos",
+      "grocery": "Mercearia",
+      "spices": "Temperos e molhos",
+      "frozen": "Congelados",
+      "drinks": "Bebidas",
+      "other": "Outros"
+    },
+    "addRecipes": "Adicionar receitas",
+    "addPlaceholder": "Adicionar item",
+    "deleted": "Excluído",
+    "delete": "Excluir",
+    "sectionLabel": "{{title}}, {{count}}",
+    "bought": "Comprado",
+    "clearBought": "Limpar comprados",
+    "share": "Compartilhar",
+    "shareNote": "{{line}} ({{note}})",
+    "menu": {
+      "title": "Menu da lista",
+      "byDepartment": "Por seção",
+      "byRecipe": "Por receita",
+      "clearAll": "Limpar tudo"
+    },
+    "sourcesTitle": "Receitas",
+    "empty": {
+      "title": "A lista está vazia",
+      "message": "Adicione itens à mão ou direto das receitas"
+    },
+    "item": {
+      "amount": "Quantidade",
+      "amountPlaceholder": "Por exemplo, 1/2",
+      "amountError": "Digite um número ou uma fração",
+      "unit": "Unidade",
+      "department": "Seção",
+      "note": "Observação",
+      "notePlaceholder": "Por exemplo, sem lactose",
+      "save": "Salvar",
+      "delete": "Excluir"
+    },
+    "clearBoughtConfirm": {
+      "title": "Limpar comprados?",
+      "message_one": "{{count}} item vai sair da lista",
+      "message_many": "{{count}} itens vão sair da lista",
+      "message_other": "{{count}} itens vão sair da lista"
+    },
+    "clearAllConfirm": {
+      "title": "Excluir todos os itens?",
+      "message": "A lista vai ficar vazia"
+    },
+    "add": {
+      "title": "Adicionar receitas",
+      "tabs": {
+        "book": "Livro",
+        "recent": "Recentes",
+        "search": "Busca"
+      },
+      "searchPlaceholder": "Nome da receita",
+      "searchHint": "Digite um nome e toque em Buscar",
+      "emptyBook": "Ainda não há receitas no livro",
+      "emptyRecent": "Ainda não há receitas recentes",
+      "emptySearch": "Nada encontrado",
+      "preview": "Ver prévia ({{count}})",
+      "previewTitle": "O que será adicionado",
+      "together": "junto com “{{titles}}” · {{quantity}}",
+      "inList": "já está na lista · total {{quantity}}",
+      "submit_one": "Adicionar {{count}} item",
+      "submit_many": "Adicionar {{count}} itens",
+      "submit_other": "Adicionar {{count}} itens"
+    }
+  },
+  "discover": {
+    "skip": "Pular",
+    "next": "Próximo",
+    "nextCount": "Próximo ({{selected}})",
+    "submit": "Encontrar receitas",
+    "progress": "Passo {{current}} de {{total}}",
+    "steps": {
+      "1": "O que tem em casa?",
+      "2": "Do que você está a fim?",
+      "3": "Quanto tempo e para quantos?"
+    },
+    "products": {
+      "search": "Buscar produto",
+      "frequent": "Mais usados",
+      "none": "Este produto ainda não está no catálogo"
+    },
+    "photo": {
+      "open": "Fotografar",
+      "title": "Fotografe seus produtos",
+      "hint": "Geladeira, prateleira ou mesa: a gente encontra o que tem na foto.",
+      "shutter": "Tirar foto",
+      "gallery": "Galeria",
+      "deniedTitle": "Sem acesso à câmera",
+      "deniedText": "Permita a câmera nos ajustes ou escolha uma foto da galeria.",
+      "pickGallery": "Escolher da galeria",
+      "recognizing": "Reconhecendo produtos…",
+      "foundTitle_one": "{{count}} produto encontrado",
+      "foundTitle_many": "{{count}} de produtos encontrados",
+      "foundTitle_other": "{{count}} produtos encontrados",
+      "foundHint": "Tire o que não tem e adicione o que faltou.",
+      "remove": "Remover {{name}}",
+      "addMissing": "Adicionar o que faltou",
+      "confirm_one": "Adicionar {{count}} produto",
+      "confirm_many": "Adicionar {{count}} de produtos",
+      "confirm_other": "Adicionar {{count}} produtos",
+      "emptyTitle": "Nada encontrado",
+      "emptyText": "Tente de mais perto e com mais luz.",
+      "retake": "Tirar de novo",
+      "manual": "Escolher manualmente",
+      "offlineTitle": "Sem internet",
+      "offlineText": "Sem internet não dá para reconhecer a foto. Marque os produtos manualmente.",
+      "errorTitle": "Não deu para reconhecer a foto"
+    },
+    "pantry": {
+      "title": "Sempre em casa",
+      "change": "Alterar",
+      "done": "Pronto",
+      "empty": "Nada escolhido",
+      "hint": "Contamos estes produtos como disponíveis: eles nunca aparecem como faltando."
+    },
+    "mood": {
+      "positiveTitle": "Estou a fim de",
+      "negativeTitle": "Sem",
+      "positive": {
+        "quick": "rápido",
+        "hearty": "substancioso",
+        "light": "leve",
+        "asian": "asiático",
+        "baked": "assado"
+      },
+      "negative": {
+        "noMeat": "sem carne",
+        "notSpicy": "sem pimenta",
+        "noOven": "sem forno",
+        "vegan": "vegano",
+        "noPork": "sem porco",
+        "avoid_mushrooms": "sem cogumelos",
+        "avoid_liver": "sem fígado",
+        "avoid_cilantro": "sem coentro",
+        "avoid_olives": "sem azeitonas",
+        "allergen_gluten": "sem glúten",
+        "allergen_lactose": "sem lactose",
+        "allergen_nuts": "sem nozes",
+        "allergen_peanuts": "sem amendoim",
+        "allergen_eggs": "sem ovos",
+        "allergen_seafood": "sem frutos do mar",
+        "custom": "sem {{name}}"
+      }
+    },
+    "time": {
+      "title": "Tempo",
+      "upTo": "até {{minutes}} min",
+      "atLeast": "{{minutes}}+ min"
+    },
+    "servings": {
+      "title": "Porções",
+      "unit_one": "porção",
+      "unit_many": "porções",
+      "unit_other": "porções"
+    },
+    "results": {
+      "title": "O que dá para cozinhar",
+      "editProducts": "Alterar produtos",
+      "sortMatch": "Mais compatíveis",
+      "sortTime": "Mais rápidas",
+      "hasAll": "Tem tudo",
+      "missing": "Falta: {{names}}",
+      "addMissing": "Adicionar às compras",
+      "emptyTitle": "Nada encontrado",
+      "emptyText": "Tire alguma condição ou reserve mais tempo.",
+      "relax": "Afrouxar condições",
+      "generate": "Gerar receita com estes produtos",
+      "generateHint": "Não era isso? Escrevemos uma receita com o que você tem."
+    }
+  },
+  "generate": {
+    "title": "Gerar uma receita",
+    "placeholder": "O que você quer comer? Por exemplo, algo rápido com frango e arroz",
+    "examples": {
+      "0": "algo rápido com frango",
+      "1": "sopa para a família toda",
+      "2": "jantar sem carne"
+    },
+    "productsTitle": "Ingredientes",
+    "removeProduct": "Remover “{{name}}”",
+    "chipsTitle": "Especificar",
+    "chips": {
+      "quick": "Até 30 min",
+      "forOne": "Para um",
+      "forFour": "Para quatro",
+      "ukrainian": "Ucraniana",
+      "italian": "Italiana",
+      "asian": "Asiática"
+    },
+    "useTastes": "Considerar meus gostos",
+    "submit": "Gerar",
+    "waiting": "Escrevendo a receita…",
+    "failed": "Não foi possível gerar a receita",
+    "retry": "Tentar de novo",
+    "remaining": "Restam: {{left}}",
+    "remainingHint": "Ações de IA restantes hoje: gerar, organizar e traduzir. O limite renova todo dia"
+  },
+  "ai": {
+    "limitReached": "O limite de hoje acabou. Ele renova amanhã"
+  },
+  "paywall": {
+    "title": "Cozinhe sem limites",
+    "benefits": {
+      "cooking": "Cozinhar sem limites",
+      "ai": "A IA cria receitas, distribui os passos em trilhas e traduz",
+      "book": "Quantas receitas quiser no livro",
+      "shopping": "Compras de várias receitas de uma vez"
+    },
+    "plans": {
+      "weekly": "Semana",
+      "annual": "Ano"
+    },
+    "introBadge": "−{{percent}}% na primeira semana",
+    "annualBadge": "economize {{percent}}%",
+    "weeklyThen": "depois {{price}} por semana",
+    "annualPerWeek": "{{perWeek}} por semana em vez de {{weekly}}",
+    "firstWeek": "primeira semana",
+    "perWeek": "por semana",
+    "perYear": "por ano",
+    "continue": "Continuar · {{price}}",
+    "continuePlain": "Continuar",
+    "restore": "Restaurar compras",
+    "restored": "Assinatura restaurada",
+    "notRestored": "Nenhuma compra ativa encontrada",
+    "restoreFailed": "Não foi possível verificar as compras. Tente de novo",
+    "failed": {
+      "offline": "Sem conexão. Tente de novo quando voltar a ficar online",
+      "notAllowed": "As compras estão desativadas neste aparelho",
+      "other": "Não foi possível concluir a compra. Tente de novo"
+    },
+    "loadFailed": "Não foi possível carregar os preços",
+    "loadFailedHint": "Verifique a conexão e tente de novo",
+    "renewal": "A assinatura é renovada automaticamente; cancele quando quiser nas configurações da loja. ",
+    "terms": "Termos",
+    "legalJoin": " · ",
+    "privacy": "Privacidade"
+  },
+  "report": {
+    "title": "Denúncia",
+    "reasons": {
+      "spam": "Spam",
+      "offensive": "Conteúdo ofensivo",
+      "dangerous": "Conselho perigoso",
+      "not_author": "Não é do autor",
+      "other": "Outro"
+    },
+    "commentOptional": "O que está errado? Opcional",
+    "commentRequired": "O que está errado?",
+    "submit": "Enviar",
+    "thanks": "Obrigado, vamos verificar",
+    "blockAuthor": "Bloquear o autor",
+    "done": "Pronto",
+    "failed": "Não foi possível enviar a denúncia. Tente de novo",
+    "blockFailed": "Não foi possível bloquear. Tente de novo",
+    "blocked": "Autor bloqueado",
+    "blockConfirm": {
+      "title": "Bloquear o autor?",
+      "message": "Vocês não vão mais ver as receitas e os comentários um do outro",
+      "confirm": "Bloquear"
+    }
+  },
+  "search": {
+    "placeholder": "Receita ou ingrediente",
+    "cancel": "Cancelar",
+    "clearField": "Limpar campo",
+    "recentTitle": "Buscas recentes",
+    "recentsClear": "Limpar",
+    "recentRemove": "Remover “{{query}}”",
+    "categoriesTitle": "Atalhos",
+    "categories": {
+      "breakfast": "café da manhã",
+      "twentyMinutes": "em 20 minutos",
+      "forTwo": "para dois"
+    },
+    "discoverBanner": {
+      "title": "Não sei o que quero",
+      "hint": "Achamos uma receita com o que você tem"
+    },
+    "scope": {
+      "all": "Todas",
+      "friends": "Amigos",
+      "book": "Meu livro"
+    },
+    "filtersButton": "Filtros",
+    "filtersButtonCount": "Filtros, {{count}} ativos",
+    "chip": {
+      "servings": "para {{count}}",
+      "removeHint": "Remover filtro “{{label}}”"
+    },
+    "empty": {
+      "title": "Nada encontrado",
+      "message": "Tente outras palavras ou tire filtros",
+      "reset": "Limpar filtros",
+      "generate": "Gerar receita"
+    },
+    "error": {
+      "title": "A busca falhou",
+      "message": "Confira a conexão e tente de novo",
+      "retry": "Tentar de novo"
+    },
+    "save": "Salvar",
+    "unsave": "Tirar dos salvos",
+    "dishTypes": {
+      "breakfast": "café da manhã",
+      "lunch": "almoço",
+      "dinner": "jantar",
+      "soup": "sopa",
+      "salad": "salada",
+      "side": "acompanhamento",
+      "baking": "forno e confeitaria"
+    },
+    "withoutProduct": "sem {{name}}",
+    "sheet": {
+      "title": "Filtros",
+      "time": "Tempo",
+      "anyTime": "qualquer",
+      "difficulty": "Dificuldade",
+      "cuisine": "Cozinha",
+      "dishType": "Tipo de prato",
+      "diet": "Dieta",
+      "equipment": "Equipamento",
+      "without": "Sem…",
+      "withoutMore": "Sem o que mais",
+      "withoutPlaceholder": "Nome do ingrediente",
+      "show_one": "Mostrar {{count}} receita",
+      "show_other": "Mostrar {{count}} receitas",
+      "nothing": "Nada encontrado",
+      "reset": "Limpar",
+      "apply": "Mostrar receitas",
+      "show_many": "Mostrar {{count}} receitas"
+    }
+  },
+  "people": {
+    "noName": "Sem nome",
+    "failed": "Não deu certo. Tente de novo",
+    "remove": {
+      "title": "Remover dos amigos?",
+      "confirm": "Remover",
+      "cancel": "Cancelar"
+    },
+    "block": {
+      "title": "Bloquear {{name}}?",
+      "message": "Vocês não vão ver as receitas e os comentários um do outro",
+      "confirm": "Bloquear",
+      "cancel": "Cancelar",
+      "done": "Bloqueado"
+    }
+  },
+  "profile": {
+    "title": "Perfil",
+    "guest": {
+      "title": "Seu perfil",
+      "text": "Entre para ter um perfil, adicionar amigos e compartilhar receitas",
+      "signIn": "Entrar ou criar conta"
+    },
+    "edit": "Editar",
+    "addName": "Adicione seu nome para os amigos te encontrarem",
+    "friends": "Amigos ({{count}})",
+    "share": "Compartilhar perfil",
+    "shareOwn": "Minhas receitas estão aqui",
+    "shareOther": "As receitas de {{name}} estão aqui",
+    "tabs": {
+      "recipes": "Receitas",
+      "photos": "Fotos"
+    },
+    "empty": {
+      "recipesOwn": "As receitas que você mostrar a todos aparecem aqui",
+      "recipesOther": "Ainda não há receitas públicas",
+      "photos": "Ainda não há fotos de pratos"
+    },
+    "loadFailed": "Não foi possível carregar o perfil",
+    "notFound": "Este perfil não está disponível",
+    "a11y": {
+      "notifications": "Notificações",
+      "notificationsUnread": "Notificações, há não lidas",
+      "settings": "Configurações",
+      "more": "Mais",
+      "editAvatar": "Trocar foto do perfil"
+    }
+  },
+  "profileEdit": {
+    "title": "Editar perfil",
+    "name": "Nome",
+    "namePlaceholder": "Como você se chama",
+    "bio": "Sobre você",
+    "bioPlaceholder": "O que você gosta de cozinhar",
+    "save": "Salvar",
+    "failed": "Não foi possível salvar. Tente de novo"
+  },
+  "userProfile": {
+    "add": "Adicionar amigo",
+    "sent": "Pedido enviado",
+    "accept": "Aceitar",
+    "decline": "Recusar",
+    "friends": "Amigos",
+    "cancelRequest": {
+      "title": "Cancelar o pedido?",
+      "confirm": "Cancelar pedido",
+      "cancel": "Manter"
+    },
+    "menu": {
+      "share": "Compartilhar perfil",
+      "report": "Denunciar",
+      "block": "Bloquear"
+    },
+    "invite": {
+      "accepted": "Agora vocês são amigos",
+      "invalid": "Este convite não é válido"
+    },
+    "goBack": "Voltar"
+  },
+  "friends": {
+    "title": "Amigos",
+    "tabs": {
+      "friends": "Amigos",
+      "requests": "Pedidos"
+    },
+    "searchPlaceholder": "Encontrar pessoas pelo nome",
+    "searchHint": "Digite pelo menos dois caracteres",
+    "noResults": "Ninguém encontrado",
+    "add": "Adicionar",
+    "added": "Enviado",
+    "requestSubtitle": "Quer ser seu amigo",
+    "sentSubtitle": "Pedido enviado",
+    "emptyFriends": "Ainda sem amigos. Encontre pessoas pelo nome ou convide com um link",
+    "emptyRequests": "Nenhum pedido novo",
+    "invite": "Convidar com um link",
+    "inviteMessage": "Vamos cozinhar juntos — me adicione como amigo",
+    "remove": "Remover dos amigos",
+    "loadFailed": "Não foi possível carregar os amigos"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "markAll": "Marcar tudo como lido",
+    "empty": "Comentários, perguntas e pedidos de amizade aparecem aqui",
+    "loadFailed": "Não foi possível carregar as notificações",
+    "kinds": {
+      "comment": "{{name}} comentou sua receita",
+      "question": "{{name}} perguntou sobre sua receita",
+      "answer": "{{name}} respondeu sua pergunta",
+      "friend_request": "{{name}} quer ser seu amigo",
+      "friend_cooked": "{{name}} preparou sua receita"
+    },
+    "someone": "Alguém",
+    "banner": {
+      "text": "Ative as notificações para não perder respostas e pedidos",
+      "action": "Ativar"
+    },
+    "a11y": {
+      "unread": "Não lida"
+    }
+  },
+  "comments": {
+    "title": "Comentários e perguntas",
+    "tabs": {
+      "comment": "Comentários",
+      "question": "Perguntas"
+    },
+    "kinds": {
+      "comment": "Comentário",
+      "question": "Pergunta"
+    },
+    "placeholder": {
+      "comment": "Escreva um comentário",
+      "question": "Pergunte sobre a receita"
+    },
+    "empty": {
+      "comment": "Ainda não há comentários. Seja o primeiro",
+      "question": "Ainda não há perguntas. Faça a primeira"
+    },
+    "loadFailed": "Não foi possível carregar os comentários",
+    "failed": "Não deu certo. Tente de novo",
+    "sending": "Enviando…",
+    "notSent": "Não enviado",
+    "retry": "Tentar de novo",
+    "answer": "Resposta",
+    "reply": "Responder",
+    "replyTo": "Respondendo a {{name}}",
+    "showReplies": "Mostrar respostas ({{n}})",
+    "menu": {
+      "report": "Denunciar",
+      "delete": "Excluir",
+      "markAnswer": "Marcar como resposta",
+      "unmarkAnswer": "Desmarcar resposta"
+    },
+    "delete": {
+      "title": "Excluir esta publicação?",
+      "message": "As respostas também serão excluídas.",
+      "confirm": "Excluir"
+    },
+    "a11y": {
+      "like": "Curtir",
+      "more": "Mais ações",
+      "photo": "Foto na publicação",
+      "photoBy": "Foto de {{name}}",
+      "attach": "Adicionar foto",
+      "removePhoto": "Remover foto",
+      "send": "Enviar",
+      "cancelReply": "Cancelar resposta"
+    }
+  },
+  "cookedPhotos": {
+    "title": "Quem fez",
+    "add": "Adicionar sua foto",
+    "empty": "Ainda não há fotos. Faça e mostre primeiro",
+    "loadFailed": "Não foi possível carregar as fotos",
+    "caption": {
+      "title": "Legenda da foto",
+      "placeholder": "Como ficou?",
+      "publish": "Publicar"
+    },
+    "menu": {
+      "report": "Denunciar",
+      "delete": "Excluir"
+    },
+    "delete": {
+      "title": "Excluir esta foto?",
+      "confirm": "Excluir"
+    },
+    "a11y": {
+      "photoBy": "Foto de {{name}}",
+      "newPhoto": "Foto nova"
+    }
+  },
+  "photoPick": {
+    "cameraDenied": "Sem acesso à câmera",
+    "openSettings": "Abrir ajustes"
   }
 }

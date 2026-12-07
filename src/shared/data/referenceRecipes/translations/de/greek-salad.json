@@ -1,0 +1,46 @@
+{
+  "recipeId": "ref-greek-salad",
+  "locale": "de",
+  "title": "Griechischer Salat",
+  "description": "Saftiges Gemüse, Oliven und Feta mit Olivenöl und Oregano.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "grk-i1": { "name": "Tomaten" },
+    "grk-i2": { "name": "Gurke" },
+    "grk-i3": { "name": "Paprikaschote" },
+    "grk-i4": { "name": "Rote Zwiebel" },
+    "grk-i5": { "name": "Schwarze Oliven ohne Stein" },
+    "grk-i6": { "name": "Feta" },
+    "grk-i7": { "name": "Olivenöl" },
+    "grk-i8": { "name": "Zitronensaft" },
+    "grk-i9": { "name": "Getrockneter Oregano" },
+    "grk-i10": { "name": "Salz" }
+  },
+  "tracks": {
+    "grk-board": "Brett",
+    "grk-cup": "Schälchen",
+    "grk-bowl": "Salatschüssel"
+  },
+  "steps": {
+    "grk-s1": {
+      "title": "Tomaten und Gurke schneiden",
+      "text": "Schneid die Tomaten in große Spalten und die Gurke in dicke Halbscheiben."
+    },
+    "grk-s2": {
+      "title": "Paprika und Zwiebel schneiden",
+      "text": "Schneid die Paprika in Streifen und die Zwiebel in dünne Halbringe."
+    },
+    "grk-s3": {
+      "title": "Dressing anrühren",
+      "text": "Verrühr Öl, Zitronensaft, Oregano und Salz."
+    },
+    "grk-s4": {
+      "title": "Salat anrichten",
+      "text": "Gib das Gemüse in die Salatschüssel, füg die Oliven hinzu und misch alles vorsichtig."
+    },
+    "grk-s5": {
+      "title": "Feta dazugeben",
+      "text": "Leg den Feta in großen Stücken obenauf und gieß das Dressing darüber. Nicht mehr umrühren."
+    }
+  }
+}

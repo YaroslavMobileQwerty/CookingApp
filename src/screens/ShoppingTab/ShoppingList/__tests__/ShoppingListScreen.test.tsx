@@ -1,0 +1,325 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Share } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import type { ShoppingItem } from '~/domain/shopping/types';
+import { ShoppingListScreen } from '~/screens/ShoppingTab/ShoppingList';
+import i18n from '~/shared/i18n';
+import { track } from '~/shared/services/analytics';
+import { flushDelayedWrites } from '~/shared/store/persist';
+import { useShoppingListStore } from '~/shared/store/shoppingList';
+import { useSyncQueueStore } from '~/shared/store/syncQueue';
+import { useToastStore } from '~/shared/store/toast';
+
+const mockRouter = {
+  push: jest.fn(),
+  back: jest.fn(),
+  replace: jest.fn(),
+  canGoBack: jest.fn(() => true),
+};
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
+}));
+jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
+jest.mock('~/shared/services/analytics', () => ({
+  track: jest.fn(),
+  trackSheetOpened: jest.fn(),
+  trackSheetClosed: jest.fn(),
+}));
+
+const item = (id: string, overrides: Partial<ShoppingItem> = {}): ShoppingItem => ({
+  id,
+  name: id,
+  amount: 1,
+  unit: 'pcs',
+  department: 'other',
+  checked: false,
+  sources: [],
+  addedAt: 1,
+  ...overrides,
+});
+
+const seed = (...items: ShoppingItem[]) =>
+  useShoppingListStore.setState({
+    items: Object.fromEntries(items.map(entry => [entry.id, entry])),
+  });
+
+const items = () => useShoppingListStore.getState().items;
+
+const renderScreen = () =>
+  render(
+    <GestureHandlerRootView>
+      <ShoppingListScreen />
+    </GestureHandlerRootView>,
+  );
+
+describe('ShoppingListScreen', () => {
+  beforeAll(async () => {
+    await i18n.changeLanguage('uk');
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useShoppingListStore.setState({
+      items: {},
+      departmentByKey: {},
+      sort: 'department',
+      collapsed: [],
+      highlighted: [],
+    });
+    useSyncQueueStore.setState({ entries: [] });
+  });
+
+  afterEach(flushDelayedWrites);
+
+  it('G1 · the empty list leads to G2', async () => {
+    await renderScreen();
+
+    expect(screen.getByTestId('shopping-empty')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Додати рецепти'));
+
+    expect(mockRouter.push).toHaveBeenCalledWith('/shopping/add-recipes');
+    expect(track).toHaveBeenCalledWith('shopping_add_recipes_opened', { source: 'empty' });
+  });
+
+  it('G1 · «Готово» adds a typed item to «Інше» and clears the field', async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(screen.getByTestId('shopping-add'), ' Серветки ');
+    await fireEvent(screen.getByTestId('shopping-add'), 'submitEditing');
+
+    expect(Object.values(items())).toEqual([
+      expect.objectContaining({ name: 'Серветки', amount: null, department: 'other' }),
+    ]);
+    expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: false });
+    expect(screen.getByTestId('shopping-add').props.value).toBe('');
+    expect(screen.getByTestId('shopping-section-other')).toHaveTextContent(/Інше/);
+    expect(useSyncQueueStore.getState().entries).toHaveLength(1);
+  });
+
+  it('G1 · «Готово» on a catalogue name links the product and files it in its department', async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(screen.getByTestId('shopping-add'), 'молоко');
+    await fireEvent(screen.getByTestId('shopping-add'), 'submitEditing');
+
+    expect(Object.values(items())).toEqual([
+      expect.objectContaining({ name: 'Молоко', productId: 'milk', department: 'dairyEggs' }),
+    ]);
+    expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: true });
+  });
+
+  it('G1 · a suggestion from the catalogue adds that product; the field clears', async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(screen.getByTestId('shopping-add'), 'карто');
+    await fireEvent.press(screen.getByTestId('shopping-suggestions-potato'));
+
+    expect(Object.values(items())).toEqual([
+      expect.objectContaining({ name: 'Картопля', productId: 'potato', department: 'produce' }),
+    ]);
+    expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: true });
+    expect(screen.getByTestId('shopping-add').props.value).toBe('');
+    expect(screen.queryByTestId('shopping-suggestions')).toBeNull();
+  });
+
+  it('G1 · groups by department and moves a checked item to «Куплено»', async () => {
+    seed(
+      item('Цибуля', { department: 'produce', amount: 4 }),
+      item('Хліб', { department: 'bakery' }),
+    );
+    await renderScreen();
+
+    expect(screen.getByTestId('shopping-section-produce')).toHaveTextContent(/Овочі й фрукти/);
+    expect(screen.getByTestId('shopping-section-bakery')).toHaveTextContent(/Хліб і випічка/);
+    expect(screen.getByText('4 шт')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('shopping-check-Цибуля'));
+
+    expect(items()['Цибуля']?.checked).toBe(true);
+    expect(screen.getByTestId('shopping-section-bought')).toHaveTextContent(/Куплено/);
+    expect(screen.queryByTestId('shopping-section-produce')).toBeNull();
+    expect(track).toHaveBeenCalledWith('shopping_item_checked', {
+      item_id: 'Цибуля',
+      checked: true,
+      has_recipes: false,
+    });
+  });
+
+  it('G1 · a section header folds the section', async () => {
+    seed(item('Хліб', { department: 'bakery' }));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('shopping-section-bakery'));
+
+    expect(screen.queryByTestId('shopping-row-Хліб')).toBeNull();
+    expect(track).toHaveBeenCalledWith('shopping_section_toggled', {
+      section: 'bakery',
+      collapsed: true,
+    });
+  });
+
+  it('G1 · a swipe deletes the item and «Скасувати» brings it back', async () => {
+    seed(item('Хліб'));
+    await renderScreen();
+
+    await fireEvent(screen.getByTestId('shopping-swipe-Хліб-content'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'delete' },
+    });
+
+    expect(items()['Хліб']).toBeUndefined();
+    expect(track).toHaveBeenCalledWith('shopping_item_deleted', {
+      item_id: 'Хліб',
+      source: 'swipe',
+    });
+    expect(useToastStore.getState().message).toBe('Видалено');
+
+    await act(() => useToastStore.getState().action?.onPress());
+    expect(items()['Хліб']).toBeDefined();
+  });
+
+  it('G3 · edits the amount, department and note', async () => {
+    seed(item('Сир', { amount: 200, unit: 'g' }));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('shopping-open-Сир'));
+    expect(track).toHaveBeenCalledWith('shopping_item_opened', { item_id: 'Сир' });
+
+    await fireEvent.changeText(screen.getByTestId('shopping-item-amount'), 'abc');
+    expect(screen.getByText('Введи число або дріб')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('shopping-item-amount'), '1/2');
+    await fireEvent.press(screen.getByTestId('shopping-item-unit'));
+    await fireEvent.press(screen.getByTestId('unit-kg'));
+    await fireEvent.press(screen.getByTestId('shopping-item-department'));
+    await fireEvent.press(screen.getByTestId('department-dairyEggs'));
+    await fireEvent.changeText(screen.getByTestId('shopping-item-note'), 'твердий');
+    await fireEvent.press(screen.getByTestId('shopping-item-save'));
+
+    expect(items()['Сир']).toMatchObject({
+      amount: 0.5,
+      unit: 'kg',
+      department: 'dairyEggs',
+      note: 'твердий',
+    });
+    expect(useShoppingListStore.getState().departmentByKey['n:сир']).toBe('dairyEggs');
+    expect(track).toHaveBeenCalledWith('shopping_item_edited', {
+      item_id: 'Сир',
+      changed_fields: ['amount', 'unit', 'department', 'note'],
+    });
+    expect(screen.getByTestId('shopping-note-Сир')).toHaveTextContent('твердий');
+  });
+
+  it('G3 · «Видалити» deletes the item with an undo toast', async () => {
+    seed(item('Сир'));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('shopping-open-Сир'));
+    await fireEvent.press(screen.getByTestId('shopping-item-delete'));
+
+    expect(items()['Сир']).toBeUndefined();
+    expect(track).toHaveBeenCalledWith('shopping_item_deleted', {
+      item_id: 'Сир',
+      source: 'sheet',
+    });
+    expect(useToastStore.getState().action?.label).toBe('Скасувати');
+  });
+
+  it('G1 · «з рецепта …» opens the recipe, or a sheet when there are several', async () => {
+    seed(
+      item('Буряк', {
+        sources: [{ recipeId: 'r1', title: 'Борщ', amount: 1, unit: 'pcs' }],
+      }),
+      item('Цибуля', {
+        sources: [
+          { recipeId: 'r1', title: 'Борщ', amount: 1, unit: 'pcs' },
+          { recipeId: 'r2', title: 'Плов', amount: 2, unit: 'pcs' },
+        ],
+      }),
+    );
+    await renderScreen();
+
+    expect(screen.getByText('з рецепта: Борщ')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('shopping-sources-Буряк'));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: 'r1' },
+    });
+
+    await fireEvent.press(screen.getByTestId('shopping-sources-Цибуля'));
+    await fireEvent.press(screen.getByTestId('shopping-sources-r2'));
+    expect(mockRouter.push).toHaveBeenLastCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: 'r2' },
+    });
+    expect(track).toHaveBeenCalledWith('shopping_source_recipe_opened', { recipe_id: 'r2' });
+  });
+
+  it('G1 · «⋯» regroups by recipe and «Очистити все» asks first', async () => {
+    seed(
+      item('Буряк', {
+        sources: [{ recipeId: 'r1', title: 'Борщ', amount: 1, unit: 'pcs' }],
+      }),
+      item('Хліб'),
+    );
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('shopping-more'));
+    await fireEvent.press(screen.getByTestId('shopping-menu-sortRecipe'));
+    expect(useShoppingListStore.getState().sort).toBe('recipe');
+    expect(track).toHaveBeenCalledWith('shopping_sort_changed', { sort: 'recipe' });
+    expect(screen.getByText('Борщ')).toBeTruthy();
+    expect(screen.getByText('Додано вручну')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('shopping-more'));
+    await fireEvent.press(screen.getByTestId('shopping-menu-clearAll'));
+    expect(Object.keys(items())).toHaveLength(2);
+    await fireEvent.press(screen.getByTestId('shopping-clear-all-confirm-confirm'));
+
+    expect(items()).toEqual({});
+    expect(track).toHaveBeenCalledWith('shopping_list_cleared', { count: 2 });
+  });
+
+  it('G1 · «Очистити куплене» asks first and removes only bought items', async () => {
+    seed(item('Хліб', { checked: true }), item('Сир'));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('shopping-clear-bought'));
+    await fireEvent.press(screen.getByTestId('shopping-clear-bought-confirm-confirm'));
+
+    expect(Object.keys(items())).toEqual(['Сир']);
+    expect(track).toHaveBeenCalledWith('shopping_bought_cleared', { count: 1 });
+  });
+
+  it('G1 · «Поділитись» sends the unbought items as text', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    seed(
+      item('Цибуля', { department: 'produce', amount: 4, note: 'червона' }),
+      item('Хліб', { checked: true }),
+    );
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('shopping-share'));
+
+    expect(share).toHaveBeenCalledWith({
+      title: 'Покупки',
+      message: 'Овочі й фрукти\n• Цибуля — 4 шт (червона)',
+    });
+    await act(async () => {});
+    expect(track).toHaveBeenCalledWith('shopping_list_shared', { items_count: 1 });
+  });
+
+  it('G1 · items just added from G2 are lit up for 2 s', async () => {
+    jest.useFakeTimers();
+    seed(item('Хліб'));
+    useShoppingListStore.setState({ highlighted: ['Хліб'] });
+    await renderScreen();
+
+    await act(() => jest.advanceTimersByTime(2000));
+
+    expect(useShoppingListStore.getState().highlighted).toEqual([]);
+    jest.useRealTimers();
+  });
+});

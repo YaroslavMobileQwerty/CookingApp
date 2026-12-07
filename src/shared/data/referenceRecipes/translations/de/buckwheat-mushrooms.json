@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-buckwheat-mushrooms",
+  "locale": "de",
+  "title": "Buchweizen mit Pilzen und Zwiebeln",
+  "description": "Lockerer Buchweizen mit gebratenen Champignons und Zwiebeln. Während der Buchweizen kocht, brutzeln die Pilze in der Pfanne.",
+  "attribution": "Referenzset (Entwurf)",
+  "ingredients": {
+    "bkw-i1": { "name": "Buchweizen" },
+    "bkw-i2": { "name": "Champignons" },
+    "bkw-i3": { "name": "Zwiebel" },
+    "bkw-i4": { "name": "Pflanzenöl" },
+    "bkw-i5": { "name": "Butter" },
+    "bkw-i6": { "name": "Salz" },
+    "bkw-i7": { "name": "Schwarzer Pfeffer" }
+  },
+  "tracks": {
+    "bkw-bowl": "Schüssel",
+    "bkw-pot": "Topf",
+    "bkw-pan": "Pfanne",
+    "bkw-board": "Brett"
+  },
+  "steps": {
+    "bkw-s1": {
+      "title": "Buchweizen waschen",
+      "text": "Verles den Buchweizen und wasch ihn mehrmals mit kaltem Wasser."
+    },
+    "bkw-s2": {
+      "title": "Buchweizen kochen",
+      "text": "Gib den Buchweizen in den Topf, gieß 500 ml Wasser dazu und salze. Bring alles zum Kochen, leg den Deckel auf und lass ihn bei schwacher Hitze garen.",
+      "timerLabel": "Buchweizen",
+      "ringLabel": "Vom Herd nehmen"
+    },
+    "bkw-s3": {
+      "title": "Zwiebel schneiden",
+      "text": "Schäl die Zwiebel und schneid sie in Halbringe."
+    },
+    "bkw-s4": {
+      "title": "Pilze schneiden",
+      "text": "Wasch die Champignons, tupf sie trocken und schneid sie in Scheiben."
+    },
+    "bkw-s5": {
+      "title": "Zwiebel braten",
+      "text": "Erhitz Öl in der Pfanne und brat die Zwiebel bei mittlerer Hitze goldgelb.",
+      "timerLabel": "Zwiebel",
+      "ringLabel": "Pilze dazugeben",
+      "reminders": ["Rühr die Zwiebel um"]
+    },
+    "bkw-s6": {
+      "title": "Pilze braten",
+      "text": "Gib die Pilze zur Zwiebel und brat sie, bis die Flüssigkeit verdampft ist. Mit Salz und Pfeffer würzen.",
+      "timerLabel": "Pilze",
+      "ringLabel": "Die Pilze sind fertig",
+      "reminders": ["Rühr die Pilze um"]
+    },
+    "bkw-s7": {
+      "title": "Buchweizen quellen lassen",
+      "text": "Nimm den Buchweizen vom Herd, gib die Butter dazu und lass ihn unter dem Deckel stehen.",
+      "timerLabel": "Nachziehen",
+      "ringLabel": "Der Buchweizen ist fertig"
+    },
+    "bkw-s8": {
+      "title": "Vermischen",
+      "text": "Gib den Buchweizen zu den Pilzen in die Pfanne, misch alles und erwärm es eine Minute."
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "recipeId": "ref-greek-salad",
+  "locale": "en",
+  "title": "Greek salad",
+  "description": "Juicy vegetables, olives and feta with olive oil and oregano.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "grk-i1": { "name": "Tomatoes" },
+    "grk-i2": { "name": "Cucumber" },
+    "grk-i3": { "name": "Bell pepper" },
+    "grk-i4": { "name": "Red onion" },
+    "grk-i5": { "name": "Pitted olives" },
+    "grk-i6": { "name": "Feta" },
+    "grk-i7": { "name": "Olive oil" },
+    "grk-i8": { "name": "Lemon juice" },
+    "grk-i9": { "name": "Dried oregano" },
+    "grk-i10": { "name": "Salt" }
+  },
+  "tracks": {
+    "grk-board": "Board",
+    "grk-cup": "Small bowl",
+    "grk-bowl": "Salad bowl"
+  },
+  "steps": {
+    "grk-s1": {
+      "title": "Cut the tomatoes and cucumber",
+      "text": "Cut the tomatoes into large wedges and the cucumber into thick half-moons."
+    },
+    "grk-s2": {
+      "title": "Cut the pepper and onion",
+      "text": "Cut the pepper into strips and the onion into thin half rings."
+    },
+    "grk-s3": {
+      "title": "Make the dressing",
+      "text": "Mix the oil, lemon juice, oregano and salt."
+    },
+    "grk-s4": {
+      "title": "Put the salad together",
+      "text": "Put the vegetables in the salad bowl, add the olives and toss gently."
+    },
+    "grk-s5": {
+      "title": "Add the feta",
+      "text": "Lay large pieces of feta on top and pour the dressing over. Don't toss again."
+    }
+  }
+}

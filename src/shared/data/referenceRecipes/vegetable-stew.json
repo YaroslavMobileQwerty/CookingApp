@@ -1,0 +1,230 @@
+{
+  "id": "ref-vegetable-stew",
+  "authorId": "reference",
+  "title": "Овочеве рагу",
+  "description": "Картопля, кабачок, баклажан і перець, тушковані з помідорами. Поки картопля тушкується, встигаєш обсмажити решту овочів.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["dinner", "vegetarian", "light"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "veg-i1",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 500,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "veg-i2",
+      "productId": "zucchini",
+      "name": "Кабачок",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i3",
+      "productId": "eggplant",
+      "name": "Баклажан",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i4",
+      "productId": "bell-pepper",
+      "name": "Болгарський перець",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i5",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i6",
+      "productId": "carrot",
+      "name": "Морква",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i7",
+      "productId": "tomato",
+      "name": "Помідори",
+      "amount": 3,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i8",
+      "productId": "garlic",
+      "name": "Часник, зубчики",
+      "amount": 2,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "veg-i9",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 3,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "veg-i10",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "veg-i11",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    },
+    {
+      "id": "veg-i12",
+      "productId": "dill",
+      "name": "Кріп",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "veg-board", "kind": "board", "label": "Дошка" },
+    { "id": "veg-pot", "kind": "pot", "label": "Каструля з товстим дном" },
+    { "id": "veg-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "veg-s1",
+      "trackId": "veg-board",
+      "title": "Ріжемо картоплю",
+      "text": "Почисть картоплю й наріж кубиками по 2 см.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["veg-i1"]
+    },
+    {
+      "id": "veg-s2",
+      "trackId": "veg-pot",
+      "title": "Тушкуємо картоплю",
+      "text": "Склади картоплю в каструлю, влий 200 мл води, посоли й тушкуй під кришкою на середньому вогні.",
+      "timerLabel": "картопля",
+      "ringLabel": "Додай овочі",
+      "process": "simmer",
+      "durationSec": 600,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["veg-s1"],
+      "ingredientIds": ["veg-i1", "veg-i10"]
+    },
+    {
+      "id": "veg-s3",
+      "trackId": "veg-board",
+      "title": "Ріжемо цибулю й моркву",
+      "text": "Наріж цибулю кубиком, а моркву — тонкими півкільцями.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["veg-i5", "veg-i6"]
+    },
+    {
+      "id": "veg-s4",
+      "trackId": "veg-pan",
+      "title": "Смажимо цибулю й моркву",
+      "text": "Розігрій олію на сковорідці й смаж цибулю з морквою на середньому вогні до м'якості.",
+      "timerLabel": "цибуля",
+      "ringLabel": "Додай кабачок",
+      "process": "fry",
+      "durationSec": 360,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["veg-s3"],
+      "reminders": [{ "everySec": 120, "text": "Помішай цибулю" }],
+      "ingredientIds": ["veg-i5", "veg-i6", "veg-i9"]
+    },
+    {
+      "id": "veg-s5",
+      "trackId": "veg-board",
+      "title": "Ріжемо решту овочів",
+      "text": "Наріж кабачок, баклажан і перець кубиками по 2 см, помідори — дрібніше, часник подрібни.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["veg-i2", "veg-i3", "veg-i4", "veg-i7", "veg-i8"]
+    },
+    {
+      "id": "veg-s6",
+      "trackId": "veg-pan",
+      "title": "Смажимо кабачок і баклажан",
+      "text": "Додай до цибулі баклажан, кабачок і перець, смаж на середньому вогні.",
+      "timerLabel": "овочі",
+      "ringLabel": "Перекладай у каструлю",
+      "process": "fry",
+      "durationSec": 420,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["veg-s4", "veg-s5"],
+      "reminders": [{ "everySec": 120, "text": "Помішай овочі" }],
+      "ingredientIds": ["veg-i2", "veg-i3", "veg-i4"]
+    },
+    {
+      "id": "veg-s7",
+      "trackId": "veg-pot",
+      "title": "Збираємо рагу",
+      "text": "Переклади овочі зі сковорідки до картоплі, додай помідори й часник, перемішай.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["veg-s2", "veg-s6"],
+      "ingredientIds": ["veg-i7", "veg-i8"]
+    },
+    {
+      "id": "veg-s8",
+      "trackId": "veg-pot",
+      "title": "Тушкуємо разом",
+      "text": "Тушкуй під кришкою на слабкому вогні, доки картопля не стане м'якою. Наприкінці посоли й поперчи.",
+      "timerLabel": "рагу",
+      "ringLabel": "Рагу готове",
+      "process": "simmer",
+      "durationSec": 1200,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["veg-s7"],
+      "reminders": [{ "everySec": 300, "text": "Обережно помішай рагу" }],
+      "ingredientIds": ["veg-i10", "veg-i11"]
+    },
+    {
+      "id": "veg-s9",
+      "trackId": "veg-pot",
+      "title": "Даємо настоятися",
+      "text": "Зніми каструлю з вогню й дай рагу постояти під кришкою. Перед подачею посип кропом.",
+      "timerLabel": "настоюється",
+      "ringLabel": "Можна подавати",
+      "process": "rest",
+      "durationSec": 300,
+      "attention": "passive",
+      "dependsOn": ["veg-s8"],
+      "ingredientIds": ["veg-i12"]
+    }
+  ]
+}

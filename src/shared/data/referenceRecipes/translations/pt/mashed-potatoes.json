@@ -1,0 +1,37 @@
+{
+  "recipeId": "ref-mashed-potatoes",
+  "locale": "pt",
+  "title": "Purê de batata",
+  "description": "O purê clássico com leite e manteiga, que acompanha qualquer coisa.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "mp-i1": { "name": "Batatas" },
+    "mp-i2": { "name": "Leite" },
+    "mp-i3": { "name": "Manteiga" },
+    "mp-i4": { "name": "Sal" }
+  },
+  "tracks": {
+    "mp-board": "Tábua",
+    "mp-pot": "Panela"
+  },
+  "steps": {
+    "mp-s1": {
+      "title": "Descasque as batatas",
+      "text": "Descasque as batatas e corte as maiores ao meio."
+    },
+    "mp-s2": {
+      "title": "Cozinhe as batatas",
+      "text": "Cubra as batatas com água fria, tempere com sal e, depois de ferver, cozinhe até ficarem macias.",
+      "timerLabel": "batatas",
+      "ringLabel": "Hora de escorrer"
+    },
+    "mp-s3": {
+      "title": "Escorra a água",
+      "text": "Escorra a água e deixe as batatas secarem por um minuto na panela."
+    },
+    "mp-s4": {
+      "title": "Amasse o purê",
+      "text": "Junte a manteiga e o leite quente e amasse as batatas até ficar homogêneo."
+    }
+  }
+}

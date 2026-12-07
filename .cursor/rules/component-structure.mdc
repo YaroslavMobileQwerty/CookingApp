@@ -37,14 +37,14 @@ import styles from './styles';
 import type { TimerCardProps } from './types';
 
 export const TimerCard = ({ label, timeText, state = 'running', onPress, testID }: TimerCardProps) => {
-  styles.useVariants({ state });
+  const variantStyles = styles.useVariants({ state });
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={styles.card}
+      style={variantStyles.card}
       testID={testID}
     >
       <StyledText variant="timerLg">{timeText}</StyledText>
@@ -60,7 +60,11 @@ export const TimerCard = ({ label, timeText, state = 'running', onPress, testID 
 - Destructure props in the signature with defaults inline.
 - Boolean props prefixed `is` / `has` / `should`. Handlers prefixed `on`; local handlers
   `handle…`.
-- `styles.useVariants(...)` runs at the top of the body, before styles are read.
+- `const variantStyles = styles.useVariants(...)` runs at the top of the body, and the component
+  reads its styles from `variantStyles`. Unistyles runs through `react-native-unistyles/metro`
+  without the Babel plugin, so `useVariants` returns the styles with the variants applied and does
+  not change `styles`: a bare `styles.useVariants(...)` followed by `styles.x` renders without any
+  variant. Jest mocks do not show this; check on a device.
 - `accessibilityRole` on every pressable element, an accessible label on icon-only ones, and
   `testID` on interactive components.
 - A component receives display-ready values. Formatting time, scaling amounts, and picking the
@@ -88,12 +92,12 @@ Never write raw `fontSize`, `lineHeight`, `fontFamily`, or `fontWeight` outside
 <StyledText variant="titleLg" accent>{step.title}</StyledText>
 ```
 
-Variants: `display` `titleXl` `titleLg` `titleMd` `titleSm` `noteLg` `note` `noteSm` `noteXs`
-`bodyLg` `body` `bodySm` `caption` `meta` `overline` `micro` `button` `tag` `timerLg` `timerSm`.
-Weight props: `semibold` `bold`. Intent props: `secondary` `accent` `onAccent` `success`
-`danger`. Exactly one variant, at most one weight, at most one intent.
+Variants: `display` `titleXl` `titleLg` `heading` `titleMd` `titleSm` `noteLg` `note` `noteSm` `noteXs`
+`bodyLg` `body` `bodySm` `caption` `meta` `overline` `micro` `button` `buttonSm` `tag` `timerLg` `timerSm`.
+Weight props: `semibold` `bold`. Intent props: `secondary` `accent` `onAccent` `onInverse`
+`accentOnInverse` `success` `danger`; `ink` (a dish's colour) wins over them. Exactly one variant, at most one weight, at most one intent.
 
-Handwritten variants (`title*`, `note*`, `display`) are for headings, labels, notes and hints.
+Handwritten variants (`title*`, `heading`, `note*`, `display`) are for headings, labels, notes and hints.
 Printed variants are for everything a recipe "prints": body, numbers, buttons.
 
 ## Strings

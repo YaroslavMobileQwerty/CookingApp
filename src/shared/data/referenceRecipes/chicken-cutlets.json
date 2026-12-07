@@ -1,0 +1,211 @@
+{
+  "id": "ref-chicken-cutlets",
+  "authorId": "reference",
+  "title": "Курячі котлети",
+  "description": "Соковиті курячі котлети з хлібом на молоці, підсмажені й доведені під кришкою.",
+  "servings": 4,
+  "difficulty": "medium",
+  "cuisine": "ukrainian",
+  "tags": ["dinner", "hearty"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "cct-i1",
+      "productId": "chicken-mince",
+      "name": "Курячий фарш",
+      "amount": 600,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "cct-i2",
+      "productId": "onion",
+      "name": "Цибуля",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cct-i3",
+      "productId": "garlic",
+      "name": "Часник (зубчик)",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cct-i4",
+      "productId": "egg",
+      "name": "Яйце",
+      "amount": 1,
+      "unit": "pcs",
+      "optional": false
+    },
+    {
+      "id": "cct-i5",
+      "productId": "white-bread",
+      "name": "Білий хліб або батон",
+      "amount": 60,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "cct-i6",
+      "productId": "milk",
+      "name": "Молоко",
+      "amount": 80,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "cct-i7",
+      "productId": "breadcrumbs",
+      "name": "Панірувальні сухарі",
+      "amount": 5,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "cct-i8",
+      "productId": "sunflower-oil",
+      "name": "Олія",
+      "amount": 4,
+      "unit": "tbsp",
+      "optional": false
+    },
+    {
+      "id": "cct-i9",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    },
+    {
+      "id": "cct-i10",
+      "productId": "black-pepper",
+      "name": "Чорний перець",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": true
+    }
+  ],
+  "tracks": [
+    { "id": "cct-bowl", "kind": "bowl", "label": "Миска" },
+    { "id": "cct-board", "kind": "board", "label": "Дошка" },
+    { "id": "cct-pan", "kind": "pan", "label": "Сковорідка" }
+  ],
+  "steps": [
+    {
+      "id": "cct-s1",
+      "trackId": "cct-bowl",
+      "title": "Замочуємо хліб",
+      "text": "Відріж скоринку, поклади хліб у миску й залий молоком.",
+      "timerLabel": "хліб",
+      "ringLabel": "Хліб розм'як",
+      "process": "rest",
+      "durationSec": 300,
+      "attention": "passive",
+      "dependsOn": [],
+      "ingredientIds": ["cct-i5", "cct-i6"]
+    },
+    {
+      "id": "cct-s2",
+      "trackId": "cct-board",
+      "title": "Ріжемо цибулю",
+      "text": "Почисть цибулю й часник. Цибулю натри на дрібній тертці або дуже дрібно поріж, часник видави.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["cct-i2", "cct-i3"]
+    },
+    {
+      "id": "cct-s3",
+      "trackId": "cct-bowl",
+      "title": "Замішуємо фарш",
+      "text": "Злегка віджми хліб і додай до фаршу разом із цибулею, часником і яйцем. Посоли, поперчи й добре вимісь.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["cct-s1", "cct-s2"],
+      "ingredientIds": ["cct-i1", "cct-i2", "cct-i3", "cct-i4", "cct-i5", "cct-i9", "cct-i10"]
+    },
+    {
+      "id": "cct-s4",
+      "trackId": "cct-board",
+      "title": "Формуємо котлети",
+      "text": "Мокрими руками сформуй 10–12 котлет і обваляй їх у сухарях.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["cct-s3"],
+      "ingredientIds": ["cct-i7"]
+    },
+    {
+      "id": "cct-s5",
+      "trackId": "cct-pan",
+      "title": "Розігріваємо олію",
+      "text": "Налий олію на сковорідку й розігрій на середньому вогні.",
+      "timerLabel": "олія",
+      "ringLabel": "Олія гаряча",
+      "process": "fry",
+      "durationSec": 120,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["cct-s3"],
+      "ingredientIds": ["cct-i8"]
+    },
+    {
+      "id": "cct-s6",
+      "trackId": "cct-pan",
+      "title": "Смажимо з одного боку",
+      "text": "Виклади котлети на сковорідку й смаж до рум'яної скоринки.",
+      "timerLabel": "котлети",
+      "ringLabel": "Переверни котлети",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["cct-s4", "cct-s5"],
+      "ingredientIds": []
+    },
+    {
+      "id": "cct-s7",
+      "trackId": "cct-pan",
+      "title": "Смажимо з другого боку",
+      "text": "Переверни котлети й смаж до рум'яної скоринки.",
+      "timerLabel": "котлети",
+      "ringLabel": "Накрий кришкою",
+      "process": "fry",
+      "durationSec": 300,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["cct-s6"],
+      "ingredientIds": []
+    },
+    {
+      "id": "cct-s8",
+      "trackId": "cct-pan",
+      "title": "Доводимо під кришкою",
+      "text": "Зменш вогонь, влий 3 ложки води, накрий кришкою й готуй, доки сік не стане прозорим.",
+      "timerLabel": "під кришкою",
+      "ringLabel": "Котлети готові",
+      "process": "fry",
+      "durationSec": 480,
+      "attention": "passive",
+      "heat": "low",
+      "dependsOn": ["cct-s7"],
+      "ingredientIds": []
+    },
+    {
+      "id": "cct-s9",
+      "trackId": "cct-pan",
+      "title": "Подаємо",
+      "text": "Переклади котлети на тарілку й подавай з гарніром.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["cct-s8"],
+      "ingredientIds": []
+    }
+  ]
+}

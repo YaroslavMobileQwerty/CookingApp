@@ -1,0 +1,67 @@
+{
+  "recipeId": "ref-baked-chicken-potatoes",
+  "locale": "pt",
+  "title": "Frango assado com batatas",
+  "description": "Coxas de frango com alho e páprica, assadas na mesma assadeira com batatas. Enquanto o frango marina, o forno esquenta.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "bcp-i1": { "name": "Sobrecoxas de frango" },
+    "bcp-i2": { "name": "Batatas" },
+    "bcp-i3": { "name": "Cebola" },
+    "bcp-i4": { "name": "Alho (dentes)" },
+    "bcp-i5": { "name": "Óleo" },
+    "bcp-i6": { "name": "Páprica doce" },
+    "bcp-i7": { "name": "Ervas secas" },
+    "bcp-i8": { "name": "Sal" },
+    "bcp-i9": { "name": "Pimenta-do-reino" }
+  },
+  "tracks": {
+    "bcp-oven": "Forno",
+    "bcp-bowl": "Tigela",
+    "bcp-board": "Tábua",
+    "bcp-tray": "Assadeira"
+  },
+  "steps": {
+    "bcp-s1": {
+      "title": "Preaqueça o forno",
+      "text": "Ligue o forno a 200 °C.",
+      "timerLabel": "forno",
+      "ringLabel": "O forno está quente"
+    },
+    "bcp-s2": {
+      "title": "Tempere o frango",
+      "text": "Seque o frango e esfregue com sal, pimenta, páprica, ervas, alho espremido e metade do óleo."
+    },
+    "bcp-s3": {
+      "title": "Deixe o frango marinar",
+      "text": "Deixe o frango na tigela em temperatura ambiente.",
+      "timerLabel": "marinada",
+      "ringLabel": "O frango está pronto"
+    },
+    "bcp-s4": {
+      "title": "Corte as batatas",
+      "text": "Descasque as batatas e corte em gomos grandes; a cebola, em meias-luas."
+    },
+    "bcp-s5": {
+      "title": "Monte a assadeira",
+      "text": "Coloque as batatas e a cebola na assadeira, regue com o resto do óleo, tempere com sal e misture. Por cima, coloque o frango com a pele para cima."
+    },
+    "bcp-s6": {
+      "title": "Asse",
+      "text": "Leve a assadeira à grade do meio do forno e asse até dourar bem.",
+      "timerLabel": "frango",
+      "ringLabel": "Confira o frango",
+      "reminders": ["Regue o frango com o caldo da assadeira"]
+    },
+    "bcp-s7": {
+      "title": "Confira o ponto",
+      "text": "Fure a sobrecoxa mais grossa: o caldo deve sair transparente e a batata deve estar macia. Se não, asse mais 10 minutos."
+    },
+    "bcp-s8": {
+      "title": "Deixe descansar",
+      "text": "Tire a assadeira do forno e deixe o prato descansar.",
+      "timerLabel": "descanso",
+      "ringLabel": "Pode servir"
+    }
+  }
+}

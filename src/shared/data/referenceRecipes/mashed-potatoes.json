@@ -1,0 +1,97 @@
+{
+  "id": "ref-mashed-potatoes",
+  "authorId": "reference",
+  "title": "Картопляне пюре",
+  "description": "Класичне пюре на молоці з маслом — гарнір до чого завгодно.",
+  "servings": 4,
+  "difficulty": "easy",
+  "cuisine": "ukrainian",
+  "tags": ["side", "vegetarian"],
+  "visibility": "public",
+  "locale": "uk",
+  "source": { "type": "manual", "attribution": "Еталонний набір (чернетка)" },
+  "ingredients": [
+    {
+      "id": "mp-i1",
+      "productId": "potato",
+      "name": "Картопля",
+      "amount": 1,
+      "unit": "kg",
+      "optional": false
+    },
+    {
+      "id": "mp-i2",
+      "productId": "milk",
+      "name": "Молоко",
+      "amount": 150,
+      "unit": "ml",
+      "optional": false
+    },
+    {
+      "id": "mp-i3",
+      "productId": "butter",
+      "name": "Вершкове масло",
+      "amount": 40,
+      "unit": "g",
+      "optional": false
+    },
+    {
+      "id": "mp-i4",
+      "productId": "salt",
+      "name": "Сіль",
+      "amount": null,
+      "unit": "toTaste",
+      "optional": false
+    }
+  ],
+  "tracks": [
+    { "id": "mp-board", "kind": "board", "label": "Дошка" },
+    { "id": "mp-pot", "kind": "pot", "label": "Каструля" }
+  ],
+  "steps": [
+    {
+      "id": "mp-s1",
+      "trackId": "mp-board",
+      "title": "Чистимо картоплю",
+      "text": "Почисть картоплю й розріж великі бульби на половинки.",
+      "process": "chop",
+      "attention": "active",
+      "dependsOn": [],
+      "ingredientIds": ["mp-i1"]
+    },
+    {
+      "id": "mp-s2",
+      "trackId": "mp-pot",
+      "title": "Варимо картоплю",
+      "text": "Залий картоплю холодною водою, посоли й вари після закипання до м'якості.",
+      "timerLabel": "картопля",
+      "ringLabel": "Пора злити",
+      "process": "boil",
+      "durationSec": 1500,
+      "attention": "passive",
+      "heat": "medium",
+      "dependsOn": ["mp-s1"],
+      "ingredientIds": ["mp-i1", "mp-i4"]
+    },
+    {
+      "id": "mp-s3",
+      "trackId": "mp-pot",
+      "title": "Зливаємо воду",
+      "text": "Злий воду й дай картоплі хвилину підсохнути в каструлі.",
+      "process": "other",
+      "attention": "active",
+      "dependsOn": ["mp-s2"],
+      "ingredientIds": []
+    },
+    {
+      "id": "mp-s4",
+      "trackId": "mp-pot",
+      "title": "Товчемо пюре",
+      "text": "Додай масло й гаряче молоко, розтовчи картоплю до однорідності.",
+      "process": "mix",
+      "attention": "active",
+      "dependsOn": ["mp-s3"],
+      "ingredientIds": ["mp-i2", "mp-i3"]
+    }
+  ]
+}

@@ -38,6 +38,19 @@ const reactNativeStyleSheet = {
   message: "Import StyleSheet from 'react-native-unistyles'.",
 };
 
+// Server data goes through src/shared/api: the Supabase SDK and the query hooks live there, and
+// screens call domain hooks such as useRecipe(id).
+const supabaseSdk = {
+  group: ['@supabase/*'],
+  message: 'The Supabase SDK is used only in src/shared/api.',
+};
+
+const queryHooks = {
+  name: '@tanstack/react-query',
+  importNames: ['useQuery', 'useMutation', 'useInfiniteQuery', 'useSuspenseQuery', 'useQueries'],
+  message: 'Call a domain hook from ~/shared/api/queries or ~/shared/api/mutations.',
+};
+
 const domainPurity = {
   group: [
     'react',
@@ -53,11 +66,18 @@ const domainPurity = {
   message: 'src/domain is pure TypeScript: no React, React Native, Expo, or i18n.',
 };
 
-const restrictedImports = ({ layers = [], domain = false, palette = true, constants = true }) => [
+const restrictedImports = ({
+  layers = [],
+  domain = false,
+  palette = true,
+  constants = true,
+  serverData = true,
+}) => [
   'error',
   {
-    paths: [reactNativeStyleSheet],
+    paths: [reactNativeStyleSheet, ...(serverData ? [queryHooks] : [])],
     patterns: [
+      ...(serverData ? [supabaseSdk] : []),
       relativeClimb,
       ...(layers.length ? [layer(...layers)] : []),
       ...(domain ? [domainPurity] : []),
@@ -177,6 +197,15 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ['src/shared/api/**'],
+    rules: {
+      'no-restricted-imports': restrictedImports({
+        layers: ['app', 'screens', 'widgets'],
+        serverData: false,
+      }),
+    },
+  },
+  {
     files: ['src/shared/ui/styles/**'],
     rules: {
       'no-restricted-imports': restrictedImports({
@@ -217,9 +246,28 @@ module.exports = defineConfig([
     // Tests render their own subject through its alias and may mock any SDK.
     files: TESTS,
     rules: {
-      'no-restricted-imports': restrictedImports({ palette: false, constants: false }),
+      'no-restricted-imports': restrictedImports({
+        palette: false,
+        constants: false,
+        serverData: false,
+      }),
       'no-restricted-syntax': 'off',
     },
+  },
+
+  // ---------- supabase edge functions ----------
+  {
+    // Deno resolves a function's own files only by relative path; `~/` reaches shared domain code.
+    files: ['supabase/functions/**'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+
+  // ---------- recipe-base pipeline ----------
+  {
+    // A service script outside `src`: its own files by relative path (Node resolves no alias for
+    // them), the AI module from supabase/functions, `~/` for domain code.
+    files: ['scripts/recipe-base/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
 
   prettierConfig,

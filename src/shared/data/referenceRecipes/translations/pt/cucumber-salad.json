@@ -1,0 +1,28 @@
+{
+  "recipeId": "ref-cucumber-salad",
+  "locale": "pt",
+  "title": "Salada de pepino e tomate",
+  "description": "Uma salada de verão com creme azedo e endro.",
+  "attribution": "Conjunto de referência (rascunho)",
+  "ingredients": {
+    "cs-i1": { "name": "Pepinos" },
+    "cs-i2": { "name": "Tomates" },
+    "cs-i3": { "name": "Creme azedo" },
+    "cs-i4": { "name": "Endro" },
+    "cs-i5": { "name": "Sal" }
+  },
+  "tracks": {
+    "cs-board": "Tábua",
+    "cs-bowl": "Saladeira"
+  },
+  "steps": {
+    "cs-s1": {
+      "title": "Corte os legumes",
+      "text": "Corte os pepinos em meias-luas e os tomates em gomos."
+    },
+    "cs-s2": {
+      "title": "Tempere",
+      "text": "Coloque os legumes na saladeira, tempere com sal, junte o creme azedo e o endro picado e misture."
+    }
+  }
+}

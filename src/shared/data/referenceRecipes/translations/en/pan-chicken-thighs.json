@@ -1,0 +1,66 @@
+{
+  "recipeId": "ref-pan-chicken-thighs",
+  "locale": "en",
+  "title": "Pan-fried chicken thighs",
+  "description": "Thighs with crispy skin, garlic and thyme. While they marinate, you have time to make a side dish.",
+  "attribution": "Reference set (draft)",
+  "ingredients": {
+    "thi-i1": { "name": "Skin-on chicken thighs" },
+    "thi-i2": { "name": "Garlic cloves" },
+    "thi-i3": { "name": "Sweet paprika" },
+    "thi-i4": { "name": "Salt" },
+    "thi-i5": { "name": "Black pepper" },
+    "thi-i6": { "name": "Vegetable oil" },
+    "thi-i7": { "name": "Butter" },
+    "thi-i8": { "name": "Thyme" }
+  },
+  "tracks": {
+    "thi-board": "Board",
+    "thi-bowl": "Bowl",
+    "thi-pan": "Large frying pan"
+  },
+  "steps": {
+    "thi-s1": {
+      "title": "Pat the thighs dry",
+      "text": "Pat the thighs dry with a paper towel and trim off any extra fat."
+    },
+    "thi-s2": {
+      "title": "Marinate",
+      "text": "Rub the thighs all over with salt, pepper and paprika and leave them at room temperature.",
+      "timerLabel": "marinade",
+      "ringLabel": "Ready to fry"
+    },
+    "thi-s3": {
+      "title": "Prep the garlic",
+      "text": "Crush the garlic cloves with the flat side of a knife, without peeling them."
+    },
+    "thi-s4": {
+      "title": "Heat the pan",
+      "text": "Heat the oil in the frying pan over medium heat.",
+      "timerLabel": "pan",
+      "ringLabel": "The pan is hot"
+    },
+    "thi-s5": {
+      "title": "Fry skin side down",
+      "text": "Lay the thighs skin side down and fry without moving them until the skin is golden and crisp.",
+      "timerLabel": "skin",
+      "ringLabel": "Time to flip"
+    },
+    "thi-s6": {
+      "title": "Finish under the lid",
+      "text": "Flip the thighs, add the garlic and thyme, cover and cook over low heat.",
+      "timerLabel": "thighs",
+      "ringLabel": "Check if they're done"
+    },
+    "thi-s7": {
+      "title": "Baste with butter",
+      "text": "Take off the lid, add the butter and baste the thighs with the pan juices a few times. The juices should run clear when pierced."
+    },
+    "thi-s8": {
+      "title": "Let them rest",
+      "text": "Move the thighs to a plate and let them rest.",
+      "timerLabel": "resting",
+      "ringLabel": "Ready to serve"
+    }
+  }
+}
