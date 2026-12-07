@@ -5,7 +5,7 @@ import { reportError } from '~/shared/services/crashReporting';
 
 // Timer alarms in the app (F4). Each process group has its own sound; several ringing timers
 // play theirs in turn, round and round, until the last one is acknowledged. Nothing here throws.
-// The files are temporary (assets/sounds/README.md, question 20).
+// The files are CC0 excerpts from Freesound; sources in assets/sounds/README.md (question 20).
 
 const SOURCES: Record<ProcessGroup | 'reminder', number> = {
   pot: require('../../../../assets/sounds/alarm-pot.wav'),
