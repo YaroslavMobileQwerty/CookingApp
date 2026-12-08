@@ -1,3 +1,5 @@
+import type { RevealTarget } from '~/shared/ui/components/FormScroll/types';
+
 export interface ProductChoice {
   id: string;
   name: string;
@@ -19,7 +21,8 @@ export interface ProductsStepProps {
   found: ProductChoice[] | null;
   selected: readonly string[];
   onToggle: (productId: string, fromSearch: boolean) => void;
-  onCategory: (categoryId: string) => void;
+  // A category tab: the section of the grid to scroll to.
+  onCategory: (categoryId: string, section: RevealTarget) => void;
   // «Завжди є вдома».
   pantry: ProductChoice[];
   pantryOptions: ProductChoice[];

@@ -11,6 +11,45 @@ import type { Tastes } from '~/domain/tastes/tastes';
 export const POSITIVE_MOODS = ['quick', 'hearty', 'light', 'asian', 'baked'] as const;
 export type PositiveMood = (typeof POSITIVE_MOODS)[number];
 
+// «Свій варіант»: the recipe tags a person can ask for by name. Only the ones that have words in
+// i18n (`discover.mood.tags.*`); «quick», «hearty» and «light» are chips already.
+export const WISH_TAGS = [
+  'breakfast',
+  'lunch',
+  'dinner',
+  'main',
+  'soup',
+  'salad',
+  'side',
+  'snack',
+  'dessert',
+  'baking',
+  'bread',
+  'sauce',
+  'festive',
+  'kids',
+  'vegetarian',
+  'vegan',
+] as const;
+export type WishTag = (typeof WISH_TAGS)[number];
+
+const WISH_PREFIX = 'tag:';
+export type WishChip = `tag:${WishTag}`;
+export type PositiveChip = PositiveMood | WishChip;
+
+export const wishChip = (tag: WishTag): WishChip => `${WISH_PREFIX}${tag}`;
+
+// The tag behind a «свій варіант» chip; null for a mood.
+export const wishTagOf = (chip: PositiveChip): WishTag | null => {
+  if (!chip.startsWith(WISH_PREFIX)) return null;
+  const tag = chip.slice(WISH_PREFIX.length);
+  return WISH_TAGS.find(item => item === tag) ?? null;
+};
+
+// «Наявні теги»: the ones at least one of these recipes has, in the order of `WISH_TAGS`.
+export const wishTagsIn = (recipes: readonly Recipe[]): WishTag[] =>
+  WISH_TAGS.filter(tag => recipes.some(recipe => recipe.tags.includes(tag)));
+
 export const BASE_NEGATIVE = ['noMeat', 'notSpicy', 'noOven'] as const;
 type BaseNegative = (typeof BASE_NEGATIVE)[number];
 
@@ -37,9 +76,11 @@ const hasOven = (recipe: Recipe) =>
   recipe.tracks.some(track => track.kind === 'oven') ||
   recipe.steps.some(step => step.process === 'bake');
 
-export const fitsPositive = (mood: PositiveMood, facts: RecipeFacts): boolean => {
+export const fitsPositive = (chip: PositiveChip, facts: RecipeFacts): boolean => {
   const { recipe } = facts;
-  switch (mood) {
+  const tag = wishTagOf(chip);
+  if (tag) return recipe.tags.includes(tag);
+  switch (chip) {
     case 'quick':
       return recipe.tags.includes('quick') || facts.totalSec <= QUICK_MAX_SEC;
     case 'hearty':
@@ -50,6 +91,8 @@ export const fitsPositive = (mood: PositiveMood, facts: RecipeFacts): boolean =>
       return recipe.cuisine === 'asian';
     case 'baked':
       return hasOven(recipe);
+    default:
+      return false;
   }
 };
 
@@ -126,5 +169,5 @@ export const negativeChipsFor = (fromTastes: readonly NegativeChip[]): NegativeC
 ];
 
 // `chip` of `discover_mood_toggled`: the code, never the words a person typed.
-export const chipCode = (chip: PositiveMood | NegativeChip): string =>
+export const chipCode = (chip: PositiveChip | NegativeChip): string =>
   chip.startsWith('custom:') ? 'custom' : chip.replace(':', '_');

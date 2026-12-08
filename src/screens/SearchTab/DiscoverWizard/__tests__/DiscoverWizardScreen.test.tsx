@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { DEFAULT_PANTRY, DEFAULT_TIME_LIMIT } from '~/domain/discover/match';
 import { EMPTY_TASTES } from '~/domain/tastes/tastes';
@@ -39,6 +39,17 @@ const renderScreen = async () => {
   await screen.findByTestId('discover-section-frequent');
 };
 
+// Opens on a later step: waits for the recipes on the device instead of the product grid.
+const renderScreen2 = async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+  await render(
+    <QueryClientProvider client={client}>
+      <DiscoverWizardScreen />
+    </QueryClientProvider>,
+  );
+  await waitFor(() => expect(client.isFetching()).toBe(0));
+};
+
 const isChecked = (testID: string) =>
   screen.getByTestId(testID).props.accessibilityState?.checked === true;
 
@@ -64,10 +75,12 @@ describe('DiscoverWizardScreen', () => {
 
   afterEach(flushDelayedWrites);
 
-  it('C3 · крок 1: «Далі» waits for a product; ticking one counts it', async () => {
+  it('C3 · крок 1: «Далі» is on from the start; ticking a product counts it', async () => {
     await renderScreen();
 
-    expect(screen.getByTestId('discover-next').props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByTestId('discover-next').props.accessibilityState.disabled).toBe(false);
+    expect(screen.getByText('Далі')).toBeTruthy();
+    expect(screen.queryByTestId('discover-skip')).toBeNull();
     // The pantry is not offered in the grid.
     expect(screen.queryByTestId('discover-product-salt')).toBeNull();
 
@@ -123,11 +136,11 @@ describe('DiscoverWizardScreen', () => {
     expect(track).toHaveBeenCalledWith('discover_category_tapped', { category: 'dairyEggs' });
   });
 
-  it('C3 · «Пропустити», mood chips with A3 restrictions on, time, servings, «Підібрати»', async () => {
+  it('C3 · «Далі» with no product, mood chips with A3 restrictions on, time, servings, «Підібрати»', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('discover-skip'));
-    expect(track).toHaveBeenCalledWith('discover_step_skipped', { step: '1' });
+    await fireEvent.press(screen.getByTestId('discover-next'));
+    expect(track).toHaveBeenCalledWith('discover_step_completed', { step: '1', selected_count: 0 });
 
     // Vegetarian in A3: «без м'яса» is already on.
     expect(isChecked('discover-mood-noMeat')).toBe(true);
@@ -162,6 +175,33 @@ describe('DiscoverWizardScreen', () => {
       servings: 3,
     });
     expect(mockRouter.push).toHaveBeenCalledWith('/discover/results');
+  });
+
+  it('C3 · «Свій варіант»: typing offers the tags of the recipes; a tap adds the chip', async () => {
+    useDiscoverStore.setState({ step: 2 });
+    await renderScreen2();
+
+    expect(screen.queryByTestId('discover-own-suggestions')).toBeNull();
+    await fireEvent.changeText(screen.getByTestId('discover-own-field'), 'су');
+    await fireEvent.press(await screen.findByTestId('discover-own-tag:soup'));
+
+    expect(track).toHaveBeenCalledWith('discover_mood_toggled', {
+      chip: 'tag_soup',
+      polarity: 'positive',
+      selected: true,
+    });
+    expect(useDiscoverStore.getState().positive).toEqual(['tag:soup']);
+    expect(screen.getByTestId('discover-own-field').props.value).toBe('');
+    expect(isChecked('discover-mood-tag:soup')).toBe(true);
+
+    // A tag no recipe has.
+    await fireEvent.changeText(screen.getByTestId('discover-own-field'), 'піца');
+    expect(screen.getByTestId('discover-own-none')).toBeTruthy();
+
+    // The added chip goes away with a tap.
+    await fireEvent.press(screen.getByTestId('discover-mood-tag:soup'));
+    expect(useDiscoverStore.getState().positive).toEqual([]);
+    expect(screen.queryByTestId('discover-mood-tag:soup')).toBeNull();
   });
 
   it('C3 · back returns a step with the choice kept; «×» closes the wizard', async () => {

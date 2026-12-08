@@ -1,9 +1,11 @@
-import { renderHook } from '@testing-library/react-native';
+import { renderHook, waitFor } from '@testing-library/react-native';
+import * as Linking from 'expo-linking';
 
 import { recipe, timerStep } from '~/domain/recipe/__tests__/fixtures';
 import { markNotificationsRead } from '~/shared/api/people';
 import { useCookingLifecycle } from '~/shared/hooks/useCookingLifecycle';
 import { track } from '~/shared/services/analytics';
+import { liveActivityUrl } from '~/shared/services/liveActivity';
 import {
   type NotificationResponse,
   registerOngoingChannel,
@@ -128,6 +130,15 @@ describe('useCookingLifecycle', () => {
       pathname: '/cook/[sessionId]',
       params: { sessionId, expanded: '1' },
     });
+  });
+
+  it('F9 · a tap on the Live Activity reports the timers running', async () => {
+    jest.spyOn(Linking, 'getInitialURL').mockResolvedValue(liveActivityUrl(sessionId));
+    await renderHook(() => useCookingLifecycle());
+
+    await waitFor(() =>
+      expect(track).toHaveBeenCalledWith('live_activity_opened', { timers_running: 1 }),
+    );
   });
 
   it('F9 · the Android ongoing notification registers its channel in the current language', async () => {

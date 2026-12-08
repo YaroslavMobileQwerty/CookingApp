@@ -53,6 +53,25 @@ describe('TastesScreen', () => {
     });
   });
 
+  it('A3 · «немає обмежень» is on by default, turns off with a diet and clears it', async () => {
+    await render(<TastesScreen />);
+    const none = () => screen.getByRole('checkbox', { name: 'немає обмежень' });
+
+    expect(none().props.accessibilityState).toMatchObject({ checked: true });
+
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'веганське' }));
+    expect(none().props.accessibilityState).toMatchObject({ checked: false });
+
+    await fireEvent.press(none());
+    expect(usePreferencesStore.getState().tastes.diet).toEqual([]);
+    expect(none().props.accessibilityState).toMatchObject({ checked: true });
+    expect(track).toHaveBeenCalledWith('tastes_option_toggled', {
+      question: 'diet',
+      option: 'none',
+      selected: true,
+    });
+  });
+
   it('A3 · «Далі» answers the question; cuisines, «не їм» and allergens share a page', async () => {
     await render(<TastesScreen />);
 

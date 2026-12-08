@@ -88,7 +88,9 @@
     "openSheet": "Відкрити шторку",
     "sheetTitle": "Цибуля",
     "goOffline": "Імітувати офлайн",
-    "goOnline": "Повернути мережу"
+    "goOnline": "Повернути мережу",
+    "mockProfileOn": "Увімкнути мок-профіль",
+    "mockProfileOff": "Вимкнути мок-профіль"
   },
   "entry": {
     "welcome": {
@@ -114,6 +116,35 @@
           "title": "Підкажемо, що приготувати",
           "text": "Обери, що є вдома, — підберемо рецепт. Чого бракує, одним тапом піде в список покупок."
         }
+      },
+      "demo": {
+        "timers": {
+          "pasta": "паста",
+          "mince": "фарш",
+          "onion": "цибуля"
+        },
+        "stepCounter": "Крок 3 з 7",
+        "stepTitle": "Обсмаж фарш до скоринки",
+        "notebook": {
+          "title": "Паста болоньєзе",
+          "spaghetti": "спагеті",
+          "spaghettiQty": "400 г",
+          "mince": "фарш",
+          "minceQty": "500 г",
+          "cream": "вершки — 200 мл",
+          "sourCream": "сметана",
+          "sourCreamQty": "150 г",
+          "note": "часнику — вдвічі більше!"
+        },
+        "discover": {
+          "chicken": "курка",
+          "rice": "рис",
+          "broccoli": "броколі",
+          "recipe": "Курка з рисом і броколі",
+          "meta": "35 хв",
+          "parallel": "2 процеси паралельно",
+          "shopping": "Бракує соєвого соусу — у покупки"
+        }
       }
     },
     "tastes": {
@@ -123,7 +154,8 @@
       "diet": {
         "title": "Є обмеження в їжі?",
         "subtitle": "Рецепти, що їм не відповідають, не покажемо. Змінити можна в налаштуваннях.",
-        "group": "Харчування"
+        "group": "Харчування",
+        "none": "немає обмежень"
       },
       "cuisines": {
         "title": "Що любиш їсти?",
@@ -338,6 +370,10 @@
       "ringing": "{{label}} — пора зняти",
       "labelDish": "{{label}} · {{dish}}"
     },
+    "liveActivity": {
+      "ringing": "Пора зняти",
+      "more": "+{{count}}"
+    },
     "quickTimer": {
       "title": "Швидкий таймер",
       "process": {
@@ -478,7 +514,9 @@
         "oven": "духовку",
         "grill": "гриль",
         "multicooker": "мультиварку"
-      }
+      },
+      "pickerSearch": "Знайти рецепт",
+      "pickerNothingFound": "Такого рецепта в книзі немає"
     },
     "finish": {
       "title": "Смачного!",
@@ -548,6 +586,7 @@
     "originalUnavailable": "Оригінал більше недоступний",
     "menu": {
       "title": "Меню рецепта",
+      "addToShopping": "Додати в покупки",
       "share": "Поділитись",
       "privateHint": "Рецепт приватний",
       "addToCollection": "Додати в колекцію",
@@ -621,7 +660,8 @@
       "mine": "Мої",
       "saved": "Збережені",
       "rewritten": "Переписані",
-      "drafts": "Чернетки"
+      "drafts": "Чернетки",
+      "all": "Усі"
     },
     "sort": {
       "title": "За назвою",
@@ -668,6 +708,10 @@
       "drafts": {
         "title": "Чернеток немає",
         "message": "Незакінчений рецепт збережеться тут сам"
+      },
+      "all": {
+        "title": "Книга поки порожня",
+        "message": "Запиши свій рецепт або збережи чужий закладкою"
       }
     },
     "sortSheet": "Сортування"
@@ -692,41 +736,19 @@
       "title": "Продовжити",
       "remove": "Прибрати «{{title}}» з «Продовжити»"
     },
-    "cookingMode": {
-      "label": "режим готування",
-      "title": "Кілька страв — одночасно",
-      "text": "Один крок на екрані, таймери вгорі рахують самі.",
-      "search": "Знайди рецепт",
-      "start": "Почати готування",
-      "sample": {
-        "pasta": "паста",
-        "mince": "фарш",
-        "onion": "цибуля"
-      }
-    },
-    "quickStart": {
-      "title": "Що можна зробити",
-      "addRecipe": "Додати рецепт",
-      "discover": "Не знаю, що хочу",
-      "quickTimer": "Швидкий таймер",
-      "shopping": "Список покупок"
+    "startCooking": {
+      "title": "Почати готування",
+      "text": "Крок за кроком, усі таймери поруч",
+      "pick": "Обрати рецепт",
+      "search": "Знайти рецепт"
     },
     "quickActions": {
-      "title": "Швидкі дії",
       "addRecipe": "Додати рецепт",
       "quickTimer": "Швидкий таймер"
     },
     "suggestions": {
-      "title": "Що приготувати сьогодні",
-      "discover": "Не знаю, що хочу",
       "save": "Зберегти",
       "unsave": "Прибрати зі збережених"
-    },
-    "friends": {
-      "title": "Від друзів",
-      "hint": "Додай друзів, і тут з'являться страви, які вони приготували",
-      "find": "Знайди друзів",
-      "empty": "Друзі ще нічого не показали"
     }
   },
   "editor": {
@@ -806,13 +828,7 @@
       "amount": "Кількість",
       "unit": "Одиниця: {{unit}}",
       "unitTitle": "Одиниця",
-      "menu": "Меню інгредієнта",
-      "optional": "необов'язковий",
-      "optionalToggle": "Необов'язковий",
-      "group": "Група",
-      "groupPlaceholder": "для соусу",
       "add": "Додати інгредієнт",
-      "addGroup": "Додати групу",
       "paste": "Вставити списком",
       "pasteTitle": "Вставити списком",
       "pastePlaceholder": "Кожен інгредієнт з нового рядка: «борошно — 200 г»",
@@ -824,7 +840,8 @@
       "pasteAdd_other": "Додати {{count}}",
       "emptyWarning": "Без інгредієнтів не вийде список покупок",
       "emptyAdd": "Додати",
-      "emptyContinue": "Все одно далі"
+      "emptyContinue": "Все одно далі",
+      "remove": "Видалити «{{name}}»"
     },
     "places": {
       "pot": "Каструля",
@@ -853,14 +870,12 @@
       "textPlaceholder": "Як саме це зробити",
       "photo": "Фото кроку",
       "place": "Де",
+      "placeTitle": "На чому готувати",
       "duration": "Тривалість",
       "timerLabel": "Назва таймера",
       "timerLabelPlaceholder": "шпинат",
       "ring": "Що написати, коли готово",
-      "attention": "Треба стояти поруч",
-      "reminders": "Нагадування",
-      "ingredients": "Інгредієнти кроку",
-      "after": "Після кроку…",
+      "waitsForTimer": "Наступний крок чекає на таймер",
       "minutes": "Хвилини",
       "seconds": "Секунди",
       "zero": "0",
@@ -868,18 +883,6 @@
       "noTimer": "Без таймера",
       "ringCustom": "Свій текст",
       "ringCustomPlaceholder": "До 14 символів",
-      "every": "Кожні",
-      "minutesShort": "хв",
-      "reminderText": "Текст",
-      "reminderPlaceholder": "помішай",
-      "noReminder": "Без нагадування",
-      "noIngredients": "У рецепті ще немає інгредієнтів",
-      "reminderValue": "кожні {{minutes}} хв · {{text}}",
-      "none": "Немає",
-      "count_one": "{{count}}",
-      "count_few": "{{count}}",
-      "count_many": "{{count}}",
-      "count_other": "{{count}}",
       "add": "Додати крок",
       "stepsMissing": "Додай хоча б один крок",
       "viewList": "Список",
@@ -997,7 +1000,13 @@
       "other": "Інше"
     },
     "addRecipes": "Додати рецепти",
-    "addPlaceholder": "Додати продукт",
+    "addBar": {
+      "title": "Додати",
+      "product": "Продукт",
+      "recipe": "Рецепт",
+      "productPlaceholder": "Назва продукту",
+      "recipePlaceholder": "Рецепт або інгредієнт"
+    },
     "deleted": "Видалено",
     "delete": "Видалити",
     "sectionLabel": "{{title}}, {{count}}",
@@ -1058,10 +1067,21 @@
       "submit_few": "Додати {{count}} позиції",
       "submit_many": "Додати {{count}} позицій",
       "submit_other": "Додати {{count}} позиції"
+    },
+    "progress": {
+      "left": "лишилось {{left}} з {{total}}",
+      "ring": "{{done}}/{{total}}"
+    },
+    "dock": {
+      "open": "Додати продукт або рецепт",
+      "hitLabel": "Додати «{{name}}», {{department}}",
+      "found_one": "{{count}} продукт",
+      "found_few": "{{count}} продукти",
+      "found_many": "{{count}} продуктів",
+      "found_other": "{{count}} продукту"
     }
   },
   "discover": {
-    "skip": "Пропустити",
     "next": "Далі",
     "nextCount": "Далі ({{selected}})",
     "submit": "Підібрати",
@@ -1122,6 +1142,29 @@
         "asian": "азійське",
         "baked": "запечене"
       },
+      "own": {
+        "label": "Свій варіант",
+        "placeholder": "Наприклад, десерт",
+        "none": "Такого тегу в рецептах немає"
+      },
+      "tags": {
+        "breakfast": "сніданок",
+        "lunch": "обід",
+        "dinner": "вечеря",
+        "main": "основна страва",
+        "soup": "суп",
+        "salad": "салат",
+        "side": "гарнір",
+        "snack": "закуска",
+        "dessert": "десерт",
+        "baking": "випічка",
+        "bread": "хліб",
+        "sauce": "соус",
+        "festive": "святкове",
+        "kids": "для дітей",
+        "vegetarian": "вегетаріанське",
+        "vegan": "веганське"
+      },
       "negative": {
         "noMeat": "без м'яса",
         "notSpicy": "не гостре",
@@ -1155,7 +1198,6 @@
     },
     "results": {
       "title": "Що можна приготувати",
-      "editProducts": "Змінити продукти",
       "sortMatch": "За збігом",
       "sortTime": "За часом",
       "hasAll": "Є все",
@@ -1165,7 +1207,7 @@
       "emptyText": "Прибери якусь умову або дай собі більше часу.",
       "relax": "Послабити умови",
       "generate": "Згенерувати рецепт із цих продуктів",
-      "generateHint": "Не те, що хотілося? Складемо рецепт із того, що є."
+      "generateHint": "Складемо новий рецепт із того, що є вдома"
     }
   },
   "generate": {
@@ -1210,11 +1252,9 @@
       "weekly": "Тиждень",
       "annual": "Рік"
     },
-    "introBadge": "−{{percent}}% на перший тиждень",
     "annualBadge": "вигідніше на {{percent}}%",
     "weeklyThen": "далі {{price}} щотижня",
-    "annualPerWeek": "{{perWeek}} на тиждень замість {{weekly}}",
-    "firstWeek": "за перший тиждень",
+    "firstWeekNote": "за перший тиждень!",
     "perWeek": "на тиждень",
     "perYear": "на рік",
     "continue": "Продовжити · {{price}}",
@@ -1261,20 +1301,14 @@
   },
   "search": {
     "placeholder": "Рецепт або продукт",
-    "cancel": "Скасувати",
     "clearField": "Очистити поле",
     "recentTitle": "Останні запити",
     "recentsClear": "Очистити",
     "recentRemove": "Прибрати «{{query}}»",
-    "categoriesTitle": "Швидко знайти",
-    "categories": {
-      "breakfast": "сніданок",
-      "twentyMinutes": "за 20 хвилин",
-      "forTwo": "на двох"
-    },
     "discoverBanner": {
       "title": "Не знаю, що хочу",
-      "hint": "Підберемо рецепт із того, що є вдома"
+      "hint": "Підберемо рецепт із того, що є вдома",
+      "credit": "Фото: Léia Silva · CC BY 2.5 BR"
     },
     "scope": {
       "all": "Усі",
@@ -1312,7 +1346,9 @@
     "withoutProduct": "без: {{name}}",
     "sheet": {
       "title": "Фільтри",
+      "scope": "Де шукати",
       "time": "Час",
+      "servings": "Порції",
       "anyTime": "будь-який",
       "difficulty": "Складність",
       "cuisine": "Кухня",
@@ -1329,6 +1365,11 @@
       "nothing": "Нічого не знайдено",
       "reset": "Скинути",
       "apply": "Показати рецепти"
+    },
+    "today": {
+      "breakfast": "На сніданок",
+      "lunch": "На обід",
+      "dinner": "На вечерю"
     }
   },
   "people": {

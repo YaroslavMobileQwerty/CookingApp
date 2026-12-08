@@ -1,6 +1,7 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { processColors } from './colors';
 import { PROCESS_ICON_VIEWBOX, PROCESS_ICONS, type ProcessIconElement } from './icons';
 import { DEFAULT_PROCESS_ICON_SIZE, PROCESS_STROKE_WIDTH } from './styles';
 import type { ProcessIconProps } from './types';
@@ -15,10 +16,7 @@ export const ProcessIcon = ({
   testID,
 }: ProcessIconProps) => {
   const { theme } = useUnistyles();
-  const inkColor = ink ? theme.colors.recipe[ink] : theme.colors.icon.fill;
-  const fillColor = tone === 'onAccent' ? theme.colors.icon.onFill : inkColor;
-  // Details over the fill take the opposite colour, so they stay visible on either tone.
-  const onFillColor = tone === 'onAccent' ? inkColor : theme.colors.icon.onFill;
+  const colors = processColors(theme, tone, ink);
   const elements: readonly ProcessIconElement[] = PROCESS_ICONS[process];
 
   return (
@@ -27,7 +25,7 @@ export const ProcessIcon = ({
       height={size}
       viewBox={PROCESS_ICON_VIEWBOX}
       fill="none"
-      stroke={theme.colors.icon.stroke}
+      stroke={colors.line}
       strokeWidth={PROCESS_STROKE_WIDTH}
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -35,11 +33,11 @@ export const ProcessIcon = ({
       testID={testID}
     >
       {elements.map((element, index) => {
-        const fill = element.hasFill ? fillColor : 'none';
+        const fill = element.hasFill ? colors.fill : 'none';
         switch (element.kind) {
           case 'path':
             return 'isOnFill' in element && element.isOnFill ? (
-              <Path key={index} d={element.d} fill="none" stroke={onFillColor} />
+              <Path key={index} d={element.d} fill="none" stroke={colors.detail} />
             ) : (
               <Path key={index} d={element.d} fill={fill} />
             );

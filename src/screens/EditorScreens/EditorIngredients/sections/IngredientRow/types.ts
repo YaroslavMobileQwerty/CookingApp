@@ -16,5 +16,6 @@ export interface IngredientRowProps {
   // `null` for an empty field; a half-typed «1/» is not reported.
   onChangeAmount: (amount: number | null) => void;
   onUnitPress: () => void;
-  onMenuPress: () => void;
+  // The same as a swipe: the row goes, with «Скасувати» in a toast.
+  onDelete: () => void;
 }

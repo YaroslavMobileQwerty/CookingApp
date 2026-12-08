@@ -2,8 +2,6 @@ import { recipe, step, timerStep } from '~/domain/recipe/__tests__/fixtures';
 import type { Product } from '~/domain/products/catalog';
 import {
   activeCount,
-  activeFilters,
-  applyCategory,
   emptyFilters,
   filterGroups,
   removeFilter,
@@ -50,13 +48,6 @@ const stew = recipe('stew', [timerStep('boil', 3600)], {
 const salad = recipe('salad', [step('cut')], { title: 'Салат', tags: ['salad'] });
 
 describe('search filters', () => {
-  it('C1 · a quick category turns into a filter chip', () => {
-    const breakfast = applyCategory(emptyFilters(), 'breakfast');
-    expect(activeFilters(breakfast)).toEqual([{ filter: 'dish_type', value: 'breakfast' }]);
-    expect(applyCategory(emptyFilters(), 'twenty_minutes').maxMin).toBe(20);
-    expect(applyCategory(emptyFilters(), 'for_two').servings).toBe(2);
-  });
-
   it('C1 · «×» on a chip removes just that filter', () => {
     const filters = { ...emptyFilters(['noMeat']), cuisines: ['italian' as const], maxMin: 30 };
     expect(activeCount(filters)).toBe(3);

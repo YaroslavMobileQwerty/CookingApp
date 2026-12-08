@@ -1,27 +1,37 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+// Room for «за перший» on one line; less than that and the note goes under the price.
+const OFFER_NOTE_MIN_WIDTH = 72;
+
 const styles = StyleSheet.create(theme => ({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.s12,
     minHeight: theme.metrics.listItem,
-    padding: theme.space.s14,
-    borderRadius: theme.radius.sm,
+    paddingVertical: theme.space.s12,
+    paddingHorizontal: theme.space.s14,
+    borderRadius: theme.radius.md,
     borderWidth: theme.borderWidth.regular,
-    borderColor: theme.colors.border.muted,
+    borderColor: theme.colors.border.strong,
     backgroundColor: theme.colors.surface.card,
     boxShadow: theme.shadows.paperSm,
     variants: {
       isSelected: {
-        true: { borderColor: theme.colors.border.accent, boxShadow: theme.shadows.accent },
+        true: { boxShadow: theme.shadows.ink },
         false: {},
       },
       isPressed: {
         true: { opacity: theme.opacity.pressed },
         false: {},
       },
+      isOffer: {
+        true: { gap: theme.space.s4 },
+        false: { flexDirection: 'row', alignItems: 'center', gap: theme.space.s12 },
+      },
     },
+  },
+  heading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.s10,
   },
   circle: {
     width: theme.metrics.control,
@@ -39,10 +49,20 @@ const styles = StyleSheet.create(theme => ({
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.fill.accent,
   },
-  plan: {
+  // The offer is one line; when a long price or a large text leaves the note no room, the note
+  // moves under the price instead of breaking letter by letter.
+  offer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: theme.space.s8,
+  },
+  offerNote: {
     flex: 1,
-    alignItems: 'flex-start',
-    gap: theme.space.s4,
+    minWidth: OFFER_NOTE_MIN_WIDTH,
+  },
+  badge: {
+    flex: 1,
   },
   prices: {
     alignItems: 'flex-end',

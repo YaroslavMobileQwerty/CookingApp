@@ -7,13 +7,15 @@ import { parseAmount } from '~/domain/units/parse';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
+import { Icon } from '~/shared/ui/icons/Icon';
 import { ProductSuggestions } from '~/widgets/ProductSuggestions';
 
 import styles from './styles';
 import type { IngredientRowProps } from './types';
 
-// E3 · one ingredient: name, amount, unit and the row menu. The amount is typed as text
-// (`1/2`, `0,5`) and reported once it reads as a number.
+// E3 · one ingredient: name, amount, unit with its arrow, and «Видалити» (decision of 07.12.2026:
+// the row menu and «Необов'язковий» are gone). The amount is typed as text (`1/2`, `0,5`) and
+// reported once it reads as a number.
 export const IngredientRow = ({
   ingredient,
   unitLabel,
@@ -24,7 +26,7 @@ export const IngredientRow = ({
   onPickSuggestion,
   onChangeAmount,
   onUnitPress,
-  onMenuPress,
+  onDelete,
 }: IngredientRowProps) => {
   const { t, i18n } = useTranslation();
   const [amountText, setAmountText] = useState(
@@ -77,19 +79,17 @@ export const IngredientRow = ({
             testID={`ingredient-unit-${ingredient.id}`}
           >
             <StyledText variant="body">{unitLabel}</StyledText>
+            <Icon name="chevdown" intent="secondary" />
           </Pressable>
-          {ingredient.optional && (
-            <StyledText variant="meta" secondary>
-              {t('editor.ingredients.optional')}
-            </StyledText>
-          )}
         </View>
       </View>
       <IconButton
-        icon="more"
-        accessibilityLabel={t('editor.ingredients.menu')}
-        onPress={onMenuPress}
-        testID={`ingredient-menu-${ingredient.id}`}
+        icon="trash"
+        accessibilityLabel={t('editor.ingredients.remove', {
+          name: ingredient.name || t('editor.ingredients.name'),
+        })}
+        onPress={onDelete}
+        testID={`ingredient-delete-${ingredient.id}`}
       />
     </View>
   );

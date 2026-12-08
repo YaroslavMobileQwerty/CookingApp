@@ -1,4 +1,12 @@
-import { chipCode, negativeChipsFor, negativeFromTastes } from '~/domain/discover/moods';
+import {
+  chipCode,
+  negativeChipsFor,
+  negativeFromTastes,
+  wishChip,
+  wishTagOf,
+  wishTagsIn,
+} from '~/domain/discover/moods';
+import type { Recipe } from '~/domain/recipe/types';
 import { EMPTY_TASTES } from '~/domain/tastes/tastes';
 
 describe('discover moods', () => {
@@ -32,5 +40,17 @@ describe('discover moods', () => {
     expect(chipCode('custom:Кінза')).toBe('custom');
     expect(chipCode('avoid:mushrooms')).toBe('avoid_mushrooms');
     expect(chipCode('quick')).toBe('quick');
+    expect(chipCode(wishChip('dessert'))).toBe('tag_dessert');
+  });
+
+  it('C3 · «Свій варіант» offers only the tags the recipes have', () => {
+    const tagged = (tags: string[]) => ({ tags }) as Recipe;
+    expect(wishTagsIn([tagged(['soup', 'quick']), tagged(['dessert', 'unknown'])])).toEqual([
+      'soup',
+      'dessert',
+    ]);
+    expect(wishTagsIn([])).toEqual([]);
+    expect(wishTagOf(wishChip('soup'))).toBe('soup');
+    expect(wishTagOf('quick')).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ import {
   verifyEmailCode,
 } from '~/shared/api/auth';
 import { getSupabase } from '~/shared/api/client';
+import { isDevMember, setDevMember } from '~/shared/api/devMember';
 import { getConfig } from '~/shared/config/environment';
 import { nativeSignIn } from '~/shared/services/nativeSignIn';
 import { storage } from '~/shared/services/storage';
@@ -65,6 +66,29 @@ describe('ensureSession', () => {
     fakeSupabase({ storedUser: { id: 'linked-user', is_anonymous: false } });
 
     await expect(ensureSession()).resolves.toEqual({ id: 'linked-user', isAnonymous: false });
+  });
+
+  it('shows the anonymous account as signed in while the mock profile is on, in development', async () => {
+    const auth = fakeSupabase({ storedUser: { id: 'stored-user', is_anonymous: true } });
+    setDevMember(true);
+
+    await expect(ensureSession()).resolves.toEqual({ id: 'stored-user', isAnonymous: false });
+
+    // «Вийти» only turns the mock profile off: the account under it stays.
+    await expect(signOut()).resolves.toEqual({ id: 'stored-user', isAnonymous: true });
+    expect(isDevMember()).toBe(false);
+    expect(auth.signInAnonymously).not.toHaveBeenCalled();
+  });
+
+  it('ignores the mock profile in a release build', async () => {
+    fakeSupabase({ storedUser: { id: 'stored-user', is_anonymous: true } });
+    setDevMember(true);
+    jest.mocked(getConfig).mockReturnValue({ appEnv: 'production', appVersion: '1.0.0' });
+
+    await expect(ensureSession()).resolves.toEqual({ id: 'stored-user', isAnonymous: true });
+
+    jest.mocked(getConfig).mockReturnValue({ appEnv: 'development', appVersion: '0.0.0' });
+    setDevMember(false);
   });
 
   it('fails when sign-in fails', async () => {

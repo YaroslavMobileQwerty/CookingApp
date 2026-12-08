@@ -22,6 +22,8 @@ const styles = StyleSheet.create(theme => ({
   unit: {
     minHeight: theme.metrics.field,
     minWidth: theme.metrics.field,
+    flexDirection: 'row',
+    gap: theme.space.s4,
     paddingHorizontal: theme.space.s12,
     alignItems: 'center',
     justifyContent: 'center',

@@ -6,8 +6,6 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.colors.surface.card,
     borderTopLeftRadius: theme.radius.lg,
     borderTopRightRadius: theme.radius.lg,
-    borderTopWidth: theme.borderWidth.regular,
-    borderColor: theme.colors.border.strong,
   },
   handle: {
     paddingTop: theme.space.s8,

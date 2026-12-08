@@ -5,6 +5,7 @@ import { forgetNativeSignIn, nativeSignIn } from '~/shared/services/nativeSignIn
 import { storage } from '~/shared/services/storage';
 
 import { getSupabase } from './client';
+import { isDevMember, setDevMember } from './devMember';
 
 export interface AuthUser {
   id: string;
@@ -44,7 +45,13 @@ export const ensureSession = async (): Promise<AuthUser> => {
   const { data: stored, error: storedError } = await supabase.auth.getSession();
   if (storedError) throw storedError;
   const storedUser = stored.session?.user;
-  if (storedUser) return { id: storedUser.id, isAnonymous: storedUser.is_anonymous ?? false };
+  if (storedUser) {
+    // «Мок-профіль» of a development build shows the anonymous account as a signed-in person.
+    return {
+      id: storedUser.id,
+      isAnonymous: (storedUser.is_anonymous ?? false) && !isDevMember(),
+    };
+  }
 
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error) throw error;
@@ -238,6 +245,11 @@ export const signOut = async (): Promise<AuthUser> => {
     if (!isMock()) throw new Error('Supabase is not configured for this build');
     MOCK_KEYS.forEach(key => storage.remove(key));
     return mockSession();
+  }
+  // «Мок-профіль» is only switched off: the anonymous account under it stays.
+  if (isDevMember()) {
+    setDevMember(false);
+    return ensureSession();
   }
   // `local` ends the session on this device only and works offline.
   await forgetNativeSignIn();

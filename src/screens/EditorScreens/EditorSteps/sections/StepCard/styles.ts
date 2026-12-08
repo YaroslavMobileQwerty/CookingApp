@@ -25,12 +25,7 @@ const styles = StyleSheet.create(theme => ({
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.fill.track,
   },
-  // The settings rows run to the card's edges, like a list.
-  settings: {
-    marginHorizontal: -theme.space.s14,
-  },
   labelField: {
-    paddingHorizontal: theme.space.s14,
     paddingVertical: theme.space.s8,
   },
 }));

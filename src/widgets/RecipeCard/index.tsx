@@ -83,6 +83,7 @@ export const RecipeCard = ({
       {bookmark && (
         <IconButton
           icon="bookmark"
+          selectedIcon="bookmarkFilled"
           accessibilityLabel={bookmark.accessibilityLabel}
           isSelected={bookmark.isSaved}
           onPress={bookmark.onPress}

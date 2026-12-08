@@ -2,22 +2,16 @@ import { StyleSheet } from 'react-native-unistyles';
 
 const styles = StyleSheet.create(theme => ({
   root: {
-    flex: 1,
+    gap: theme.space.s12,
   },
   top: {
     gap: theme.space.s12,
-    paddingHorizontal: theme.space.s20,
-    paddingBottom: theme.space.s12,
   },
   tabs: {
     gap: theme.space.s8,
   },
-  scroll: {
-    flex: 1,
-  },
   content: {
     gap: theme.space.s20,
-    paddingHorizontal: theme.space.s20,
     paddingBottom: theme.space.s24,
   },
   pantry: {

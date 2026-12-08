@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
 import {
+  isInSection,
   matchesQuery,
   ownSection,
   recipeItem,
@@ -52,7 +53,6 @@ import { MenuSheet } from '~/widgets/MenuSheet';
 import type { MenuItem } from '~/widgets/MenuSheet/types';
 import { RecipeCard } from '~/widgets/RecipeCard';
 
-import { BookCollections } from './sections/BookCollections';
 import { BookFilters } from './sections/BookFilters';
 import styles from './styles';
 
@@ -89,7 +89,7 @@ export const BookScreen = () => {
   const showToast = useToastStore(state => state.show);
   const openDraft = useOpenDraft();
 
-  const [section, setSection] = useState<BookSection>('mine');
+  const [section, setSection] = useState<BookSection>('all');
   const [sort, setSort] = useState<BookSort>('newest');
   const [query, setQuery] = useState('');
   const [menuFor, setMenuFor] = useState<Entry | null>(null);
@@ -141,7 +141,7 @@ export const BookScreen = () => {
     [history],
   );
 
-  const inSection = entries.filter(entry => entry.section === section);
+  const inSection = entries.filter(entry => isInSection(entry.section, section));
   const shown = sortItems(
     inSection.filter(entry => matchesQuery(entry, query)),
     sort,
@@ -353,19 +353,17 @@ export const BookScreen = () => {
           }}
         >
           <View style={styles.tools}>
-            <BookCollections
+            <BookFilters
+              sections={BOOK_SECTIONS.map(value => ({ value, label: t(`book.sections.${value}`) }))}
+              selected={section}
+              onSelect={changeSection}
               collections={collections.map(collection => ({
                 id: collection.id,
                 name: collection.name,
                 count: t('book.count', { count: visibleRecipeIds(collection, bookIds).length }),
               }))}
-              onOpen={openCollection}
-              onCreate={() => setIsCreateOpen(true)}
-            />
-            <BookFilters
-              sections={BOOK_SECTIONS.map(value => ({ value, label: t(`book.sections.${value}`) }))}
-              selected={section}
-              onSelect={changeSection}
+              onOpenCollection={openCollection}
+              onCreateCollection={() => setIsCreateOpen(true)}
               onSort={() => setIsSortOpen(true)}
             />
           </View>

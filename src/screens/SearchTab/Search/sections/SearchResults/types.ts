@@ -18,18 +18,14 @@ export interface ResultItem {
   isSaved?: boolean;
 }
 
-export interface ResultChip {
-  filter: ActiveFilter;
-  label: string;
-}
+// A chip over the results: a filter, or the place searched when it is not «Усі».
+export type ResultChip =
+  | { kind: 'filter'; filter: ActiveFilter; label: string }
+  | { kind: 'scope'; scope: SearchScope; label: string };
 
 export type ResultsState = 'loading' | 'error' | 'empty' | 'list';
 
 export interface SearchResultsProps {
-  scope: SearchScope;
-  onScope: (scope: SearchScope) => void;
-  activeCount: number;
-  onOpenFilters: () => void;
   chips: readonly ResultChip[];
   onRemoveChip: (chip: ResultChip) => void;
   state: ResultsState;

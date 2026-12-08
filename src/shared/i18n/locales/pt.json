@@ -86,7 +86,9 @@
     "openSheet": "Abrir painel",
     "sheetTitle": "Cebola",
     "goOffline": "Simular offline",
-    "goOnline": "Voltar a rede"
+    "goOnline": "Voltar a rede",
+    "mockProfileOn": "Ativar o perfil de teste",
+    "mockProfileOff": "Desativar o perfil de teste"
   },
   "entry": {
     "welcome": {
@@ -112,6 +114,35 @@
           "title": "A gente sugere o que cozinhar",
           "text": "Escolha o que tem em casa e achamos uma receita. O que faltar vai para a lista de compras com um toque."
         }
+      },
+      "demo": {
+        "timers": {
+          "pasta": "massa",
+          "mince": "carne moída",
+          "onion": "cebola"
+        },
+        "stepCounter": "Passo 3 de 7",
+        "stepTitle": "Doure a carne moída",
+        "notebook": {
+          "title": "Massa à bolonhesa",
+          "spaghetti": "espaguete",
+          "spaghettiQty": "400 g",
+          "mince": "carne moída",
+          "minceQty": "500 g",
+          "cream": "creme de leite — 200 ml",
+          "sourCream": "nata azeda",
+          "sourCreamQty": "150 g",
+          "note": "o dobro de alho!"
+        },
+        "discover": {
+          "chicken": "frango",
+          "rice": "arroz",
+          "broccoli": "brócolis",
+          "recipe": "Frango com arroz e brócolis",
+          "meta": "35 min",
+          "parallel": "2 processos ao mesmo tempo",
+          "shopping": "Falta molho de soja — para a lista"
+        }
       }
     },
     "tastes": {
@@ -121,7 +152,8 @@
       "diet": {
         "title": "Tem alguma restrição?",
         "subtitle": "Não vamos mostrar receitas que não combinam. Dá para mudar nos ajustes.",
-        "group": "Alimentação"
+        "group": "Alimentação",
+        "none": "sem restrições"
       },
       "cuisines": {
         "title": "O que você gosta de comer?",
@@ -334,6 +366,10 @@
       "ringing": "{{label}} — hora de tirar",
       "labelDish": "{{label}} · {{dish}}"
     },
+    "liveActivity": {
+      "ringing": "Hora de tirar",
+      "more": "+{{count}}"
+    },
     "quickTimer": {
       "title": "Timer rápido",
       "process": {
@@ -470,7 +506,9 @@
         "oven": "o forno",
         "grill": "a grelha",
         "multicooker": "a panela elétrica"
-      }
+      },
+      "pickerSearch": "Buscar receita",
+      "pickerNothingFound": "Nenhuma receita assim no seu livro"
     },
     "finish": {
       "title": "Bom apetite!",
@@ -540,6 +578,7 @@
     "originalUnavailable": "O original não está mais disponível",
     "menu": {
       "title": "Menu da receita",
+      "addToShopping": "Adicionar às compras",
       "share": "Compartilhar",
       "privateHint": "A receita é privada",
       "addToCollection": "Adicionar à coleção",
@@ -609,7 +648,8 @@
       "mine": "Minhas",
       "saved": "Salvas",
       "rewritten": "Reescritas",
-      "drafts": "Rascunhos"
+      "drafts": "Rascunhos",
+      "all": "Todas"
     },
     "sort": {
       "title": "Por nome",
@@ -656,6 +696,10 @@
       "drafts": {
         "title": "Sem rascunhos",
         "message": "Uma receita inacabada fica salva aqui sozinha"
+      },
+      "all": {
+        "title": "Seu livro ainda está vazio",
+        "message": "Escreva uma receita ou salve a de outra pessoa"
       }
     },
     "sortSheet": "Ordenar"
@@ -679,41 +723,19 @@
       "title": "Continuar",
       "remove": "Tirar “{{title}}” de Continuar"
     },
-    "cookingMode": {
-      "label": "modo de preparo",
-      "title": "Vários pratos ao mesmo tempo",
-      "text": "Um passo na tela, os timers no topo contam sozinhos.",
-      "search": "Encontre uma receita",
-      "start": "Começar a cozinhar",
-      "sample": {
-        "pasta": "massa",
-        "mince": "carne moída",
-        "onion": "cebola"
-      }
-    },
-    "quickStart": {
-      "title": "O que dá para fazer",
-      "addRecipe": "Adicionar receita",
-      "discover": "Não sei o que quero",
-      "quickTimer": "Timer rápido",
-      "shopping": "Lista de compras"
+    "startCooking": {
+      "title": "Começar a cozinhar",
+      "text": "Passo a passo, todos os timers à mão",
+      "pick": "Escolher receita",
+      "search": "Encontrar receita"
     },
     "quickActions": {
-      "title": "Ações rápidas",
       "addRecipe": "Adicionar receita",
       "quickTimer": "Timer rápido"
     },
     "suggestions": {
-      "title": "O que cozinhar hoje",
-      "discover": "Não sei o que quero",
       "save": "Salvar",
       "unsave": "Tirar dos salvos"
-    },
-    "friends": {
-      "title": "Dos amigos",
-      "hint": "Adicione amigos e os pratos que eles fizeram aparecem aqui",
-      "find": "Encontrar amigos",
-      "empty": "Seus amigos ainda não mostraram nada"
     }
   },
   "editor": {
@@ -791,13 +813,7 @@
       "amount": "Quantidade",
       "unit": "Unidade: {{unit}}",
       "unitTitle": "Unidade",
-      "menu": "Menu do ingrediente",
-      "optional": "opcional",
-      "optionalToggle": "Opcional",
-      "group": "Grupo",
-      "groupPlaceholder": "para o molho",
       "add": "Adicionar ingrediente",
-      "addGroup": "Adicionar grupo",
       "paste": "Colar uma lista",
       "pasteTitle": "Colar uma lista",
       "pastePlaceholder": "Um ingrediente por linha: “farinha — 200 g”",
@@ -808,7 +824,8 @@
       "emptyWarning": "Sem ingredientes não há lista de compras",
       "emptyAdd": "Adicionar",
       "emptyContinue": "Continuar mesmo assim",
-      "pasteAdd_many": "Adicionar {{count}}"
+      "pasteAdd_many": "Adicionar {{count}}",
+      "remove": "Excluir “{{name}}”"
     },
     "places": {
       "pot": "Panela",
@@ -837,14 +854,12 @@
       "textPlaceholder": "Como fazer exatamente",
       "photo": "Foto do passo",
       "place": "Onde",
+      "placeTitle": "Onde cozinhar",
       "duration": "Duração",
       "timerLabel": "Nome do timer",
       "timerLabelPlaceholder": "espinafre",
       "ring": "O que dizer quando estiver pronto",
-      "attention": "Ficar por perto",
-      "reminders": "Lembretes",
-      "ingredients": "Ingredientes do passo",
-      "after": "Depois do passo…",
+      "waitsForTimer": "O próximo passo espera o timer",
       "minutes": "Minutos",
       "seconds": "Segundos",
       "zero": "0",
@@ -852,16 +867,6 @@
       "noTimer": "Sem timer",
       "ringCustom": "Texto próprio",
       "ringCustomPlaceholder": "Até 14 caracteres",
-      "every": "A cada",
-      "minutesShort": "min",
-      "reminderText": "Texto",
-      "reminderPlaceholder": "mexa",
-      "noReminder": "Sem lembrete",
-      "noIngredients": "A receita ainda não tem ingredientes",
-      "reminderValue": "a cada {{minutes}} min · {{text}}",
-      "none": "Nenhum",
-      "count_one": "{{count}}",
-      "count_other": "{{count}}",
       "add": "Adicionar passo",
       "stepsMissing": "Adicione pelo menos um passo",
       "viewList": "Lista",
@@ -872,8 +877,7 @@
       "parallelFailed": "Não deu para organizar — tente de novo",
       "publish": "Publicar",
       "save": "Salvar",
-      "saveDraft": "Salvar como rascunho",
-      "count_many": "{{count}}"
+      "saveDraft": "Salvar como rascunho"
     },
     "review": {
       "title": "Revisar o plano",
@@ -978,7 +982,13 @@
       "other": "Outros"
     },
     "addRecipes": "Adicionar receitas",
-    "addPlaceholder": "Adicionar item",
+    "addBar": {
+      "title": "Adicionar",
+      "product": "Produto",
+      "recipe": "Receita",
+      "productPlaceholder": "Nome do produto",
+      "recipePlaceholder": "Receita ou ingrediente"
+    },
     "deleted": "Excluído",
     "delete": "Excluir",
     "sectionLabel": "{{title}}, {{count}}",
@@ -1037,10 +1047,20 @@
       "submit_one": "Adicionar {{count}} item",
       "submit_many": "Adicionar {{count}} itens",
       "submit_other": "Adicionar {{count}} itens"
+    },
+    "progress": {
+      "left": "faltam {{left}} de {{total}}",
+      "ring": "{{done}}/{{total}}"
+    },
+    "dock": {
+      "open": "Adicionar produto ou receita",
+      "hitLabel": "Adicionar “{{name}}”, {{department}}",
+      "found_one": "{{count}} produto",
+      "found_many": "{{count}} produtos",
+      "found_other": "{{count}} produtos"
     }
   },
   "discover": {
-    "skip": "Pular",
     "next": "Próximo",
     "nextCount": "Próximo ({{selected}})",
     "submit": "Encontrar receitas",
@@ -1099,6 +1119,29 @@
         "asian": "asiático",
         "baked": "assado"
       },
+      "own": {
+        "label": "Outra opção",
+        "placeholder": "Por exemplo, sobremesa",
+        "none": "Nenhuma receita tem essa tag"
+      },
+      "tags": {
+        "breakfast": "café da manhã",
+        "lunch": "almoço",
+        "dinner": "jantar",
+        "main": "prato principal",
+        "soup": "sopa",
+        "salad": "salada",
+        "side": "acompanhamento",
+        "snack": "petisco",
+        "dessert": "sobremesa",
+        "baking": "forno e confeitaria",
+        "bread": "pão",
+        "sauce": "molho",
+        "festive": "festivo",
+        "kids": "para crianças",
+        "vegetarian": "vegetariano",
+        "vegan": "vegano"
+      },
       "negative": {
         "noMeat": "sem carne",
         "notSpicy": "sem pimenta",
@@ -1131,7 +1174,6 @@
     },
     "results": {
       "title": "O que dá para cozinhar",
-      "editProducts": "Alterar ingredientes",
       "sortMatch": "Mais compatíveis",
       "sortTime": "Mais rápidas",
       "hasAll": "Tem tudo",
@@ -1141,7 +1183,7 @@
       "emptyText": "Tire alguma condição ou reserve mais tempo.",
       "relax": "Afrouxar condições",
       "generate": "Gerar receita com estes ingredientes",
-      "generateHint": "Não era isso? Escrevemos uma receita com o que você tem."
+      "generateHint": "Escrevemos uma receita nova com o que você tem em casa"
     }
   },
   "generate": {
@@ -1186,11 +1228,9 @@
       "weekly": "Semana",
       "annual": "Ano"
     },
-    "introBadge": "−{{percent}}% na primeira semana",
     "annualBadge": "economize {{percent}}%",
     "weeklyThen": "depois {{price}} por semana",
-    "annualPerWeek": "{{perWeek}} por semana em vez de {{weekly}}",
-    "firstWeek": "primeira semana",
+    "firstWeekNote": "na primeira semana!",
     "perWeek": "por semana",
     "perYear": "por ano",
     "continue": "Continuar · {{price}}",
@@ -1237,20 +1277,14 @@
   },
   "search": {
     "placeholder": "Receita ou ingrediente",
-    "cancel": "Cancelar",
     "clearField": "Limpar campo",
     "recentTitle": "Buscas recentes",
     "recentsClear": "Limpar",
     "recentRemove": "Remover “{{query}}”",
-    "categoriesTitle": "Atalhos",
-    "categories": {
-      "breakfast": "café da manhã",
-      "twentyMinutes": "em 20 minutos",
-      "forTwo": "para dois"
-    },
     "discoverBanner": {
       "title": "Não sei o que quero",
-      "hint": "Achamos uma receita com o que você tem"
+      "hint": "Achamos uma receita com o que você tem",
+      "credit": "Foto: Léia Silva · CC BY 2.5 BR"
     },
     "scope": {
       "all": "Todas",
@@ -1288,7 +1322,9 @@
     "withoutProduct": "sem {{name}}",
     "sheet": {
       "title": "Filtros",
+      "scope": "Buscar em",
       "time": "Tempo",
+      "servings": "Porções",
       "anyTime": "qualquer",
       "difficulty": "Dificuldade",
       "cuisine": "Cozinha",
@@ -1304,6 +1340,11 @@
       "reset": "Limpar",
       "apply": "Mostrar receitas",
       "show_many": "Mostrar {{count}} receitas"
+    },
+    "today": {
+      "breakfast": "Para o café da manhã",
+      "lunch": "Para o almoço",
+      "dinner": "Para o jantar"
     }
   },
   "people": {

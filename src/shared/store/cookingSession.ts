@@ -21,7 +21,7 @@ import {
 import { createSession, reduce } from '~/domain/cooking/session';
 import { overdueSec, remainingSec } from '~/domain/cooking/timers';
 import type { CookingSession, QuickTimer, SessionAction } from '~/domain/cooking/types';
-import { type OngoingView, ongoingView, timerSpec } from '~/domain/cooking/view';
+import { liveActivityView, type OngoingView, ongoingView, timerSpec } from '~/domain/cooking/view';
 import type { Recipe, Step } from '~/domain/recipe/types';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
@@ -32,6 +32,7 @@ import {
   stopAlarmVibration,
 } from '~/shared/services/haptics';
 import { keepScreenOn, releaseScreen } from '~/shared/services/keepAwake';
+import { cookingActivityProps, syncLiveActivity } from '~/shared/services/liveActivity';
 import {
   cancelAllCookingNotifications,
   cancelReminderNotifications,
@@ -53,7 +54,7 @@ import { persistOptions } from './persist';
 //   1. reduce(session, action, now)
 //   2. persist to MMKV (zustand persist)
 //   3. notifications: schedule / reschedule / cancel
-//   4. Live Activity (phase 5)
+//   4. Live Activity (iOS)
 //   5. haptics / sound
 //   6. track(event)
 // Cooking never awaits the network: the recipes are copied in at the start.
@@ -323,6 +324,14 @@ export const useCookingSessionStore = create<CookingState>()(
         showOngoingTimers(current, next && nextAt ? { ...next, at: nextAt } : null);
       };
 
+      // 4 · F9 · the iOS Live Activity follows every change (no-op elsewhere): the nearest timer,
+      // or nothing once no timer runs.
+      const syncLive = (now: number) => {
+        const { session, recipes } = get();
+        const view = session ? liveActivityView(session, recipes, now) : null;
+        syncLiveActivity(view ? cookingActivityProps(view) : null, session?.id ?? null);
+      };
+
       // Quick timers and a session with only timers do not use up a free cooking.
       const countFreeCooking = () => {
         const { session, countedSessionId, freeCookingsUsed } = get();
@@ -372,6 +381,7 @@ export const useCookingSessionStore = create<CookingState>()(
         syncAlarm(now);
         scheduleWakeUp(now);
         syncOngoing(now);
+        syncLive(now);
       };
 
       const haptic = (kind: 'light' | 'medium' | 'success') => {
@@ -387,6 +397,7 @@ export const useCookingSessionStore = create<CookingState>()(
         const closed = get().session;
         if (!closed) return null;
         cancelAllCookingNotifications();
+        syncLiveActivity(null, null);
         stopAlarm();
         stopAlarmVibration();
         releaseScreen();
@@ -728,6 +739,7 @@ export const useCookingSessionStore = create<CookingState>()(
           if (wakeUp) clearTimeout(wakeUp);
           set({ ...INITIAL, freeCookingsUsed: get().freeCookingsUsed, reminderHints: {} });
           hideOngoingTimers();
+          syncLiveActivity(null, null);
           releaseScreen();
           stopAlarm();
           stopAlarmVibration();

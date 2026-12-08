@@ -133,6 +133,9 @@ describe('CookingScreen', () => {
     await renderScreen();
 
     expect(screen.getByTestId('step-page-whisk')).toBeTruthy();
+    // The line under «Крок N / M» stands at the first step's share.
+    const [firstLine] = screen.getAllByTestId('step-progress');
+    expect(firstLine?.props.accessibilityValue.now).toBeGreaterThan(0);
     await fireEvent.press(screen.getAllByTestId('step-done')[0]!);
     expect(status('whisk')).toBe('done');
     expect(track).toHaveBeenCalledWith(

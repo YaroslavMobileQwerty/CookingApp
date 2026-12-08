@@ -9,13 +9,7 @@ const styles = StyleSheet.create(theme => ({
     gap: theme.space.s12,
   }),
   top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     gap: theme.space.s8,
-  },
-  counter: {
-    flex: 1,
   },
   body: {
     flex: 1,

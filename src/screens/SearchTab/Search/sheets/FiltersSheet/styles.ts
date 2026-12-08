@@ -6,7 +6,6 @@ export const LIST_SCREEN_SHARE = 0.6;
 const styles = StyleSheet.create((theme, rt) => ({
   content: {
     gap: theme.space.s12,
-    paddingHorizontal: theme.space.s20,
     paddingBottom: theme.space.s16,
   },
   list: {

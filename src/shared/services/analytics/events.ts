@@ -132,7 +132,6 @@ export type AnalyticsEvents = {
   dependency_prompt_resolved: { choice: 'stop_timer' | 'keep_timer' };
   dependency_prompt_shown: { step_id: string; blocking_step_id: string };
   discover_category_tapped: { category: string };
-  discover_edit_tapped: Record<string, never>;
   discover_mood_toggled: { chip: string; polarity: 'positive' | 'negative'; selected: boolean };
   discover_photo_cancelled: Record<string, never>;
   discover_photo_captured: { media_source: 'camera' | 'gallery' };
@@ -149,10 +148,10 @@ export type AnalyticsEvents = {
   discover_product_toggled: { product_id: string; selected: boolean; source: 'grid' | 'search' };
   discover_relax_tapped: Record<string, never>;
   discover_result_tapped: { recipe_id: string; position: number; missing_count: number };
+  discover_results_closed: Record<string, never>;
   discover_servings_changed: { servings: number };
   discover_sort_changed: { sort: string };
   discover_step_completed: { step: string; selected_count: number };
-  discover_step_skipped: { step: string };
   discover_submitted: {
     products_count: number;
     positive_count: number;
@@ -162,10 +161,9 @@ export type AnalyticsEvents = {
   };
   discover_time_selected: { time_limit_min: number };
   discover_wizard_closed: { at_step: number };
-  discover_wizard_opened: { source: 'home_actions' | 'home_suggestions' | 'search' };
+  discover_wizard_opened: { source: 'home_banner' | 'search' };
   editor_category_set: { category: string };
   editor_closed: { step: string; choice: 'save' | 'discard' | 'continue' };
-  editor_group_added: Record<string, never>;
   editor_ingredient_added: { method: 'manual' | 'paste' };
   editor_ingredient_matched: { product_id: string };
   editor_ingredient_removed: Record<string, never>;
@@ -184,7 +182,6 @@ export type AnalyticsEvents = {
   editor_photo_removed: Record<string, never>;
   editor_step_added: Record<string, never>;
   editor_step_completed: { step: string };
-  editor_step_dependency_set: { depends_count: number };
   editor_step_duration_set: { duration_sec: number };
   editor_step_moved_track: Record<string, never>;
   editor_step_photo_added: { media_source: 'camera' | 'gallery' };
@@ -192,7 +189,6 @@ export type AnalyticsEvents = {
   editor_step_place_set: {
     place: 'pot' | 'pan' | 'oven' | 'grill' | 'multicooker' | 'board' | 'bowl' | 'kettle' | 'other';
   };
-  editor_step_reminder_set: { every_sec: number };
   editor_step_removed: Record<string, never>;
   editor_step_ring_label_set: { is_custom: boolean };
   editor_steps_reordered: Record<string, never>;
@@ -233,11 +229,8 @@ export type AnalyticsEvents = {
   home_continue_tapped: { recipe_id: string; position: number; kind: 'recipe' | 'draft' };
   home_cooking_search_tapped: Record<string, never>;
   home_cooking_start_tapped: Record<string, never>;
-  home_find_friends_tapped: Record<string, never>;
-  home_friend_item_tapped: { recipe_id: string; friend_id: string; kind: 'photo' | 'recipe' };
   home_refreshed: Record<string, never>;
   home_suggestion_tapped: { recipe_id: string; position: number };
-  home_suggestions_more_tapped: Record<string, never>;
   import_cancelled: { stage: 'fetch' | 'read' | 'compose' };
   import_failed: { host: string; reason: string };
   import_pasted: Record<string, never>;
@@ -256,7 +249,7 @@ export type AnalyticsEvents = {
     kind: 'replace' | 'strike' | 'note' | 'add';
     target: 'title' | 'ingredient' | 'step';
   };
-  notebook_opened: { recipe_id: string; source: 'header' | 'note' };
+  notebook_opened: { recipe_id: string; source: 'header' | 'note' | 'recipe_menu' };
   notebook_original_toggled: { recipe_id: string; shown: boolean };
   notebook_saved: { parent_recipe_id: string; edits_count: number; notes_count: number };
   notebook_undo_tapped: { direction: 'undo' | 'redo' };
@@ -310,10 +303,7 @@ export type AnalyticsEvents = {
   prep_recipe_removed: { recipe_id: string; recipes_count: number };
   prep_step_checked: { step_id: string; checked: boolean };
   profile_edit_opened: Record<string, never>;
-  profile_opened: {
-    target_user_id: string;
-    source: 'comments' | 'photos' | 'home_friends' | 'friends' | 'search';
-  };
+  profile_opened: { target_user_id: string; source: 'comments' | 'photos' | 'friends' | 'search' };
   profile_recipe_tapped: { recipe_id: string; is_own: boolean };
   profile_shared: { is_own: boolean };
   profile_tab_changed: { tab: string; is_own: boolean };
@@ -391,8 +381,6 @@ export type AnalyticsEvents = {
   };
   review_view_changed: { view: 'list' | 'timeline' };
   screen_viewed: { screen: string; source: string };
-  search_cancelled: Record<string, never>;
-  search_category_tapped: { category: string };
   search_cleared: Record<string, never>;
   search_focused: Record<string, never>;
   search_recent_removed: { position: number };
@@ -408,6 +396,11 @@ export type AnalyticsEvents = {
     results_count: number;
   };
   search_suggestion_tapped: { position: number; kind: string };
+  search_today_tapped: {
+    recipe_id: string;
+    position: number;
+    meal: 'breakfast' | 'lunch' | 'dinner';
+  };
   setting_changed: { key: string; value: string };
   settings_opened: Record<string, never>;
   settings_section_opened: { section: string };
@@ -421,7 +414,7 @@ export type AnalyticsEvents = {
   shopping_item_edited: { item_id: string; changed_fields: readonly string[] };
   shopping_item_opened: { item_id: string };
   shopping_items_added: {
-    source: 'recipe' | 'discover_missing' | 'add_recipes';
+    source: 'recipe' | 'recipe_menu' | 'discover_missing' | 'add_recipes' | 'add_bar';
     recipe_id?: string;
     items_count: number;
     recipes_count?: number;

@@ -19,7 +19,7 @@ const OMELETTE = 'ref-spinach-omelette';
 const SUGGESTION_CARD = /^home-suggestion-(?!bookmark-).*(?<!-cover)$/;
 
 const mockRouter = { push: jest.fn(), navigate: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
 jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('~/shared/services/analytics', () => ({
   track: jest.fn(),
@@ -76,10 +76,11 @@ describe('HomeScreen', () => {
     useCookingSessionStore.getState().clear();
   });
 
-  it('B1 · a newcomer sees «Режим готування»; «Почати готування» picks a recipe for F1', async () => {
+  it('B1 · «Почати готування» → «Обрати рецепт» picks a recipe for F1', async () => {
     await renderScreen();
 
     expect(screen.getByTestId('home-cooking-mode')).toBeTruthy();
+    expect(screen.getByText('Крок за кроком, усі таймери поруч')).toBeTruthy();
     expect(screen.queryByTestId('home-continue')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('home-cooking-start'));
@@ -92,7 +93,7 @@ describe('HomeScreen', () => {
     });
   });
 
-  it('B1 · «Знайди рецепт» goes to the search tab', async () => {
+  it('B1 · the round search button goes to the search tab', async () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('home-cooking-search'));
@@ -104,26 +105,19 @@ describe('HomeScreen', () => {
     });
   });
 
-  it('B1 · «Що можна зробити»: E1, C3 and the shopping tab', async () => {
+  it('B1 · the «Не знаю, що хочу» banner opens C3', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('home-quick-add-recipe'));
-    expect(useRecipeCreateStore.getState().source).toBe('home');
-    useRecipeCreateStore.getState().close();
-
-    await fireEvent.press(screen.getByTestId('home-quick-discover'));
-    expect(track).toHaveBeenCalledWith('discover_wizard_opened', { source: 'home_actions' });
+    expect(screen.getByTestId('home-discover-credit')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('home-discover'));
+    expect(track).toHaveBeenCalledWith('discover_wizard_opened', { source: 'home_banner' });
     expect(mockRouter.push).toHaveBeenCalledWith('/discover');
-
-    await fireEvent.press(screen.getByTestId('home-quick-shopping'));
-    expect(track).toHaveBeenCalledWith('tab_selected', { tab: 'shopping', from_tab: 'today' });
-    expect(mockRouter.navigate).toHaveBeenCalledWith('/shopping');
   });
 
-  it('B1 · «Що можна зробити» → «Швидкий таймер» opens F10; «Запустити» starts a timers-only session', async () => {
+  it('B1 · «Швидкий таймер» opens F10; «Запустити» starts a timers-only session', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('home-quick-timer'));
+    await fireEvent.press(screen.getByTestId('home-actions-quick-timer'));
     expect(track).toHaveBeenCalledWith('quick_timer_opened', { source: 'home' });
 
     await fireEvent.press(screen.getByTestId('quick-timer-process-boil'));
@@ -153,7 +147,7 @@ describe('HomeScreen', () => {
     usePreferencesStore.setState({ notificationsPrimerShownAt: null });
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('home-quick-timer'));
+    await fireEvent.press(screen.getByTestId('home-actions-quick-timer'));
     await fireEvent.press(screen.getByTestId('quick-timer-preset-180'));
     await fireEvent.press(screen.getByTestId('quick-timer-start'));
 
@@ -165,30 +159,15 @@ describe('HomeScreen', () => {
     useNotificationsPrimerStore.setState({ request: null });
   });
 
-  it('B1 · «Швидкі дії» show without «Що можна зробити»: E1 and F10', async () => {
-    useRecentRecipesStore.setState({ ids: [OMELETTE] });
+  it('B1 · «Додати рецепт» opens E1', async () => {
     await renderScreen();
 
-    await fireEvent.press(await screen.findByTestId('home-actions-add-recipe'));
-    expect(screen.queryByTestId('home-quick-start')).toBeNull();
+    await fireEvent.press(screen.getByTestId('home-actions-add-recipe'));
     expect(useRecipeCreateStore.getState().source).toBe('home');
     useRecipeCreateStore.getState().close();
-
-    await fireEvent.press(screen.getByTestId('home-actions-quick-timer'));
-    expect(track).toHaveBeenCalledWith('quick_timer_opened', { source: 'home' });
   });
 
-  it('B1 · «Що приготувати сьогодні» → «Не знаю, що хочу» opens C3', async () => {
-    useRecentRecipesStore.setState({ ids: [OMELETTE] });
-    await renderScreen();
-
-    await fireEvent.press(await screen.findByTestId('home-suggestions-discover'));
-    expect(track).toHaveBeenCalledWith('discover_wizard_opened', { source: 'home_suggestions' });
-    expect(mockRouter.push).toHaveBeenCalledWith('/discover');
-  });
-
-  it('B1 · «Що приготувати сьогодні» shows three cards; a card opens D1', async () => {
-    useRecentRecipesStore.setState({ ids: [OMELETTE] });
+  it('B1 · a newcomer also gets the recipes for the time of day; a card opens D1', async () => {
     await renderScreen();
 
     await screen.findByTestId('home-suggestions-cards');
@@ -222,11 +201,20 @@ describe('HomeScreen', () => {
     }
   });
 
-  it('B1 · a newcomer finds «Не знаю, що хочу» only in «Що можна зробити»', async () => {
+  it('B1 · the blocks go in the order of the approved board; «Продовжити» is last', async () => {
+    useRecentRecipesStore.setState({ ids: [OMELETTE] });
     await renderScreen();
+    await screen.findByTestId('home-suggestions-cards');
 
-    expect(screen.getByTestId('home-quick-discover')).toBeTruthy();
-    expect(screen.queryByTestId('home-suggestions')).toBeNull();
+    const order = [
+      'home-cooking-mode',
+      'home-discover',
+      'home-quick-actions',
+      'home-suggestions',
+      `home-continue-${OMELETTE}`,
+    ].map(id => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
+    expect(order.every(at => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
   it('B1 · «Продовжити» opens a recent recipe; «×» takes it off the strip', async () => {
@@ -243,7 +231,7 @@ describe('HomeScreen', () => {
       pathname: '/recipe/[id]',
       params: { id: OMELETTE },
     });
-    expect(screen.queryByTestId('home-cooking-mode')).toBeNull();
+    expect(screen.getByTestId('home-cooking-mode')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId(`home-continue-remove-${OMELETTE}`));
     expect(track).toHaveBeenCalledWith('home_continue_removed', {

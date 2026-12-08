@@ -84,7 +84,9 @@
     "openSheet": "Open sheet",
     "sheetTitle": "Onion",
     "goOffline": "Simulate offline",
-    "goOnline": "Bring the network back"
+    "goOnline": "Bring the network back",
+    "mockProfileOn": "Turn the mock profile on",
+    "mockProfileOff": "Turn the mock profile off"
   },
   "entry": {
     "welcome": {
@@ -110,6 +112,35 @@
           "title": "We'll suggest what to cook",
           "text": "Pick what you have at home and we'll find a recipe. Anything missing goes to your shopping list in one tap."
         }
+      },
+      "demo": {
+        "timers": {
+          "pasta": "pasta",
+          "mince": "mince",
+          "onion": "onion"
+        },
+        "stepCounter": "Step 3 of 7",
+        "stepTitle": "Brown the mince",
+        "notebook": {
+          "title": "Pasta bolognese",
+          "spaghetti": "spaghetti",
+          "spaghettiQty": "400 g",
+          "mince": "mince",
+          "minceQty": "500 g",
+          "cream": "cream — 200 ml",
+          "sourCream": "sour cream",
+          "sourCreamQty": "150 g",
+          "note": "twice the garlic!"
+        },
+        "discover": {
+          "chicken": "chicken",
+          "rice": "rice",
+          "broccoli": "broccoli",
+          "recipe": "Chicken with rice and broccoli",
+          "meta": "35 min",
+          "parallel": "2 processes at once",
+          "shopping": "Out of soy sauce — to the list"
+        }
       }
     },
     "tastes": {
@@ -119,7 +150,8 @@
       "diet": {
         "title": "Any dietary needs?",
         "subtitle": "We won't show recipes that don't fit. You can change this in settings.",
-        "group": "Diet"
+        "group": "Diet",
+        "none": "no restrictions"
       },
       "cuisines": {
         "title": "What do you like to eat?",
@@ -330,6 +362,10 @@
       "ringing": "{{label}} — time's up",
       "labelDish": "{{label}} · {{dish}}"
     },
+    "liveActivity": {
+      "ringing": "Time's up",
+      "more": "+{{count}}"
+    },
     "quickTimer": {
       "title": "Quick timer",
       "process": {
@@ -462,7 +498,9 @@
         "oven": "oven",
         "grill": "grill",
         "multicooker": "multicooker"
-      }
+      },
+      "pickerSearch": "Find a recipe",
+      "pickerNothingFound": "No such recipe in your book"
     },
     "finish": {
       "title": "Enjoy!",
@@ -532,6 +570,7 @@
     "originalUnavailable": "The original is no longer available",
     "menu": {
       "title": "Recipe menu",
+      "addToShopping": "Add to shopping list",
       "share": "Share",
       "privateHint": "This recipe is private",
       "addToCollection": "Add to collection",
@@ -597,7 +636,8 @@
       "mine": "Mine",
       "saved": "Saved",
       "rewritten": "Rewritten",
-      "drafts": "Drafts"
+      "drafts": "Drafts",
+      "all": "All"
     },
     "sort": {
       "title": "By name",
@@ -644,6 +684,10 @@
       "drafts": {
         "title": "No drafts",
         "message": "Unfinished recipes are saved here automatically"
+      },
+      "all": {
+        "title": "Your book is empty for now",
+        "message": "Write a recipe or bookmark someone else's"
       }
     },
     "sortSheet": "Sort"
@@ -666,41 +710,19 @@
       "title": "Continue",
       "remove": "Remove “{{title}}” from Continue"
     },
-    "cookingMode": {
-      "label": "cooking mode",
-      "title": "Several dishes at once",
-      "text": "One step on screen, the timers up top count by themselves.",
-      "search": "Find a recipe",
-      "start": "Start cooking",
-      "sample": {
-        "pasta": "pasta",
-        "mince": "mince",
-        "onion": "onion"
-      }
-    },
-    "quickStart": {
-      "title": "What you can do",
-      "addRecipe": "Add a recipe",
-      "discover": "Not sure what I want",
-      "quickTimer": "Quick timer",
-      "shopping": "Shopping list"
+    "startCooking": {
+      "title": "Start cooking",
+      "text": "Step by step, all timers at hand",
+      "pick": "Pick a recipe",
+      "search": "Find a recipe"
     },
     "quickActions": {
-      "title": "Quick actions",
       "addRecipe": "Add a recipe",
       "quickTimer": "Quick timer"
     },
     "suggestions": {
-      "title": "What to cook today",
-      "discover": "Not sure what I want",
       "save": "Save",
       "unsave": "Remove from saved"
-    },
-    "friends": {
-      "title": "From friends",
-      "hint": "Add friends and the dishes they cooked will show up here",
-      "find": "Find friends",
-      "empty": "Your friends haven't shown anything yet"
     }
   },
   "editor": {
@@ -776,13 +798,7 @@
       "amount": "Amount",
       "unit": "Unit: {{unit}}",
       "unitTitle": "Unit",
-      "menu": "Ingredient menu",
-      "optional": "optional",
-      "optionalToggle": "Optional",
-      "group": "Group",
-      "groupPlaceholder": "for the sauce",
       "add": "Add an ingredient",
-      "addGroup": "Add a group",
       "paste": "Paste a list",
       "pasteTitle": "Paste a list",
       "pastePlaceholder": "One ingredient per line: “flour — 200 g”",
@@ -792,7 +808,8 @@
       "pasteAdd_other": "Add {{count}}",
       "emptyWarning": "Without ingredients there is no shopping list",
       "emptyAdd": "Add",
-      "emptyContinue": "Continue anyway"
+      "emptyContinue": "Continue anyway",
+      "remove": "Delete “{{name}}”"
     },
     "places": {
       "pot": "Pot",
@@ -821,14 +838,12 @@
       "textPlaceholder": "How exactly to do it",
       "photo": "Step photo",
       "place": "Where",
+      "placeTitle": "What to cook on",
       "duration": "Duration",
       "timerLabel": "Timer name",
       "timerLabelPlaceholder": "spinach",
       "ring": "What to say when it's done",
-      "attention": "Stay close",
-      "reminders": "Reminders",
-      "ingredients": "Step ingredients",
-      "after": "After step…",
+      "waitsForTimer": "Next step waits for the timer",
       "minutes": "Minutes",
       "seconds": "Seconds",
       "zero": "0",
@@ -836,16 +851,6 @@
       "noTimer": "No timer",
       "ringCustom": "My own text",
       "ringCustomPlaceholder": "Up to 14 characters",
-      "every": "Every",
-      "minutesShort": "min",
-      "reminderText": "Text",
-      "reminderPlaceholder": "stir",
-      "noReminder": "No reminder",
-      "noIngredients": "The recipe has no ingredients yet",
-      "reminderValue": "every {{minutes}} min · {{text}}",
-      "none": "None",
-      "count_one": "{{count}}",
-      "count_other": "{{count}}",
       "add": "Add a step",
       "stepsMissing": "Add at least one step",
       "viewList": "List",
@@ -959,7 +964,13 @@
       "other": "Other"
     },
     "addRecipes": "Add recipes",
-    "addPlaceholder": "Add an item",
+    "addBar": {
+      "title": "Add",
+      "product": "Product",
+      "recipe": "Recipe",
+      "productPlaceholder": "Product name",
+      "recipePlaceholder": "Recipe or ingredient"
+    },
     "deleted": "Deleted",
     "delete": "Delete",
     "sectionLabel": "{{title}}, {{count}}",
@@ -1016,10 +1027,19 @@
       "inList": "already on the list · {{quantity}} in total",
       "submit_one": "Add {{count}} item",
       "submit_other": "Add {{count}} items"
+    },
+    "progress": {
+      "left": "{{left}} of {{total}} left",
+      "ring": "{{done}}/{{total}}"
+    },
+    "dock": {
+      "open": "Add a product or a recipe",
+      "hitLabel": "Add “{{name}}”, {{department}}",
+      "found_one": "{{count}} product",
+      "found_other": "{{count}} products"
     }
   },
   "discover": {
-    "skip": "Skip",
     "next": "Next",
     "nextCount": "Next ({{selected}})",
     "submit": "Find recipes",
@@ -1076,6 +1096,29 @@
         "asian": "Asian",
         "baked": "baked"
       },
+      "own": {
+        "label": "Your own",
+        "placeholder": "For example, dessert",
+        "none": "No recipe has this tag"
+      },
+      "tags": {
+        "breakfast": "breakfast",
+        "lunch": "lunch",
+        "dinner": "dinner",
+        "main": "main course",
+        "soup": "soup",
+        "salad": "salad",
+        "side": "side",
+        "snack": "snack",
+        "dessert": "dessert",
+        "baking": "baking",
+        "bread": "bread",
+        "sauce": "sauce",
+        "festive": "festive",
+        "kids": "for kids",
+        "vegetarian": "vegetarian",
+        "vegan": "vegan"
+      },
       "negative": {
         "noMeat": "no meat",
         "notSpicy": "not spicy",
@@ -1107,7 +1150,6 @@
     },
     "results": {
       "title": "What you can cook",
-      "editProducts": "Change ingredients",
       "sortMatch": "Best match",
       "sortTime": "Quickest",
       "hasAll": "You have everything",
@@ -1117,7 +1159,7 @@
       "emptyText": "Drop a condition or give yourself more time.",
       "relax": "Loosen the filters",
       "generate": "Generate a recipe from these ingredients",
-      "generateHint": "Not quite it? We'll write a recipe from what you have."
+      "generateHint": "We'll write a new recipe from what you have at home"
     }
   },
   "generate": {
@@ -1162,11 +1204,9 @@
       "weekly": "Week",
       "annual": "Year"
     },
-    "introBadge": "−{{percent}}% for the first week",
     "annualBadge": "save {{percent}}%",
     "weeklyThen": "then {{price}} a week",
-    "annualPerWeek": "{{perWeek}} a week instead of {{weekly}}",
-    "firstWeek": "first week",
+    "firstWeekNote": "for the first week!",
     "perWeek": "a week",
     "perYear": "a year",
     "continue": "Continue · {{price}}",
@@ -1213,20 +1253,14 @@
   },
   "search": {
     "placeholder": "Recipe or ingredient",
-    "cancel": "Cancel",
     "clearField": "Clear field",
     "recentTitle": "Recent searches",
     "recentsClear": "Clear",
     "recentRemove": "Remove “{{query}}”",
-    "categoriesTitle": "Quick picks",
-    "categories": {
-      "breakfast": "breakfast",
-      "twentyMinutes": "in 20 minutes",
-      "forTwo": "for two"
-    },
     "discoverBanner": {
       "title": "Not sure what I want",
-      "hint": "We'll find a recipe from what you have"
+      "hint": "We'll find a recipe from what you have",
+      "credit": "Photo: Léia Silva · CC BY 2.5 BR"
     },
     "scope": {
       "all": "All",
@@ -1264,7 +1298,9 @@
     "withoutProduct": "no {{name}}",
     "sheet": {
       "title": "Filters",
+      "scope": "Search in",
       "time": "Time",
+      "servings": "Servings",
       "anyTime": "any",
       "difficulty": "Difficulty",
       "cuisine": "Cuisine",
@@ -1279,6 +1315,11 @@
       "nothing": "Nothing found",
       "reset": "Reset",
       "apply": "Show recipes"
+    },
+    "today": {
+      "breakfast": "For breakfast",
+      "lunch": "For lunch",
+      "dinner": "For dinner"
     }
   },
   "people": {

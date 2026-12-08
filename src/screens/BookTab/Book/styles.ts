@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+import { tabBarInset } from '~/shared/ui/styles/tabBarInset';
+
 const styles = StyleSheet.create((theme, rt) => ({
   header: {
     gap: theme.space.s4,
@@ -13,8 +15,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   // The tab bar and the mini panel float over the list, which scrolls under them.
   content: {
     paddingHorizontal: theme.space.s20,
-    paddingBottom:
-      rt.insets.bottom + theme.metrics.tabBar + theme.metrics.miniPanel + theme.space.s24,
+    paddingBottom: tabBarInset(theme, rt.insets.bottom),
   },
   loading: {
     gap: theme.space.s12,

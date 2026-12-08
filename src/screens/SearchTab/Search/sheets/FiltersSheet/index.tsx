@@ -11,17 +11,19 @@ import {
   DISH_TYPES,
   type FilterKey,
   filterGroups,
-  resetFilters,
   SEARCH_CUISINES,
   SEARCH_DIETS,
   SEARCH_EQUIPMENT,
+  SEARCH_SERVINGS,
   SEARCH_TIMES,
   type SearchFilters,
   toggleIn,
 } from '~/domain/search/filters';
+import type { SearchScope } from '~/shared/api/search';
 import { matchProducts } from '~/domain/search/match';
 import { useProductCatalogue } from '~/shared/api/queries/products';
 import { useSearchCount } from '~/shared/api/queries/search';
+import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useDebounced } from '~/shared/hooks/useDebounced';
 import { track } from '~/shared/services/analytics';
 import { BottomSheet } from '~/shared/ui/components/BottomSheet';
@@ -35,9 +37,11 @@ import type { FiltersSheetProps } from './types';
 
 export const FILTERS_SHEET = 'sheet_filters';
 const COUNT_DELAY_MS = 400;
+const SCOPES: readonly SearchScope[] = ['all', 'friends', 'book'];
 
-// C2 · Фільтри (docs/06-interactions/C-search.md). Changes stay in the sheet until «Показати N»;
-// closing it any other way drops them.
+// C2 · Фільтри (docs/06-interactions/C-search.md). Changes, the place to search included, stay in
+// the sheet until «Показати N»; closing it any other way drops them. «Скинути» starts the search
+// over and closes the sheet.
 export const FiltersSheet = ({
   isOpen,
   applied,
@@ -47,12 +51,15 @@ export const FiltersSheet = ({
   countOnDevice,
   labels,
   onApply,
+  onReset,
   onDismiss,
 }: FiltersSheetProps) => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language as RecipeLocale;
   const { label, withoutLabel, productName } = labels;
+  const requireAccount = useAuthGate();
   const [draft, setDraft] = useState(applied);
+  const [draftScope, setDraftScope] = useState(scope);
   const [typed, setTyped] = useState('');
 
   // Each opening starts from the filters in force.
@@ -61,18 +68,26 @@ export const FiltersSheet = ({
     setWasOpen(isOpen);
     if (isOpen) {
       setDraft(applied);
+      setDraftScope(scope);
       setTyped('');
     }
   }
 
   const settled = useDebounced(draft, COUNT_DELAY_MS);
   const serverCount = useSearchCount(
-    scope === 'friends' ? 'friends' : 'all',
+    draftScope === 'friends' ? 'friends' : 'all',
     query,
     settled,
-    isOpen && scope !== 'book',
+    isOpen && draftScope !== 'book',
   );
-  const count = scope === 'book' ? countOnDevice(settled) : serverCount.data;
+  const count = draftScope === 'book' ? countOnDevice(settled) : serverCount.data;
+
+  // «Друзі» asks a guest to sign in first (A4), as the switch over the results did.
+  const pickScope = (next: SearchScope) => {
+    if (next === draftScope) return;
+    if (next === 'friends') requireAccount('search_friends', () => setDraftScope(next));
+    else setDraftScope(next);
+  };
 
   const toggled = (filter: FilterKey, value: string, selected: boolean, next: SearchFilters) => {
     setDraft(next);
@@ -92,6 +107,14 @@ export const FiltersSheet = ({
     toggled('difficulty', difficulty, selected, {
       ...draft,
       difficulty: selected ? difficulty : null,
+    });
+  };
+
+  const pickServings = (servings: number) => {
+    const selected = draft.servings !== servings;
+    toggled('servings', String(servings), selected, {
+      ...draft,
+      servings: selected ? servings : null,
     });
   };
 
@@ -118,13 +141,13 @@ export const FiltersSheet = ({
   };
 
   const reset = () => {
-    setDraft(resetFilters(fromTastes));
     track('filters_reset', { source: 'filters_sheet' });
+    onReset();
   };
 
   const apply = () => {
     track('filters_applied', { active_count: activeCount(draft), filters: filterGroups(draft) });
-    onApply(draft);
+    onApply(draft, draftScope);
   };
 
   const applyLabel =
@@ -147,6 +170,22 @@ export const FiltersSheet = ({
         >
           <View style={styles.group}>
             <StyledText variant="meta" secondary>
+              {t('search.sheet.scope')}
+            </StyledText>
+            <View style={styles.chips}>
+              {SCOPES.map(value => (
+                <Chip
+                  key={value}
+                  label={t(`search.scope.${value}`)}
+                  isSelected={draftScope === value}
+                  onPress={() => pickScope(value)}
+                  testID={`filters-scope-${value}`}
+                />
+              ))}
+            </View>
+          </View>
+          <View style={styles.group}>
+            <StyledText variant="meta" secondary>
               {t('search.sheet.time')}
             </StyledText>
             <View style={styles.chips}>
@@ -165,6 +204,46 @@ export const FiltersSheet = ({
                 onPress={() => pickTime(null)}
                 testID="filters-time-any"
               />
+            </View>
+          </View>
+          <View style={styles.group}>
+            <StyledText variant="meta" secondary>
+              {t('search.sheet.servings')}
+            </StyledText>
+            <View style={styles.chips}>
+              {SEARCH_SERVINGS.map(servings => (
+                <Chip
+                  key={servings}
+                  label={label({ filter: 'servings', value: String(servings) })}
+                  isSelected={draft.servings === servings}
+                  onPress={() => pickServings(servings)}
+                  testID={`filters-servings-${servings}`}
+                />
+              ))}
+            </View>
+          </View>
+          <View style={styles.group}>
+            <StyledText variant="meta" secondary>
+              {t('search.sheet.dishType')}
+            </StyledText>
+            <View style={styles.chips}>
+              {DISH_TYPES.map(value => {
+                const selected = draft.dishTypes.includes(value);
+                return (
+                  <Chip
+                    key={value}
+                    label={label({ filter: 'dish_type', value })}
+                    isSelected={selected}
+                    onPress={() =>
+                      toggled('dish_type', value, !selected, {
+                        ...draft,
+                        dishTypes: toggleIn(draft.dishTypes, value),
+                      })
+                    }
+                    testID={`filters-dish_type-${value}`}
+                  />
+                );
+              })}
             </View>
           </View>
           <View style={styles.group}>
@@ -202,30 +281,6 @@ export const FiltersSheet = ({
                       })
                     }
                     testID={`filters-cuisine-${value}`}
-                  />
-                );
-              })}
-            </View>
-          </View>
-          <View style={styles.group}>
-            <StyledText variant="meta" secondary>
-              {t('search.sheet.dishType')}
-            </StyledText>
-            <View style={styles.chips}>
-              {DISH_TYPES.map(value => {
-                const selected = draft.dishTypes.includes(value);
-                return (
-                  <Chip
-                    key={value}
-                    label={label({ filter: 'dish_type', value })}
-                    isSelected={selected}
-                    onPress={() =>
-                      toggled('dish_type', value, !selected, {
-                        ...draft,
-                        dishTypes: toggleIn(draft.dishTypes, value),
-                      })
-                    }
-                    testID={`filters-dish_type-${value}`}
                   />
                 );
               })}
@@ -355,7 +410,7 @@ export const FiltersSheet = ({
             <Button
               label={applyLabel}
               onPress={apply}
-              isLoading={scope !== 'book' && serverCount.isFetching && count === undefined}
+              isLoading={draftScope !== 'book' && serverCount.isFetching && count === undefined}
               testID="filters-apply"
             />
           </View>

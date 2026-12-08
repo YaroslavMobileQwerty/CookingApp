@@ -1,12 +1,8 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 const styles = StyleSheet.create(theme => ({
-  scroll: {
-    flex: 1,
-  },
-  content: {
+  root: {
     gap: theme.space.s24,
-    paddingHorizontal: theme.space.s20,
     paddingBottom: theme.space.s24,
   },
   group: {

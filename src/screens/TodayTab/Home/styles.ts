@@ -1,5 +1,7 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+import { tabBarInset } from '~/shared/ui/styles/tabBarInset';
+
 const styles = StyleSheet.create((theme, rt) => ({
   scroll: {
     flex: 1,
@@ -8,8 +10,7 @@ const styles = StyleSheet.create((theme, rt) => ({
   content: {
     gap: theme.space.s16,
     paddingTop: theme.space.s6,
-    paddingBottom:
-      rt.insets.bottom + theme.metrics.tabBar + theme.metrics.miniPanel + theme.space.s24,
+    paddingBottom: tabBarInset(theme, rt.insets.bottom),
   },
   block: {
     paddingHorizontal: theme.space.s20,

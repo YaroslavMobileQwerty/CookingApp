@@ -64,26 +64,50 @@ describe('PaywallScreen', () => {
 
   afterAll(() => setPurchasesBackend(null));
 
-  it('J1 · shows both plans with the price crossed out and counts the view', async () => {
+  it('J1 · marks the first week in pen, shows the year in a row and counts the view', async () => {
     await renderScreen();
 
     expect(track).toHaveBeenCalledWith('paywall_viewed', { trigger: 'book_limit' });
     expect(screen.getByText('4,99 USD')).toBeTruthy();
     expect(screen.getByText('0,99 USD')).toBeTruthy();
-    expect(screen.getByText('−80% на перший тиждень')).toBeTruthy();
-    expect(screen.getByText('259,48 USD')).toBeTruthy();
-    expect(screen.getByText('0,77 USD на тиждень замість 4,99 USD')).toBeTruthy();
+    expect(screen.getByText('за перший тиждень!')).toBeTruthy();
+    expect(screen.getByText('далі 4,99 USD щотижня')).toBeTruthy();
+    expect(screen.getByText('39,99 USD')).toBeTruthy();
     expect(screen.getByText('вигідніше на 85%')).toBeTruthy();
-    expect(screen.getByText('Продовжити · 39,99 USD')).toBeTruthy();
+    expect(screen.queryByText('найкраща ціна')).toBeNull();
+  });
+
+  it('J1 · the week is chosen on open', async () => {
+    await renderScreen();
+
+    expect(screen.getByText('Продовжити · 0,99 USD')).toBeTruthy();
+    expect(screen.getByTestId('paywall-plan-weekly').props.accessibilityState).toMatchObject({
+      checked: true,
+    });
+  });
+
+  it('J1 · without an introductory price the week is a plain row', async () => {
+    setPurchasesBackend(
+      backend({
+        offers: jest
+          .fn()
+          .mockResolvedValue(MOCK_OFFERS.map(({ introPrice: _intro, ...offer }) => offer)),
+      }),
+    );
+    await renderScreen();
+
+    expect(screen.queryByText('за перший тиждень!')).toBeNull();
+    expect(screen.getByText('на тиждень')).toBeTruthy();
+    expect(screen.getByText('Продовжити · 4,99 USD')).toBeTruthy();
   });
 
   it('J1 · a plan card selects the plan and the button shows its price', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('paywall-plan-weekly'));
+    await fireEvent.press(screen.getByTestId('paywall-plan-annual'));
 
-    expect(track).toHaveBeenCalledWith('paywall_plan_selected', { plan: 'weekly' });
-    expect(screen.getByText('Продовжити · 0,99 USD')).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('paywall_plan_selected', { plan: 'annual' });
+    expect(screen.getByText('Продовжити · 39,99 USD')).toBeTruthy();
   });
 
   it('J1 · «Продовжити» buys, closes and runs the interrupted action', async () => {
@@ -113,13 +137,13 @@ describe('PaywallScreen', () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('paywall-continue'));
-    expect(track).toHaveBeenCalledWith('purchase_cancelled', { plan: 'annual' });
+    expect(track).toHaveBeenCalledWith('purchase_cancelled', { plan: 'weekly' });
     expect(mockRouter.back).not.toHaveBeenCalled();
     expect(useToastStore.getState().message).toBeNull();
 
     await fireEvent.press(screen.getByTestId('paywall-continue'));
     expect(track).toHaveBeenCalledWith('purchase_failed', {
-      plan: 'annual',
+      plan: 'weekly',
       error_code: 'offline',
     });
     expect(useToastStore.getState().message).toBe(

@@ -6,6 +6,7 @@ const styles = StyleSheet.create(theme => ({
     minHeight: theme.metrics.touchMin,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: theme.space.s8,
   },
   spacer: {
     flex: 1,

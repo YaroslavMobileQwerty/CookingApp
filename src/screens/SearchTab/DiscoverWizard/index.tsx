@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, View } from 'react-native';
 
@@ -10,7 +10,10 @@ import {
   negativeChipsFor,
   negativeFromTastes,
   POSITIVE_MOODS,
-  type PositiveMood,
+  type PositiveChip,
+  wishChip,
+  wishTagOf,
+  wishTagsIn,
 } from '~/domain/discover/moods';
 import { type Product, productName, productWords } from '~/domain/products/catalog';
 import type { RecipeLocale } from '~/domain/recipe/types';
@@ -23,12 +26,15 @@ import { track } from '~/shared/services/analytics';
 import { type DiscoverStep, useDiscoverStore } from '~/shared/store/discover';
 import { usePreferencesStore } from '~/shared/store/preferences';
 import { Button } from '~/shared/ui/components/Button';
+import { FormScroll } from '~/shared/ui/components/FormScroll';
+import type { FormScrollHandle, RevealTarget } from '~/shared/ui/components/FormScroll/types';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { ProgressDots } from '~/shared/ui/components/ProgressDots';
 import { Screen } from '~/shared/ui/components/Screen';
 import { StyledText } from '~/shared/ui/components/StyledText';
 
 import { MoodStep } from './sections/MoodStep';
+import { OwnWish } from './sections/OwnWish';
 import { ProductsStep } from './sections/ProductsStep';
 import type { ProductCategory, ProductChoice } from './sections/ProductsStep/types';
 import { TimeStep } from './sections/TimeStep';
@@ -38,7 +44,8 @@ const SCREEN = 'C3';
 const STEPS = 3;
 
 // C3 · «Не знаю, що хочу» (docs/06-interactions/C-search.md): three steps (what is at home, the
-// mood, time and servings), then C5. The choice stays while the app runs.
+// mood, time and servings), then C5. The choice stays while the app runs. The header scrolls
+// away with the step under it; only «Далі» stays in place.
 export const DiscoverWizardScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -65,7 +72,9 @@ export const DiscoverWizardScreen = () => {
   } = useDiscoverStore();
   const { products: catalogue, find: findProduct } = useProductCatalogue();
   const [query, setQuery] = useState('');
+  const [wish, setWish] = useState('');
   const [isPantryOpen, setIsPantryOpen] = useState(false);
+  const scrollRef = useRef<FormScrollHandle>(null);
   const { requireSubscription } = usePaywallGate();
   // The A3 chips shown in step 2 are fixed for this run, so turning one off keeps it in view.
   const [fromTastes] = useState(() => negativeFromTastes(tastes));
@@ -160,6 +169,33 @@ export const DiscoverWizardScreen = () => {
     }, [goBack]),
   );
 
+  // «Свій варіант»: the tags the recipes on the device have, found by their words.
+  const wishTags = useMemo(() => wishTagsIn(device.data ?? []), [device.data]);
+  const positiveChips: PositiveChip[] = [
+    ...POSITIVE_MOODS,
+    ...positive.filter(chip => wishTagOf(chip) !== null),
+  ];
+
+  const positiveLabel = useCallback(
+    (chip: PositiveChip): string => {
+      const tag = wishTagOf(chip);
+      return tag
+        ? t(`discover.mood.tags.${tag}`)
+        : t(`discover.mood.positive.${chip}` as 'discover.mood.positive.quick');
+    },
+    [t],
+  );
+
+  const wishSuggestions = useMemo(() => {
+    const needle = normalizeName(wish);
+    if (!needle) return null;
+    return wishTags
+      .map(wishChip)
+      .filter(chip => !positive.includes(chip))
+      .map(chip => ({ key: chip, label: positiveLabel(chip) }))
+      .filter(item => normalizeName(item.label).includes(needle));
+  }, [wish, wishTags, positive, positiveLabel]);
+
   const negativeChips = negativeChipsFor(fromTastes);
   const selectedNegative = negative ?? fromTastes;
 
@@ -187,15 +223,25 @@ export const DiscoverWizardScreen = () => {
   };
 
   const changePositive = (key: string) => {
-    const mood = POSITIVE_MOODS.find(item => item === key);
-    if (!mood) return;
-    const isSelected = !positive.includes(mood);
-    togglePositive(mood);
+    const chip = [...positiveChips, ...wishTags.map(wishChip)].find(item => item === key);
+    if (!chip) return;
+    const isSelected = !positive.includes(chip);
+    togglePositive(chip);
     track('discover_mood_toggled', {
-      chip: chipCode(mood),
+      chip: chipCode(chip),
       polarity: 'positive',
       selected: isSelected,
     });
+  };
+
+  const addWish = (key: string) => {
+    setWish('');
+    changePositive(key);
+  };
+
+  const goToCategory = (category: string, section: RevealTarget) => {
+    track('discover_category_tapped', { category });
+    scrollRef.current?.scrollToTarget(section);
   };
 
   const changeNegative = (key: string) => {
@@ -228,11 +274,6 @@ export const DiscoverWizardScreen = () => {
       track('discover_photo_opened');
       router.push('/discover/photo');
     });
-
-  const skip = () => {
-    track('discover_step_skipped', { step: '1' });
-    setStep(2);
-  };
 
   const next = () => {
     if (step === 1) {
@@ -269,50 +310,36 @@ export const DiscoverWizardScreen = () => {
 
   return (
     <Screen hasTopInset hasBottomInset testID="screen-C3">
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          {step === 1 ? (
+      {/* A new step starts from its top. */}
+      <FormScroll key={step} ref={scrollRef}>
+        <View style={styles.header}>
+          <View style={styles.headerRow}>
+            {step > 1 ? (
+              <IconButton
+                icon="back"
+                accessibilityLabel={t('common.a11y.back')}
+                onPress={() => goBack('button')}
+                testID="discover-back"
+              />
+            ) : (
+              <View />
+            )}
             <IconButton
               icon="close"
               accessibilityLabel={t('common.a11y.close')}
               onPress={close}
               testID="discover-close"
             />
-          ) : (
-            <IconButton
-              icon="back"
-              accessibilityLabel={t('common.a11y.back')}
-              onPress={() => goBack('button')}
-              testID="discover-back"
-            />
-          )}
-          {step === 1 ? (
-            <Button
-              label={t('discover.skip')}
-              variant="ghost"
-              size="md"
-              onPress={skip}
-              testID="discover-skip"
-            />
-          ) : (
-            <IconButton
-              icon="close"
-              accessibilityLabel={t('common.a11y.close')}
-              onPress={close}
-              testID="discover-close"
-            />
-          )}
+          </View>
+          <ProgressDots
+            total={STEPS}
+            current={step - 1}
+            accessibilityLabel={t('discover.progress', { current: step, total: STEPS })}
+          />
+          <StyledText variant="titleLg" accessibilityRole="header">
+            {t(`discover.steps.${step}`)}
+          </StyledText>
         </View>
-        <ProgressDots
-          total={STEPS}
-          current={step - 1}
-          accessibilityLabel={t('discover.progress', { current: step, total: STEPS })}
-        />
-        <StyledText variant="titleLg" accessibilityRole="header">
-          {t(`discover.steps.${step}`)}
-        </StyledText>
-      </View>
-      <View style={styles.body}>
         {step === 1 && (
           <ProductsStep
             query={query}
@@ -321,7 +348,7 @@ export const DiscoverWizardScreen = () => {
             found={found}
             selected={products}
             onToggle={toggleChoice}
-            onCategory={category => track('discover_category_tapped', { category })}
+            onCategory={goToCategory}
             pantry={pantryChoices}
             pantryOptions={pantryOptions}
             isPantryOpen={isPantryOpen}
@@ -333,10 +360,10 @@ export const DiscoverWizardScreen = () => {
         )}
         {step === 2 && (
           <MoodStep
-            positive={POSITIVE_MOODS.map((mood: PositiveMood) => ({
-              key: mood,
-              label: t(`discover.mood.positive.${mood}`),
-              isSelected: positive.includes(mood),
+            positive={positiveChips.map(chip => ({
+              key: chip,
+              label: positiveLabel(chip),
+              isSelected: positive.includes(chip),
             }))}
             negative={negativeChips.map(chip => ({
               key: chip,
@@ -345,7 +372,14 @@ export const DiscoverWizardScreen = () => {
             }))}
             onTogglePositive={changePositive}
             onToggleNegative={changeNegative}
-          />
+          >
+            <OwnWish
+              query={wish}
+              onQueryChange={setWish}
+              suggestions={wishSuggestions}
+              onAdd={addWish}
+            />
+          </MoodStep>
         )}
         {step === 3 && (
           <TimeStep
@@ -355,14 +389,9 @@ export const DiscoverWizardScreen = () => {
             onServings={changeServings}
           />
         )}
-      </View>
+      </FormScroll>
       <View style={styles.footer}>
-        <Button
-          label={nextLabel}
-          onPress={next}
-          isDisabled={step === 1 && products.length === 0}
-          testID="discover-next"
-        />
+        <Button label={nextLabel} onPress={next} testID="discover-next" />
       </View>
     </Screen>
   );

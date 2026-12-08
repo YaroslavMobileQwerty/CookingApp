@@ -16,6 +16,9 @@ export interface SelectChipProps extends ChipBase {
   // C1 · an active filter above the results: selected, with «×» in place of the tick; a press
   // takes the filter off. `accessibilityLabel` then says so («Прибрати фільтр «до 30 хв»»).
   isRemovable?: boolean;
+  // H1 · a collection or «+ Колекція» in the section row: a press opens something instead of
+  // toggling, so screen readers hear a button, not a checkbox.
+  isAction?: boolean;
   accessibilityLabel?: string;
 }
 

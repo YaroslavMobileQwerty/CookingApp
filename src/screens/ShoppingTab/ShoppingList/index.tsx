@@ -4,22 +4,26 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { matchesQuery, recipeItem } from '~/domain/book/list';
 import { productName } from '~/domain/products/catalog';
-import type { RecipeLocale } from '~/domain/recipe/types';
-import { findProductByName, matchProducts } from '~/domain/search/match';
+import type { Recipe, RecipeLocale } from '~/domain/recipe/types';
+import { findProductByName, matchProducts, matchRange } from '~/domain/search/match';
 import { type DepartmentId } from '~/domain/shopping/departments';
-import { groupItems, type ShoppingSection } from '~/domain/shopping/group';
+import { groupItems, type ShoppingSection, type ShoppingSort } from '~/domain/shopping/group';
 import { shoppingListText } from '~/domain/shopping/share';
 import type { ShoppingItem } from '~/domain/shopping/types';
 import { parseAmount } from '~/domain/units/parse';
 import type { Unit } from '~/domain/units/types';
 import { useProductCatalogue } from '~/shared/api/queries/products';
+import { useBookRecipes, useDeviceRecipes } from '~/shared/api/queries/recipes';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
+import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { track } from '~/shared/services/analytics';
 import { feedback } from '~/shared/services/haptics';
 import { shareShoppingList } from '~/shared/services/share';
 import {
   addItems,
+  addRecipe,
   clearAll,
   clearBought,
   deleteItems,
@@ -29,22 +33,27 @@ import {
   restoreItems,
   setChecked,
 } from '~/shared/services/shopping';
+import { selectActiveSession, useCookingSessionStore } from '~/shared/store/cookingSession';
 import { useShoppingListStore } from '~/shared/store/shoppingList';
 import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
 import { IconButton } from '~/shared/ui/components/IconButton';
+import { ListItem } from '~/shared/ui/components/ListItem';
+import { RingProgress } from '~/shared/ui/components/RingProgress';
 import { Screen } from '~/shared/ui/components/Screen';
+import { SegmentedControl } from '~/shared/ui/components/SegmentedControl';
 import { StyledText } from '~/shared/ui/components/StyledText';
-import { TextInputField } from '~/shared/ui/components/TextInputField';
 import { Icon } from '~/shared/ui/icons/Icon';
 import { ConfirmSheet } from '~/widgets/ConfirmSheet';
 import { MenuSheet } from '~/widgets/MenuSheet';
-import { ProductSuggestions } from '~/widgets/ProductSuggestions';
-import type { ProductSuggestion } from '~/widgets/ProductSuggestions/types';
 import { SwipeToDelete } from '~/widgets/SwipeToDelete';
 import { UnitSheet } from '~/widgets/UnitSheet';
 
+import { AddDock } from './sections/AddDock';
+import type { AddMode } from './sections/AddDock/types';
+import { ProductHits } from './sections/ProductHits';
+import type { ProductHit } from './sections/ProductHits/types';
 import { ShoppingRow } from './sections/ShoppingRow';
 import { DepartmentSheet } from './sheets/DepartmentSheet';
 import { ShoppingItemSheet } from './sheets/ShoppingItemSheet';
@@ -61,7 +70,9 @@ const BOUGHT = 'bought';
 // Read in handlers only; kept outside the component so render stays pure.
 const now = () => Date.now();
 
-type MenuKey = 'sortDepartment' | 'sortRecipe' | 'clearAll';
+type MenuKey = 'clearAll';
+
+const SORTS: readonly ShoppingSort[] = ['department', 'recipe'];
 type Sheet =
   'menu' | 'item' | 'unit' | 'department' | 'sources' | 'clearBought' | 'clearAll' | null;
 
@@ -73,7 +84,8 @@ interface Draft {
   note: string;
 }
 
-// G1 · Список покупок (docs/06-interactions/G-shopping.md). Fully on the device; changes reach
+// G1 · Список покупок (docs/06-interactions/G-shopping.md), variant Б: the list runs to the
+// bottom and adding hides behind a flat «+» over the tab bar. Fully on the device; changes reach
 // the server through the sync queue.
 export const ShoppingListScreen = () => {
   const { t, i18n } = useTranslation();
@@ -87,6 +99,12 @@ export const ShoppingListScreen = () => {
   const sort = useShoppingListStore(state => state.sort);
   const collapsed = useShoppingListStore(state => state.collapsed);
   const highlighted = useShoppingListStore(state => state.highlighted);
+  const { guardShopping } = useLimitGates();
+  const book = useBookRecipes();
+  const device = useDeviceRecipes();
+  const isCooking = useCookingSessionStore(state => selectActiveSession(state) !== null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [addMode, setAddMode] = useState<AddMode>('product');
   const [text, setText] = useState('');
   const [sheet, setSheet] = useState<Sheet>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -134,20 +152,67 @@ export const ShoppingListScreen = () => {
         ? section.key.title
         : t('shopping.manual');
 
-  const openAddRecipes = (source: 'header' | 'empty') => {
-    track('shopping_add_recipes_opened', { source });
+  const openAddRecipes = () => {
+    track('shopping_add_recipes_opened', { source: 'empty' });
     router.push('/shopping/add-recipes');
   };
 
-  // «Поле «Додати» вгорі»: products from the catalogue under the field.
-  const suggestions = useMemo<ProductSuggestion[]>(
+  // «Продукт»: products from the catalogue in the dock, the typed part in bold blue.
+  const hits = useMemo<ProductHit[]>(
     () =>
-      matchProducts(catalogue.products, text, locale).map(product => ({
-        id: product.id,
-        name: productName(product, locale),
-      })),
-    [catalogue.products, text, locale],
+      isAddOpen && addMode === 'product'
+        ? matchProducts(catalogue.products, text, locale).map(product => {
+            const name = productName(product, locale);
+            return {
+              id: product.id,
+              name,
+              department: t(`shopping.departments.${product.department}`),
+              range: matchRange(name, text),
+            };
+          })
+        : [],
+    [isAddOpen, addMode, catalogue.products, text, locale, t],
   );
+
+  // «Рецепт»: the recipes G2 offers (the book and those on the device), by title or ingredient,
+  // as soon as something is typed.
+  const recipeResults = useMemo(() => {
+    if (!isAddOpen || addMode !== 'recipe' || text.trim().length === 0) return [];
+    const known = new Map<string, Recipe>();
+    device.data?.forEach(recipe => known.set(recipe.id, recipe));
+    book.data?.forEach(recipe => known.set(recipe.id, recipe));
+    return [...known.values()].filter(recipe => matchesQuery(recipeItem(recipe, 0), text));
+  }, [isAddOpen, addMode, text, device.data, book.data]);
+
+  const openAdd = () => {
+    setIsAddOpen(true);
+    setText('');
+  };
+
+  const changeAddMode = (mode: AddMode) => {
+    setAddMode(mode);
+    setText('');
+  };
+
+  const closeAdd = () => {
+    setIsAddOpen(false);
+    setText('');
+  };
+
+  // A recipe picked under «Рецепт»: its ingredients for its own servings, merged like G2's.
+  // J1 · «Список покупок»: a second recipe opens J1 without a subscription.
+  const addFoundRecipe = (recipe: Recipe) =>
+    guardShopping([recipe.id], () => {
+      const added = addRecipe(recipe, recipe.servings, [], now());
+      useShoppingListStore.getState().setHighlighted([...added.addedIds, ...added.mergedIds]);
+      track('shopping_items_added', {
+        source: 'add_bar',
+        recipe_id: recipe.id,
+        items_count: added.count,
+      });
+      closeAdd();
+      if (added.count > 0) showToast(t('recipe.shoppingAdded', { count: added.count }));
+    });
 
   // «Підказка або клавіша «Готово»»: the row goes to its department (the catalogue's, «Інше»
   // without it); the field clears and the keyboard stays open for the next one. «Готово» links
@@ -159,6 +224,7 @@ export const ShoppingListScreen = () => {
   };
 
   const addTyped = () => {
+    if (!isAddOpen || addMode !== 'product') return;
     const name = text.trim();
     if (!name) return;
     const product = findProductByName(catalogue.products, name, locale);
@@ -166,7 +232,7 @@ export const ShoppingListScreen = () => {
     else addEntry(name, undefined);
   };
 
-  const addSuggested = (suggestion: ProductSuggestion) => addEntry(suggestion.name, suggestion.id);
+  const addHit = (hit: ProductHit) => addEntry(hit.name, hit.id);
 
   const toggle = (item: ShoppingItem) => {
     feedback('light');
@@ -263,12 +329,11 @@ export const ShoppingListScreen = () => {
   };
 
   const selectMenu = (key: MenuKey) => {
-    if (key === 'clearAll') {
-      setSheet('clearAll');
-      return;
-    }
-    setSheet(null);
-    const next = key === 'sortDepartment' ? 'department' : 'recipe';
+    if (key === 'clearAll') setSheet('clearAll');
+  };
+
+  // «За відділами / За рецептами»: the switch under the title (variant Б).
+  const changeSort = (next: ShoppingSort) => {
     if (next === sort) return;
     useShoppingListStore.getState().setSort(next);
     track('shopping_sort_changed', { sort: next });
@@ -332,6 +397,31 @@ export const ShoppingListScreen = () => {
     );
   };
 
+  // What the dock shows between the switch and the field; nothing until there is something.
+  const dockResults =
+    addMode === 'product' ? (
+      hits.length > 0 ? (
+        <ProductHits hits={hits} onPick={addHit} testID="shopping-suggestions" />
+      ) : null
+    ) : text.trim().length === 0 ? null : recipeResults.length > 0 ? (
+      <View testID="shopping-recipe-results">
+        {recipeResults.map((recipe, index) => (
+          <ListItem
+            key={recipe.id}
+            title={recipe.title}
+            icon="book"
+            onPress={() => addFoundRecipe(recipe)}
+            hasDivider={index > 0}
+            testID={`shopping-recipe-${recipe.id}`}
+          />
+        ))}
+      </View>
+    ) : (
+      <StyledText variant="caption" secondary testID="shopping-recipe-none">
+        {t('shopping.add.emptySearch')}
+      </StyledText>
+    );
+
   const sourcesItem = sourcesOf ? itemsById[sourcesOf] : undefined;
 
   return (
@@ -342,7 +432,29 @@ export const ShoppingListScreen = () => {
             <StyledText variant="titleLg" accessibilityRole="header">
               {t('tabs.shopping')}
             </StyledText>
+            {items.length > 0 && (
+              <StyledText variant="meta" secondary testID="shopping-left">
+                {t('shopping.progress.left', { left: openCount, total: items.length })}
+              </StyledText>
+            )}
           </View>
+          {items.length > 0 && (
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              testID="shopping-progress"
+            >
+              <RingProgress
+                progress={bought.length / items.length}
+                size={theme.metrics.miniPanelRing}
+                thickness={(theme.metrics.miniPanelRing - theme.metrics.miniPanelRingInner) / 2}
+              >
+                <StyledText variant="timerXs">
+                  {t('shopping.progress.ring', { done: bought.length, total: items.length })}
+                </StyledText>
+              </RingProgress>
+            </View>
+          )}
           <IconButton
             icon="share"
             accessibilityLabel={t('shopping.share')}
@@ -357,32 +469,18 @@ export const ShoppingListScreen = () => {
             testID="shopping-more"
           />
         </View>
-        <TextInputField
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={addTyped}
-          placeholder={t('shopping.addPlaceholder')}
-          icon="plus"
-          returnKeyType="done"
-          submitBehavior="submit"
-          testID="shopping-add"
-        />
-        <ProductSuggestions
-          suggestions={suggestions}
-          onPick={addSuggested}
-          testID="shopping-suggestions"
-        />
         {items.length > 0 && (
-          <View style={styles.boughtActions}>
-            <Button
-              label={t('shopping.addRecipes')}
-              variant="ghost"
-              size="md"
-              icon="book"
-              onPress={() => openAddRecipes('header')}
-              testID="shopping-add-recipes"
-            />
-          </View>
+          <SegmentedControl
+            options={SORTS.map(value => ({
+              value,
+              label: t(
+                value === 'department' ? 'shopping.menu.byDepartment' : 'shopping.menu.byRecipe',
+              ),
+            }))}
+            selectedValue={sort}
+            onChange={changeSort}
+            testID="shopping-sort"
+          />
         )}
       </View>
       <ScrollView
@@ -396,7 +494,7 @@ export const ShoppingListScreen = () => {
               icon="cart"
               title={t('shopping.empty.title')}
               message={t('shopping.empty.message')}
-              action={{ label: t('shopping.addRecipes'), onPress: () => openAddRecipes('empty') }}
+              action={{ label: t('shopping.addRecipes'), onPress: openAddRecipes }}
               testID="shopping-empty"
             />
           </View>
@@ -428,21 +526,26 @@ export const ShoppingListScreen = () => {
           </View>
         )}
       </ScrollView>
+      <AddDock
+        isOpen={isAddOpen}
+        mode={addMode}
+        query={text}
+        caption={hits.length > 0 ? t('shopping.dock.found', { count: hits.length }) : undefined}
+        isRaised={isCooking}
+        onOpen={openAdd}
+        onClose={closeAdd}
+        onModeChange={changeAddMode}
+        onQuery={setText}
+        onSubmit={addTyped}
+        testID="shopping-add-dock"
+      >
+        {dockResults}
+      </AddDock>
       <MenuSheet
         code={SHOPPING_MENU_SHEET}
         isOpen={sheet === 'menu'}
         title={t('shopping.menu.title')}
         items={[
-          {
-            key: 'sortDepartment',
-            label: t('shopping.menu.byDepartment'),
-            icon: sort === 'department' ? 'check' : 'list',
-          },
-          {
-            key: 'sortRecipe',
-            label: t('shopping.menu.byRecipe'),
-            icon: sort === 'recipe' ? 'check' : 'book',
-          },
           {
             key: 'clearAll',
             label: t('shopping.menu.clearAll'),

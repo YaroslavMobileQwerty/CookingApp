@@ -3,16 +3,16 @@ import { View } from 'react-native';
 
 import { RECIPE_CATEGORIES } from '~/domain/recipe/draft';
 import { BottomSheet } from '~/shared/ui/components/BottomSheet';
-import { ListItem } from '~/shared/ui/components/ListItem';
+import { Radio } from '~/shared/ui/components/Radio';
 import { StyledText } from '~/shared/ui/components/StyledText';
-import { Icon } from '~/shared/ui/icons/Icon';
 
 import styles from './styles';
 import type { CategorySheetProps } from './types';
 
 export const CATEGORY_SHEET = 'sheet_recipe_category';
 
-// E2 «Категорія»: the dish types from the C2 filter; a tap picks one and closes the sheet.
+// E2 «Категорія»: the dish types from the C2 filter as radio rows, like the unit sheet; a tap
+// picks one and closes the sheet.
 export const CategorySheet = ({ isOpen, selected, onSelect, onDismiss }: CategorySheetProps) => {
   const { t } = useTranslation();
   return (
@@ -21,14 +21,13 @@ export const CategorySheet = ({ isOpen, selected, onSelect, onDismiss }: Categor
         <StyledText variant="titleMd" accessibilityRole="header">
           {t('editor.basics.category')}
         </StyledText>
-        <View>
-          {RECIPE_CATEGORIES.map((category, index) => (
-            <ListItem
+        <View style={styles.options} accessibilityRole="radiogroup">
+          {RECIPE_CATEGORIES.map(category => (
+            <Radio
               key={category}
-              title={t(`editor.basics.categories.${category}`)}
-              hasDivider={index > 0}
-              onPress={() => onSelect(category)}
-              trailing={category === selected ? <Icon name="check" intent="accent" /> : undefined}
+              label={t(`editor.basics.categories.${category}`)}
+              isSelected={category === selected}
+              onSelect={() => onSelect(category)}
               testID={`category-${category}`}
             />
           ))}

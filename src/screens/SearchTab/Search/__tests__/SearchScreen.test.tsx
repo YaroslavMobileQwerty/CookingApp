@@ -71,6 +71,29 @@ describe('SearchScreen', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/discover');
   });
 
+  it('C1 · the start view offers recipes for the time of day; a card opens D1', async () => {
+    await renderScreen();
+
+    const block = await screen.findByTestId('search-today');
+    expect(
+      ['На сніданок', 'На обід', 'На вечерю'].some(title => screen.queryByText(title) !== null),
+    ).toBe(true);
+    const [first] = screen.getAllByTestId(/^search-today-(?!bookmark)/);
+    expect(block).toBeTruthy();
+    await fireEvent.press(first!);
+
+    expect(track).toHaveBeenCalledWith(
+      'search_today_tapped',
+      expect.objectContaining({
+        position: 0,
+        meal: expect.stringMatching(/breakfast|lunch|dinner/),
+      }),
+    );
+    expect(mockRouter.push).toHaveBeenCalledWith(
+      expect.objectContaining({ pathname: '/recipe/[id]' }),
+    );
+  });
+
   it('C1 · «Пошук» shows the results and remembers the query', async () => {
     await renderScreen();
     await submit('борщ');
@@ -125,18 +148,29 @@ describe('SearchScreen', () => {
     expect(track).toHaveBeenCalledWith('search_recent_tapped', { position: 0 });
     expect(await screen.findByTestId(`search-result-${BORSCHT}`)).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId('search-cancel'));
-    expect(track).toHaveBeenCalledWith('search_cancelled');
+    // «×» in the field with no chips: the start state is back.
+    await fireEvent.press(screen.getByTestId('search-clear'));
+    expect(track).toHaveBeenCalledWith('search_cleared');
+    await fireEvent(screen.getByTestId('search-field'), 'blur');
+    expect(screen.queryByTestId('search-results')).toBeNull();
     await fireEvent.press(screen.getByTestId('search-recents-clear'));
     expect(track).toHaveBeenCalledWith('search_recents_cleared', { count: 1 });
     expect(useSearchHistoryStore.getState().queries).toEqual([]);
   });
 
-  it('C1 · a quick category shows results with its chip; «×» takes it off', async () => {
+  it('C1 · the filter button next to the field opens C2; «Показати» shows results with chips', async () => {
     await renderScreen();
-    await fireEvent.press(screen.getByTestId('search-category-breakfast'));
+    expect(screen.queryByTestId('search-cancel')).toBeNull();
+    await fireEvent.press(screen.getByTestId('search-filters'));
+    expect(track).toHaveBeenCalledWith('filters_opened', { active_count: 0 });
 
-    expect(track).toHaveBeenCalledWith('search_category_tapped', { category: 'breakfast' });
+    await fireEvent.press(await screen.findByTestId('filters-dish_type-breakfast'));
+    await fireEvent.press(screen.getByTestId('filters-apply'));
+    expect(track).toHaveBeenCalledWith('filters_applied', {
+      active_count: 1,
+      filters: ['dish_type'],
+    });
+    expect(track).not.toHaveBeenCalledWith('search_submitted', expect.anything());
     const chip = await screen.findByTestId('search-chip-dish_type-breakfast');
     expect(await screen.findByTestId('search-result-ref-banana-bread')).toBeTruthy();
     expect(screen.queryByTestId(`search-result-${BORSCHT}`)).toBeNull();
@@ -147,6 +181,24 @@ describe('SearchScreen', () => {
       value: 'breakfast',
     });
     expect(screen.queryByTestId('search-chip-dish_type-breakfast')).toBeNull();
+    // No chips and no words: the start state with «Не знаю, що хочу» is back.
+    expect(screen.getByTestId('search-discover')).toBeTruthy();
+    expect(screen.queryByTestId('search-results')).toBeNull();
+  });
+
+  it('C2 · «Скинути» starts the search over and closes the sheet', async () => {
+    await renderScreen();
+    await submit('салат');
+    await screen.findByTestId('search-results');
+
+    await fireEvent.press(screen.getByTestId('search-filters'));
+    await fireEvent.press(await screen.findByTestId('filters-diet-vegan'));
+    await fireEvent.press(screen.getByTestId('filters-reset'));
+
+    expect(track).toHaveBeenCalledWith('filters_reset', { source: 'filters_sheet' });
+    expect(screen.getByTestId('search-field').props.value).toBe('');
+    expect(screen.getByTestId('search-discover')).toBeTruthy();
+    expect(screen.queryByTestId('search-results')).toBeNull();
   });
 
   it('C2 · filters change only with «Показати»', async () => {
@@ -167,6 +219,42 @@ describe('SearchScreen', () => {
     await fireEvent.press(screen.getByTestId('filters-apply'));
     expect(track).toHaveBeenCalledWith('filters_applied', { active_count: 1, filters: ['diet'] });
     expect(await screen.findByTestId('search-chip-diet-vegan')).toBeTruthy();
+  });
+
+  it('C2 · the sheet has the quick categories: «до 20 хв» and the servings', async () => {
+    await renderScreen();
+    await submit('салат');
+    await screen.findByTestId('search-results');
+
+    await fireEvent.press(screen.getByTestId('search-filters'));
+    await fireEvent.press(await screen.findByTestId('filters-time-20'));
+    expect(track).toHaveBeenCalledWith('filter_toggled', {
+      filter: 'time',
+      value: '20',
+      selected: true,
+    });
+    await fireEvent.press(screen.getByTestId('filters-servings-2'));
+    expect(track).toHaveBeenCalledWith('filter_toggled', {
+      filter: 'servings',
+      value: '2',
+      selected: true,
+    });
+    // One or none: a second tap takes it off.
+    await fireEvent.press(screen.getByTestId('filters-servings-2'));
+    expect(track).toHaveBeenCalledWith('filter_toggled', {
+      filter: 'servings',
+      value: '2',
+      selected: false,
+    });
+    await fireEvent.press(screen.getByTestId('filters-servings-4'));
+
+    await fireEvent.press(screen.getByTestId('filters-apply'));
+    expect(track).toHaveBeenCalledWith('filters_applied', {
+      active_count: 2,
+      filters: ['time', 'servings'],
+    });
+    expect(await screen.findByTestId('search-chip-servings-4')).toBeTruthy();
+    expect(screen.getByTestId('search-chip-time-20')).toBeTruthy();
   });
 
   it('C1 · nothing found: «Скинути фільтри» and «Згенерувати рецепт» with the query', async () => {
@@ -196,22 +284,33 @@ describe('SearchScreen', () => {
     expect(track).toHaveBeenCalledWith('recipe_unsaved', { recipe_id: BORSCHT, source: 'search' });
   });
 
-  it('C1 · «Друзі» asks a guest to sign in; «Моя книга» works offline', async () => {
+  it('C2 · «Де шукати»: «Друзі» asks a guest to sign in; «Моя книга» works offline', async () => {
     useSavedRecipesStore.setState({ byId: { [BORSCHT]: 1 } });
     await renderScreen();
     await submit('борщ');
     await screen.findByTestId('search-results');
+    expect(screen.queryByTestId('search-scope')).toBeNull();
 
-    await fireEvent.press(screen.getByText('Друзі'));
+    await fireEvent.press(screen.getByTestId('search-filters'));
+    await fireEvent.press(await screen.findByTestId('filters-scope-friends'));
     expect(useAuthGateStore.getState().request?.action).toBe('search_friends');
     expect(track).not.toHaveBeenCalledWith('search_scope_changed', { scope: 'friends' });
 
     await act(() => useNetworkStore.setState({ isOnline: false }));
-    await fireEvent.press(screen.getByText('Моя книга'));
+    await fireEvent.press(screen.getByTestId('filters-scope-book'));
+    expect(track).not.toHaveBeenCalledWith('search_scope_changed', { scope: 'book' });
+    await fireEvent.press(screen.getByTestId('filters-apply'));
     expect(track).toHaveBeenCalledWith('search_scope_changed', { scope: 'book' });
+    expect(await screen.findByTestId('search-chip-scope-book')).toBeTruthy();
+
     await submit('борщ');
     expect(await screen.findByTestId(`search-result-${BORSCHT}`)).toBeTruthy();
     expect(track).not.toHaveBeenCalledWith('offline_action_blocked', { action: 'search' });
+
+    // «×» on the place chip: back to «Усі».
+    await fireEvent.press(screen.getByTestId('search-chip-scope-book'));
+    expect(track).toHaveBeenCalledWith('search_scope_changed', { scope: 'all' });
+    expect(screen.queryByTestId('search-chip-scope-book')).toBeNull();
   });
 
   it('J2 · offline, «Усі» does not send the query', async () => {

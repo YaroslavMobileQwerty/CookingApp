@@ -1,5 +1,5 @@
 import type { Product } from '~/domain/products/catalog';
-import { findProductByName, matchProducts } from '~/domain/search/match';
+import { findProductByName, matchProducts, matchRange } from '~/domain/search/match';
 
 const product = (id: string, uk: string, aliases: string[] = []): Product => ({
   id,
@@ -39,5 +39,17 @@ describe('findProductByName', () => {
   it('finds nothing for a part of a name or an empty field', () => {
     expect(findProductByName(CATALOGUE, 'цибул', 'uk')).toBeUndefined();
     expect(findProductByName(CATALOGUE, '  ', 'uk')).toBeUndefined();
+  });
+});
+
+describe('matchRange', () => {
+  it('finds the typed text in the name whatever its case', () => {
+    expect(matchRange('Молоко кокосове', 'мол')).toEqual([0, 3]);
+    expect(matchRange('Згущене молоко', ' МОЛ ')).toEqual([8, 11]);
+  });
+
+  it('is null for an empty query or a match through a synonym', () => {
+    expect(matchRange('Картопля', '')).toBeNull();
+    expect(matchRange('Картопля', 'бульба')).toBeNull();
   });
 });

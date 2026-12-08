@@ -24,7 +24,7 @@ describe('Icon', () => {
   });
 
   it('has every canvas glyph', () => {
-    expect(Object.keys(GLYPHS)).toHaveLength(45);
+    expect(Object.keys(GLYPHS)).toHaveLength(46);
     expect(GLYPHS.close).toEqual([{ kind: 'path', d: 'M3 3l12 12M15 3L3 15' }]);
   });
 });

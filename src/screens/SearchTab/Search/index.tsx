@@ -9,9 +9,7 @@ import {
   type ActiveFilter,
   activeCount,
   activeFilters,
-  applyCategory,
   emptyFilters,
-  type QuickCategory,
   removeFilter,
   type SearchFilters,
 } from '~/domain/search/filters';
@@ -21,11 +19,12 @@ import { useBook } from '~/shared/api/queries/recipes';
 import { useSearchResults, useTitleSuggestions } from '~/shared/api/queries/search';
 import { getRecipe } from '~/shared/api/recipes';
 import { hitFromRecipe, type SearchHit } from '~/shared/api/search';
-import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useDebounced } from '~/shared/hooks/useDebounced';
 import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { useOnlineAction } from '~/shared/hooks/useOnlineAction';
+import { useRecipeMediaPreload } from '~/shared/hooks/useRecipeMediaPreload';
+import { useTodayPicks } from '~/shared/hooks/useTodayPicks';
 import { track } from '~/shared/services/analytics';
 import { saveRecipe, unsaveRecipe } from '~/shared/services/book';
 import { feedback } from '~/shared/services/haptics';
@@ -34,7 +33,7 @@ import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
 import { usePreferencesStore } from '~/shared/store/preferences';
 import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import { useSearchHistoryStore } from '~/shared/store/searchHistory';
-import { Button } from '~/shared/ui/components/Button';
+import { Badge } from '~/shared/ui/components/Badge';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
@@ -67,14 +66,14 @@ const filterValueCode = ({ filter, value }: ActiveFilter): string =>
   filter === 'without' ? chipCode(value as NegativeChip) : value;
 
 // C1 · Пошук (docs/06-interactions/C-search.md). «Усі» and «Друзі» ask the server and need the
-// network; «Моя книга» searches the device and works offline.
+// network; «Моя книга» searches the device and works offline. The place to search is chosen in C2
+// with the filters. With no words, no filters and «Усі», the screen is in its start state.
 export const SearchScreen = () => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language as RecipeLocale;
   const router = useRouter();
   const format = useCookingFormat();
   const runOnline = useOnlineAction();
-  const requireAccount = useAuthGate();
   const { guardBook } = useLimitGates();
   const labels = useFilterLabel();
   const { label } = labels;
@@ -90,7 +89,7 @@ export const SearchScreen = () => {
   const [fromTastes] = useState(() => negativeFromTastes(tastes));
   const [text, setText] = useState('');
   const [isFocused, setIsFocused] = useState(false);
-  // The query sent; null is the start state. Empty is a quick category without words.
+  // The query sent; null is the start state. Empty is a search by filters alone.
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [filters, setFilters] = useState<SearchFilters>(() => emptyFilters(fromTastes));
   const [scope, setScope] = useState<SearchScope>('all');
@@ -98,6 +97,8 @@ export const SearchScreen = () => {
   // `search_submitted` waits for the number of results; each send bumps `sent`.
   const pending = useRef<PendingSubmit | null>(null);
   const [sent, setSent] = useState(0);
+  // C1 «Рецепти на цю пору дня» are picked for the moment the screen opened.
+  const [openedAt] = useState(Date.now);
 
   const catalogue = useProductCatalogue();
   const typed = useDebounced(text.trim(), SUGGEST_DELAY_MS);
@@ -185,9 +186,32 @@ export const SearchScreen = () => {
     [hits, format, t, ownById, savedById],
   );
 
+  const todayPicks = useTodayPicks(openedAt, submitted === null);
+  // Covers are asked for as soon as a page of results or the picks are known, not when a card
+  // scrolls into view: the card then arrives with its photo.
+  useRecipeMediaPreload(hits.map(hit => hit.coverPhoto));
+  useRecipeMediaPreload(todayPicks.items.map(item => item.coverPhoto));
+  const todayItems = useMemo<ResultItem[]>(
+    () =>
+      todayPicks.items.map(item => ({
+        ...item,
+        isSaved: ownById[item.id] ? undefined : savedById[item.id] !== undefined,
+      })),
+    [todayPicks.items, ownById, savedById],
+  );
+
   const chips = useMemo<ResultChip[]>(
-    () => activeFilters(filters).map(filter => ({ filter, label: label(filter) })),
-    [filters, label],
+    () => [
+      ...(scope === 'all'
+        ? []
+        : [{ kind: 'scope' as const, scope, label: t(`search.scope.${scope}`) }]),
+      ...activeFilters(filters).map(filter => ({
+        kind: 'filter' as const,
+        filter,
+        label: label(filter),
+      })),
+    ],
+    [scope, filters, label, t],
   );
 
   const countOnDevice = (next: SearchFilters): number =>
@@ -198,25 +222,35 @@ export const SearchScreen = () => {
   // Field -----------------------------------------------------------------------------------------
 
   // Sends a query: results replace whatever was under the field. «Моя книга» needs no network.
-  const send = (raw: string, nextFilters: SearchFilters = filters, isSubmit = true) => {
+  const send = (
+    raw: string,
+    nextFilters: SearchFilters = filters,
+    isSubmit = true,
+    nextScope: SearchScope = scope,
+  ) => {
     const query = raw.trim();
     const run = () => {
       Keyboard.dismiss();
       setText(query);
       setSubmitted(query);
       setFilters(nextFilters);
+      setScope(nextScope);
       if (!isSubmit) return;
       useSearchHistoryStore.getState().add(query);
       pending.current = {
         query_length: query.length,
-        scope,
+        scope: nextScope,
         filters_count: activeCount(nextFilters),
       };
       setSent(count => count + 1);
     };
-    if (scope === 'book') run();
+    if (nextScope === 'book') run();
     else runOnline('search', run);
   };
+
+  // Nothing narrows the search any more: no words, no filter, «Усі».
+  const isBare = (query: string, nextFilters: SearchFilters, nextScope: SearchScope) =>
+    query === '' && activeCount(nextFilters) === 0 && nextScope === 'all';
 
   const focus = () => {
     setIsFocused(true);
@@ -228,18 +262,13 @@ export const SearchScreen = () => {
     send(text);
   };
 
+  // The words go; the results keep the filters, and with none left the start state is back.
   const clearField = () => {
     setText('');
     inputRef.current?.focus();
     track('search_cleared');
-  };
-
-  const cancel = () => {
-    Keyboard.dismiss();
-    setText('');
-    setSubmitted(null);
-    setFilters(emptyFilters(fromTastes));
-    track('search_cancelled');
+    if (submitted === null) return;
+    setSubmitted(isBare('', filters, scope) ? null : '');
   };
 
   const pickSuggestion = (suggestion: Suggestion, position: number) => {
@@ -266,11 +295,6 @@ export const SearchScreen = () => {
     useSearchHistoryStore.getState().clear();
   };
 
-  const openCategory = (category: QuickCategory) => {
-    track('search_category_tapped', { category });
-    send(text, applyCategory(filters, category), false);
-  };
-
   const openDiscover = () => {
     track('discover_wizard_opened', { source: 'search' });
     router.push('/discover');
@@ -278,29 +302,51 @@ export const SearchScreen = () => {
 
   // Results ---------------------------------------------------------------------------------------
 
-  const changeScope = (next: SearchScope) => {
-    if (next === scope) return;
-    const apply = () => {
-      setScope(next);
-      track('search_scope_changed', { scope: next });
-    };
-    if (next === 'friends') requireAccount('search_friends', apply);
-    else apply();
-  };
-
   const openFilters = () => {
     track('filters_opened', { active_count: activeCount(filters) });
     setIsSheetOpen(true);
   };
 
-  const applyFilters = (next: SearchFilters) => {
-    setFilters(next);
+  // From the start state the filters alone are the search: the results show at once (C1 «Кнопка
+  // фільтрів праворуч від поля»). The place to search changes here too.
+  const applyFilters = (next: SearchFilters, nextScope: SearchScope) => {
     setIsSheetOpen(false);
+    if (nextScope !== scope) track('search_scope_changed', { scope: nextScope });
+    const query = submitted ?? '';
+    if (isBare(query, next, nextScope)) {
+      setSubmitted(null);
+      setFilters(next);
+      setScope(nextScope);
+    } else if (submitted === null) send(text, next, false, nextScope);
+    else {
+      setFilters(next);
+      setScope(nextScope);
+    }
   };
 
-  const removeChip = ({ filter }: ResultChip) => {
-    setFilters(current => removeFilter(current, filter));
-    track('filter_removed', { filter: filter.filter, value: filterValueCode(filter) });
+  // C2 «Скинути»: as the screen was when opened — no words, «Усі», only the A3 «без…» chips.
+  const startOver = () => {
+    setIsSheetOpen(false);
+    Keyboard.dismiss();
+    setText('');
+    setSubmitted(null);
+    setFilters(emptyFilters(fromTastes));
+    setScope('all');
+  };
+
+  // The last chip off with no words in the field: the start state is back.
+  const removeChip = (chip: ResultChip) => {
+    const nextFilters = chip.kind === 'filter' ? removeFilter(filters, chip.filter) : filters;
+    const nextScope = chip.kind === 'scope' ? 'all' : scope;
+    if (chip.kind === 'filter') {
+      track('filter_removed', { filter: chip.filter.filter, value: filterValueCode(chip.filter) });
+    } else track('search_scope_changed', { scope: nextScope });
+    setFilters(nextFilters);
+    setScope(nextScope);
+    if (isBare(submitted ?? '', nextFilters, nextScope)) {
+      setSubmitted(null);
+      setText('');
+    }
   };
 
   const openResult = (item: ResultItem, position: number) => {
@@ -309,6 +355,12 @@ export const SearchScreen = () => {
       position,
       query_length: submitted?.length ?? 0,
     });
+    router.push({ pathname: '/recipe/[id]', params: { id: item.id } });
+  };
+
+  // C1 «Картка рецепта на цю пору дня»: D1.
+  const openToday = (item: ResultItem, position: number) => {
+    track('search_today_tapped', { recipe_id: item.id, position, meal: todayPicks.meal });
     router.push({ pathname: '/recipe/[id]', params: { id: item.id } });
   };
 
@@ -358,7 +410,6 @@ export const SearchScreen = () => {
       : submitted === null || (isFocused && text.trim() === '')
         ? 'start'
         : 'results';
-  const hasCancel = isFocused || submitted !== null || text !== '';
 
   return (
     <Screen hasTopInset testID="screen-C1">
@@ -389,22 +440,26 @@ export const SearchScreen = () => {
               testID="search-clear"
             />
           )}
-          {hasCancel && (
-            <Button
-              label={t('search.cancel')}
-              variant="ghost"
-              size="md"
-              onPress={cancel}
-              testID="search-cancel"
+          <View>
+            <IconButton
+              icon="filter"
+              accessibilityLabel={
+                chips.length > 0
+                  ? t('search.filtersButtonCount', { count: chips.length })
+                  : t('search.filtersButton')
+              }
+              onPress={openFilters}
+              testID="search-filters"
             />
-          )}
+            {chips.length > 0 && (
+              <View style={styles.badge} pointerEvents="none">
+                <Badge count={chips.length} testID="search-filters-count" />
+              </View>
+            )}
+          </View>
         </View>
         {mode === 'results' ? (
           <SearchResults
-            scope={scope}
-            onScope={changeScope}
-            activeCount={activeCount(filters)}
-            onOpenFilters={openFilters}
             chips={chips}
             onRemoveChip={removeChip}
             state={state}
@@ -425,6 +480,8 @@ export const SearchScreen = () => {
             style={styles.scroll}
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            showsVerticalScrollIndicator={false}
           >
             {mode === 'suggestions' ? (
               <SearchSuggestions suggestions={suggestions} onPick={pickSuggestion} />
@@ -434,8 +491,11 @@ export const SearchScreen = () => {
                 onRecent={openRecent}
                 onRemoveRecent={removeRecent}
                 onClearRecents={clearRecents}
-                onCategory={openCategory}
                 onDiscover={openDiscover}
+                meal={todayPicks.meal}
+                todayItems={todayItems}
+                onTodayOpen={openToday}
+                onTodayBookmark={toggleSaved}
               />
             )}
           </ScrollView>
@@ -450,6 +510,7 @@ export const SearchScreen = () => {
         countOnDevice={countOnDevice}
         labels={labels}
         onApply={applyFilters}
+        onReset={startOver}
         onDismiss={() => setIsSheetOpen(false)}
       />
     </Screen>

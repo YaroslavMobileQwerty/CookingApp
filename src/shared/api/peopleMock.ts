@@ -1,6 +1,8 @@
 import type { NotificationKind } from '~/domain/notifications/feed';
 import type { Relation } from '~/domain/people/profile';
 
+import { isDevMember } from './devMember';
+
 // The people of the development build without a project (plan 4.3): a few made-up neighbours, so
 // I1–I5 can be tried with no server. Kept in memory: a restart starts over.
 
@@ -43,7 +45,10 @@ const HOUR_MS = 60 * 60 * 1000;
 const seed = (): MockWorld => {
   const now = Date.now();
   return {
-    me: { name: '', bio: '', avatarPath: null },
+    // «Мок-профіль» starts with a filled profile; without it the profile is as empty as a new one.
+    me: isDevMember()
+      ? { name: 'Соломія', bio: 'Готую на двох, люблю супи', avatarPath: null }
+      : { name: '', bio: '', avatarPath: null },
     people: [
       {
         id: 'mock-oksana',

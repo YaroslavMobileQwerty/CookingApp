@@ -31,10 +31,6 @@ const styles = StyleSheet.create((theme, rt) => ({
   empty: {
     paddingTop: theme.space.s24,
   },
-  generate: {
-    gap: theme.space.s8,
-    paddingTop: theme.space.s12,
-  },
 }));
 
 export default styles;

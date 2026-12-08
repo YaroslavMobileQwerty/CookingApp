@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { ListItem } from '~/shared/ui/components/ListItem';
 import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { RecipeCard } from '~/widgets/RecipeCard';
@@ -12,22 +11,24 @@ import type { SuggestionsBlockProps } from './types';
 
 const LOADING_ROWS = [0, 1, 2] as const;
 
-// B1 · «Що приготувати сьогодні»: three recipe cards and the way into C3. While the pool loads the
-// cards are skeletons; with nothing to show, or when the server failed, only «Не знаю, що хочу»
-// stays.
+// B1 · «Що приготувати сьогодні», named for the time of day («На вечерю»; the approved board of
+// 08.12.2026): three recipe rows without lines between them. While the pool loads the rows are
+// skeletons; with nothing to show, or when the server failed, the section is not drawn: the
+// «Не знаю, що хочу» banner above stays the way in.
 export const SuggestionsBlock = ({
   state,
+  meal,
   cards,
   onOpen,
   onBookmark,
-  onDiscover,
 }: SuggestionsBlockProps) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
+  if (state === 'hidden') return null;
   return (
     <View style={styles.root} testID="home-suggestions">
-      <StyledText variant="overline" secondary accessibilityRole="header">
-        {t('home.suggestions.title')}
+      <StyledText variant="titleMd" accessibilityRole="header">
+        {t(`search.today.${meal}`)}
       </StyledText>
       {state === 'loading' && (
         <View style={styles.loading} testID="home-suggestions-loading">
@@ -46,7 +47,7 @@ export const SuggestionsBlock = ({
               parallel={card.parallel}
               process={card.process}
               coverPhoto={card.coverPhoto}
-              hasDivider={index > 0}
+              hasDivider={false}
               onPress={() => onOpen(card, index)}
               bookmark={
                 card.isSaved === undefined
@@ -65,12 +66,6 @@ export const SuggestionsBlock = ({
           ))}
         </View>
       )}
-      <ListItem
-        title={t('home.suggestions.discover')}
-        icon="spark"
-        onPress={onDiscover}
-        testID="home-suggestions-discover"
-      />
     </View>
   );
 };

@@ -8,7 +8,6 @@ import { processGroup } from '~/domain/cooking/process';
 import {
   addStep,
   applyParallel,
-  dependentSteps,
   draftToRecipe,
   PLACE_PROCESS,
   publishIssues,
@@ -17,11 +16,13 @@ import {
   reorderSteps,
   revertParallel,
   type RingPreset,
-  setStepDuration,
+  setLinkedStepDuration,
   setStepPlace,
+  setWaitsForTimer,
   type StepPlace,
   stepPlace,
   updateStep,
+  waitsForTimer,
 } from '~/domain/recipe/draft';
 import type { Step } from '~/domain/recipe/types';
 import { AiError } from '~/shared/api/ai';
@@ -51,12 +52,9 @@ import { SortableList } from '~/widgets/SortableList';
 import { SwipeToDelete } from '~/widgets/SwipeToDelete';
 
 import { StepCard } from './sections/StepCard';
-import { DependenciesSheet } from './sheets/DependenciesSheet';
 import { DurationSheet } from './sheets/DurationSheet';
 import { PlaceSheet } from './sheets/PlaceSheet';
-import { ReminderSheet } from './sheets/ReminderSheet';
 import { RingLabelSheet } from './sheets/RingLabelSheet';
-import { StepIngredientsSheet } from './sheets/StepIngredientsSheet';
 import styles from './styles';
 
 const STEP = 'steps';
@@ -68,7 +66,7 @@ const MIN_STEPS_TO_PARALLELIZE = 2;
 const DEFAULT_PLACE: StepPlace = 'other';
 
 type StepsView = 'list' | 'timeline';
-type StepSheet = 'photo' | 'place' | 'duration' | 'ring' | 'reminder' | 'ingredients' | 'after';
+type StepSheet = 'photo' | 'place' | 'duration' | 'ring';
 
 const minutes = (sec: number) => Math.round(sec / SECONDS_IN_MINUTE);
 
@@ -114,7 +112,6 @@ export const EditorStepsScreen = () => {
   const placeLabel = (place: StepPlace) => recipeT(`editor.places.${place}`);
   const ringPresetLabel = (preset: RingPreset) => recipeT(`editor.ring.${preset}`);
   const target = draft.steps.find(step => step.id === sheet?.stepId);
-  const filledIngredients = draft.ingredients.filter(item => item.name.trim().length > 0);
   const isPublic = draft.visibility === 'public';
 
   const cardRef = (stepId: string): RevealTarget => {
@@ -173,7 +170,7 @@ export const EditorStepsScreen = () => {
   };
 
   const selectDuration = (durationSec: number | undefined) => {
-    if (target) update(current => setStepDuration(current, target.id, durationSec));
+    if (target) update(current => setLinkedStepDuration(current, target.id, durationSec));
     closeSheet();
     track('editor_step_duration_set', { duration_sec: durationSec ?? 0 });
   };
@@ -298,7 +295,6 @@ export const EditorStepsScreen = () => {
   const renderStep = (step: Step, handle: React.ReactNode) => {
     const index = draft.steps.indexOf(step);
     const place = stepPlace(draft.tracks, step);
-    const reminder = step.reminders?.[0];
     return (
       <SwipeToDelete
         onDelete={() => handleRemove(step)}
@@ -313,24 +309,8 @@ export const EditorStepsScreen = () => {
           placeIcon={processGroup(PLACE_PROCESS[place])}
           durationText={durationText(step)}
           ringText={step.ringLabel ?? ringPresetLabel('done')}
-          reminderText={
-            reminder
-              ? t('editor.stepsScreen.reminderValue', {
-                  minutes: minutes(reminder.everySec),
-                  text: reminder.text,
-                })
-              : t('editor.stepsScreen.none')
-          }
-          ingredientsText={
-            step.ingredientIds.length > 0
-              ? t('editor.stepsScreen.count', { count: step.ingredientIds.length })
-              : t('editor.stepsScreen.none')
-          }
-          dependenciesText={
-            step.dependsOn.length > 0
-              ? t('editor.stepsScreen.count', { count: step.dependsOn.length })
-              : t('editor.stepsScreen.none')
-          }
+          canWait={index < draft.steps.length - 1}
+          isWaiting={waitsForTimer(draft.steps, step.id)}
           isFocused={focusId === step.id}
           titleError={
             issues.includes('stepTitleMissing') && step.title.trim().length === 0
@@ -347,21 +327,11 @@ export const EditorStepsScreen = () => {
           onPlacePress={() => setSheet({ kind: 'place', stepId: step.id })}
           onDurationPress={() => setSheet({ kind: 'duration', stepId: step.id })}
           onRingPress={() => setSheet({ kind: 'ring', stepId: step.id })}
-          onToggleAttention={isActive =>
-            changeStep(step.id, current => ({
-              ...current,
-              attention: isActive ? 'active' : 'passive',
-            }))
-          }
-          onRemindersPress={() => setSheet({ kind: 'reminder', stepId: step.id })}
-          onIngredientsPress={() => setSheet({ kind: 'ingredients', stepId: step.id })}
-          onDependenciesPress={() => setSheet({ kind: 'after', stepId: step.id })}
+          onToggleWaiting={isOn => update(current => setWaitsForTimer(current, step.id, isOn))}
         />
       </SwipeToDelete>
     );
   };
-
-  const blocked = target ? dependentSteps(draft.steps, target.id) : new Set<string>();
 
   return (
     <Screen hasTopInset hasBottomInset testID="screen-E4">
@@ -506,56 +476,6 @@ export const EditorStepsScreen = () => {
           if (target) changeStep(target.id, step => ({ ...step, ringLabel }));
           closeSheet();
           track('editor_step_ring_label_set', { is_custom: isCustom });
-        }}
-        onDismiss={closeSheet}
-      />
-      <ReminderSheet
-        isOpen={sheet?.kind === 'reminder'}
-        reminder={target?.reminders?.[0]}
-        onSet={reminder => {
-          if (target)
-            changeStep(target.id, ({ reminders: _reminders, ...step }) =>
-              reminder ? { ...step, reminders: [reminder] } : step,
-            );
-          closeSheet();
-          if (reminder) track('editor_step_reminder_set', { every_sec: reminder.everySec });
-        }}
-        onDismiss={closeSheet}
-      />
-      <StepIngredientsSheet
-        isOpen={sheet?.kind === 'ingredients'}
-        ingredients={filledIngredients}
-        selected={target?.ingredientIds ?? []}
-        onToggle={(ingredientId, isSelected) => {
-          if (!target) return;
-          changeStep(target.id, step => ({
-            ...step,
-            ingredientIds: isSelected
-              ? [...step.ingredientIds, ingredientId]
-              : step.ingredientIds.filter(item => item !== ingredientId),
-          }));
-        }}
-        onDismiss={closeSheet}
-      />
-      <DependenciesSheet
-        isOpen={sheet?.kind === 'after'}
-        options={draft.steps
-          .filter(step => step.id !== target?.id)
-          .map(step => ({
-            id: step.id,
-            label:
-              step.title ||
-              t('editor.stepsScreen.stepNumber', { index: draft.steps.indexOf(step) + 1 }),
-            isDisabled: blocked.has(step.id),
-          }))}
-        selected={target?.dependsOn ?? []}
-        onToggle={(stepId, isSelected) => {
-          if (!target) return;
-          const dependsOn = isSelected
-            ? [...target.dependsOn, stepId]
-            : target.dependsOn.filter(item => item !== stepId);
-          changeStep(target.id, step => ({ ...step, dependsOn }));
-          track('editor_step_dependency_set', { depends_count: dependsOn.length });
         }}
         onDismiss={closeSheet}
       />

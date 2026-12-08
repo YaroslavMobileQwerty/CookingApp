@@ -131,6 +131,31 @@ describe('RecipeScreen · book actions', () => {
     expect(track).toHaveBeenCalledWith('collection_created', { source: 'picker' });
   });
 
+  it('D1 · «⋯» starts cooking, adds to shopping and opens the notebook', async () => {
+    await renderScreen();
+
+    await openMenu();
+    await fireEvent.press(screen.getByTestId('recipe-menu-start'));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/cook/prep/[recipeId]',
+      params: { recipeId: OMELETTE },
+    });
+
+    await openMenu();
+    await fireEvent.press(screen.getByTestId('recipe-menu-shopping'));
+    expect(track).toHaveBeenCalledWith(
+      'shopping_items_added',
+      expect.objectContaining({ source: 'recipe_menu', recipe_id: OMELETTE }),
+    );
+
+    await openMenu();
+    await fireEvent.press(screen.getByTestId('recipe-menu-notebook'));
+    expect(track).toHaveBeenCalledWith('notebook_opened', {
+      recipe_id: OMELETTE,
+      source: 'recipe_menu',
+    });
+  });
+
   it('I6 · a recipe that ships with the app has no «Поскаржитись»', async () => {
     await renderScreen();
 
@@ -175,6 +200,9 @@ describe('RecipeScreen · book actions', () => {
       expect(screen.getByTestId('recipe-menu-edit')).toBeTruthy();
       expect(screen.getByTestId('recipe-menu-delete')).toBeTruthy();
       expect(screen.queryByTestId('recipe-menu-report')).toBeNull();
+      // Mine is edited, not rewritten.
+      expect(screen.queryByTestId('recipe-menu-notebook')).toBeNull();
+      expect(screen.getByTestId('recipe-menu-start')).toBeTruthy();
     });
 
     it('D1 · «Зробити приватним» with «Скасувати»; a private recipe cannot be shared', async () => {

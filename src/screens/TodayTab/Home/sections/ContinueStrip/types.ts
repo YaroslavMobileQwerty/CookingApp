@@ -6,6 +6,8 @@ export interface ContinueCard {
   // «1 год 20 хв».
   meta: string;
   process: ProcessGroup;
+  // The recipe's cover; the main process stands in without one.
+  coverPhoto?: string;
 }
 
 export interface ContinueStripProps {

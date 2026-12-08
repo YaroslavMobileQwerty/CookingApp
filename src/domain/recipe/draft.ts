@@ -395,14 +395,110 @@ export const recipeToDraft = (
   };
 };
 
-// E4 «Додати крок»: a new card at the end, done after the step before it. The list reads as a
-// sequence until «Розкласти паралельно» or «Після кроку…» says otherwise.
+// E4 «Наступний крок чекає на таймер» (decision of 07.12.2026). The editor no longer asks for the
+// attention type or «Після кроку…»: a step with a timer is passive, one without is active, and each
+// step waits for the nearest earlier step that holds the cook — one without a timer, or one with a
+// timer whose toggle is on. Steps with a timer and the toggle off are passed over, so what follows
+// runs while they tick. The toggle is not stored on its own: it reads as «the next step waits for
+// this timer». The editor changes only the links the rule touches, so a layout from «Розкласти
+// паралельно» or the AI keeps its other links; reordering by hand lays the list out again.
+export const waitsForTimer = (steps: readonly Step[], id: string): boolean => {
+  const index = steps.findIndex(step => step.id === id);
+  const step = steps[index];
+  const next = steps[index + 1];
+  return step?.durationSec !== undefined && next?.dependsOn.includes(id) === true;
+};
+
+// Whether the step holds the cook, so the steps after it wait for it.
+const holdsCook = (steps: readonly Step[], step: Step): boolean =>
+  step.durationSec === undefined || waitsForTimer(steps, step.id);
+
+const attentionOf = (step: Step): Step['attention'] =>
+  step.durationSec === undefined ? 'active' : 'passive';
+
+const sameLinks = (left: readonly string[], right: readonly string[]): boolean =>
+  left.length === right.length && left.every(id => right.includes(id));
+
+export const relinkSteps = (steps: readonly Step[], waiting: ReadonlySet<string>): Step[] => {
+  let holder: string | undefined;
+  return steps.map(step => {
+    const linked: Step = {
+      ...step,
+      attention: attentionOf(step),
+      dependsOn: holder ? [holder] : [],
+    };
+    if (step.durationSec === undefined || waiting.has(step.id)) holder = step.id;
+    return linked;
+  });
+};
+
+// The step stops holding the cook: whoever waited for it waits for what it waited for.
+const passOver = (steps: readonly Step[], id: string): Step[] => {
+  const before = steps.find(step => step.id === id)?.dependsOn ?? [];
+  return steps.map(step =>
+    step.dependsOn.includes(id)
+      ? {
+          ...step,
+          dependsOn: [...new Set([...step.dependsOn.filter(link => link !== id), ...before])],
+        }
+      : step,
+  );
+};
+
+// The step starts holding the cook: the steps after it that waited for what it waited for now wait
+// for it, up to and including the next step that holds the cook.
+const takeOver = (steps: readonly Step[], id: string): Step[] => {
+  const index = steps.findIndex(step => step.id === id);
+  const step = steps[index];
+  if (!step) return [...steps];
+  const holds = steps.map(item => holdsCook(steps, item));
+  let isOpen = true;
+  return steps.map((item, position) => {
+    if (position <= index || !isOpen) return item;
+    if (holds[position]) isOpen = false;
+    return sameLinks(item.dependsOn, step.dependsOn) ? { ...item, dependsOn: [id] } : item;
+  });
+};
+
+// Steps that wait for this one, directly or through others: no link may make the plan loop.
+export const dependentSteps = (steps: readonly Step[], id: string): Set<string> => {
+  const found = new Set<string>();
+  const visit = (target: string) => {
+    steps.forEach(step => {
+      if (step.dependsOn.includes(target) && !found.has(step.id)) {
+        found.add(step.id);
+        visit(step.id);
+      }
+    });
+  };
+  visit(id);
+  return found;
+};
+
+export const setWaitsForTimer = (draft: RecipeDraft, id: string, isOn: boolean): RecipeDraft => {
+  const index = draft.steps.findIndex(step => step.id === id);
+  const step = draft.steps[index];
+  const next = draft.steps[index + 1];
+  if (!step || !next || step.durationSec === undefined) return draft;
+  if (isOn === waitsForTimer(draft.steps, id)) return draft;
+  if (!isOn) return { ...draft, steps: passOver(draft.steps, id) };
+  // On: the next step waits for this timer, then the steps the rule hands over.
+  if (dependentSteps(draft.steps, next.id).has(id)) return draft;
+  const linked = draft.steps.map(item =>
+    item.id === next.id && !sameLinks(item.dependsOn, step.dependsOn)
+      ? { ...item, dependsOn: [...item.dependsOn, id] }
+      : item,
+  );
+  return { ...draft, steps: takeOver(linked, id) };
+};
+
+// E4 «Додати крок»: a new card at the end, done after the nearest step that holds the cook.
 export const addStep = (
   draft: RecipeDraft,
   input: { id: string; place: StepPlace; placeLabel: string },
 ): RecipeDraft => {
   const { track, tracks } = trackForPlace(draft.tracks, input.place, input.placeLabel);
-  const previous = draft.steps.at(-1);
+  const holder = [...draft.steps].reverse().find(step => holdsCook(draft.steps, step));
   const step: Step = {
     id: input.id,
     trackId: track.id,
@@ -410,7 +506,7 @@ export const addStep = (
     text: '',
     process: PLACE_PROCESS[input.place],
     attention: 'active',
-    dependsOn: previous ? [previous.id] : [],
+    dependsOn: holder ? [holder.id] : [],
     ingredientIds: [],
   };
   return { ...draft, tracks, steps: [...draft.steps, step] };
@@ -453,36 +549,44 @@ export const setStepDuration = (
     return { ...step, durationSec, timerLabel: step.timerLabel ?? step.title.trim() };
   });
 
+// E4 «Тривалість»: the duration and the attention that follows from it. A step that gets a timer
+// stops holding the cook (its toggle starts off); one that loses it holds the cook again.
+export const setLinkedStepDuration = (
+  draft: RecipeDraft,
+  id: string,
+  durationSec: number | undefined,
+): RecipeDraft => {
+  const step = draft.steps.find(item => item.id === id);
+  if (!step) return draft;
+  const steps = updateStep(setStepDuration(draft, id, durationSec), id, item => ({
+    ...item,
+    attention: attentionOf(item),
+  })).steps;
+  const wasHolding = holdsCook(draft.steps, step);
+  const hasTimer = steps.find(item => item.id === id)?.durationSec !== undefined;
+  // A timer that was there keeps its toggle; a new one starts with it off.
+  const isHolding = !hasTimer || (step.durationSec !== undefined && wasHolding);
+  if (wasHolding === isHolding) return { ...draft, steps };
+  return { ...draft, steps: isHolding ? takeOver(steps, id) : passOver(steps, id) };
+};
+
 export const removeDraftStep = (draft: RecipeDraft, id: string): RecipeDraft => {
-  const steps = removeStep(draft.steps, id);
+  const steps = removeStep(passOver(draft.steps, id), id);
   return { ...draft, steps, tracks: pruneTracks(draft.tracks, steps) };
 };
 
+// Dragging the cards sets the order by hand: the list is laid out again by the rule, each timer
+// keeping its toggle.
 export const reorderSteps = (draft: RecipeDraft, ids: readonly string[]): RecipeDraft => {
   const byId = new Map(draft.steps.map(step => [step.id, step] as const));
-  return {
-    ...draft,
-    steps: ids.flatMap(id => {
-      const step = byId.get(id);
-      return step ? [step] : [];
-    }),
-  };
-};
-
-// Steps that wait for this one, directly or through others: «Після кроку…» does not offer them,
-// so the plan never loops.
-export const dependentSteps = (steps: readonly Step[], id: string): Set<string> => {
-  const found = new Set<string>();
-  const visit = (target: string) => {
-    steps.forEach(step => {
-      if (step.dependsOn.includes(target) && !found.has(step.id)) {
-        found.add(step.id);
-        visit(step.id);
-      }
-    });
-  };
-  visit(id);
-  return found;
+  const waiting = new Set(
+    draft.steps.filter(step => waitsForTimer(draft.steps, step.id)).map(step => step.id),
+  );
+  const ordered = ids.flatMap(id => {
+    const step = byId.get(id);
+    return step ? [step] : [];
+  });
+  return { ...draft, steps: relinkSteps(ordered, waiting) };
 };
 
 // «Розкласти паралельно»: the tracks and steps the planner proposed, with the ones before kept

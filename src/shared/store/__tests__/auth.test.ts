@@ -1,9 +1,15 @@
 import { ensureSession } from '~/shared/api/auth';
+import { setDevMember } from '~/shared/api/devMember';
+import { queryClient } from '~/shared/api/queryClient';
 import { setAnalyticsContext } from '~/shared/services/analytics';
 import { reportError } from '~/shared/services/crashReporting';
 import { useAuthStore } from '~/shared/store/auth';
 
 jest.mock('~/shared/api/auth', () => ({ ensureSession: jest.fn() }));
+jest.mock('~/shared/api/devMember', () => ({ setDevMember: jest.fn(), isDevMember: jest.fn() }));
+jest.mock('~/shared/api/queryClient', () => ({
+  queryClient: { invalidateQueries: jest.fn(async () => undefined) },
+}));
 jest.mock('~/shared/services/analytics', () => ({ setAnalyticsContext: jest.fn() }));
 jest.mock('~/shared/services/crashReporting', () => ({ reportError: jest.fn() }));
 
@@ -55,5 +61,15 @@ describe('useAuthStore', () => {
       user: { id: 'user-1', isAnonymous: false },
     });
     expect(setAnalyticsContext).toHaveBeenCalledWith({ isGuest: false });
+  });
+
+  it('turns the mock profile on: the account is read again and every query starts over', async () => {
+    jest.mocked(ensureSession).mockResolvedValue({ id: 'user-1', isAnonymous: false });
+
+    await useAuthStore.getState().setMockProfile(true);
+
+    expect(setDevMember).toHaveBeenCalledWith(true);
+    expect(useAuthStore.getState().user).toEqual({ id: 'user-1', isAnonymous: false });
+    expect(queryClient.invalidateQueries).toHaveBeenCalledTimes(1);
   });
 });

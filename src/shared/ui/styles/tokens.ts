@@ -24,6 +24,9 @@ const WHITE_RGB = '255, 255, 255';
 
 export const alpha = {
   scrim: `rgba(${INK_RGB}, 0.4)`,
+  // C1 «Не знаю, що хочу»: the shade that darkens the bottom of a photo under white text.
+  photoShadeTop: `rgba(${INK_RGB}, 0)`,
+  photoShadeBottom: `rgba(${INK_RGB}, 0.9)`,
   glassFillTop: `rgba(${WHITE_RGB}, 0.62)`,
   glassFillBottom: `rgba(${WHITE_RGB}, 0.38)`,
   glassEdge: `rgba(${WHITE_RGB}, 0.8)`,
@@ -35,6 +38,8 @@ export const alpha = {
   lensTintBottom: `rgba(${BLUE_RGB}, 0.18)`,
   lensEdge: `rgba(${BLUE_RGB}, 0.1)`,
   lensHighlight: `rgba(${WHITE_RGB}, 0.85)`,
+  // B1 · «Почати готування»: the fill of a white-outlined process icon on the blue card.
+  onAccentTint: `rgba(${WHITE_RGB}, 0.24)`,
 } as const;
 
 export const scale = {

@@ -50,6 +50,8 @@ const LAST_PAGE = TASTE_QUESTIONS.length - 1;
 // `option` of `tastes_option_toggled` for a product typed into «Додати своє»: the text itself
 // stays on the device.
 const CUSTOM_OPTION = 'custom';
+// `option` of `tastes_option_toggled` for the «немає обмежень» chip.
+const NO_DIET = 'none';
 
 type Outcome = 'answered' | 'skipped';
 
@@ -165,11 +167,20 @@ export const TastesScreen = () => {
       isSelected: selected.includes(option),
     }));
 
+  // «немає обмежень» leads the diet chips and is on while no diet is chosen, so it is the default.
+  // Tapping it clears the diet; any diet chip turns it off by being chosen.
   const renderDiet = () => (
     <ChipGroup
       title={t('entry.tastes.diet.group')}
-      items={chipItems(DIET_OPTIONS, tastes.diet)}
+      items={[
+        { key: NO_DIET, label: t('entry.tastes.diet.none'), isSelected: tastes.diet.length === 0 },
+        ...chipItems(DIET_OPTIONS, tastes.diet),
+      ]}
       onToggle={key => {
+        if (key === NO_DIET) {
+          if (tastes.diet.length > 0) change({ ...tastes, diet: [] }, NO_DIET, true);
+          return;
+        }
         const option = DIET_OPTIONS.find(item => item === key);
         if (option)
           change(

@@ -4,6 +4,7 @@ import type { CookingSession } from '~/domain/cooking/types';
 import {
   dishInk,
   forecastFinishAt,
+  liveActivityView,
   miniPanelView,
   stepViews,
   timelineView,
@@ -144,5 +145,81 @@ describe('cooking view', () => {
     const ringing = miniPanelView(current, both, 130_000, options);
     expect(ringing).toMatchObject({ state: 'ringing', moreCount: 1 });
     expect(ringing.timer).toMatchObject({ stepId: 'sear', status: 'ringing' });
+  });
+});
+
+describe('F9 · Live Activity', () => {
+  const soup = recipe(
+    'soup',
+    [timerStep('broth', 1200, { timerLabel: 'бульйон' }), timerStep('egg', 300)],
+    { title: 'Суп' },
+  );
+  const both: Record<string, Recipe> = { ...recipes, soup };
+  const twoDishes = (): CookingSession =>
+    createSession({
+      id: 's2',
+      recipes: [
+        { recipeId: 'pasta', servings: 2 },
+        { recipeId: 'soup', servings: 2 },
+      ],
+      order: ['salt', 'boil', 'broth', 'egg'],
+      stepRecipe: { salt: 'pasta', boil: 'pasta', broth: 'soup', egg: 'soup' },
+      now: 0,
+    });
+  const start = (from: CookingSession, stepId: string, durationSec: number, now: number) =>
+    reduce(from, { type: 'startStep', stepId, durationSec }, now);
+
+  it('shows nothing until the first timer starts', () => {
+    expect(liveActivityView(twoDishes(), both, 0)).toBeNull();
+  });
+
+  it('lists the timers in the order they end, with the step the cook is on', () => {
+    let current = start(twoDishes(), 'broth', 1200, 0);
+    current = start(current, 'boil', 600, 1000);
+
+    expect(liveActivityView(current, both, 2000)).toEqual({
+      timers: [
+        {
+          stepId: 'boil',
+          label: 'макарони',
+          dish: pasta.title,
+          ink: 'first',
+          process: 'pot',
+          startedAt: 1000,
+          endsAt: 601_000,
+          isRinging: false,
+        },
+        expect.objectContaining({
+          stepId: 'broth',
+          label: 'бульйон',
+          dish: 'Суп',
+          ink: 'second',
+          endsAt: 1_200_000,
+        }),
+      ],
+      step: { dish: pasta.title, index: 1, total: 4 },
+    });
+  });
+
+  it('shows the timer that rings, in its dish ink', () => {
+    const current = start(twoDishes(), 'egg', 300, 0);
+    const view = liveActivityView(current, both, 301_000);
+
+    expect(view?.timers).toHaveLength(1);
+    expect(view?.timers[0]).toMatchObject({ stepId: 'egg', isRinging: true, ink: 'second' });
+  });
+
+  it('has no step line once no step is left to do', () => {
+    let current = reduce(twoDishes(), { type: 'completeStep', stepId: 'salt' }, 0);
+    current = start(current, 'boil', 600, 0);
+    current = start(current, 'broth', 1200, 0);
+    current = start(current, 'egg', 300, 0);
+
+    expect(liveActivityView(current, both, 1000)?.step).toBeNull();
+  });
+
+  it('goes away when the session closes', () => {
+    const current = reduce(start(twoDishes(), 'egg', 300, 0), { type: 'abandon' }, 1000);
+    expect(liveActivityView(current, both, 1000)).toBeNull();
   });
 });

@@ -7,7 +7,8 @@ const styles = StyleSheet.create(theme => ({
   intro: {
     gap: theme.space.s14,
     paddingTop: theme.space.s24,
-    paddingBottom: theme.space.s12,
+    // A4 · the subtitle stands apart from the first sign-in button.
+    paddingBottom: theme.space.s24,
   },
   methods: {
     gap: theme.space.s14,

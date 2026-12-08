@@ -86,7 +86,16 @@ const LOAD_FAILED = 'load_failed';
 export const RECIPE_MENU_SHEET = 'sheet_recipe_menu';
 export const RECIPE_DELETE_SHEET = 'sheet_recipe_delete_confirm';
 
-type MenuKey = 'share' | 'collection' | 'edit' | 'visibility' | 'delete' | 'report';
+type MenuKey =
+  | 'start'
+  | 'shopping'
+  | 'notebook'
+  | 'share'
+  | 'collection'
+  | 'edit'
+  | 'visibility'
+  | 'delete'
+  | 'report';
 type PickerSource = 'recipe_toast' | 'recipe_menu';
 
 // D1 · Сторінка рецепта (docs/06-interactions/D-recipe.md): servings, ingredients with «є вдома»,
@@ -186,10 +195,11 @@ export const RecipeScreen = () => {
     else router.replace('/');
   };
 
-  // D1 «Дописати своє»: E8 for this recipe; my rewritten recipe opens there with my edits.
-  const openNotebook = () => {
+  // D1 «Дописати своє» (the pen in the header, or the menu): E8 for this recipe; my rewritten
+  // recipe opens there with my edits.
+  const openNotebook = (source: 'header' | 'recipe_menu') => {
     if (!page) return;
-    track('notebook_opened', { recipe_id: page.id, source: 'header' });
+    track('notebook_opened', { recipe_id: page.id, source });
     router.push({ pathname: '/recipe/[id]/notebook', params: { id: page.id } });
   };
 
@@ -230,18 +240,17 @@ export const RecipeScreen = () => {
       />
       <View style={styles.spacer} />
       {page && (
-        <Button
-          label={t('recipe.writeOwn')}
+        <IconButton
           icon="pen"
-          variant="ghost"
-          size="md"
-          onPress={openNotebook}
+          accessibilityLabel={t('recipe.writeOwn')}
+          onPress={() => openNotebook('header')}
           testID="recipe-notebook"
         />
       )}
       {page && !own && (
         <IconButton
           icon="bookmark"
+          selectedIcon="bookmarkFilled"
           accessibilityLabel={isSaved ? t('recipe.unsave') : t('recipe.save')}
           isSelected={isSaved}
           onPress={toggleSaved}
@@ -322,16 +331,17 @@ export const RecipeScreen = () => {
   // «Кошик»: the ingredients not marked «є вдома», for the chosen servings; the same products
   // merge. «Відкрити» in the toast leads to G1.
   // J1 · «Список покупок»: a second recipe in the list opens J1 without a subscription.
-  const addToShopping = () => guardShopping([recipe.id], addToShoppingNow);
+  const addToShopping = (source: 'recipe' | 'recipe_menu') =>
+    guardShopping([recipe.id], () => addToShoppingNow(source));
 
-  const addToShoppingNow = () => {
+  const addToShoppingNow = (source: 'recipe' | 'recipe_menu') => {
     const added = addRecipe(recipe, servings, checked, Date.now());
     if (added.count === 0) {
       showToast(t('recipe.allAtHome'));
       return;
     }
     track('shopping_items_added', {
-      source: 'recipe',
+      source,
       recipe_id: pageId,
       items_count: added.count,
     });
@@ -341,7 +351,45 @@ export const RecipeScreen = () => {
     });
   };
 
+  const openPrep = () =>
+    router.push({ pathname: '/cook/prep/[recipeId]', params: { recipeId: page.id } });
+
+  const resume = (sessionId: string) =>
+    router.navigate({ pathname: '/cook/[sessionId]', params: { sessionId } });
+
+  // D1 · «Головна дія»: F1 with the chosen servings (F1 reports `cooking_prep_opened`); F2 when
+  // this recipe is already cooking; the choice when another one is.
+  const start = () => {
+    if (!active) {
+      openPrep();
+      return;
+    }
+    if (isCookingThis) {
+      track('cooking_resumed', { recipe_id: page.id, source: 'recipe' });
+      resume(active.id);
+      return;
+    }
+    track('cooking_conflict_shown', {
+      recipe_id: page.id,
+      active_recipe_id: active.recipes[0]?.recipeId ?? '',
+    });
+    setConflictKey(key => key + 1);
+    setIsConflictOpen(true);
+  };
+
+  // D1 «⋯»: the main actions first, so they are a tap away from anywhere on the page.
   const menuItems: MenuItem<MenuKey>[] = [
+    {
+      key: 'start',
+      label: isCookingThis ? t('recipe.resume') : t('recipe.start'),
+      icon: 'timer',
+    },
+    { key: 'shopping', label: t('recipe.menu.addToShopping'), icon: 'cart' },
+    ...(isMine
+      ? []
+      : ([
+          { key: 'notebook', label: t('recipe.writeOwn'), icon: 'pen' },
+        ] satisfies MenuItem<MenuKey>[])),
     {
       key: 'share',
       label: t('recipe.menu.share'),
@@ -379,6 +427,9 @@ export const RecipeScreen = () => {
 
   const selectMenu = (key: MenuKey) => {
     setIsMenuOpen(false);
+    if (key === 'start') start();
+    if (key === 'shopping') addToShopping('recipe_menu');
+    if (key === 'notebook') openNotebook('recipe_menu');
     if (key === 'share') {
       void shareRecipe({ title: page.title, recipeId: pageId }).then(shared => {
         if (shared) track('recipe_shared', { recipe_id: pageId, source: 'recipe_menu' });
@@ -567,32 +618,6 @@ export const RecipeScreen = () => {
     if (isOpening) track('recipe_step_expanded', { recipe_id: page.id, step_index: index });
   };
 
-  const openPrep = () =>
-    router.push({ pathname: '/cook/prep/[recipeId]', params: { recipeId: page.id } });
-
-  const resume = (sessionId: string) =>
-    router.navigate({ pathname: '/cook/[sessionId]', params: { sessionId } });
-
-  // D1 · «Головна дія»: F1 with the chosen servings (F1 reports `cooking_prep_opened`); F2 when
-  // this recipe is already cooking; the choice when another one is.
-  const start = () => {
-    if (!active) {
-      openPrep();
-      return;
-    }
-    if (isCookingThis) {
-      track('cooking_resumed', { recipe_id: page.id, source: 'recipe' });
-      resume(active.id);
-      return;
-    }
-    track('cooking_conflict_shown', {
-      recipe_id: page.id,
-      active_recipe_id: active.recipes[0]?.recipeId ?? '',
-    });
-    setConflictKey(key => key + 1);
-    setIsConflictOpen(true);
-  };
-
   const returnToActive = () => {
     setIsConflictOpen(false);
     track('cooking_conflict_resolved', { choice: 'return' });
@@ -670,7 +695,7 @@ export const RecipeScreen = () => {
           checked={checked}
           onServings={changeServings}
           onToggle={toggleIngredient}
-          onAddToShopping={addToShopping}
+          onAddToShopping={() => addToShopping('recipe')}
           struck={edits?.struckIngredients.map(item => ({
             id: item.id,
             text: printed(item) ?? item.name,

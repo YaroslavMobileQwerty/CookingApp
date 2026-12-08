@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Share } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -49,10 +50,26 @@ const items = () => useShoppingListStore.getState().items;
 
 const renderScreen = () =>
   render(
-    <GestureHandlerRootView>
-      <ShoppingListScreen />
-    </GestureHandlerRootView>,
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })}
+    >
+      <GestureHandlerRootView>
+        <ShoppingListScreen />
+      </GestureHandlerRootView>
+    </QueryClientProvider>,
   );
+
+// «Додати» → «Продукт»: the half opens into the field.
+const productField = async () => {
+  await fireEvent.press(screen.getByTestId('shopping-add-open'));
+  return screen.getByTestId('shopping-add-product-field');
+};
+
+const recipeField = async () => {
+  await fireEvent.press(screen.getByTestId('shopping-add-open'));
+  await fireEvent.press(screen.getByTestId('shopping-add-mode-recipe'));
+  return screen.getByTestId('shopping-add-recipe-field');
+};
 
 describe('ShoppingListScreen', () => {
   beforeAll(async () => {
@@ -86,14 +103,15 @@ describe('ShoppingListScreen', () => {
   it('G1 · «Готово» adds a typed item to «Інше» and clears the field', async () => {
     await renderScreen();
 
-    await fireEvent.changeText(screen.getByTestId('shopping-add'), ' Серветки ');
-    await fireEvent(screen.getByTestId('shopping-add'), 'submitEditing');
+    const field = await productField();
+    await fireEvent.changeText(field, ' Серветки ');
+    await fireEvent(field, 'submitEditing');
 
     expect(Object.values(items())).toEqual([
       expect.objectContaining({ name: 'Серветки', amount: null, department: 'other' }),
     ]);
     expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: false });
-    expect(screen.getByTestId('shopping-add').props.value).toBe('');
+    expect(screen.getByTestId('shopping-add-product-field').props.value).toBe('');
     expect(screen.getByTestId('shopping-section-other')).toHaveTextContent(/Інше/);
     expect(useSyncQueueStore.getState().entries).toHaveLength(1);
   });
@@ -101,8 +119,9 @@ describe('ShoppingListScreen', () => {
   it('G1 · «Готово» on a catalogue name links the product and files it in its department', async () => {
     await renderScreen();
 
-    await fireEvent.changeText(screen.getByTestId('shopping-add'), 'молоко');
-    await fireEvent(screen.getByTestId('shopping-add'), 'submitEditing');
+    const field = await productField();
+    await fireEvent.changeText(field, 'молоко');
+    await fireEvent(field, 'submitEditing');
 
     expect(Object.values(items())).toEqual([
       expect.objectContaining({ name: 'Молоко', productId: 'milk', department: 'dairyEggs' }),
@@ -113,15 +132,50 @@ describe('ShoppingListScreen', () => {
   it('G1 · a suggestion from the catalogue adds that product; the field clears', async () => {
     await renderScreen();
 
-    await fireEvent.changeText(screen.getByTestId('shopping-add'), 'карто');
+    await fireEvent.changeText(await productField(), 'карто');
+    expect(screen.getByTestId('shopping-add-caption')).toHaveTextContent('1 продукт');
+    expect(screen.getByLabelText('Додати «Картопля», Овочі й фрукти')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('shopping-suggestions-potato'));
 
     expect(Object.values(items())).toEqual([
       expect.objectContaining({ name: 'Картопля', productId: 'potato', department: 'produce' }),
     ]);
     expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: true });
-    expect(screen.getByTestId('shopping-add').props.value).toBe('');
+    expect(screen.getByTestId('shopping-add-product-field').props.value).toBe('');
     expect(screen.queryByTestId('shopping-suggestions')).toBeNull();
+  });
+
+  it('G1 · «+» opens the dock; «Рецепт» searches recipes; a tap outside closes it', async () => {
+    await renderScreen();
+
+    expect(screen.queryByTestId('shopping-add-dock')).toBeNull();
+    const field = await recipeField();
+    expect(screen.queryByTestId('shopping-add-open')).toBeNull();
+
+    await fireEvent.changeText(field, 'суші-бургер');
+    expect(screen.getByTestId('shopping-recipe-none')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('shopping-add-close'));
+    expect(screen.queryByTestId('shopping-add-dock')).toBeNull();
+    expect(screen.getByTestId('shopping-add-open')).toBeTruthy();
+  });
+
+  it('G1 · a recipe found under «Рецепт» adds its ingredients at once', async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(await recipeField(), 'омлет');
+    await waitFor(() =>
+      expect(screen.getByTestId('shopping-recipe-ref-spinach-omelette')).toBeTruthy(),
+    );
+    await fireEvent.press(screen.getByTestId('shopping-recipe-ref-spinach-omelette'));
+
+    expect(Object.values(items()).length).toBeGreaterThan(0);
+    expect(track).toHaveBeenCalledWith(
+      'shopping_items_added',
+      expect.objectContaining({ source: 'add_bar', recipe_id: 'ref-spinach-omelette' }),
+    );
+    expect(screen.queryByTestId('shopping-add-recipe-field')).toBeNull();
+    expect(useToastStore.getState().message).toMatch(/Додано/);
   });
 
   it('G1 · groups by department and moves a checked item to «Куплено»', async () => {
@@ -255,7 +309,7 @@ describe('ShoppingListScreen', () => {
     expect(track).toHaveBeenCalledWith('shopping_source_recipe_opened', { recipe_id: 'r2' });
   });
 
-  it('G1 · «⋯» regroups by recipe and «Очистити все» asks first', async () => {
+  it('G1 · the switch regroups by recipe and «⋯» → «Очистити все» asks first', async () => {
     seed(
       item('Буряк', {
         sources: [{ recipeId: 'r1', title: 'Борщ', amount: 1, unit: 'pcs' }],
@@ -264,8 +318,8 @@ describe('ShoppingListScreen', () => {
     );
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('shopping-more'));
-    await fireEvent.press(screen.getByTestId('shopping-menu-sortRecipe'));
+    expect(screen.getByTestId('shopping-left')).toHaveTextContent('лишилось 2 з 2');
+    await fireEvent.press(screen.getByTestId('shopping-sort-recipe'));
     expect(useShoppingListStore.getState().sort).toBe('recipe');
     expect(track).toHaveBeenCalledWith('shopping_sort_changed', { sort: 'recipe' });
     expect(screen.getByText('Борщ')).toBeTruthy();

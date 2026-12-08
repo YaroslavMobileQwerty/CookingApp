@@ -18,7 +18,6 @@ import { track } from '~/shared/services/analytics';
 import { addRecipe } from '~/shared/services/shopping';
 import { useDiscoverStore } from '~/shared/store/discover';
 import { useToastStore } from '~/shared/store/toast';
-import { Button } from '~/shared/ui/components/Button';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
@@ -26,10 +25,13 @@ import { SegmentedControl } from '~/shared/ui/components/SegmentedControl';
 import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 
+import { GenerateCard } from './sections/GenerateCard';
 import { ResultCard } from './sections/ResultCard';
 import styles from './styles';
 
 const SCREEN = 'C5';
+// «×» leaves the whole flow: C5 and the wizard under it.
+const FLOW_SCREENS = 2;
 
 // C5 · Результати підбору (docs/06-interactions/C-search.md). The match runs on the device over
 // the recipes it holds, until the server search exists (plan 3.2, docs/owner-questions.md, Т58).
@@ -54,7 +56,7 @@ export const DiscoverResultsScreen = () => {
     return sortMatches(found, sort);
   }, [device.data, products, pantry, positive, negative, timeLimitMin, sort, findProduct]);
 
-  const backToWizard = (step: 1 | 2) => {
+  const backToWizard = (step: 2) => {
     setStep(step);
     if (router.canGoBack()) router.back();
     else router.replace('/discover');
@@ -72,9 +74,12 @@ export const DiscoverResultsScreen = () => {
     track('discover_sort_changed', { sort: next });
   };
 
-  const editProducts = () => {
-    track('discover_edit_tapped');
-    backToWizard(1);
+  // The choice stays; the next opening starts from the first step.
+  const close = () => {
+    track('discover_results_closed');
+    setStep(1);
+    if (router.canDismiss()) router.dismiss(FLOW_SCREENS);
+    else router.replace('/');
   };
 
   const relax = () => {
@@ -125,12 +130,11 @@ export const DiscoverResultsScreen = () => {
           onPress={goBack}
           testID="discover-results-back"
         />
-        <Button
-          label={t('discover.results.editProducts')}
-          variant="ghost"
-          size="md"
-          onPress={editProducts}
-          testID="discover-edit"
+        <IconButton
+          icon="close"
+          accessibilityLabel={t('common.a11y.close')}
+          onPress={close}
+          testID="discover-results-close"
         />
       </View>
       <View style={styles.title}>
@@ -168,6 +172,7 @@ export const DiscoverResultsScreen = () => {
           </View>
         ) : (
           <>
+            <GenerateCard onPress={generate} />
             {matches.map((match, index) => (
               <ResultCard
                 key={match.recipe.id}
@@ -181,18 +186,6 @@ export const DiscoverResultsScreen = () => {
                 onAddMissing={addMissing}
               />
             ))}
-            <View style={styles.generate}>
-              <StyledText variant="meta" secondary>
-                {t('discover.results.generateHint')}
-              </StyledText>
-              <Button
-                label={t('discover.results.generate')}
-                variant="secondary"
-                icon="spark"
-                onPress={generate}
-                testID="discover-generate"
-              />
-            </View>
           </>
         )}
       </ScrollView>

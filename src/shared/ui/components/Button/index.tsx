@@ -70,7 +70,6 @@ export const Button = ({
             secondary={intent === 'secondary'}
             ink={labelInk}
             numberOfLines={1}
-            isLifted
           >
             {label}
           </StyledText>

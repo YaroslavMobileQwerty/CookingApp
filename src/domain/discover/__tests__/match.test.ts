@@ -172,6 +172,9 @@ describe('discover match', () => {
     // A recipe under 30 minutes counts as quick even without the tag.
     expect(ids(['quick'])).toEqual(['omelette', 'salad']);
     expect(ids(['asian'])).toEqual([]);
+    // «Свій варіант»: a recipe that has the tag, or fits a mood beside it.
+    expect(ids(['tag:dessert'])).toEqual([]);
+    expect(ids(['tag:dessert', 'light'])).toEqual(['salad']);
   });
 
   it('sorts by match or by time', () => {

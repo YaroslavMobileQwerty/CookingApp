@@ -132,3 +132,12 @@ export const productSuggestions = (
   typed: string,
   locale: RecipeLocale,
 ): string[] => matchProducts(products, typed, locale).map(product => product.names[locale]);
+
+// G1 «Поле „Продукт“»: where the typed text sits in a suggestion's name, set in bold blue there;
+// null when the product matched through a synonym only.
+export const matchRange = (name: string, typed: string): readonly [number, number] | null => {
+  const needle = typed.trim().toLocaleLowerCase();
+  if (!needle) return null;
+  const start = name.toLocaleLowerCase().indexOf(needle);
+  return start < 0 ? null : [start, start + needle.length];
+};

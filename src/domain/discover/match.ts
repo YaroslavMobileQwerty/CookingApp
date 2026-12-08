@@ -7,7 +7,7 @@ import {
   fitsNegative,
   fitsPositive,
   type NegativeChip,
-  type PositiveMood,
+  type PositiveChip,
   type RecipeFacts,
 } from './moods';
 
@@ -37,7 +37,7 @@ export interface DiscoverQuery {
   // Products ticked in step 1; empty when the step was skipped.
   products: readonly string[];
   pantry: readonly string[];
-  positive: readonly PositiveMood[];
+  positive: readonly PositiveChip[];
   negative: readonly NegativeChip[];
   timeLimitMin: TimeLimit;
 }
@@ -87,7 +87,7 @@ export const matchRecipe = (
   const facts = factsOf(recipe, catalogue);
   if (query.timeLimitMin !== NO_LIMIT && facts.totalSec > query.timeLimitMin * 60) return null;
   if (!query.negative.every(chip => fitsNegative(chip, facts))) return null;
-  if (query.positive.length > 0 && !query.positive.some(mood => fitsPositive(mood, facts))) {
+  if (query.positive.length > 0 && !query.positive.some(chip => fitsPositive(chip, facts))) {
     return null;
   }
 

@@ -127,7 +127,7 @@
 
 ### B1 · Сьогодні (Т59, Т71, Т92)
 
-Швидкі дії, «Від друзів» і привітання.
+Швидкі дії й привітання. Рядки `home.friends.*` прибрано 07.12.2026 разом із розділом «Від друзів».
 
 | Ключ | uk | en | de | pt | Примітка | Питання |
 |---|---|---|---|---|---|---|
@@ -135,10 +135,6 @@
 | `home.greeting.day` | Добрий день | Good afternoon | Guten Tag | Boa tarde |  |  |
 | `home.greeting.evening` | Добрий вечір | Good evening | Guten Abend | Boa noite |  |  |
 | `home.greeting.night` | Доброї ночі | Good evening | Guten Abend | Boa noite | en/de: «Good night» / «Gute Nacht» — це прощання, а не привітання; pt «Boa madrugada» звучить незвично. Вночі тепер вечірнє привітання: «Good evening», «Guten Abend», «Boa noite». | uk «Доброї ночі» теж частіше кажуть на прощання. Лишити чи вночі писати «Добрий вечір»? |
-| `home.friends.title` | Від друзів | From friends | Von Freunden | Dos amigos | de: «Freund\*innen» → «Freunde»: в усіх інших рядках de стоїть «Freunde», без гендерної зірочки. (Рядок цитують документи.) | de: гендерно-нейтральні форми (Freund\*innen, Erste\*r) я прибрав заради однаковості. Згодні? |
-| `home.friends.hint` | Додай друзів, і тут з'являться страви, які вони приготували | Add friends and the dishes they cooked will show up here | Füge Freunde hinzu, dann siehst du hier, was sie gekocht haben | Adicione amigos e os pratos que eles fizeram aparecem aqui | de: як вище. |  |
-| `home.friends.find` | Знайди друзів | Find friends | Freunde finden | Encontrar amigos | de: як вище. (Рядок цитують документи.) |  |
-| `home.friends.empty` | Друзі ще нічого не показали | Your friends haven't shown anything yet | Deine Freunde haben noch nichts gezeigt | Seus amigos ainda não mostraram nada | de: як вище. (Рядок цитують документи.) |  |
 
 ### C1, C2 · Пошук і фільтри (Т67)
 
@@ -148,7 +144,6 @@
 | `search.clearField` | Очистити поле | Clear field | Feld leeren | Limpar campo |  |  |
 | `search.recentTitle` | Останні запити | Recent searches | Letzte Suchen | Buscas recentes |  |  |
 | `search.recentRemove` | Прибрати «{{query}}» | Remove “{{query}}” | „{{query}}“ entfernen | Remover “{{query}}” |  |  |
-| `search.categoriesTitle` | Швидко знайти | Quick picks | Schnell finden | Atalhos |  | en «Quick picks», pt «Atalhos» — вільніші за uk «Швидко знайти». Згодні? |
 | `search.discoverBanner.title` | Не знаю, що хочу | Not sure what I want | Ich weiß nicht, was ich will | Não sei o que quero | de: «Weiß nicht, was ich will» → «Ich weiß nicht, was ich will», як на B1: це назва функції. (Рядок цитують документи.) |  |
 | `search.discoverBanner.hint` | Підберемо рецепт із того, що є вдома | We'll find a recipe from what you have | Wir finden ein Rezept aus dem, was da ist | Achamos uma receita com o que você tem |  |  |
 | `search.filtersButton` | Фільтри | Filters | Filter | Filtros |  |  |
@@ -167,7 +162,10 @@
 | `search.dishTypes.side` | гарнір | side | Beilage | acompanhamento |  |  |
 | `search.dishTypes.baking` | випічка | baking | Gebäck | forno e confeitaria |  |  |
 | `search.sheet.title` | Фільтри | Filters | Filter | Filtros |  |  |
+| `search.sheet.scope` | Де шукати | Search in | Suchen in | Buscar em | Додано 07.12.2026: група «Усі / Друзі / Моя книга» в шторці фільтрів. |  |
+| `search.discoverBanner.credit` | Фото: Léia Silva · CC BY 2.5 BR | Photo: Léia Silva · CC BY 2.5 BR | Foto: Léia Silva · CC BY 2.5 BR | Foto: Léia Silva · CC BY 2.5 BR | Додано 07.12.2026: підпис автора фото під карткою «Не знаю, що хочу» (вимога ліцензії). |  |
 | `search.sheet.anyTime` | будь-який | any | egal | qualquer |  |  |
+| `search.sheet.servings` | Порції | Servings | Portionen | Porções | Додано 07.12.2026: група фільтрів «Порції». |  |
 | `search.sheet.difficulty` | Складність | Difficulty | Schwierigkeit | Dificuldade |  |  |
 | `search.sheet.cuisine` | Кухня | Cuisine | Küche | Cozinha |  |  |
 | `search.sheet.dishType` | Тип страви | Dish type | Art des Gerichts | Tipo de prato | de: «Gerichtart» — такого слова немає; тепер «Art des Gerichts». |  |
@@ -190,6 +188,25 @@
 | `discover.pantry.hint` | Ці продукти вважаємо наявними: вони не потрапляють у «бракує». | We assume you have these: they never show up as missing. | Diese Zutaten zählen als vorhanden und erscheinen nie als fehlend. | Contamos estes ingredientes como disponíveis: eles nunca aparecem como faltando. | en: «We count these as at home» → «We assume you have these». de/pt: «продукти» як вище. |  |
 | `discover.mood.positiveTitle` | Хочеться | In the mood for | Lust auf | Estou a fim de |  |  |
 | `discover.mood.negativeTitle` | Не хочеться | Leave out | Lieber nicht | Não quero | pt: «Sem» → «Não quero»: заголовок «Sem» над чипами «sem carne» повторювався. |  |
+| `discover.mood.own.label` | Свій варіант | Your own | Eigener Wunsch | Outra opção | Додано 07.12.2026: C3 «Свій варіант». |  |
+| `discover.mood.own.placeholder` | Наприклад, десерт | For example, dessert | Zum Beispiel Dessert | Por exemplo, sobremesa |  |  |
+| `discover.mood.own.none` | Такого тегу в рецептах немає | No recipe has this tag | Kein Rezept hat dieses Schlagwort | Nenhuma receita tem essa tag |  |  |
+| `discover.mood.tags.breakfast` | сніданок | breakfast | Frühstück | café da manhã | Додано 07.12.2026: назви тегів рецептів для «Свого варіанту». |  |
+| `discover.mood.tags.lunch` | обід | lunch | Mittagessen | almoço |  |  |
+| `discover.mood.tags.dinner` | вечеря | dinner | Abendessen | jantar |  |  |
+| `discover.mood.tags.main` | основна страва | main course | Hauptgericht | prato principal |  |  |
+| `discover.mood.tags.soup` | суп | soup | Suppe | sopa |  |  |
+| `discover.mood.tags.salad` | салат | salad | Salat | salada |  |  |
+| `discover.mood.tags.side` | гарнір | side | Beilage | acompanhamento |  |  |
+| `discover.mood.tags.snack` | закуска | snack | Snack | petisco |  |  |
+| `discover.mood.tags.dessert` | десерт | dessert | Dessert | sobremesa |  |  |
+| `discover.mood.tags.baking` | випічка | baking | Gebäck | forno e confeitaria |  |  |
+| `discover.mood.tags.bread` | хліб | bread | Brot | pão |  |  |
+| `discover.mood.tags.sauce` | соус | sauce | Soße | molho |  |  |
+| `discover.mood.tags.festive` | святкове | festive | festlich | festivo |  |  |
+| `discover.mood.tags.kids` | для дітей | for kids | für Kinder | para crianças |  |  |
+| `discover.mood.tags.vegetarian` | вегетаріанське | vegetarian | vegetarisch | vegetariano |  |  |
+| `discover.mood.tags.vegan` | веганське | vegan | vegan | vegano |  |  |
 | `discover.mood.positive.asian` | азійське | Asian | asiatisch | asiático |  |  |
 | `discover.mood.positive.baked` | запечене | baked | aus dem Ofen | assado |  |  |
 | `discover.mood.negative.vegan` | веганське | vegan | vegan | vegano | (Рядок цитують документи.) | «веганське» стоїть у групі «Не хочеться» поруч із «без м'яса» (чипи з обмежень A3, Т59) і читається як «не хочу веганського». Може, «лише веганське» або перенести в «Хочеться»? |
@@ -207,14 +224,13 @@
 | `discover.servings.title` | Порції | Servings | Portionen | Porções |  |  |
 | `discover.servings.unit_*` | порція / порції / порцій / порції | serving / servings | Portion / Portionen | porção / porções / porções |  |  |
 | `discover.results.title` | Що можна приготувати | What you can cook | Was du kochen kannst | O que dá para cozinhar |  |  |
-| `discover.results.editProducts` | Змінити продукти | Change ingredients | Zutaten ändern | Alterar ingredientes | en/de/pt: «продукти» як вище. (Рядок цитують документи.) |  |
 | `discover.results.sortTime` | За часом | Quickest | Am schnellsten | Mais rápidas |  |  |
 | `discover.results.hasAll` | Є все | You have everything | Alles da | Tem tudo |  |  |
 | `discover.results.missing` | Бракує: {{names}} | Missing: {{names}} | Es fehlt: {{names}} | Falta: {{names}} |  |  |
 | `discover.results.emptyTitle` | Нічого не підібрали | Nothing found | Nichts gefunden | Nada encontrado |  |  |
 | `discover.results.emptyText` | Прибери якусь умову або дай собі більше часу. | Drop a condition or give yourself more time. | Lass eine Bedingung weg oder nimm dir mehr Zeit. | Tire alguma condição ou reserve mais tempo. |  |  |
 | `discover.results.generate` | Згенерувати рецепт із цих продуктів | Generate a recipe from these ingredients | Rezept aus diesen Zutaten erstellen | Gerar receita com estes ingredientes | en/de/pt: «продукти» як вище. (Рядок цитують документи.) |  |
-| `discover.results.generateHint` | Не те, що хотілося? Складемо рецепт із того, що є. | Not quite it? We'll write a recipe from what you have. | Nicht das Richtige? Wir schreiben ein Rezept aus dem, was da ist. | Não era isso? Escrevemos uma receita com o que você tem. |  | Т59: підпис перед «Згенерувати». Тон «Не те, що хотілося?» — влаштовує? |
+| `discover.results.generateHint` | Складемо новий рецепт із того, що є вдома | We'll write a new recipe from what you have at home | Wir schreiben ein neues Rezept aus dem, was da ist | Escrevemos uma receita nova com o que você tem em casa | Змінено 07.12.2026: тепер це підпис першої картки C5, тож «Не те, що хотілося?» прибрано. |  |
 
 ### C4 · Фото продуктів (Т120)
 

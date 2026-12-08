@@ -11,6 +11,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     justifyContent: 'flex-end',
     gap: theme.space.s12,
     paddingHorizontal: theme.space.s20,
+    paddingTop: theme.space.s8,
     paddingBottom: theme.space.s24,
   },
   footer: {

@@ -99,7 +99,9 @@ describe('RecipeScreen', () => {
     expect(screen.getByLabelText('Яйця, 4 шт')).toBeTruthy();
     expect(screen.getByText('Миємо шпинат')).toBeTruthy();
     expect(screen.getByText('таймер 4 хв')).toBeTruthy();
-    expect(screen.getByText(i18n.t('recipe.start'))).toBeTruthy();
+    // The same label is also in the «⋯» menu.
+    expect(screen.getAllByText(i18n.t('recipe.start')).length).toBeGreaterThan(0);
+    expect(screen.getByTestId('recipe-start')).toBeTruthy();
   });
 
   it('D1 · «+» recounts the amounts and keeps the servings for F1', async () => {

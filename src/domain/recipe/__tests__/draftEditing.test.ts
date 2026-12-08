@@ -17,10 +17,13 @@ import {
   removeDraftStep,
   reorderSteps,
   revertParallel,
+  setLinkedStepDuration,
   setStepDuration,
   setStepPlace,
+  setWaitsForTimer,
   stepPlace,
   unconfirmedMarks,
+  waitsForTimer,
 } from '~/domain/recipe/draft';
 import { validateRecipe } from '~/domain/recipe/validate';
 
@@ -95,6 +98,16 @@ describe('steps (E4)', () => {
     return current;
   };
 
+  // Pasta boils 10 min (timer), the sauce is chopped meanwhile, the pasta is drained after.
+  const pastaSteps = () => {
+    let current = twoSteps();
+    current = setLinkedStepDuration(current, 's1', 600);
+    current = addStep(current, { id: 's3', place: 'pan', placeLabel: 'Сковорідка' });
+    return current;
+  };
+  const links = (current: RecipeDraft) =>
+    Object.fromEntries(current.steps.map(step => [step.id, step.dependsOn]));
+
   it('adds a step after the one before it, on the track of its place', () => {
     const current = twoSteps();
 
@@ -131,15 +144,71 @@ describe('steps (E4)', () => {
     expect(removed.steps[0]?.dependsOn).toEqual([]);
     expect(removed.tracks.map(track => track.kind)).toEqual(['board']);
 
-    expect(reorderSteps(twoSteps(), ['s2', 's1']).steps.map(step => step.id)).toEqual(['s2', 's1']);
+    const reordered = reorderSteps(twoSteps(), ['s2', 's1']);
+    expect(reordered.steps.map(step => step.id)).toEqual(['s2', 's1']);
+    expect(links(reordered)).toEqual({ s2: [], s1: ['s2'] });
   });
 
-  it('knows the steps that wait for a step, so «Після кроку…» never makes a loop', () => {
+  it('knows the steps that wait for a step, so no link makes a loop', () => {
     let current = twoSteps();
     current = addStep(current, { id: 's3', place: 'pan', placeLabel: 'Сковорідка' });
 
     expect(dependentSteps(current.steps, 's1')).toEqual(new Set(['s2', 's3']));
     expect(dependentSteps(current.steps, 's3')).toEqual(new Set());
+  });
+
+  it('a step with a timer is passive and the next steps do not wait for it by default', () => {
+    const current = pastaSteps();
+
+    expect(current.steps.map(step => step.attention)).toEqual(['passive', 'active', 'active']);
+    expect(links(current)).toEqual({ s1: [], s2: [], s3: ['s2'] });
+    expect(waitsForTimer(current.steps, 's1')).toBe(false);
+  });
+
+  it('«Наступний крок чекає на таймер» makes the steps up to the next active one wait', () => {
+    const on = setWaitsForTimer(pastaSteps(), 's1', true);
+    expect(links(on)).toEqual({ s1: [], s2: ['s1'], s3: ['s2'] });
+    expect(waitsForTimer(on.steps, 's1')).toBe(true);
+
+    const off = setWaitsForTimer(on, 's1', false);
+    expect(links(off)).toEqual({ s1: [], s2: [], s3: ['s2'] });
+  });
+
+  it('a timer that is taken away makes the step hold the cook again', () => {
+    const untimed = setLinkedStepDuration(pastaSteps(), 's1', undefined);
+
+    expect(untimed.steps[0]?.attention).toBe('active');
+    expect(links(untimed)).toEqual({ s1: [], s2: ['s1'], s3: ['s2'] });
+  });
+
+  it('a new duration on a timer keeps its toggle', () => {
+    const on = setWaitsForTimer(pastaSteps(), 's1', true);
+
+    expect(links(setLinkedStepDuration(on, 's1', 720))).toEqual(links(on));
+  });
+
+  it('removing a step hands its link to the steps that waited for it', () => {
+    expect(links(removeDraftStep(pastaSteps(), 's2'))).toEqual({ s1: [], s3: [] });
+    expect(links(removeDraftStep(twoSteps(), 's1'))).toEqual({ s2: [] });
+  });
+
+  it('reordering by hand lays the steps out again, each timer keeping its toggle', () => {
+    const on = setWaitsForTimer(pastaSteps(), 's1', true);
+    const reordered = reorderSteps(on, ['s2', 's1', 's3']);
+
+    expect(links(reordered)).toEqual({ s2: [], s1: ['s2'], s3: ['s1'] });
+  });
+
+  it('keeps the links of a parallel layout that the change does not touch', () => {
+    const layout = {
+      ...pastaSteps(),
+      steps: pastaSteps().steps.map(step =>
+        step.id === 's3' ? { ...step, dependsOn: ['s1', 's2'] } : step,
+      ),
+    };
+
+    const added = addStep(layout, { id: 's4', place: 'board', placeLabel: 'Дошка' });
+    expect(links(added)).toEqual({ s1: [], s2: [], s3: ['s1', 's2'], s4: ['s3'] });
   });
 
   it('builds a valid recipe from written steps', () => {

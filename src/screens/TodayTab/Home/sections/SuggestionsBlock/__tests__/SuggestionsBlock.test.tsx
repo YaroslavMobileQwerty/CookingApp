@@ -14,17 +14,18 @@ const card = (id: string, title: string, isSaved?: boolean): SuggestionCard => (
 
 const CARDS = [card('r1', 'Сирники', false), card('r2', 'Омлет', true), card('r3', 'Мій суп')];
 
-const handlers = () => ({ onOpen: jest.fn(), onBookmark: jest.fn(), onDiscover: jest.fn() });
+const handlers = () => ({ onOpen: jest.fn(), onBookmark: jest.fn() });
 
 describe('SuggestionsBlock', () => {
   beforeAll(async () => {
     await i18n.changeLanguage('uk');
   });
 
-  it('B1 · shows the cards; a tap passes the card and its place', async () => {
+  it('B1 · shows the cards under the meal; a tap passes the card and its place', async () => {
     const on = handlers();
-    await render(<SuggestionsBlock state="cards" cards={CARDS} {...on} />);
+    await render(<SuggestionsBlock state="cards" meal="dinner" cards={CARDS} {...on} />);
 
+    expect(screen.getByRole('header', { name: 'На вечерю' })).toBeTruthy();
     expect(screen.getByText('Сирники')).toBeTruthy();
     expect(screen.getByText('Омлет')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-suggestion-r2'));
@@ -33,7 +34,7 @@ describe('SuggestionsBlock', () => {
 
   it('B1 · «Закладка на картці» saves or takes back; my own recipe has none', async () => {
     const on = handlers();
-    await render(<SuggestionsBlock state="cards" cards={CARDS} {...on} />);
+    await render(<SuggestionsBlock state="cards" meal="dinner" cards={CARDS} {...on} />);
 
     expect(screen.getByRole('button', { name: 'Зберегти' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Прибрати зі збережених' })).toBeTruthy();
@@ -43,20 +44,16 @@ describe('SuggestionsBlock', () => {
     expect(on.onOpen).not.toHaveBeenCalled();
   });
 
-  it('B1 · skeletons while loading, then «Не знаю, що хочу» stays', async () => {
-    await render(<SuggestionsBlock state="loading" cards={[]} {...handlers()} />);
+  it('B1 · skeletons while loading', async () => {
+    await render(<SuggestionsBlock state="loading" meal="breakfast" cards={[]} {...handlers()} />);
 
     expect(screen.getByTestId('home-suggestions-loading')).toBeTruthy();
-    expect(screen.getByTestId('home-suggestions-discover')).toBeTruthy();
+    expect(screen.getByText('На сніданок')).toBeTruthy();
   });
 
-  it('B1 · with nothing to show only «Не знаю, що хочу» is left', async () => {
-    const on = handlers();
-    await render(<SuggestionsBlock state="hidden" cards={[]} {...on} />);
+  it('B1 · with nothing to show the section is not drawn', async () => {
+    await render(<SuggestionsBlock state="hidden" meal="lunch" cards={[]} {...handlers()} />);
 
-    expect(screen.queryByTestId('home-suggestions-cards')).toBeNull();
-    expect(screen.queryByTestId('home-suggestions-loading')).toBeNull();
-    await fireEvent.press(screen.getByTestId('home-suggestions-discover'));
-    expect(on.onDiscover).toHaveBeenCalled();
+    expect(screen.queryByTestId('home-suggestions')).toBeNull();
   });
 });

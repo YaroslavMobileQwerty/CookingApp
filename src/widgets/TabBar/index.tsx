@@ -1,20 +1,32 @@
 import { BlurView } from 'expo-blur';
 import { useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, Platform, Pressable, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useUnistyles } from 'react-native-unistyles';
 
 import { useReduceTransparency } from '~/shared/hooks/useReduceTransparency';
 import { Badge } from '~/shared/ui/components/Badge';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { Icon } from '~/shared/ui/icons/Icon';
-import { timing } from '~/shared/ui/motion';
+import { spring, timing } from '~/shared/ui/motion';
 
 import styles from './styles';
 import type { TabBarItem, TabBarProps } from './types';
 
 // Strength of the iOS material under the glass fill; matches the mock-up's 18 pt blur.
 const BLUR_INTENSITY = 60;
+
+// A tab change, as a drop of liquid glass: the edge of the lens that faces the new tab springs
+// ahead and bounces where it lands, the other edge follows on a softer spring, so the lens
+// stretches on the way, runs a little past the tab and settles back. While it travels it is a
+// little taller. With Reduce Motion on every value jumps to its end, so nothing moves.
+const LENS_RISE = 1.1;
 
 interface TabButtonProps {
   item: TabBarItem;
@@ -36,31 +48,33 @@ const TabButton = ({ item, isActive, onTabPress }: TabButtonProps) => {
       style={variantStyles.tab}
       testID={`tab-${item.key}`}
     >
-      <View style={variantStyles.icon}>
-        <Icon
-          name={item.icon}
-          size={metrics.tabBarIcon}
-          strokeWidth={isActive ? metrics.tabBarIconStrokeActive : metrics.tabBarIconStroke}
-          intent={isActive ? 'accent' : 'primary'}
-        />
-        {(hasCount || item.hasBadgeDot) && (
-          <View style={variantStyles.badge}>
-            <Badge
-              count={hasCount ? item.badgeCount : undefined}
-              testID={`tab-${item.key}-badge`}
-            />
-          </View>
+      <View style={variantStyles.tabContent}>
+        <View style={variantStyles.icon}>
+          <Icon
+            name={item.icon}
+            size={metrics.tabBarIcon}
+            strokeWidth={isActive ? metrics.tabBarIconStrokeActive : metrics.tabBarIconStroke}
+            intent={isActive ? 'accent' : 'primary'}
+          />
+          {(hasCount || item.hasBadgeDot) && (
+            <View style={variantStyles.badge}>
+              <Badge
+                count={hasCount ? item.badgeCount : undefined}
+                testID={`tab-${item.key}-badge`}
+              />
+            </View>
+          )}
+        </View>
+        {isActive ? (
+          <StyledText variant="noteXs" bold accent numberOfLines={1}>
+            {item.label}
+          </StyledText>
+        ) : (
+          <StyledText variant="micro" numberOfLines={1}>
+            {item.label}
+          </StyledText>
         )}
       </View>
-      {isActive ? (
-        <StyledText variant="noteXs" bold accent numberOfLines={1}>
-          {item.label}
-        </StyledText>
-      ) : (
-        <StyledText variant="micro" numberOfLines={1}>
-          {item.label}
-        </StyledText>
-      )}
     </Pressable>
   );
 };
@@ -81,23 +95,50 @@ export const TabBar = ({ items, activeKey, onTabPress, testID }: TabBarProps) =>
   const tabWidth = (rowWidth - 2 * padding - gap * (items.length - 1)) / items.length;
   const activeIndex = items.findIndex(item => item.key === activeKey);
   const lensOffset = padding + activeIndex * (tabWidth + gap);
-  const lensX = useSharedValue(0);
+  const lensLeft = useSharedValue(0);
+  const lensRight = useSharedValue(0);
+  const lensRise = useSharedValue(1);
   const isLensPlaced = useSharedValue(false);
-  const hasLayout = useRef(false);
+  const placedIndex = useRef(-1);
 
-  // The first layout places the lens where it belongs; after that it slides to each new tab.
+  // The first layout places the lens where it belongs, and a change of width alone (rotation)
+  // moves it at once. A change of tab sends its two edges separately: the leading one on a fast
+  // bouncy spring, the trailing one on a slow soft one.
   useEffect(() => {
     if (tabWidth <= 0 || activeIndex === -1) return;
-    lensX.value = hasLayout.current ? withTiming(lensOffset, timing.normal) : lensOffset;
-    hasLayout.current = true;
+    const left = lensOffset;
+    const right = lensOffset + tabWidth;
+    const previous = placedIndex.current;
+    if (previous === -1 || previous === activeIndex) {
+      lensLeft.value = left;
+      lensRight.value = right;
+    } else {
+      const isForward = activeIndex > previous;
+      lensLeft.value = withSpring(left, isForward ? spring.soft : spring.bouncy);
+      lensRight.value = withSpring(right, isForward ? spring.bouncy : spring.soft);
+      lensRise.value = withSequence(withTiming(LENS_RISE, timing.fast), withTiming(1, timing.slow));
+    }
+    placedIndex.current = activeIndex;
     isLensPlaced.value = true;
-  }, [activeIndex, isLensPlaced, lensOffset, lensX, tabWidth]);
+  }, [activeIndex, isLensPlaced, lensLeft, lensOffset, lensRight, lensRise, tabWidth]);
 
-  const lensStyle = useAnimatedStyle(() => ({
-    width: tabWidth,
-    opacity: isLensPlaced.value ? 1 : 0,
-    transform: [{ translateX: lensX.value }],
-  }));
+  // The stretch is a transform, not a width: the lens keeps the size of a tab and is scaled
+  // around its middle. A bouncing edge never leaves the bar: at the first and the last tab the
+  // lens is pressed against the side of the bar instead.
+  const lensStyle = useAnimatedStyle(() => {
+    const left = Math.max(lensLeft.value, padding);
+    const right = Math.min(lensRight.value, rowWidth - padding);
+    const span = right - left;
+    return {
+      width: tabWidth,
+      opacity: isLensPlaced.value ? 1 : 0,
+      transform: [
+        { translateX: left + (span - tabWidth) / 2 },
+        { scaleX: tabWidth > 0 ? span / tabWidth : 1 },
+        { scaleY: lensRise.value },
+      ],
+    };
+  });
 
   const handleRowLayout = ({ nativeEvent }: LayoutChangeEvent) => {
     setRowWidth(nativeEvent.layout.width);

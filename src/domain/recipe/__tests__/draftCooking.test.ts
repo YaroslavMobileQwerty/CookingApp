@@ -6,7 +6,7 @@ import {
   draftToRecipe,
   emptyDraft,
   emptyIngredient,
-  setStepDuration,
+  setLinkedStepDuration,
   setStepPlace,
   updateStep,
 } from '~/domain/recipe/draft';
@@ -28,19 +28,17 @@ const writtenInEditor = () => {
   draft = updateStep(draft, 's1', step => ({
     ...step,
     title: 'Зварити пасту',
-    attention: 'passive',
     ingredientIds: ['i1'],
   }));
-  draft = setStepDuration(draft, 's1', 600);
+  draft = setLinkedStepDuration(draft, 's1', 600);
   draft = addStep(draft, { id: 's2', place: 'other', placeLabel: 'Інше' });
   draft = setStepPlace(draft, 's2', 'pan', 'Сковорідка');
   draft = updateStep(draft, 's2', step => ({
     ...step,
     title: 'Зробити соус',
-    dependsOn: [],
     ingredientIds: ['i2'],
   }));
-  draft = setStepDuration(draft, 's2', 300);
+  draft = setLinkedStepDuration(draft, 's2', 300);
   return draftToRecipe(draft, 'u1');
 };
 

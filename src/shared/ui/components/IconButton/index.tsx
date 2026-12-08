@@ -14,6 +14,7 @@ export const IconButton = ({
   size = 'md',
   isDisabled = false,
   isSelected,
+  selectedIcon,
   testID,
 }: IconButtonProps) => {
   const { theme } = useUnistyles();
@@ -41,7 +42,7 @@ export const IconButton = ({
       testID={testID}
     >
       <Icon
-        name={icon}
+        name={isSelected && selectedIcon ? selectedIcon : icon}
         size={isSmall ? theme.metrics.iconButtonSmGlyph : undefined}
         intent={isSelected ? 'accent' : undefined}
       />

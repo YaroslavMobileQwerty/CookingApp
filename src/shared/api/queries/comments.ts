@@ -1,13 +1,11 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { type CommentKind, COMMENTS_PAGE } from '~/domain/community/comments';
-import { useAuthStore } from '~/shared/store/auth';
 
 import {
   getCommentCounts,
   listComments,
   listCookedPhotos,
-  listFriendsCooked,
   listReplies,
   mediaUrl,
 } from '~/shared/api/comments';
@@ -58,18 +56,6 @@ export const usePersonPhotos = (authorId: string, enabled = true) =>
     queryFn: () => listCookedPhotos({ authorId }),
     enabled,
   });
-
-// B1 «Від друзів»: only for someone with an account.
-export const useFriendsCooked = () => {
-  const memberId = useAuthStore(state =>
-    state.user && !state.user.isAnonymous ? state.user.id : undefined,
-  );
-  return useQuery({
-    queryKey: keys.cookedPhotos.friends(memberId ?? ''),
-    queryFn: listFriendsCooked,
-    enabled: memberId !== undefined,
-  });
-};
 
 // A signed link to a comment or cooked photo; it lives an hour, so it is fetched again before that.
 export const useMediaUrl = (path: string | null | undefined) =>

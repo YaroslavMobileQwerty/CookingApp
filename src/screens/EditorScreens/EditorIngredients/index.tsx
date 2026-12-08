@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import {
-  addIngredientGroup,
   appendIngredients,
   applyIngredientOrder,
   emptyIngredient,
@@ -37,9 +36,7 @@ import { SortableList } from '~/widgets/SortableList';
 import { SwipeToDelete } from '~/widgets/SwipeToDelete';
 import { UnitSheet } from '~/widgets/UnitSheet';
 
-import { GroupHeader } from './sections/GroupHeader';
 import { IngredientRow } from './sections/IngredientRow';
-import { IngredientMenuSheet } from './sheets/IngredientMenuSheet';
 import { NoIngredientsSheet } from './sheets/NoIngredientsSheet';
 import { PasteSheet } from './sheets/PasteSheet';
 
@@ -57,7 +54,8 @@ const itemKey = (item: IngredientListItem) =>
 // E3 · Редактор: інгредієнти (docs/06-interactions/E-create.md). The row being typed in shows
 // products from the catalogue in the recipe's language; a tap links the product and sets its
 // typical unit. A name typed by hand stays unlinked: the server queues it and links it once the
-// product exists (`product_queue`, docs/02-architecture.md).
+// product exists (`product_queue`, docs/02-architecture.md). Groups and «Необов'язковий» are no
+// longer edited here (decision of 07.12.2026); a recipe that has them keeps them as they are.
 export const EditorIngredientsScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -69,7 +67,6 @@ export const EditorIngredientsScreen = () => {
   // The row whose name is being typed: only it shows suggestions.
   const [typingId, setTypingId] = useState<string | null>(null);
   const [unitFor, setUnitFor] = useState<string | null>(null);
-  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [isPasting, setIsPasting] = useState(false);
   const [isWarning, setIsWarning] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -101,20 +98,12 @@ export const EditorIngredientsScreen = () => {
   const ingredientById = (ingredientId: string | null) =>
     draft.ingredients.find(ingredient => ingredient.id === ingredientId);
   const unitTarget = ingredientById(unitFor);
-  const menuTarget = ingredientById(menuFor);
 
   const addIngredient = () => {
     const ingredient = emptyIngredient(newLocalId('ingredient'));
     update(current => appendIngredients(current, [ingredient]));
     setFocusId(ingredient.id);
     track('editor_ingredient_added', { method: 'manual' });
-  };
-
-  const addGroup = () => {
-    const groupId = newLocalId('group');
-    update(current => addIngredientGroup(current, groupId));
-    setFocusId(groupId);
-    track('editor_group_added');
   };
 
   const change = (ingredientId: string, values: Partial<Omit<Ingredient, 'id'>>) =>
@@ -203,24 +192,9 @@ export const EditorIngredientsScreen = () => {
   };
 
   const renderItem = (item: IngredientListItem, handle: React.ReactNode) => {
-    if (item.kind === 'group') {
-      const { group } = item;
-      return (
-        <GroupHeader
-          name={group.name}
-          isFocused={focusId === group.id}
-          onChangeName={name =>
-            update(current => ({
-              ...current,
-              ingredientGroups: current.ingredientGroups.map(entry =>
-                entry.id === group.id ? { ...entry, name } : entry,
-              ),
-            }))
-          }
-          testID={`group-${group.id}`}
-        />
-      );
-    }
+    // A heading from an older recipe is kept in the list, so the rows stay in their groups, but it
+    // is not drawn.
+    if (item.kind === 'group') return null;
     const { ingredient } = item;
     return (
       <SwipeToDelete
@@ -238,7 +212,7 @@ export const EditorIngredientsScreen = () => {
           onPickSuggestion={suggestion => pickSuggestion(ingredient.id, suggestion)}
           onChangeAmount={amount => change(ingredient.id, { amount })}
           onUnitPress={() => setUnitFor(ingredient.id)}
-          onMenuPress={() => setMenuFor(ingredient.id)}
+          onDelete={() => remove(ingredient)}
         />
       </SwipeToDelete>
     );
@@ -278,12 +252,6 @@ export const EditorIngredientsScreen = () => {
             testID="ingredient-add"
           />
           <Button
-            label={t('editor.ingredients.addGroup')}
-            variant="ghost"
-            onPress={addGroup}
-            testID="ingredient-add-group"
-          />
-          <Button
             label={t('editor.ingredients.paste')}
             icon="paste"
             variant="ghost"
@@ -304,14 +272,6 @@ export const EditorIngredientsScreen = () => {
         labelOf={unit => unitLabel(unit)}
         onSelect={selectUnit}
         onDismiss={() => setUnitFor(null)}
-      />
-      <IngredientMenuSheet
-        isOpen={menuTarget !== undefined}
-        isOptional={menuTarget?.optional ?? false}
-        onToggleOptional={optional => {
-          if (menuTarget) change(menuTarget.id, { optional });
-        }}
-        onDismiss={() => setMenuFor(null)}
       />
       <PasteSheet
         isOpen={isPasting}

@@ -107,15 +107,33 @@ describe('EditorStepsScreen', () => {
     useAuthStore.setState({ status: 'ready', user: { id: 'u1', isAnonymous: false } });
   });
 
-  it('E4 · «+ Крок» adds a step after the last one', async () => {
+  it('E4 · «+ Крок» adds a step that waits for the last step holding the cook', async () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('step-add'));
 
+    // The sauce's timer is the last step and nobody waits for it; the pasta's timer is waited for.
     const steps = draft()?.steps ?? [];
     expect(steps).toHaveLength(3);
-    expect(steps[2]?.dependsOn).toEqual(['s2']);
+    expect(steps[2]?.dependsOn).toEqual(['s1']);
     expect(track).toHaveBeenCalledWith('editor_step_added');
+  });
+
+  it('E4 · «Наступний крок чекає на таймер» shows on a timer with a step after it', async () => {
+    await renderScreen();
+
+    expect(screen.queryByTestId('step-waits-s2')).toBeNull();
+    expect(screen.queryByTestId('step-attention-s1')).toBeNull();
+    expect(screen.queryByTestId('step-after-s1')).toBeNull();
+    const toggle = screen.getByTestId('step-waits-s1');
+    expect(toggle.props.accessibilityState).toMatchObject({ checked: true });
+
+    await fireEvent.press(toggle);
+
+    expect(draft()?.steps[1]?.dependsOn).toEqual([]);
+    expect(screen.getByTestId('step-waits-s1').props.accessibilityState).toMatchObject({
+      checked: false,
+    });
   });
 
   it('E4 · «Тривалість» sets the step timer', async () => {
@@ -134,6 +152,7 @@ describe('EditorStepsScreen', () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('step-place-s2'));
+    expect(screen.getByText('На чому готувати')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('place-pan'));
 
     const moved = draft()?.steps[1];

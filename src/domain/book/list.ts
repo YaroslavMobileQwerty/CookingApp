@@ -7,6 +7,11 @@ import type { BookItem, BookSection, BookSort, Collection, CollectionCover } fro
 export const ownSection = (recipe: Recipe): Extract<BookSection, 'mine' | 'rewritten'> =>
   recipe.source.type === 'fork' ? 'rewritten' : 'mine';
 
+// H1: whether an item of `itemSection` is listed under the chosen section. «Усі» holds the whole
+// book but drafts.
+export const isInSection = (itemSection: BookSection, chosen: BookSection): boolean =>
+  chosen === 'all' ? itemSection !== 'drafts' : itemSection === chosen;
+
 const normalize = (text: string) => text.trim().toLocaleLowerCase();
 
 // H1 «Поле пошуку»: by title and ingredients, on the device.

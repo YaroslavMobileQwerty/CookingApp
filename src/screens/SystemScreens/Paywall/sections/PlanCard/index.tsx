@@ -2,30 +2,39 @@ import { Pressable, View } from 'react-native';
 
 import { usePressed } from '~/shared/hooks/usePressed';
 import { StyledText } from '~/shared/ui/components/StyledText';
-import { Tag } from '~/shared/ui/components/Tag';
 
+import { PenFrame } from './PenFrame';
+import { PenMark } from './PenMark';
 import styles from './styles';
 import type { PlanCardProps } from './types';
 
-// J1 «Картка плану»: the plan on the left, the price crossed out above the charged price on the
-// right. The card is a radio: one plan is chosen at a time.
+// J1 «Картка плану», variant «М · було і стало» (docs/06-interactions/J-system.md). The card is a
+// radio: one plan is chosen at a time, the chosen one stands on a graphite shadow. The
+// introductory offer is marked in pen like a notebook: the regular price struck out, an arrow, the
+// new price circled and a handwritten note. Any other plan is one row: name, saving, price.
 export const PlanCard = ({
   title,
+  price,
+  priceNote,
+  offerNote,
+  regularPrice,
   caption,
   badge,
-  regularPrice,
-  chargedPrice,
-  chargedNote,
   isSelected,
   onSelect,
   testID,
 }: PlanCardProps) => {
   const { isPressed, onPressIn, onPressOut } = usePressed();
-  const variantStyles = styles.useVariants({ isSelected, isPressed });
+  const isOffer = Boolean(offerNote);
+  const variantStyles = styles.useVariants({ isSelected, isPressed, isOffer });
 
-  const label = [title, badge, caption, regularPrice, chargedPrice, chargedNote]
+  const label = [title, badge, regularPrice, price, offerNote ?? priceNote, caption]
     .filter(Boolean)
     .join(', ');
+
+  const radio = (
+    <View style={variantStyles.circle}>{isSelected && <View style={variantStyles.dot} />}</View>
+  );
 
   return (
     <Pressable
@@ -38,29 +47,63 @@ export const PlanCard = ({
       style={variantStyles.card}
       testID={testID}
     >
-      <View style={variantStyles.circle}>{isSelected && <View style={variantStyles.dot} />}</View>
-      <View style={variantStyles.plan}>
-        <StyledText variant="titleSm">{title}</StyledText>
-        {badge && <Tag label={badge} />}
-        {caption && (
-          <StyledText variant="meta" secondary>
-            {caption}
-          </StyledText>
-        )}
-      </View>
-      <View style={variantStyles.prices}>
-        {regularPrice && (
-          <StyledText variant="meta" secondary isStruckThrough>
-            {regularPrice}
-          </StyledText>
-        )}
-        <StyledText variant="bodyLg" bold>
-          {chargedPrice}
-        </StyledText>
-        <StyledText variant="micro" secondary>
-          {chargedNote}
-        </StyledText>
-      </View>
+      {isOffer ? (
+        <>
+          <View style={variantStyles.heading}>
+            {radio}
+            <StyledText variant="titleMd">{title}</StyledText>
+          </View>
+          <View style={variantStyles.offer}>
+            {regularPrice && (
+              <>
+                <PenFrame mark="strike">
+                  <StyledText variant="bodyLg" secondary>
+                    {regularPrice}
+                  </StyledText>
+                </PenFrame>
+                <PenMark kind="arrow" />
+              </>
+            )}
+            <PenFrame mark="circle">
+              <StyledText variant="titleXl" accent>
+                {price}
+              </StyledText>
+            </PenFrame>
+            <View style={variantStyles.offerNote}>
+              <StyledText variant="noteLg" accent>
+                {offerNote}
+              </StyledText>
+            </View>
+          </View>
+          {caption && (
+            <StyledText variant="meta" secondary>
+              {caption}
+            </StyledText>
+          )}
+        </>
+      ) : (
+        <>
+          {radio}
+          <StyledText variant="titleMd">{title}</StyledText>
+          <View style={variantStyles.badge}>
+            {badge && (
+              <StyledText variant="tag" accent>
+                {badge}
+              </StyledText>
+            )}
+          </View>
+          <View style={variantStyles.prices}>
+            <StyledText variant="bodyLg" bold>
+              {price}
+            </StyledText>
+            {priceNote && (
+              <StyledText variant="micro" secondary>
+                {priceNote}
+              </StyledText>
+            )}
+          </View>
+        </>
+      )}
     </Pressable>
   );
 };

@@ -168,13 +168,16 @@ describe('EditorIngredientsScreen', () => {
     expect(draft()?.ingredients).toEqual([FLOUR]);
   });
 
-  it('E3 · «+ Група» adds a heading', async () => {
+  it('E3 · «Видалити» on the row removes it like a swipe; there is no group or row menu', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('ingredient-add-group'));
+    expect(screen.queryByTestId('ingredient-add-group')).toBeNull();
+    expect(screen.queryByTestId('ingredient-menu-i1')).toBeNull();
+    await fireEvent.press(screen.getByTestId('ingredient-delete-i1'));
 
-    expect(draft()?.ingredientGroups).toHaveLength(1);
-    expect(track).toHaveBeenCalledWith('editor_group_added');
+    expect(draft()?.ingredients).toHaveLength(0);
+    expect(track).toHaveBeenCalledWith('editor_ingredient_removed');
+    expect(useToastStore.getState().message).toBe('Видалено');
   });
 
   it('E3 · «×» leaves both editor screens', async () => {

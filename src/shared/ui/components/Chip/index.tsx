@@ -14,6 +14,7 @@ const SelectChip = ({
   tone = 'accent',
   isDisabled = false,
   isRemovable = false,
+  isAction = false,
   accessibilityLabel,
   testID,
 }: SelectChipProps) => {
@@ -28,10 +29,12 @@ const SelectChip = ({
 
   return (
     <Pressable
-      accessibilityRole={isRemovable ? 'button' : 'checkbox'}
+      accessibilityRole={isRemovable || isAction ? 'button' : 'checkbox'}
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={
-        isRemovable ? { disabled: isDisabled } : { checked: isSelected, disabled: isDisabled }
+        isRemovable || isAction
+          ? { disabled: isDisabled }
+          : { checked: isSelected, disabled: isDisabled }
       }
       disabled={isDisabled}
       onPress={onPress}

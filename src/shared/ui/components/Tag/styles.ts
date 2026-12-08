@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native-unistyles';
 
 const styles = StyleSheet.create(theme => ({
   tag: {
-    alignSelf: 'flex-start',
     justifyContent: 'center',
     height: theme.metrics.tag,
     paddingHorizontal: theme.space.s8,

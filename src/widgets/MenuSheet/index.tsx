@@ -21,9 +21,11 @@ export const MenuSheet = <TKey extends string>({
   <BottomSheet code={code} isOpen={isOpen} onDismiss={onDismiss} hasCloseButton>
     <View style={styles.content} testID={testID}>
       {title && (
-        <StyledText variant="titleMd" accessibilityRole="header" numberOfLines={2}>
-          {title}
-        </StyledText>
+        <View style={styles.title}>
+          <StyledText variant="titleMd" accessibilityRole="header" numberOfLines={2}>
+            {title}
+          </StyledText>
+        </View>
       )}
       <View>
         {items.map((item, index) => (

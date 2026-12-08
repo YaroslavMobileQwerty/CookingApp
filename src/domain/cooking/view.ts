@@ -191,6 +191,67 @@ export const ongoingView = (
   return { timers, focusId: focus?.stepId ?? null };
 };
 
+export interface LiveActivityTimer {
+  stepId: string;
+  label: string;
+  // The dish's title; none for a quick timer.
+  dish: string | undefined;
+  ink: TimerInkName;
+  process: ProcessGroup;
+  startedAt: number;
+  endsAt: number;
+  isRinging: boolean;
+}
+
+export interface LiveActivityView {
+  // Every timer that runs or rings, in the order they end: the one ringing longest first, then
+  // the one that ends soonest.
+  timers: LiveActivityTimer[];
+  // The step the cook is on, the first one not done yet: its dish and its place in the session
+  // («Омлет зі шпинатом · крок 4 з 6»). None once every step is done or with quick timers only.
+  step: { dish: string; index: number; total: number } | null;
+}
+
+// F9 · «Live Activity iOS»: the timers of the session, as the timers block shows them. Null
+// while no timer runs: the activity goes away.
+export const liveActivityView = (
+  session: CookingSession,
+  recipes: Record<string, Recipe>,
+  now: number,
+): LiveActivityView | null => {
+  if (session.status !== 'active') return null;
+  const timers = ongoingView(session, recipes, now)
+    .timers.flatMap(timer => {
+      const state = session.steps[timer.stepId];
+      const spec = timerSpec(session, recipes, timer.stepId);
+      if (!state || !spec) return [];
+      return [
+        {
+          stepId: timer.stepId,
+          label: spec.label,
+          dish: spec.recipe?.title,
+          ink: spec.ink,
+          process: spec.process,
+          startedAt: state.startedAt ?? now,
+          endsAt: timer.endsAt,
+          isRinging: timer.isRinging,
+        },
+      ];
+    })
+    .sort((a, b) => a.endsAt - b.endsAt);
+  if (timers.length === 0) return null;
+  const current = session.order.findIndex(stepId => {
+    const state = session.steps[stepId];
+    return state !== undefined && stepStatus(state, now) === 'todo';
+  });
+  const currentState = session.steps[session.order[current] ?? ''];
+  const dish = currentState ? recipes[currentState.recipeId]?.title : undefined;
+  return {
+    timers,
+    step: dish === undefined ? null : { dish, index: current + 1, total: session.order.length },
+  };
+};
+
 // F5 · «Буде готово о 19:25»: the planner replays what is left — finished steps drop out,
 // running timers count down from now.
 export const forecastFinishAt = (

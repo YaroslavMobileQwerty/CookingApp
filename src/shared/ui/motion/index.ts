@@ -3,6 +3,7 @@ import {
   Easing,
   ReduceMotion,
   useReducedMotion,
+  type WithSpringConfig,
   type WithTimingConfig,
 } from 'react-native-reanimated';
 
@@ -26,6 +27,25 @@ export const timing = {
   overshoot: preset(durations.normal, easing.overshoot),
 } as const;
 
+// Springs: the value runs past its target and settles on it. The duration is the perceptual one
+// (Reanimated lets the oscillation fade for half as long again); a damping ratio under 1 is what
+// makes it bounce, the lower the further.
+const springPreset = (duration: number, dampingRatio: number) =>
+  ({
+    duration,
+    dampingRatio,
+    reduceMotion: ReduceMotion.System,
+  }) satisfies WithSpringConfig;
+
+// Both are longer than any timing preset: a spring covers most of the way in the first third of
+// its duration and spends the rest settling, so a short one reads as a jump.
+export const spring = {
+  // Arrives first and bounces visibly.
+  bouncy: springPreset(2 * durations.slow, 0.55),
+  // Arrives later and settles softly.
+  soft: springPreset(3 * durations.slow, 0.7),
+} as const;
+
 // Scene transitions of a navigator, which runs them on its own native driver. A fade only, so it
 // needs no Reduce Motion variant: page changes keep a short fade there too.
 export const navigatorFade = {
@@ -40,5 +60,12 @@ export const useReduceMotion = (): boolean => useReducedMotion();
 // A loop that eases in and out; skipped by Reanimated when Reduce Motion is on.
 export const loopEasing = {
   easing: Easing.inOut(Easing.sin),
+  reduceMotion: ReduceMotion.System,
+} as const;
+
+// A clock that runs at an even pace and starts over (the process scenes); skipped by Reanimated
+// when Reduce Motion is on.
+export const linearLoop = {
+  easing: Easing.linear,
   reduceMotion: ReduceMotion.System,
 } as const;

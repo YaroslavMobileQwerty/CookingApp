@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-const styles = StyleSheet.create(theme => ({
+import { tabBarInset } from '~/shared/ui/styles/tabBarInset';
+
+const styles = StyleSheet.create((theme, rt) => ({
   body: {
     flex: 1,
     gap: theme.space.s12,
@@ -15,11 +17,16 @@ const styles = StyleSheet.create(theme => ({
   input: {
     flex: 1,
   },
+  badge: {
+    position: 'absolute',
+    top: theme.space.s2,
+    right: theme.space.s2,
+  },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: theme.space.s32,
+    paddingBottom: tabBarInset(theme, rt.insets.bottom),
   },
 }));
 

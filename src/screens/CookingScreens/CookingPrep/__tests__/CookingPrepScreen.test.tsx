@@ -83,6 +83,8 @@ describe('CookingPrepScreen', () => {
 
     expect(screen.getByTestId('prep-dish-ref-spinach-omelette')).toBeTruthy();
     expect(screen.queryByTestId('prep-remove-ref-spinach-omelette')).toBeNull();
+    // One dish: nothing to compare «по черзі» with.
+    expect(screen.queryByTestId('prep-together')).toBeNull();
     expect(track).toHaveBeenCalledWith('cooking_prep_opened', {
       recipe_id: 'ref-spinach-omelette',
       source: 'recipe',
@@ -122,6 +124,7 @@ describe('CookingPrepScreen', () => {
       recipes_count: 2,
     });
     expect(screen.getByTestId('prep-checklist-ref-cucumber-salad')).toBeTruthy();
+    expect(screen.getByTestId('prep-together')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('prep-remove-ref-cucumber-salad'));
     expect(track).toHaveBeenCalledWith('prep_recipe_removed', {

@@ -11,6 +11,8 @@ export interface IconButtonProps {
   // A toggle that is on (D1 «Закладка» of a saved recipe): the glyph turns accent and screen
   // readers hear «selected».
   isSelected?: boolean;
+  // The glyph drawn while `isSelected`: a filled twin of `icon` («bookmarkFilled»).
+  selectedIcon?: IconName;
   testID?: string;
 }
 

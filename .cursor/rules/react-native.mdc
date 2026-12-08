@@ -35,6 +35,7 @@ wrap (`View`, `ScrollView`) and for `Pressable` used as the press target inside 
 | Ingredient row with leader dots | `DottedRow` |
 | Ring progress | `RingProgress` |
 | Progress dots | `ProgressDots` |
+| Progress line | `ProgressBar` |
 | Avatar / badge | `Avatar`, `Badge` |
 | Modal of any kind | `BottomSheet` |
 | Toast | `Toast` |

@@ -23,6 +23,7 @@ const styles = StyleSheet.create(theme => ({
     height: theme.metrics.homeCardPhoto,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     borderRadius: theme.radius.sm,
     borderWidth: theme.borderWidth.regular,
     borderColor: theme.colors.border.strong,

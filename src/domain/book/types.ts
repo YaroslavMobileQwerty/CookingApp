@@ -1,6 +1,8 @@
 // H1 · Книга and H2 · Колекція (docs/06-interactions/H-book.md).
 
-export const BOOK_SECTIONS = ['mine', 'saved', 'rewritten', 'drafts'] as const;
+// «Усі» comes first and is where the book opens: every recipe of the book except drafts
+// (decision of 07.12.2026).
+export const BOOK_SECTIONS = ['all', 'mine', 'saved', 'rewritten', 'drafts'] as const;
 export type BookSection = (typeof BOOK_SECTIONS)[number];
 
 // «Нові спершу», «За назвою», «Часто готую».

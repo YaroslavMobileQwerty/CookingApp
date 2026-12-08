@@ -19,7 +19,9 @@ const mockRouter = {
   back: jest.fn(),
   replace: jest.fn(),
   navigate: jest.fn(),
+  dismiss: jest.fn(),
   canGoBack: jest.fn(() => true),
+  canDismiss: jest.fn(() => true),
 };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 jest.mock('~/shared/services/analytics', () => ({
@@ -115,7 +117,7 @@ describe('DiscoverResultsScreen', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith('/shopping');
   });
 
-  it('C5 · сортування, «Змінити продукти», «Згенерувати»', async () => {
+  it('C5 · сортування, the «Згенерувати» card on top, «×» leaves the flow', async () => {
     await renderScreen();
     await screen.findByTestId(`discover-result-${OMELETTE}`);
 
@@ -130,10 +132,19 @@ describe('DiscoverResultsScreen', () => {
       params: { from: 'discover' },
     });
 
-    await fireEvent.press(screen.getByTestId('discover-edit'));
-    expect(track).toHaveBeenCalledWith('discover_edit_tapped');
+    // The card stands before the first recipe.
+    const order = screen
+      .getAllByTestId(/^discover-(generate|result-ref-[a-z-]+)$/)
+      .map(node => node.props.testID);
+    expect(order[0]).toBe('discover-generate');
+    expect(order.length).toBeGreaterThan(1);
+
+    await fireEvent.press(screen.getByTestId('discover-results-close'));
+    expect(track).toHaveBeenCalledWith('discover_results_closed');
+    // C5 and the wizard under it; the choice stays, the next opening starts from step 1.
+    expect(mockRouter.dismiss).toHaveBeenCalledWith(2);
     expect(useDiscoverStore.getState().step).toBe(1);
-    expect(mockRouter.back).toHaveBeenCalled();
+    expect(useDiscoverStore.getState().products).toEqual(['egg', 'spinach']);
   });
 
   it('C5 · nothing found offers «Послабити умови» back to step 2', async () => {

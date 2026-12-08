@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { Button } from '~/shared/ui/components/Button';
 import { Card } from '~/shared/ui/components/Card';
 import { Chip } from '~/shared/ui/components/Chip';
+import type { RevealTarget } from '~/shared/ui/components/FormScroll/types';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
 
@@ -12,7 +13,8 @@ import styles from './styles';
 import type { ProductChoice, ProductsStepProps } from './types';
 
 // C3 · крок 1 «Що є вдома»: search, «Сфотографувати» (C4), category tabs, «Завжди є вдома» and
-// the grid of products.
+// the grid of products. It scrolls with the screen's header; a category tab hands the screen the
+// section to bring up.
 export const ProductsStep = ({
   query,
   onQueryChange,
@@ -30,15 +32,14 @@ export const ProductsStep = ({
   onPhoto,
 }: ProductsStepProps) => {
   const { t } = useTranslation();
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const offsets = useRef(new Map<string, number>());
+  // The category sections on screen, kept by a callback ref: a tab hands one to the screen.
+  const sections = useRef(new Map<string, ComponentRef<typeof View>>());
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const goToCategory = (categoryId: string) => {
     setActiveCategory(categoryId);
-    onCategory(categoryId);
-    const y = offsets.current.get(categoryId);
-    if (y !== undefined) scrollRef.current?.scrollTo({ y, animated: true });
+    const section: RevealTarget = { current: sections.current.get(categoryId) ?? null };
+    onCategory(categoryId, section);
   };
 
   const renderChips = (products: ProductChoice[], fromSearch: boolean) => (
@@ -95,13 +96,7 @@ export const ProductsStep = ({
           </ScrollView>
         )}
       </View>
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
+      <View style={styles.content}>
         <Card testID="discover-pantry">
           <View style={styles.pantry}>
             <View style={styles.pantryHead}>
@@ -160,8 +155,11 @@ export const ProductsStep = ({
           categories.map(category => (
             <View
               key={category.id}
+              ref={node => {
+                if (node) sections.current.set(category.id, node);
+                else sections.current.delete(category.id);
+              }}
               style={styles.section}
-              onLayout={event => offsets.current.set(category.id, event.nativeEvent.layout.y)}
               testID={`discover-section-${category.id}`}
             >
               <StyledText variant="overline" secondary accessibilityRole="header">
@@ -171,7 +169,7 @@ export const ProductsStep = ({
             </View>
           ))
         )}
-      </ScrollView>
+      </View>
     </View>
   );
 };

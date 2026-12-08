@@ -2,7 +2,8 @@ import { type CommentKind, COMMENTS_PAGE } from '~/domain/community/comments';
 import { getConfig } from '~/shared/config/environment';
 
 import { getSupabase } from './client';
-import { mockPerson, mockRelation, mockWorld } from './peopleMock';
+import { isDevMember } from './devMember';
+import { mockPerson, mockWorld } from './peopleMock';
 
 // Comments, questions and cooked photos on the server (plan 4.4): D1 «Спільнота», D3, D4, F7
 // «Показати всім», I1 / I2 «Фото» and B1 «Від друзів». Photos go to `community-media/<me>/…`
@@ -64,17 +65,6 @@ export interface CookedPhoto {
   isLiked: boolean;
 }
 
-// B1 «Від друзів»: a friend's photo of a dish.
-export interface FriendCooked {
-  photoId: string;
-  recipeId: string;
-  recipeTitle: string;
-  friend: CommentAuthor;
-  photoPath: string;
-  caption: string;
-  createdAt: number;
-}
-
 export interface NewComment {
   recipeId: string;
   kind: CommentKind;
@@ -89,7 +79,9 @@ const MEDIA_URL_TTL_SEC = 60 * 60;
 const PHOTOS_PAGE = 60;
 const BUCKET = 'community-media';
 
-const isMock = (): boolean => !getSupabase() && getConfig().appEnv === 'development';
+// Without a project, or with «мок-профіль» turned on (`devMember.ts`).
+const isMock = (): boolean =>
+  getConfig().appEnv === 'development' && (!getSupabase() || isDevMember());
 const mockDelay = () => new Promise(resolve => setTimeout(resolve, MOCK_DELAY_MS));
 
 const failureFrom = (error: { message?: string } | Error): CommunityError =>
@@ -565,42 +557,4 @@ export const setCookedPhotoLike = async (id: string, liked: boolean): Promise<nu
   const { data, error } = await client().rpc('set_cooked_photo_like', { target: id, liked });
   if (error) throw failureFrom(error);
   return data;
-};
-
-// B1 «Від друзів» ---------------------------------------------------------------------------------
-
-export const listFriendsCooked = async (): Promise<FriendCooked[]> => {
-  if (isMock()) {
-    await mockDelay();
-    return mockPhotos
-      .filter(photo => mockRelation(photo.authorId) === 'friends')
-      .sort((a, b) => b.createdAt - a.createdAt)
-      .flatMap(photo => {
-        const friend = mockAuthor(photo.authorId);
-        return friend
-          ? [
-              {
-                photoId: photo.id,
-                recipeId: photo.recipeId,
-                recipeTitle: '',
-                friend,
-                photoPath: photo.photoPath,
-                caption: photo.caption,
-                createdAt: photo.createdAt,
-              },
-            ]
-          : [];
-      });
-  }
-  const { data, error } = await client().rpc('friends_feed', {});
-  if (error) throw failureFrom(error);
-  return (data ?? []).map(row => ({
-    photoId: row.photo_id,
-    recipeId: row.recipe_id,
-    recipeTitle: row.recipe_title,
-    friend: authorOf(row.friend_id, row.friend_name, row.friend_avatar),
-    photoPath: row.photo_path,
-    caption: row.caption,
-    createdAt: time(row.created_at),
-  }));
 };

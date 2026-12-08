@@ -296,11 +296,15 @@ export const CookingPrepScreen = () => {
           <StyledText variant="display" testID="prep-total">
             {t('cooking.prep.total', { time: format.duration(schedule.totalSec) })}
           </StyledText>
-          <StyledText variant="caption" secondary>
-            {dishes.length > 1
-              ? `${t('cooking.prep.together', { count: dishes.length })} · ${t('cooking.prep.sequential', { time: format.duration(schedule.sequentialSec) })}`
-              : t('cooking.prep.sequential', { time: format.duration(schedule.sequentialSec) })}
-          </StyledText>
+          {/* «по черзі було б …» only where it says something: two or three dishes that are
+              faster together (decision of 07.12.2026). */}
+          {dishes.length > 1 && (
+            <StyledText variant="caption" secondary testID="prep-together">
+              {schedule.sequentialSec > schedule.totalSec
+                ? `${t('cooking.prep.together', { count: dishes.length })} · ${t('cooking.prep.sequential', { time: format.duration(schedule.sequentialSec) })}`
+                : t('cooking.prep.together', { count: dishes.length })}
+            </StyledText>
+          )}
           {sharedText && (
             <StyledText variant="caption" accent testID="prep-shared-cookware">
               {sharedText}

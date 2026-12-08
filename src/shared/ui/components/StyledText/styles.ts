@@ -71,6 +71,16 @@ const glyphRoomFor = (variant: TextVariant, typography: AppTheme['typography']) 
   return Math.max(0, Math.ceil((fontSize * reach - lineHeight) * MAX_FONT_SIZE_MULTIPLIER));
 };
 
+// Caveat leans to the right: the last letter of a line («ь», «и») reaches past the text box, and
+// iOS cut it off at the edge. Handwritten text gets that much room on both sides, taken back by a
+// negative margin, so its place in the layout stays as documented.
+const HAND_SIDE_REACH = 0.12;
+
+const sideRoomFor = (variant: TextVariant, typography: AppTheme['typography']) =>
+  (HAND_VARIANTS as readonly TextVariant[]).includes(variant)
+    ? Math.ceil(typography[variant].fontSize * HAND_SIDE_REACH * MAX_FONT_SIZE_MULTIPLIER)
+    : 0;
+
 const styles = StyleSheet.create(theme => ({
   text: {
     color: theme.colors.text.primary,
@@ -118,11 +128,18 @@ const styles = StyleSheet.create(theme => ({
           styles: { fontFamily: theme.fonts.handBold },
         })),
       ),
-      ...TEXT_VARIANTS.map(variant => ({ variant, room: glyphRoomFor(variant, theme.typography) }))
-        .filter(({ room }) => room > 0)
-        .map(({ variant, room }) => ({
+      ...TEXT_VARIANTS.map(variant => ({
+        variant,
+        room: glyphRoomFor(variant, theme.typography),
+        side: sideRoomFor(variant, theme.typography),
+      }))
+        .filter(({ room, side }) => room > 0 || side > 0)
+        .map(({ variant, room, side }) => ({
           variant,
-          styles: { paddingTop: room, marginTop: -room },
+          styles: {
+            ...(room > 0 ? { paddingTop: room, marginTop: -room } : {}),
+            ...(side > 0 ? { paddingHorizontal: side, marginHorizontal: -side } : {}),
+          },
         })),
       ...TEXT_VARIANTS.map(variant => ({
         variant,

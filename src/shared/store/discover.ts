@@ -9,7 +9,7 @@ import {
   type DiscoverSort,
   type TimeLimit,
 } from '~/domain/discover/match';
-import type { NegativeChip, PositiveMood } from '~/domain/discover/moods';
+import type { NegativeChip, PositiveChip } from '~/domain/discover/moods';
 import { toggleOption } from '~/domain/tastes/tastes';
 
 import { persistOptions } from './persist';
@@ -26,7 +26,8 @@ interface PersistedDiscover {
 interface DiscoverState extends PersistedDiscover {
   step: DiscoverStep;
   products: string[];
-  positive: PositiveMood[];
+  // The moods and the «свій варіант» tags.
+  positive: PositiveChip[];
   // Null until the wizard first opens in this run; then it starts from A3 «Смаки».
   negative: NegativeChip[] | null;
   timeLimitMin: TimeLimit;
@@ -38,7 +39,7 @@ interface DiscoverState extends PersistedDiscover {
   // present already and stay out of the choice.
   markProducts: (productIds: readonly string[]) => void;
   togglePantry: (productId: string) => void;
-  togglePositive: (mood: PositiveMood) => void;
+  togglePositive: (chip: PositiveChip) => void;
   toggleNegative: (chip: NegativeChip) => void;
   startNegative: (chips: NegativeChip[]) => void;
   setTimeLimit: (limit: TimeLimit) => void;
@@ -86,7 +87,7 @@ export const useDiscoverStore = create<DiscoverState>()(
           pantry: toggleOption(state.pantry, productId),
           products: state.products.filter(id => id !== productId),
         })),
-      togglePositive: mood => set(state => ({ positive: toggleOption(state.positive, mood) })),
+      togglePositive: chip => set(state => ({ positive: toggleOption(state.positive, chip) })),
       toggleNegative: chip =>
         set(state => ({ negative: toggleOption(state.negative ?? [], chip) })),
       startNegative: chips => set(state => (state.negative === null ? { negative: chips } : {})),

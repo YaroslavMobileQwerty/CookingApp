@@ -2,25 +2,25 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { Badge } from '~/shared/ui/components/Badge';
 import { Chip } from '~/shared/ui/components/Chip';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
 import { ErrorState } from '~/shared/ui/components/ErrorState';
-import { IconButton } from '~/shared/ui/components/IconButton';
-import { SegmentedControl } from '~/shared/ui/components/SegmentedControl';
 import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { RecipeCard } from '~/widgets/RecipeCard';
 
 import styles from './styles';
-import type { SearchResultsProps, SearchScope } from './types';
+import type { ResultChip, SearchResultsProps } from './types';
 
-// C1 · «Результати»: the scope switch, the filters button with its count, the active filter chips
-// and the cards, twenty at a time.
+// The next twenty are asked for two screens before the end of the list, so they and their covers
+// are on the device by the time the list gets there.
+const NEXT_PAGE_THRESHOLD = 2;
+
+const chipKey = (chip: ResultChip): string =>
+  chip.kind === 'scope' ? `scope-${chip.scope}` : `${chip.filter.filter}-${chip.filter.value}`;
+
+// C1 · «Результати»: the chips of what the search is narrowed by (the place, then the filters) and
+// the cards, twenty at a time. The chips run to the screen edges and scroll past them.
 export const SearchResults = ({
-  scope,
-  onScope,
-  activeCount,
-  onOpenFilters,
   chips,
   onRemoveChip,
   state,
@@ -41,37 +41,6 @@ export const SearchResults = ({
 
   return (
     <View style={styles.root}>
-      <View style={styles.controls}>
-        <View style={styles.scope}>
-          <SegmentedControl<SearchScope>
-            options={[
-              { value: 'all', label: t('search.scope.all') },
-              { value: 'friends', label: t('search.scope.friends') },
-              { value: 'book', label: t('search.scope.book') },
-            ]}
-            selectedValue={scope}
-            onChange={onScope}
-            testID="search-scope"
-          />
-        </View>
-        <View style={styles.filterButton}>
-          <IconButton
-            icon="filter"
-            accessibilityLabel={
-              activeCount > 0
-                ? t('search.filtersButtonCount', { count: activeCount })
-                : t('search.filtersButton')
-            }
-            onPress={onOpenFilters}
-            testID="search-filters"
-          />
-          {activeCount > 0 && (
-            <View style={styles.badge} pointerEvents="none">
-              <Badge count={activeCount} testID="search-filters-count" />
-            </View>
-          )}
-        </View>
-      </View>
       {chips.length > 0 && (
         <ScrollView
           horizontal
@@ -82,14 +51,13 @@ export const SearchResults = ({
         >
           {chips.map(chip => (
             <Chip
-              key={`${chip.filter.filter}-${chip.filter.value}`}
+              key={chipKey(chip)}
               label={chip.label}
               isSelected
               isRemovable
-              tone="ink"
               accessibilityLabel={t('search.chip.removeHint', { label: chip.label })}
               onPress={() => onRemoveChip(chip)}
-              testID={`search-chip-${chip.filter.filter}-${chip.filter.value}`}
+              testID={`search-chip-${chipKey(chip)}`}
             />
           ))}
         </ScrollView>
@@ -139,8 +107,9 @@ export const SearchResults = ({
           keyExtractor={item => item.id}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
           onEndReached={onEndReached}
-          onEndReachedThreshold={0.5}
+          onEndReachedThreshold={NEXT_PAGE_THRESHOLD}
           renderItem={({ item, index }) => (
             <RecipeCard
               title={item.title}

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MAX_DISCOVER_SERVINGS, MIN_DISCOVER_SERVINGS, TIME_LIMITS } from '~/domain/discover/match';
 import { Card } from '~/shared/ui/components/Card';
@@ -16,7 +16,7 @@ const LAST_LIMIT = TIME_LIMITS[TIME_LIMITS.length - 1];
 export const TimeStep = ({ timeLimitMin, onTimeLimit, servings, onServings }: TimeStepProps) => {
   const { t } = useTranslation();
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+    <View style={styles.root}>
       <View style={styles.group}>
         <StyledText variant="overline" secondary accessibilityRole="header">
           {t('discover.time.title')}
@@ -53,6 +53,6 @@ export const TimeStep = ({ timeLimitMin, onTimeLimit, servings, onServings }: Ti
           />
         </View>
       </Card>
-    </ScrollView>
+    </View>
   );
 };

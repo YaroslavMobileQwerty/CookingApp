@@ -2,32 +2,28 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { QUICK_CATEGORIES, type QuickCategory } from '~/domain/search/filters';
 import { Button } from '~/shared/ui/components/Button';
-import { Card } from '~/shared/ui/components/Card';
-import { Chip } from '~/shared/ui/components/Chip';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { Icon } from '~/shared/ui/icons/Icon';
+import { DiscoverBanner } from '~/widgets/DiscoverBanner';
+import { RecipeCard } from '~/widgets/RecipeCard';
 
 import styles from './styles';
 import type { SearchStartProps } from './types';
 
-// The i18n keys of the quick categories (`_two` would read as a plural form).
-const CATEGORY_KEYS = {
-  breakfast: 'search.categories.breakfast',
-  twenty_minutes: 'search.categories.twentyMinutes',
-  for_two: 'search.categories.forTwo',
-} as const satisfies Record<QuickCategory, string>;
-
-// C1 · «Початковий стан (поле порожнє)»: recent queries, quick categories and the way into C3.
+// C1 · «Початковий стан (поле порожнє)»: recent queries, the way into C3 and recipes for the time
+// of day.
 export const SearchStart = ({
   recents,
   onRecent,
   onRemoveRecent,
   onClearRecents,
-  onCategory,
   onDiscover,
+  meal,
+  todayItems,
+  onTodayOpen,
+  onTodayBookmark,
 }: SearchStartProps) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
@@ -73,41 +69,41 @@ export const SearchStart = ({
           ))}
         </View>
       )}
-      <View style={styles.block}>
-        <View style={styles.head}>
-          <StyledText variant="meta" secondary>
-            {t('search.categoriesTitle')}
-          </StyledText>
-        </View>
-        <View style={styles.chips}>
-          {QUICK_CATEGORIES.map(category => (
-            <Chip
-              key={category}
-              label={t(CATEGORY_KEYS[category])}
-              isSelected={false}
-              onPress={() => onCategory(category)}
-              testID={`search-category-${category}`}
-            />
-          ))}
-        </View>
-      </View>
-      <Card
-        onPress={onDiscover}
-        accessibilityLabel={t('search.discoverBanner.title')}
-        testID="search-discover"
-      >
-        <View style={styles.banner}>
-          <Icon name="spark" intent="accent" />
-          <View style={styles.bannerText}>
-            <StyledText variant="titleSm" semibold>
-              {t('search.discoverBanner.title')}
-            </StyledText>
-            <StyledText variant="caption" secondary>
-              {t('search.discoverBanner.hint')}
+      <DiscoverBanner onPress={onDiscover} testID="search-discover" />
+      {todayItems.length > 0 && (
+        <View style={styles.block} testID="search-today">
+          <View style={styles.head}>
+            <StyledText variant="meta" secondary accessibilityRole="header">
+              {t(`search.today.${meal}`)}
             </StyledText>
           </View>
+          <View>
+            {todayItems.map((item, index) => (
+              <RecipeCard
+                key={item.id}
+                title={item.title}
+                meta={item.meta}
+                parallel={item.parallel}
+                process={item.process}
+                coverPhoto={item.coverPhoto}
+                hasDivider={index > 0}
+                onPress={() => onTodayOpen(item, index)}
+                bookmark={
+                  item.isSaved === undefined
+                    ? undefined
+                    : {
+                        isSaved: item.isSaved,
+                        accessibilityLabel: item.isSaved ? t('search.unsave') : t('search.save'),
+                        onPress: () => onTodayBookmark(item),
+                        testID: `search-today-bookmark-${item.id}`,
+                      }
+                }
+                testID={`search-today-${item.id}`}
+              />
+            ))}
+          </View>
         </View>
-      </Card>
+      )}
     </View>
   );
 };

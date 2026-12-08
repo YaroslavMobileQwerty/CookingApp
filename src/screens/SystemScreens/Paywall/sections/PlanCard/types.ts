@@ -1,15 +1,19 @@
 export interface PlanCardProps {
   // «Тиждень», «Рік».
   title: string;
-  // Under the title: «$0.77 на тиждень замість $4.99», «потім $4.99 щотижня».
-  caption?: string;
-  // «−80% на перший тиждень», «вигідніше на 85%».
-  badge?: string;
-  // The regular price, crossed out above the charged one; absent when they are the same.
+  // The price that will be charged.
+  price: string;
+  // Next to a plain price: «на тиждень», «на рік». Not shown on the introductory offer.
+  priceNote?: string;
+  // The introductory offer, marked in pen: the regular price struck out, an arrow, the price
+  // circled and this note, «за перший тиждень!». Without it the card is one row.
+  offerNote?: string;
+  // The regular price, struck out; only with `offerNote`.
   regularPrice?: string;
-  chargedPrice: string;
-  // «за перший тиждень», «на рік».
-  chargedNote: string;
+  // Under the offer: «далі $4.99 щотижня».
+  caption?: string;
+  // In the row: «вигідніше на 85%».
+  badge?: string;
   isSelected: boolean;
   onSelect: () => void;
   testID?: string;

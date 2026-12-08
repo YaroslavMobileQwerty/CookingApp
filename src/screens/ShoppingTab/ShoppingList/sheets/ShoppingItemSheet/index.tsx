@@ -35,9 +35,11 @@ export const ShoppingItemSheet = ({
   return (
     <BottomSheet code={SHOPPING_ITEM_SHEET} isOpen={isOpen} onDismiss={onDismiss} hasCloseButton>
       <View style={styles.content} testID="shopping-item-sheet">
-        <StyledText variant="titleMd" accessibilityRole="header" numberOfLines={2}>
-          {name}
-        </StyledText>
+        <View style={styles.title}>
+          <StyledText variant="titleMd" accessibilityRole="header" numberOfLines={2}>
+            {name}
+          </StyledText>
+        </View>
         <TextInputField
           label={t('shopping.item.amount')}
           placeholder={t('shopping.item.amountPlaceholder')}

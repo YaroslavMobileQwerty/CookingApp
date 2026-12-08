@@ -12,6 +12,7 @@ import {
 import { getConfig } from '~/shared/config/environment';
 
 import { getSupabase } from './client';
+import { isDevMember } from './devMember';
 import {
   mockFriendsCount,
   mockPerson,
@@ -88,7 +89,9 @@ const AVATAR_URL_TTL_SEC = 60 * 60;
 const FEED_LIMIT = 100;
 const AUTHOR_RECIPES_LIMIT = 60;
 
-const isMock = (): boolean => !getSupabase() && getConfig().appEnv === 'development';
+// Without a project, or with «мок-профіль» turned on (`devMember.ts`).
+const isMock = (): boolean =>
+  getConfig().appEnv === 'development' && (!getSupabase() || isDevMember());
 const mockDelay = () => new Promise(resolve => setTimeout(resolve, MOCK_DELAY_MS));
 
 const failureFrom = (error: { message?: string } | Error): PeopleError =>

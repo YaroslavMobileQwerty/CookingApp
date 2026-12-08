@@ -1,38 +1,27 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-const styles = StyleSheet.create(theme => ({
+import { tabBarInset } from '~/shared/ui/styles/tabBarInset';
+
+const styles = StyleSheet.create((theme, rt) => ({
   root: {
     flex: 1,
     gap: theme.space.s12,
   },
-  controls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.s8,
-  },
-  scope: {
-    flex: 1,
-  },
-  filterButton: {
-    position: 'relative',
-  },
-  badge: {
-    position: 'absolute',
-    top: theme.space.s2,
-    right: theme.space.s2,
-  },
+  // Out to the screen edges past the screen's side padding, so chips scroll off it, not clipped.
   chips: {
     flexGrow: 0,
+    marginHorizontal: -theme.space.s20,
   },
   chipsContent: {
     gap: theme.space.s8,
+    paddingHorizontal: theme.space.s20,
     paddingBottom: theme.space.s4,
   },
   list: {
     flex: 1,
   },
   listContent: {
-    paddingBottom: theme.space.s32,
+    paddingBottom: tabBarInset(theme, rt.insets.bottom),
   },
   loading: {
     gap: theme.space.s12,

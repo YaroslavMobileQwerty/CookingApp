@@ -53,12 +53,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     flex: 1,
     minWidth: 0,
     height: theme.metrics.tabBarItem,
-    alignItems: 'center',
     justifyContent: 'center',
+  },
+  tabContent: {
+    alignItems: 'center',
     gap: theme.space.s2,
   },
-  // The glass «lens» under the active tab. One lens for the whole bar: it slides to the tab that
-  // becomes active. Without insets of its own it is centred vertically by the row.
+  // The glass «lens» under the active tab. One lens for the whole bar: it stretches over to the
+  // tab that becomes active. Without insets of its own it is centred vertically by the row.
   lens: {
     position: 'absolute',
     left: 0,

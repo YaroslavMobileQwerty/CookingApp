@@ -1,3 +1,4 @@
+import type { Meal } from '~/domain/discover/today';
 import type { RecipeCardItem } from '~/shared/hooks/useRecipeCardItems';
 
 export interface SuggestionCard extends RecipeCardItem {
@@ -5,13 +6,14 @@ export interface SuggestionCard extends RecipeCardItem {
   isSaved?: boolean;
 }
 
-// `hidden` is both «nothing to show» and «the server failed»: only «Не знаю, що хочу» stays.
+// `hidden` is both «nothing to show» and «the server failed»: the section is not drawn.
 export type SuggestionsState = 'loading' | 'cards' | 'hidden';
 
 export interface SuggestionsBlockProps {
   state: SuggestionsState;
+  // Names the section: «На сніданок / На обід / На вечерю».
+  meal: Meal;
   cards: readonly SuggestionCard[];
   onOpen: (card: SuggestionCard, position: number) => void;
   onBookmark: (card: SuggestionCard) => void;
-  onDiscover: () => void;
 }

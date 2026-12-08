@@ -146,3 +146,17 @@ jest.mock('react-native-gesture-handler/ReanimatedSwipeable', () => {
   }) => createElement(Fragment, null, children, renderRightActions?.());
   return { __esModule: true, default: Swipeable };
 });
+
+// F9 · the iOS Live Activity: no widget process under Jest. A started activity is a stub the
+// service tests replace with their own spies (`services/liveActivity`).
+jest.mock('expo-widgets', () => ({
+  createLiveActivity: jest.fn(() => ({
+    start: jest.fn(() => ({
+      update: jest.fn(() => Promise.resolve()),
+      end: jest.fn(() => Promise.resolve()),
+    })),
+    getInstances: jest.fn(() => []),
+  })),
+}));
+jest.mock('@expo/ui/swift-ui', () => ({}));
+jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));

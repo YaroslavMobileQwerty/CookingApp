@@ -5,6 +5,7 @@ import { useUnistyles } from 'react-native-unistyles';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { ProcessIcon } from '~/widgets/ProcessIcon';
+import { RecipePhoto } from '~/widgets/RecipePhoto';
 
 import styles from './styles';
 import type { ContinueStripProps } from './types';
@@ -39,9 +40,16 @@ export const ContinueStrip = ({ cards, onOpen, onRemove }: ContinueStripProps) =
               testID={`home-continue-${card.recipeId}`}
             >
               <View style={styles.photo}>
-                <ProcessIcon
-                  process={card.process}
-                  size={theme.metrics.homeCardPhoto * ICON_SHARE}
+                <RecipePhoto
+                  path={card.coverPhoto}
+                  accessibilityLabel={card.title}
+                  fallback={
+                    <ProcessIcon
+                      process={card.process}
+                      size={theme.metrics.homeCardPhoto * ICON_SHARE}
+                    />
+                  }
+                  testID={`home-continue-${card.recipeId}-cover`}
                 />
               </View>
               <StyledText variant="bodySm" semibold numberOfLines={2}>

@@ -8,7 +8,7 @@ import { ICON_FLY_MS } from '~/domain/cooking/constants';
 import { processGroup } from '~/domain/cooking/process';
 import { Button } from '~/shared/ui/components/Button';
 import { Chip } from '~/shared/ui/components/Chip';
-import { ProgressDots } from '~/shared/ui/components/ProgressDots';
+import { ProgressBar } from '~/shared/ui/components/ProgressBar';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { loopEasing, useReduceMotion } from '~/shared/ui/motion';
 import { ProcessAnimation } from '~/widgets/ProcessAnimation';
@@ -84,13 +84,17 @@ export const StepPage = ({
 
   return (
     <View style={styles.page(height)} testID={`step-page-${step.id}`}>
+      {/* F2 · «Крок N / M» and under it a line across the page (decision of 07.12.2026). */}
       <View style={styles.top}>
-        <View style={styles.counter}>
-          <StyledText variant="overline" secondary numberOfLines={1}>
-            {counter}
-          </StyledText>
-        </View>
-        <ProgressDots total={total} current={view.index} ink={ink} accessibilityLabel={counter} />
+        <StyledText variant="overline" secondary numberOfLines={1}>
+          {counter}
+        </StyledText>
+        <ProgressBar
+          progress={(view.index + 1) / total}
+          ink={ink}
+          accessibilityLabel={counter}
+          testID="step-progress"
+        />
       </View>
 
       <ScrollView

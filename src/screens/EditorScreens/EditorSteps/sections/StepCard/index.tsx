@@ -15,8 +15,8 @@ import styles from './styles';
 import type { StepCardProps } from './types';
 
 // E4 · one step card: the short and full text, the photo, and what the cooking mode needs — where,
-// how long, what the timer says, whether to stay close, reminders, ingredients and what comes
-// before it.
+// how long, what the timer says and whether the next step waits for it. Whether to stay close and
+// what comes before follow from the timers (`relinkSteps` in domain/recipe/draft).
 export const StepCard = ({
   step,
   index,
@@ -25,9 +25,8 @@ export const StepCard = ({
   placeIcon,
   durationText,
   ringText,
-  reminderText,
-  ingredientsText,
-  dependenciesText,
+  canWait,
+  isWaiting,
   isFocused,
   titleError,
   cardRef,
@@ -38,10 +37,7 @@ export const StepCard = ({
   onPlacePress,
   onDurationPress,
   onRingPress,
-  onToggleAttention,
-  onRemindersPress,
-  onIngredientsPress,
-  onDependenciesPress,
+  onToggleWaiting,
 }: StepCardProps) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
@@ -101,7 +97,7 @@ export const StepCard = ({
           testID={`step-add-photo-${step.id}`}
         />
       )}
-      <View style={styles.settings}>
+      <View>
         <ListItem
           title={t('editor.stepsScreen.place')}
           subtitle={placeLabel}
@@ -138,39 +134,20 @@ export const StepCard = ({
             />
           </>
         )}
-        <ListItem
-          title={t('editor.stepsScreen.attention')}
-          hasDivider
-          trailing={
-            <Toggle
-              isOn={step.attention === 'active'}
-              onToggle={onToggleAttention}
-              accessibilityLabel={t('editor.stepsScreen.attention')}
-              testID={`step-attention-${step.id}`}
-            />
-          }
-        />
-        <ListItem
-          title={t('editor.stepsScreen.reminders')}
-          subtitle={reminderText}
-          onPress={onRemindersPress}
-          hasDivider
-          testID={`step-reminders-${step.id}`}
-        />
-        <ListItem
-          title={t('editor.stepsScreen.ingredients')}
-          subtitle={ingredientsText}
-          onPress={onIngredientsPress}
-          hasDivider
-          testID={`step-ingredients-${step.id}`}
-        />
-        <ListItem
-          title={t('editor.stepsScreen.after')}
-          subtitle={dependenciesText}
-          onPress={onDependenciesPress}
-          hasDivider
-          testID={`step-after-${step.id}`}
-        />
+        {hasTimer && canWait && (
+          <ListItem
+            title={t('editor.stepsScreen.waitsForTimer')}
+            hasDivider
+            trailing={
+              <Toggle
+                isOn={isWaiting}
+                onToggle={onToggleWaiting}
+                accessibilityLabel={t('editor.stepsScreen.waitsForTimer')}
+                testID={`step-waits-${step.id}`}
+              />
+            }
+          />
+        )}
       </View>
     </View>
   );

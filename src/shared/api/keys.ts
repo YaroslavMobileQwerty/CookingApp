@@ -37,7 +37,6 @@ export const keys = {
     all: ['cookedPhotos'] as const,
     recipe: (recipeId: string) => ['cookedPhotos', 'recipe', recipeId] as const,
     author: (authorId: string) => ['cookedPhotos', 'author', authorId] as const,
-    friends: (userId: string) => ['cookedPhotos', 'friends', userId] as const,
     media: (path: string) => ['cookedPhotos', 'media', path] as const,
   },
   recipe: {

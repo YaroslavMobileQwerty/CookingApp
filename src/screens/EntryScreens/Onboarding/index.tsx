@@ -18,13 +18,15 @@ import { ProgressDots } from '~/shared/ui/components/ProgressDots';
 import { Screen } from '~/shared/ui/components/Screen';
 import { StyledText } from '~/shared/ui/components/StyledText';
 
+import { OnboardingScene } from './sections/OnboardingScene';
 import styles from './styles';
 
 const SLIDES = ['parallel', 'notebook', 'discover'] as const;
 const LAST_INDEX = SLIDES.length - 1;
 const SCREEN_CODE = 'A2';
 
-// A2 · Онбординг (docs/06-interactions/A-entry.md): three slides, then A3.
+// A2 · Онбординг (docs/06-interactions/A-entry.md): three slides, then A3. The top of each slide
+// is a scene from the real interface, the title and text sit under it.
 export const OnboardingScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -107,8 +109,15 @@ export const OnboardingScreen = () => {
         onMomentumScrollEnd={handleSwipeEnd}
         testID="onboarding-pager"
       >
-        {SLIDES.map(slide => (
+        {SLIDES.map((slide, slideIndex) => (
           <View key={slide} style={styles.slide} testID={`onboarding-slide-${slide}`}>
+            {/* A new key when the slide comes into view replays its scene from the start. */}
+            <OnboardingScene
+              key={`${slide}-${slideIndex === index}`}
+              slide={slide}
+              isActive={slideIndex === index}
+              testID={`onboarding-scene-${slide}`}
+            />
             <StyledText variant="titleLg" isCentered accessibilityRole="header">
               {t(`entry.onboarding.slides.${slide}.title`)}
             </StyledText>

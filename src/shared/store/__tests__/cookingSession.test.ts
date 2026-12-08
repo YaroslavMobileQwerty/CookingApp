@@ -6,6 +6,7 @@ import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { feedback, startAlarmVibration, stopAlarmVibration } from '~/shared/services/haptics';
 import { keepScreenOn, releaseScreen } from '~/shared/services/keepAwake';
+import { syncLiveActivity } from '~/shared/services/liveActivity';
 import {
   cancelAllCookingNotifications,
   cancelReminderNotifications,
@@ -27,6 +28,10 @@ jest.mock('~/shared/services/notifications', () => ({
   cancelAllCookingNotifications: jest.fn(),
   showOngoingTimers: jest.fn(),
   hideOngoingTimers: jest.fn(),
+}));
+jest.mock('~/shared/services/liveActivity', () => ({
+  ...jest.requireActual('~/shared/services/liveActivity'),
+  syncLiveActivity: jest.fn(),
 }));
 jest.mock('~/shared/services/sound', () => ({
   configureSilentMode: jest.fn(),
@@ -464,6 +469,21 @@ describe('cookingSession store', () => {
       expect(current).toMatchObject({ title: 'Ідуть 2 таймери', stepId: 'fry' });
       expect(current?.body.split('\n')).toHaveLength(2);
       expect(next).toMatchObject({ title: 'Ідуть 2 таймери' });
+    });
+
+    it('F9 · the iOS Live Activity starts with the first timer and ends with the session', () => {
+      const sessionId = startOmelette();
+      expect(jest.mocked(syncLiveActivity).mock.calls.at(-1)?.[0] ?? null).toBeNull();
+
+      store().startTimer('fry');
+      const [props, id] = jest.mocked(syncLiveActivity).mock.calls.at(-1) ?? [];
+      expect(id).toBe(sessionId);
+      expect(props?.timers).toEqual([
+        expect.objectContaining({ label: 'шпинат', icon: 'pan', isRinging: false }),
+      ]);
+
+      store().abandon();
+      expect(jest.mocked(syncLiveActivity).mock.calls.at(-1)).toEqual([null, null]);
     });
 
     it('F9 · no ongoing notification when timer notifications are off', () => {

@@ -22,25 +22,20 @@ import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { StyledText } from '~/shared/ui/components/StyledText';
-import { Icon } from '~/shared/ui/icons/Icon';
-import type { IconName } from '~/shared/ui/icons/glyphs';
 
 import { PlanCard } from './sections/PlanCard';
+import { PenMark } from './sections/PlanCard/PenMark';
 import styles from './styles';
 
 const SCREEN = 'J1';
 const LOAD_FAILED = 'offers_failed';
 
-// J1 «Що дає підписка», one line per row of the table.
-const BENEFITS: readonly { key: 'cooking' | 'ai' | 'book' | 'shopping'; icon: IconName }[] = [
-  { key: 'cooking', icon: 'timer' },
-  { key: 'ai', icon: 'spark' },
-  { key: 'book', icon: 'book' },
-  { key: 'shopping', icon: 'cart' },
-];
+// J1 «Що дає підписка», one line per row of the table, each ticked in pen on a ruled line.
+const BENEFITS = ['cooking', 'ai', 'book', 'shopping'] as const;
 
-// The plan chosen when J1 opens (assumption, docs/06-interactions/J-system.md).
-const DEFAULT_PLAN: PlanId = 'annual';
+// The plan chosen when J1 opens, and the one shown as the highlighted offer
+// (docs/06-interactions/J-system.md, decision of 07.12.2026).
+const DEFAULT_PLAN: PlanId = 'weekly';
 
 // Outside render: the restore needs the time it happened at.
 const nowMs = () => Date.now();
@@ -48,8 +43,8 @@ const nowMs = () => Date.now();
 const errorCode = (error: unknown): string =>
   error instanceof PurchaseError ? error.code : 'store_error';
 
-// J1 · Пейвол (docs/06-interactions/J-system.md): what the subscription gives, two plans with the
-// store's prices, «Продовжити», «Відновити покупки». Always closes; a purchase or a restore closes
+// J1 · Пейвол (docs/06-interactions/J-system.md), approved variant «М · було і стало» on notebook
+// paper: what the subscription gives, two plans with the store's prices, «Продовжити», «Відновити покупки». Always closes; a purchase or a restore closes
 // it and runs the action a limit interrupted (`usePaywallGateStore`).
 export const PaywallScreen = () => {
   const { t, i18n } = useTranslation();
@@ -164,35 +159,31 @@ export const PaywallScreen = () => {
     // The in-app browser and the documents' addresses come with the legal pages (phase 6).
   };
 
+  // Variant «М · було і стало»: the introductory week is marked in pen; without an introductory
+  // price (a store that does not return one, as the RevenueCat test store) it is a plain row.
   const cardProps = (card: PlanCardData) =>
     card.plan === 'weekly'
-      ? {
-          title: t('paywall.plans.weekly'),
-          badge:
-            card.percentOff > 0 ? t('paywall.introBadge', { percent: card.percentOff }) : undefined,
-          caption: card.isIntro
-            ? t('paywall.weeklyThen', { price: money(card.regular, 'weekly') })
-            : undefined,
-          regularPrice: card.charged < card.regular ? money(card.regular, 'weekly') : undefined,
-          chargedPrice: money(card.charged, 'weekly'),
-          chargedNote: t(card.isIntro ? 'paywall.firstWeek' : 'paywall.perWeek'),
-        }
+      ? card.isIntro
+        ? {
+            title: t('paywall.plans.weekly'),
+            price: money(card.charged, 'weekly'),
+            regularPrice: card.charged < card.regular ? money(card.regular, 'weekly') : undefined,
+            offerNote: t('paywall.firstWeekNote'),
+            caption: t('paywall.weeklyThen', { price: money(card.regular, 'weekly') }),
+          }
+        : {
+            title: t('paywall.plans.weekly'),
+            price: money(card.charged, 'weekly'),
+            priceNote: t('paywall.perWeek'),
+          }
       : {
           title: t('paywall.plans.annual'),
+          price: money(card.charged, 'annual'),
+          priceNote: t('paywall.perYear'),
           badge:
             card.percentOff > 0
               ? t('paywall.annualBadge', { percent: card.percentOff })
               : undefined,
-          caption:
-            card.perWeek !== undefined && card.weeklyPrice !== undefined
-              ? t('paywall.annualPerWeek', {
-                  perWeek: money(card.perWeek, 'annual'),
-                  weekly: money(card.weeklyPrice, 'annual'),
-                })
-              : undefined,
-          regularPrice: card.charged < card.regular ? money(card.regular, 'annual') : undefined,
-          chargedPrice: money(card.charged, 'annual'),
-          chargedNote: t('paywall.perYear'),
         };
 
   const renderPlans = () => {
@@ -235,7 +226,7 @@ export const PaywallScreen = () => {
   };
 
   return (
-    <Screen hasTopInset hasBottomInset testID="screen-J1">
+    <Screen lined hasTopInset hasBottomInset testID="screen-J1">
       <View style={styles.header}>
         <IconButton
           icon="close"
@@ -250,10 +241,12 @@ export const PaywallScreen = () => {
         </StyledText>
         <View style={styles.benefits}>
           {BENEFITS.map(benefit => (
-            <View key={benefit.key} style={styles.benefit}>
-              <Icon name={benefit.icon} intent="accent" />
+            <View key={benefit} style={styles.benefit}>
+              <View style={styles.tick}>
+                <PenMark kind="tick" />
+              </View>
               <View style={styles.benefitText}>
-                <StyledText variant="body">{t(`paywall.benefits.${benefit.key}`)}</StyledText>
+                <StyledText variant="body">{t(`paywall.benefits.${benefit}`)}</StyledText>
               </View>
             </View>
           ))}

@@ -28,20 +28,6 @@ const styles = StyleSheet.create(theme => ({
   pressed: {
     opacity: theme.opacity.pressed,
   },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.s12,
-  },
-  bannerText: {
-    flex: 1,
-    gap: theme.space.s4,
-  },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: theme.space.s8,
-  },
 }));
 
 export default styles;

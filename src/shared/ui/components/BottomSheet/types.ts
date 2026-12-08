@@ -10,5 +10,7 @@ export interface BottomSheetProps {
   onDismiss: () => void;
   // Shows «×» at the top right.
   hasCloseButton?: boolean;
+  // The content scrolls once the sheet reaches the top of the screen: long lists of rows.
+  isScrollable?: boolean;
   children: ReactNode;
 }

@@ -79,13 +79,38 @@ describe('BookScreen', () => {
 
   afterEach(flushDelayedWrites);
 
-  it('H1 · «Мої» first; the count covers the whole book', async () => {
+  it('H1 · «Усі» first holds the whole book; «Мої» narrows it', async () => {
     await renderScreen();
 
     expect(screen.getByText('3 рецепти')).toBeTruthy();
+    expect(screen.getByTestId('book-section-all').props.accessibilityState).toMatchObject({
+      checked: true,
+    });
+    expect(screen.getByTestId(`book-recipe-${MINE}`)).toBeTruthy();
+    expect(screen.getByTestId(`book-recipe-${OMELETTE}`)).toBeTruthy();
+    expect(screen.getByTestId(`book-recipe-${REWRITTEN}`)).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('book-section-mine'));
     expect(screen.getByTestId(`book-recipe-${MINE}`)).toBeTruthy();
     expect(screen.queryByTestId(`book-recipe-${OMELETTE}`)).toBeNull();
     expect(screen.queryByTestId(`book-recipe-${REWRITTEN}`)).toBeNull();
+  });
+
+  it('H1 · collections and «+ Колекція» close the section row as buttons', async () => {
+    await renderScreen();
+
+    const create = screen.getByTestId('book-collection-create');
+    expect(create.props.accessibilityRole).toBe('button');
+    expect(screen.getByTestId('book-chips')).toBeTruthy();
+  });
+
+  it('H1 · an empty book says so in «Усі» and offers to write the first recipe', async () => {
+    useOwnRecipesStore.setState({ byId: {}, addedAt: {} });
+    useSavedRecipesStore.setState({ byId: {} });
+    await renderScreen();
+
+    expect(screen.getByTestId('book-empty-all')).toBeTruthy();
+    expect(screen.getByText(i18n.t('book.empty.write'))).toBeTruthy();
   });
 
   it('H1 · «Розділи» switch the list and are reported', async () => {
@@ -153,6 +178,7 @@ describe('BookScreen', () => {
 
   it('H1 · deleting my recipe asks first', async () => {
     await renderScreen();
+    await fireEvent.press(screen.getByTestId('book-section-mine'));
 
     await fireEvent(screen.getByTestId(`book-recipe-${MINE}`), 'longPress');
     await fireEvent.press(screen.getByTestId('book-menu-delete'));
@@ -171,6 +197,7 @@ describe('BookScreen', () => {
       addedAt: { ...state.addedAt, 'own-a': 1 },
     }));
     await renderScreen();
+    await fireEvent.press(screen.getByTestId('book-section-mine'));
 
     await fireEvent.press(screen.getByTestId('book-sort'));
     await fireEvent.press(screen.getByTestId('book-sort-sheet-title'));
@@ -213,6 +240,7 @@ describe('BookScreen', () => {
     useOwnRecipesStore.setState({ byId: {}, addedAt: {} });
     const openRecipeCreate = jest.spyOn(useRecipeCreateStore.getState(), 'open');
     await renderScreen();
+    await fireEvent.press(screen.getByTestId('book-section-mine'));
 
     expect(screen.getByTestId('book-empty-mine')).toBeTruthy();
     await fireEvent.press(screen.getByText(i18n.t('book.empty.write')));

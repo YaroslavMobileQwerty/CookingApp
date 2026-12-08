@@ -113,6 +113,31 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         recordAudioAndroid: false,
       },
     ],
+    // F9 · «Live Activity iOS»: the session's timers on the lock screen and in the Dynamic Island.
+    // The layout is `src/shared/services/liveActivity/CookingActivity.ios.tsx`; a Live Activity
+    // needs no `widgets` entry. The app group lets the app and the widget target share it.
+    // Updates come from the app only, so no push for Live Activities.
+    // The first plugin gives the widget target the fonts and the process icons the layout
+    // draws with; it stands before 'expo-widgets' because mods run in reverse order.
+    [
+      './plugins/withLiveActivityAssets.js',
+      {
+        fonts: [
+          './node_modules/@expo-google-fonts/literata/400Regular/Literata_400Regular.ttf',
+          './node_modules/@expo-google-fonts/literata/700Bold/Literata_700Bold.ttf',
+          './node_modules/@expo-google-fonts/caveat/500Medium/Caveat_500Medium.ttf',
+        ],
+        icons: './assets/live-activity/icons',
+      },
+    ],
+    [
+      'expo-widgets',
+      {
+        bundleIdentifier: `${BUNDLE_ID}.ExpoWidgetsTarget`,
+        groupIdentifier: `group.${BUNDLE_ID}`,
+        enablePushNotifications: false,
+      },
+    ],
     // AI calls carry an App Check token, so the server can tell they come from this app
     // (docs/02-architecture.md, «Захист AI-функцій»; owner decision 07.12.2026).
     '@react-native-firebase/app-check',

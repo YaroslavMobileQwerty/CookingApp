@@ -2,12 +2,14 @@ import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
   BottomSheetModal,
+  BottomSheetScrollView,
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { ReduceMotion } from 'react-native-reanimated';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { track, trackSheetClosed, trackSheetOpened } from '~/shared/services/analytics';
 import { IconButton } from '~/shared/ui/components/IconButton';
@@ -40,9 +42,11 @@ export const BottomSheet = ({
   isOpen,
   onDismiss,
   hasCloseButton = false,
+  isScrollable = false,
   children,
 }: BottomSheetProps) => {
   const { t } = useTranslation();
+  const { theme, rt } = useUnistyles();
   const sheetRef = useRef<BottomSheetModal>(null);
   const isOpenRef = useRef(isOpen);
   // «×» reports the dismissal itself, so the close that follows is not reported twice.
@@ -56,6 +60,8 @@ export const BottomSheet = ({
     if (isOpen) {
       if (!isPresentedRef.current) trackSheetOpened(code);
       isPresentedRef.current = true;
+      // A focused field elsewhere keeps the keyboard up, and the sheet would rise under it.
+      Keyboard.dismiss();
       sheetRef.current?.present();
     } else if (isPresentedRef.current) {
       sheetRef.current?.dismiss();
@@ -90,22 +96,35 @@ export const BottomSheet = ({
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
+      // A sheet taller than the screen stops below the status bar instead of running under it.
+      topInset={rt.insets.top + theme.space.s12}
       overrideReduceMotion={ReduceMotion.System}
       accessible={false}
     >
-      <BottomSheetView style={styles.content} testID={code}>
-        {hasCloseButton && (
-          <View style={styles.close}>
-            <IconButton
-              icon="close"
-              size="sm"
-              accessibilityLabel={t('common.a11y.close')}
-              onPress={handleClosePress}
-            />
-          </View>
-        )}
-        <InSheetContext.Provider value>{children}</InSheetContext.Provider>
-      </BottomSheetView>
+      {isScrollable ? (
+        <BottomSheetScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          testID={code}
+        >
+          <InSheetContext.Provider value>{children}</InSheetContext.Provider>
+        </BottomSheetScrollView>
+      ) : (
+        <BottomSheetView style={styles.content} testID={code}>
+          <InSheetContext.Provider value>{children}</InSheetContext.Provider>
+        </BottomSheetView>
+      )}
+      {hasCloseButton && (
+        <View style={styles.close}>
+          <IconButton
+            icon="close"
+            size="sm"
+            accessibilityLabel={t('common.a11y.close')}
+            onPress={handleClosePress}
+          />
+        </View>
+      )}
     </BottomSheetModal>
   );
 };

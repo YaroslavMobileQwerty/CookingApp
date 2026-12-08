@@ -11,8 +11,12 @@ import {
 // values reuse the codes the app already has (A3 cuisines and diets, recipe tags, track kinds),
 // and the words live in i18n. Which values each group offers is provisional (Т67).
 
-// «до 15 / до 30 / до 60 хв / будь-який»: null is «будь-який».
-export const SEARCH_TIMES = [15, 30, 60] as const;
+// «до 15 / до 20 / до 30 / до 60 хв / будь-який»: null is «будь-який». 20 is the C1 quick
+// category «за 20 хвилин».
+export const SEARCH_TIMES = [15, 20, 30, 60] as const;
+
+// «Порції»: «на 1 / на 2 / на 4 / на 6», one or none; 2 is the C1 quick category «на двох».
+export const SEARCH_SERVINGS = [1, 2, 4, 6] as const;
 
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -39,7 +43,7 @@ export type SearchEquipment = (typeof SEARCH_EQUIPMENT)[number];
 export interface SearchFilters {
   maxMin: number | null;
   difficulty: Difficulty | null;
-  // «на двох».
+  // «Порції»: recipes written for exactly this many.
   servings: number | null;
   cuisines: CuisineOption[];
   dishTypes: DishType[];
@@ -132,23 +136,6 @@ export const resetFilters = (fromTastes: readonly NegativeChip[]): SearchFilters
 
 export const toggleIn = <T>(list: readonly T[], value: T): T[] =>
   list.includes(value) ? without(list, value) : [...list, value];
-
-// C1 «Чип швидкої категорії»: «сніданок», «за 20 хвилин», «на двох».
-export const QUICK_CATEGORIES = ['breakfast', 'twenty_minutes', 'for_two'] as const;
-export type QuickCategory = (typeof QUICK_CATEGORIES)[number];
-
-export const applyCategory = (filters: SearchFilters, category: QuickCategory): SearchFilters => {
-  switch (category) {
-    case 'breakfast':
-      return filters.dishTypes.includes('breakfast')
-        ? filters
-        : { ...filters, dishTypes: [...filters.dishTypes, 'breakfast'] };
-    case 'twenty_minutes':
-      return { ...filters, maxMin: 20 };
-    case 'for_two':
-      return { ...filters, servings: 2 };
-  }
-};
 
 // What the server's `search_recipes` takes (supabase/migrations/…_community_read.sql). The «без…»
 // chips that ask about products become product ids through the catalogue on the device.

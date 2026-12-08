@@ -19,6 +19,7 @@ const colors = {
     accent: palette.blue,
     onAccent: palette.white,
     success: palette.green,
+    // Errors and irreversible actions; on J1 also the red pen that marks the offer.
     danger: palette.red,
     onInverse: palette.white,
     accentOnInverse: palette.blueOnInk,
@@ -43,6 +44,8 @@ const colors = {
     stroke: palette.ink,
     fill: palette.blue,
     onFill: palette.white,
+    // The fill under a white outline, when a process icon is drawn on the accent blue.
+    onAccentTint: alpha.onAccentTint,
   },
   shadow: {
     paper: palette.paperShadow,
@@ -50,6 +53,8 @@ const colors = {
   },
   overlay: {
     scrim: alpha.scrim,
+    photoShadeTop: alpha.photoShadeTop,
+    photoShadeBottom: alpha.photoShadeBottom,
   },
   // Dish ink: each recipe in a cooking session writes in its own colour, by its place.
   recipe: {
@@ -131,6 +136,7 @@ const metrics = {
   stepPhotoBadgeGlyph: 30,
   progressDot: 8,
   progressDotActiveWidth: 20,
+  progressBar: 4,
   ruleStep: 32,
   cookingHeader: 168,
   field: 52,
@@ -145,6 +151,8 @@ const metrics = {
   badge: 18,
   badgeDot: 10,
   sheetHandleWidth: 40,
+  // Room a sheet's title leaves on its right for «×» (32 pt) and an 8 pt gap.
+  sheetTitleInset: 40,
   sheetHandleHeight: 4,
   toast: 52,
   avatarSm: 26,
@@ -169,6 +177,12 @@ const metrics = {
   finishBadgeGlyph: 48,
   ratingStar: 30,
   photoThumb: 72,
+  // C1 · the «Не знаю, що хочу» photo card.
+  discoverCard: 216,
+  // B1 · the same card, lower, between «Почати готування» and the two buttons.
+  discoverCardCompact: 112,
+  // B1 · the live process icon in the corner of «Почати готування».
+  homeStartIcon: 44,
   miniPanel: 60,
   miniPanelRing: 46,
   miniPanelRingInner: 36,

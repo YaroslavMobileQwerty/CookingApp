@@ -13,9 +13,9 @@ export interface StepCardProps {
   placeIcon: ProcessName;
   durationText: string;
   ringText: string;
-  reminderText: string;
-  ingredientsText: string;
-  dependenciesText: string;
+  // «Наступний крок чекає на таймер»: shown on a timed step that has a step after it.
+  canWait: boolean;
+  isWaiting: boolean;
   isFocused: boolean;
   // «Коротко» is empty after «Опублікувати».
   titleError?: string;
@@ -27,8 +27,5 @@ export interface StepCardProps {
   onPlacePress: () => void;
   onDurationPress: () => void;
   onRingPress: () => void;
-  onToggleAttention: (isActive: boolean) => void;
-  onRemindersPress: () => void;
-  onIngredientsPress: () => void;
-  onDependenciesPress: () => void;
+  onToggleWaiting: (isOn: boolean) => void;
 }

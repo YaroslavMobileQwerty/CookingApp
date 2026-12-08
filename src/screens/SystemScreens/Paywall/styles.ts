@@ -17,13 +17,17 @@ const styles = StyleSheet.create(theme => ({
     paddingTop: theme.space.s8,
     paddingBottom: theme.space.s24,
   },
-  benefits: {
-    gap: theme.space.s12,
-  },
+  // A benefit sits on the ruled lines: every row is at least one rule high.
+  benefits: {},
   benefit: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.s12,
+    alignItems: 'flex-start',
+    gap: theme.space.s10,
+    minHeight: theme.metrics.ruleStep,
+    paddingTop: theme.space.s4,
+  },
+  tick: {
+    paddingTop: theme.space.s2,
   },
   benefitText: {
     flex: 1,

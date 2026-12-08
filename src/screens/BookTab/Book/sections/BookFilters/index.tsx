@@ -7,9 +7,19 @@ import { IconButton } from '~/shared/ui/components/IconButton';
 import styles from './styles';
 import type { BookFiltersProps } from './types';
 
-// H1 · «Закладки «Мої / Збережені / Переписані / Чернетки»» and «Сортування». The chips scroll
-// sideways, so the longest translation still fits.
-export const BookFilters = ({ sections, selected, onSelect, onSort }: BookFiltersProps) => {
+// H1 · one row of chips (decision of 07.12.2026): «Усі / Мої / Збережені / Переписані /
+// Чернетки», then the collections and «+ Колекція» at the end; «Сортування» beside the row. The
+// chips scroll sideways, so the longest translation still fits. A collection chip opens H2, it is
+// not a filter.
+export const BookFilters = ({
+  sections,
+  selected,
+  onSelect,
+  collections,
+  onOpenCollection,
+  onCreateCollection,
+  onSort,
+}: BookFiltersProps) => {
   const { t } = useTranslation();
 
   return (
@@ -19,6 +29,7 @@ export const BookFilters = ({ sections, selected, onSelect, onSort }: BookFilter
         showsHorizontalScrollIndicator={false}
         style={styles.chips}
         contentContainerStyle={styles.chipsContent}
+        testID="book-chips"
       >
         {sections.map(section => (
           <Chip
@@ -30,6 +41,24 @@ export const BookFilters = ({ sections, selected, onSelect, onSort }: BookFilter
             testID={`book-section-${section.value}`}
           />
         ))}
+        {collections.map(collection => (
+          <Chip
+            key={collection.id}
+            label={collection.name}
+            accessibilityLabel={`${collection.name}, ${collection.count}`}
+            isSelected={false}
+            isAction
+            onPress={() => onOpenCollection(collection.id)}
+            testID={`book-collection-${collection.id}`}
+          />
+        ))}
+        <Chip
+          label={t('book.collections.create')}
+          isSelected={false}
+          isAction
+          onPress={onCreateCollection}
+          testID="book-collection-create"
+        />
       </ScrollView>
       <IconButton
         icon="filter"

@@ -84,7 +84,9 @@
     "openSheet": "Sheet öffnen",
     "sheetTitle": "Zwiebel",
     "goOffline": "Offline simulieren",
-    "goOnline": "Netz zurückholen"
+    "goOnline": "Netz zurückholen",
+    "mockProfileOn": "Mock-Profil einschalten",
+    "mockProfileOff": "Mock-Profil ausschalten"
   },
   "entry": {
     "welcome": {
@@ -110,6 +112,35 @@
           "title": "Wir schlagen vor, was du kochst",
           "text": "Wähle, was du zu Hause hast – wir finden ein Rezept. Was fehlt, landet mit einem Tipp auf der Einkaufsliste."
         }
+      },
+      "demo": {
+        "timers": {
+          "pasta": "Pasta",
+          "mince": "Hack",
+          "onion": "Zwiebel"
+        },
+        "stepCounter": "Schritt 3 von 7",
+        "stepTitle": "Hack scharf anbraten",
+        "notebook": {
+          "title": "Pasta Bolognese",
+          "spaghetti": "Spaghetti",
+          "spaghettiQty": "400 g",
+          "mince": "Hackfleisch",
+          "minceQty": "500 g",
+          "cream": "Sahne — 200 ml",
+          "sourCream": "Schmand",
+          "sourCreamQty": "150 g",
+          "note": "doppelt so viel Knoblauch!"
+        },
+        "discover": {
+          "chicken": "Hähnchen",
+          "rice": "Reis",
+          "broccoli": "Brokkoli",
+          "recipe": "Hähnchen mit Reis und Brokkoli",
+          "meta": "35 Min.",
+          "parallel": "2 Vorgänge parallel",
+          "shopping": "Sojasoße fehlt — auf die Liste"
+        }
       }
     },
     "tastes": {
@@ -119,7 +150,8 @@
       "diet": {
         "title": "Gibt es Einschränkungen?",
         "subtitle": "Rezepte, die nicht passen, zeigen wir nicht. Ändern kannst du das in den Einstellungen.",
-        "group": "Ernährung"
+        "group": "Ernährung",
+        "none": "keine Einschränkungen"
       },
       "cuisines": {
         "title": "Was isst du gern?",
@@ -330,6 +362,10 @@
       "ringing": "{{label}} – Zeit ist um",
       "labelDish": "{{label}} · {{dish}}"
     },
+    "liveActivity": {
+      "ringing": "Zeit ist um",
+      "more": "+{{count}}"
+    },
     "quickTimer": {
       "title": "Schnell-Timer",
       "process": {
@@ -462,7 +498,9 @@
         "oven": "den Ofen",
         "grill": "den Grill",
         "multicooker": "den Multikocher"
-      }
+      },
+      "pickerSearch": "Rezept suchen",
+      "pickerNothingFound": "Kein solches Rezept im Buch"
     },
     "finish": {
       "title": "Guten Appetit!",
@@ -532,6 +570,7 @@
     "originalUnavailable": "Das Original ist nicht mehr verfügbar",
     "menu": {
       "title": "Rezeptmenü",
+      "addToShopping": "Zur Einkaufsliste",
       "share": "Teilen",
       "privateHint": "Das Rezept ist privat",
       "addToCollection": "Zur Sammlung hinzufügen",
@@ -597,7 +636,8 @@
       "mine": "Meine",
       "saved": "Gespeichert",
       "rewritten": "Umgeschrieben",
-      "drafts": "Entwürfe"
+      "drafts": "Entwürfe",
+      "all": "Alle"
     },
     "sort": {
       "title": "Nach Name",
@@ -644,6 +684,10 @@
       "drafts": {
         "title": "Keine Entwürfe",
         "message": "Ein unfertiges Rezept wird hier von selbst gespeichert"
+      },
+      "all": {
+        "title": "Dein Buch ist noch leer",
+        "message": "Schreib ein Rezept oder speichere ein fremdes mit dem Lesezeichen"
       }
     },
     "sortSheet": "Sortieren"
@@ -666,41 +710,19 @@
       "title": "Weitermachen",
       "remove": "„{{title}}“ aus Weitermachen entfernen"
     },
-    "cookingMode": {
-      "label": "Kochmodus",
-      "title": "Mehrere Gerichte gleichzeitig",
-      "text": "Ein Schritt auf dem Bildschirm, die Timer oben zählen von selbst.",
-      "search": "Rezept finden",
-      "start": "Kochen starten",
-      "sample": {
-        "pasta": "Pasta",
-        "mince": "Hack",
-        "onion": "Zwiebel"
-      }
-    },
-    "quickStart": {
-      "title": "Was du tun kannst",
-      "addRecipe": "Rezept hinzufügen",
-      "discover": "Ich weiß nicht, was ich will",
-      "quickTimer": "Schnell-Timer",
-      "shopping": "Einkaufsliste"
+    "startCooking": {
+      "title": "Kochen starten",
+      "text": "Schritt für Schritt, alle Timer im Blick",
+      "pick": "Rezept wählen",
+      "search": "Rezept finden"
     },
     "quickActions": {
-      "title": "Schnellaktionen",
       "addRecipe": "Rezept hinzufügen",
       "quickTimer": "Schnell-Timer"
     },
     "suggestions": {
-      "title": "Was koche ich heute",
-      "discover": "Ich weiß nicht, was ich will",
       "save": "Speichern",
       "unsave": "Aus Gespeicherten entfernen"
-    },
-    "friends": {
-      "title": "Von Freunden",
-      "hint": "Füge Freunde hinzu, dann siehst du hier, was sie gekocht haben",
-      "find": "Freunde finden",
-      "empty": "Deine Freunde haben noch nichts gezeigt"
     }
   },
   "editor": {
@@ -776,13 +798,7 @@
       "amount": "Menge",
       "unit": "Einheit: {{unit}}",
       "unitTitle": "Einheit",
-      "menu": "Zutatenmenü",
-      "optional": "optional",
-      "optionalToggle": "Optional",
-      "group": "Gruppe",
-      "groupPlaceholder": "für die Soße",
       "add": "Zutat hinzufügen",
-      "addGroup": "Gruppe hinzufügen",
       "paste": "Als Liste einfügen",
       "pasteTitle": "Als Liste einfügen",
       "pastePlaceholder": "Jede Zutat in eine neue Zeile: „Mehl — 200 g“",
@@ -792,7 +808,8 @@
       "pasteAdd_other": "{{count}} hinzufügen",
       "emptyWarning": "Ohne Zutaten gibt es keine Einkaufsliste",
       "emptyAdd": "Hinzufügen",
-      "emptyContinue": "Trotzdem weiter"
+      "emptyContinue": "Trotzdem weiter",
+      "remove": "„{{name}}“ löschen"
     },
     "places": {
       "pot": "Topf",
@@ -821,14 +838,12 @@
       "textPlaceholder": "Wie genau es geht",
       "photo": "Foto des Schritts",
       "place": "Wo",
+      "placeTitle": "Worauf kochen",
       "duration": "Dauer",
       "timerLabel": "Name des Timers",
       "timerLabelPlaceholder": "Spinat",
       "ring": "Text, wenn es fertig ist",
-      "attention": "Dabeibleiben",
-      "reminders": "Erinnerungen",
-      "ingredients": "Zutaten des Schritts",
-      "after": "Nach Schritt …",
+      "waitsForTimer": "Nächster Schritt wartet auf den Timer",
       "minutes": "Minuten",
       "seconds": "Sekunden",
       "zero": "0",
@@ -836,16 +851,6 @@
       "noTimer": "Ohne Timer",
       "ringCustom": "Eigener Text",
       "ringCustomPlaceholder": "Bis zu 14 Zeichen",
-      "every": "Alle",
-      "minutesShort": "Min.",
-      "reminderText": "Text",
-      "reminderPlaceholder": "umrühren",
-      "noReminder": "Ohne Erinnerung",
-      "noIngredients": "Das Rezept hat noch keine Zutaten",
-      "reminderValue": "alle {{minutes}} Min. · {{text}}",
-      "none": "Keine",
-      "count_one": "{{count}}",
-      "count_other": "{{count}}",
       "add": "Schritt hinzufügen",
       "stepsMissing": "Füge mindestens einen Schritt hinzu",
       "viewList": "Liste",
@@ -959,7 +964,13 @@
       "other": "Sonstiges"
     },
     "addRecipes": "Rezepte hinzufügen",
-    "addPlaceholder": "Artikel hinzufügen",
+    "addBar": {
+      "title": "Hinzufügen",
+      "product": "Produkt",
+      "recipe": "Rezept",
+      "productPlaceholder": "Produktname",
+      "recipePlaceholder": "Rezept oder Zutat"
+    },
     "deleted": "Gelöscht",
     "delete": "Löschen",
     "sectionLabel": "{{title}}, {{count}}",
@@ -1016,10 +1027,19 @@
       "inList": "schon auf der Liste · zusammen {{quantity}}",
       "submit_one": "{{count}} Artikel hinzufügen",
       "submit_other": "{{count}} Artikel hinzufügen"
+    },
+    "progress": {
+      "left": "noch {{left}} von {{total}}",
+      "ring": "{{done}}/{{total}}"
+    },
+    "dock": {
+      "open": "Produkt oder Rezept hinzufügen",
+      "hitLabel": "„{{name}}“ hinzufügen, {{department}}",
+      "found_one": "{{count}} Produkt",
+      "found_other": "{{count}} Produkte"
     }
   },
   "discover": {
-    "skip": "Überspringen",
     "next": "Weiter",
     "nextCount": "Weiter ({{selected}})",
     "submit": "Rezepte finden",
@@ -1076,6 +1096,29 @@
         "asian": "asiatisch",
         "baked": "aus dem Ofen"
       },
+      "own": {
+        "label": "Eigener Wunsch",
+        "placeholder": "Zum Beispiel Dessert",
+        "none": "Kein Rezept hat dieses Schlagwort"
+      },
+      "tags": {
+        "breakfast": "Frühstück",
+        "lunch": "Mittagessen",
+        "dinner": "Abendessen",
+        "main": "Hauptgericht",
+        "soup": "Suppe",
+        "salad": "Salat",
+        "side": "Beilage",
+        "snack": "Snack",
+        "dessert": "Dessert",
+        "baking": "Gebäck",
+        "bread": "Brot",
+        "sauce": "Soße",
+        "festive": "festlich",
+        "kids": "für Kinder",
+        "vegetarian": "vegetarisch",
+        "vegan": "vegan"
+      },
       "negative": {
         "noMeat": "ohne Fleisch",
         "notSpicy": "nicht scharf",
@@ -1107,7 +1150,6 @@
     },
     "results": {
       "title": "Was du kochen kannst",
-      "editProducts": "Zutaten ändern",
       "sortMatch": "Beste Treffer",
       "sortTime": "Am schnellsten",
       "hasAll": "Alles da",
@@ -1117,7 +1159,7 @@
       "emptyText": "Lass eine Bedingung weg oder nimm dir mehr Zeit.",
       "relax": "Bedingungen lockern",
       "generate": "Rezept aus diesen Zutaten erstellen",
-      "generateHint": "Nicht das Richtige? Wir schreiben ein Rezept aus dem, was da ist."
+      "generateHint": "Wir schreiben ein neues Rezept aus dem, was da ist"
     }
   },
   "generate": {
@@ -1162,11 +1204,9 @@
       "weekly": "Woche",
       "annual": "Jahr"
     },
-    "introBadge": "−{{percent}} % in der ersten Woche",
     "annualBadge": "{{percent}} % günstiger",
     "weeklyThen": "danach {{price}} pro Woche",
-    "annualPerWeek": "{{perWeek}} pro Woche statt {{weekly}}",
-    "firstWeek": "erste Woche",
+    "firstWeekNote": "für die erste Woche!",
     "perWeek": "pro Woche",
     "perYear": "pro Jahr",
     "continue": "Weiter · {{price}}",
@@ -1213,20 +1253,14 @@
   },
   "search": {
     "placeholder": "Rezept oder Zutat",
-    "cancel": "Abbrechen",
     "clearField": "Feld leeren",
     "recentTitle": "Letzte Suchen",
     "recentsClear": "Leeren",
     "recentRemove": "„{{query}}“ entfernen",
-    "categoriesTitle": "Schnell finden",
-    "categories": {
-      "breakfast": "Frühstück",
-      "twentyMinutes": "in 20 Minuten",
-      "forTwo": "für zwei"
-    },
     "discoverBanner": {
       "title": "Ich weiß nicht, was ich will",
-      "hint": "Wir finden ein Rezept aus dem, was da ist"
+      "hint": "Wir finden ein Rezept aus dem, was da ist",
+      "credit": "Foto: Léia Silva · CC BY 2.5 BR"
     },
     "scope": {
       "all": "Alle",
@@ -1264,7 +1298,9 @@
     "withoutProduct": "ohne {{name}}",
     "sheet": {
       "title": "Filter",
+      "scope": "Suchen in",
       "time": "Zeit",
+      "servings": "Portionen",
       "anyTime": "egal",
       "difficulty": "Schwierigkeit",
       "cuisine": "Küche",
@@ -1279,6 +1315,11 @@
       "nothing": "Nichts gefunden",
       "reset": "Zurücksetzen",
       "apply": "Rezepte zeigen"
+    },
+    "today": {
+      "breakfast": "Zum Frühstück",
+      "lunch": "Zum Mittagessen",
+      "dinner": "Zum Abendessen"
     }
   },
   "people": {

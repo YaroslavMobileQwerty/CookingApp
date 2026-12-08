@@ -1,14 +1,16 @@
+import * as Linking from 'expo-linking';
 import { useRootNavigationState, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
 
-import { ringingTimers } from '~/domain/cooking/selectors';
+import { ringingTimers, runningTimers } from '~/domain/cooking/selectors';
 import { eventTypeOf, targetOf } from '~/domain/notifications/feed';
 import { keys } from '~/shared/api/keys';
 import { markNotificationsRead } from '~/shared/api/people';
 import { queryClient } from '~/shared/api/queryClient';
 import { track } from '~/shared/services/analytics';
+import { isLiveActivityUrl } from '~/shared/services/liveActivity';
 import {
   type CookingNotificationData,
   registerOngoingChannel,
@@ -31,7 +33,7 @@ const NOTIFICATION_TYPE = {
 // - notification actions «Готово» / «+1 хв» in the current language (F9);
 // - F2 · «Запуск застосунку з незавершеною сесією»: straight into F2 where it stopped;
 // - F2 · background and return (`cooking_backgrounded` / `cooking_foregrounded`);
-// - F9 · taps on notifications and their actions;
+// - F9 · taps on notifications and their actions, and on the Live Activity (iOS);
 // - a tap on a push about people opens what its I4 record opens (assumption: the same event).
 // `isNavigatorMounted`: the root stack is rendered (fonts loaded). A navigation sent before that
 // is lost when the stack mounts on its first route.
@@ -69,6 +71,21 @@ export const useCookingLifecycle = (isNavigatorMounted = true) => {
     store.reconcile('launch');
     router.navigate({ pathname: '/cook/[sessionId]', params: { sessionId: session.id } });
   }, [isNavigationReady, router]);
+
+  // F9 · «Live Activity / Dynamic Island» · «Тап»: the router opens F2 from the activity's link;
+  // this only reports the tap.
+  useEffect(() => {
+    const report = (url: string | null) => {
+      if (!isLiveActivityUrl(url)) return;
+      const session = selectActiveSession(useCookingSessionStore.getState());
+      track('live_activity_opened', {
+        timers_running: session ? runningTimers(session).length : 0,
+      });
+    };
+    void Linking.getInitialURL().then(report);
+    const subscription = Linking.addEventListener('url', ({ url }) => report(url));
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     let current = AppState.currentState;

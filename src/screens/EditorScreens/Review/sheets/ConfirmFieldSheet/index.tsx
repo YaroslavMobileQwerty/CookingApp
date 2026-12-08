@@ -38,9 +38,11 @@ export const ConfirmFieldSheet = ({
   return (
     <BottomSheet code={CONFIRM_FIELD_SHEET} isOpen={isOpen} onDismiss={onDismiss} hasCloseButton>
       <View style={styles.content} testID="confirm-field-sheet">
-        <StyledText variant="titleMd" accessibilityRole="header">
-          {valueText}
-        </StyledText>
+        <View style={styles.title}>
+          <StyledText variant="titleMd" accessibilityRole="header">
+            {valueText}
+          </StyledText>
+        </View>
         {note && (
           <StyledText variant="body" secondary>
             {note}
