@@ -3,5 +3,6 @@ export interface HomeHeaderProps {
   // «пʼятниця, 5 грудня».
   date: string;
   hasUnread: boolean;
-  onNotifications: () => void;
+  // Absent while the community is off: there is no feed for the bell to open.
+  onNotifications?: () => void;
 }

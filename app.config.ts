@@ -28,7 +28,7 @@ const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'CookingApp',
-  slug: 'cooking-app',
+  slug: 'cookingapp',
   scheme: 'cookingapp',
   version: '0.1.0',
   orientation: 'portrait',
@@ -151,7 +151,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         ]
       : []),
   ],
-  // The system permission texts (iOS) in the languages the app ships.
+  // The system permission texts (iOS) in the languages the app ships. They sit under `ios` in each
+  // file: top-level keys also go into Android's strings.xml per language, and release lint fails
+  // on strings that have no default-locale value (ExtraTranslation).
   locales: {
     uk: './assets/locales/uk.json',
     en: './assets/locales/en.json',

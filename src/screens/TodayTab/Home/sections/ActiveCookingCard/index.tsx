@@ -14,13 +14,16 @@ import type { ActiveCookingCardProps } from './types';
 
 const ICON_SHARE = 0.6;
 
-// B1 · «Активне готування»: the nearest timer in its dish's ink; the card and «Повернутись» open F2. A ringing timer
-// adds its own button, which confirms it without opening F2, as on the mini panel.
+// B1 · «Активне готування»: the nearest timer in its dish's ink; the card and «Повернутись» open F2.
+// A ringing timer adds its own button, which confirms it without opening F2, as on the mini panel.
+// With one quick timer and nothing else (`onFinishEarly`) «Готово раніше» stands for «Повернутись»
+// and the card opens the timer's details (F3).
 export const ActiveCookingCard = ({
   view,
   title,
   onOpen,
   onAcknowledge,
+  onFinishEarly,
 }: ActiveCookingCardProps) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
@@ -80,12 +83,24 @@ export const ActiveCookingCard = ({
               testID="home-active-acknowledge"
             />
           )}
-          <Button
-            label={t('home.active.return')}
-            size="md"
-            onPress={onOpen}
-            testID="home-active-return"
-          />
+          {!onFinishEarly ? (
+            <Button
+              label={t('home.active.return')}
+              size="md"
+              onPress={onOpen}
+              testID="home-active-return"
+            />
+          ) : (
+            !isRinging && (
+              <Button
+                label={t('cooking.detail.finishEarly')}
+                size="md"
+                ink={ink}
+                onPress={onFinishEarly}
+                testID="home-active-finish-early"
+              />
+            )
+          )}
         </View>
       </View>
     </Card>

@@ -20,7 +20,16 @@ export interface RecipeCardProps {
   // profile, the bookmark saves the recipe or takes it back out.
   author?: RecipeCardAuthor;
   bookmark?: RecipeCardBookmark;
+  // H1 «Усі»: where the recipe came from, written by hand after the time.
+  mark?: RecipeCardMark;
   testID?: string;
+}
+
+export interface RecipeCardMark {
+  // «моє», «збережено», «переписано».
+  label: string;
+  // Blue for a rewritten recipe, grey otherwise.
+  isAccent: boolean;
 }
 
 export interface RecipeCardAuthor {

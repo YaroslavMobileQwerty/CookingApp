@@ -170,7 +170,7 @@ describe('TastesScreen', () => {
     expect(track).toHaveBeenCalledWith('nav_back_tapped', { screen: 'A3', method: 'button' });
   });
 
-  describe('edit mode from I5', () => {
+  describe('edit mode from I1', () => {
     beforeEach(() => {
       mockParams = { mode: 'edit' };
       usePreferencesStore.setState({ tastes: { ...EMPTY_TASTES, units: 'metric' } });
@@ -185,15 +185,19 @@ describe('TastesScreen', () => {
 
       await next();
       await next();
-      await next();
+      // «Обладнання» is the last page: the units are edited in I5.
+      expect(screen.getByTestId('tastes-equipment')).toBeTruthy();
       expect(screen.queryByTestId('tastes-next')).toBeNull();
       await fireEvent.press(screen.getByTestId('tastes-save'));
+
+      expect(screen.queryByTestId('tastes-units')).toBeNull();
+      expect(usePreferencesStore.getState().tastes.units).toBe('metric');
 
       expect(usePreferencesStore.getState().tastes.diet).toEqual(['vegan']);
       expect(track).toHaveBeenCalledWith('tastes_updated', { changed_questions: ['diet'] });
       expect(track).not.toHaveBeenCalledWith('tastes_question_answered', expect.anything());
       expect(mockRouter.dismissTo).toHaveBeenCalledWith({
-        pathname: '/settings',
+        pathname: '/profile',
         params: { saved: expect.any(String) },
       });
     });
@@ -204,7 +208,7 @@ describe('TastesScreen', () => {
 
       await fireEvent.press(screen.getByTestId('tastes-back'));
 
-      expect(mockRouter.dismissTo).toHaveBeenCalledWith('/settings');
+      expect(mockRouter.dismissTo).toHaveBeenCalledWith('/profile');
       expect(usePreferencesStore.getState().tastes.diet).toEqual([]);
     });
   });

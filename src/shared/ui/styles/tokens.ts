@@ -40,6 +40,14 @@ export const alpha = {
   lensHighlight: `rgba(${WHITE_RGB}, 0.85)`,
   // B1 · «Почати готування»: the fill of a white-outlined process icon on the blue card.
   onAccentTint: `rgba(${WHITE_RGB}, 0.24)`,
+  // E2 «Додати фото», E3 «Маєш готовий список?»: a faint blue under a blue outline.
+  accentTint: `rgba(${BLUE_RGB}, 0.06)`,
+  // E4 timer settings, E3 the parsed parts of «борошно — 200 г»: a light blue that reads as a fill.
+  accentSoft: `rgba(${BLUE_RGB}, 0.12)`,
+  // E4 · the lines between the rows of the timer block, on `accentSoft`.
+  accentRule: `rgba(${BLUE_RGB}, 0.18)`,
+  // The soft ring around a field while it is being typed in.
+  accentRing: `rgba(${BLUE_RGB}, 0.14)`,
 } as const;
 
 export const scale = {

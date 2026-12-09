@@ -129,7 +129,7 @@ describe('ShoppingListScreen', () => {
     expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: true });
   });
 
-  it('G1 · a suggestion from the catalogue adds that product; the field clears', async () => {
+  it('G1 · a suggestion turns into a check; the field keeps the text for the next one', async () => {
     await renderScreen();
 
     await fireEvent.changeText(await productField(), 'карто');
@@ -141,8 +141,14 @@ describe('ShoppingListScreen', () => {
       expect.objectContaining({ name: 'Картопля', productId: 'potato', department: 'produce' }),
     ]);
     expect(track).toHaveBeenCalledWith('shopping_item_added_manually', { has_product_id: true });
-    expect(screen.getByTestId('shopping-add-product-field').props.value).toBe('');
-    expect(screen.queryByTestId('shopping-suggestions')).toBeNull();
+    expect(screen.getByTestId('shopping-add-product-field').props.value).toBe('карто');
+    const added = screen.getByTestId('shopping-suggestions-potato');
+    expect(added).toHaveAccessibleName('«Картопля» вже в списку, Овочі й фрукти');
+    expect(added).toBeDisabled();
+
+    // Already in the list: a second tap adds nothing.
+    await fireEvent.press(added);
+    expect(Object.values(items())).toHaveLength(1);
   });
 
   it('G1 · «+» opens the dock; «Рецепт» searches recipes; a tap outside closes it', async () => {
@@ -160,22 +166,41 @@ describe('ShoppingListScreen', () => {
     expect(screen.getByTestId('shopping-add-open')).toBeTruthy();
   });
 
-  it('G1 · a recipe found under «Рецепт» adds its ingredients at once', async () => {
+  it('G1 · the check by a found recipe adds its ingredients and the dock stays', async () => {
     await renderScreen();
 
     await fireEvent.changeText(await recipeField(), 'омлет');
-    await waitFor(() =>
-      expect(screen.getByTestId('shopping-recipe-ref-spinach-omelette')).toBeTruthy(),
-    );
-    await fireEvent.press(screen.getByTestId('shopping-recipe-ref-spinach-omelette'));
+    const hit = 'shopping-recipe-results-ref-spinach-omelette';
+    await waitFor(() => expect(screen.getByTestId(`${hit}-add`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`${hit}-add`));
 
     expect(Object.values(items()).length).toBeGreaterThan(0);
     expect(track).toHaveBeenCalledWith(
       'shopping_items_added',
       expect.objectContaining({ source: 'add_bar', recipe_id: 'ref-spinach-omelette' }),
     );
-    expect(screen.queryByTestId('shopping-add-recipe-field')).toBeNull();
     expect(useToastStore.getState().message).toMatch(/Додано/);
+    expect(screen.getByTestId('shopping-add-recipe-field').props.value).toBe('омлет');
+    expect(screen.getByTestId(`${hit}-add`)).toBeDisabled();
+  });
+
+  it('G1 · the photo and title of a found recipe open it', async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(await recipeField(), 'омлет');
+    const hit = 'shopping-recipe-results-ref-spinach-omelette';
+    await waitFor(() => expect(screen.getByTestId(`${hit}-open`)).toBeTruthy());
+    await fireEvent.press(screen.getByTestId(`${hit}-open`));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: 'ref-spinach-omelette' },
+    });
+    expect(track).toHaveBeenCalledWith('shopping_found_recipe_opened', {
+      recipe_id: 'ref-spinach-omelette',
+    });
+    expect(items()).toEqual({});
+    expect(screen.getByTestId('shopping-add-recipe-field')).toBeTruthy();
   });
 
   it('G1 · groups by department and moves a checked item to «Куплено»', async () => {
@@ -309,7 +334,7 @@ describe('ShoppingListScreen', () => {
     expect(track).toHaveBeenCalledWith('shopping_source_recipe_opened', { recipe_id: 'r2' });
   });
 
-  it('G1 · the switch regroups by recipe and «⋯» → «Очистити все» asks first', async () => {
+  it('G1 · the switch regroups by recipe; the header has no «⋯»', async () => {
     seed(
       item('Буряк', {
         sources: [{ recipeId: 'r1', title: 'Борщ', amount: 1, unit: 'pcs' }],
@@ -324,14 +349,7 @@ describe('ShoppingListScreen', () => {
     expect(track).toHaveBeenCalledWith('shopping_sort_changed', { sort: 'recipe' });
     expect(screen.getByText('Борщ')).toBeTruthy();
     expect(screen.getByText('Додано вручну')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('shopping-more'));
-    await fireEvent.press(screen.getByTestId('shopping-menu-clearAll'));
-    expect(Object.keys(items())).toHaveLength(2);
-    await fireEvent.press(screen.getByTestId('shopping-clear-all-confirm-confirm'));
-
-    expect(items()).toEqual({});
-    expect(track).toHaveBeenCalledWith('shopping_list_cleared', { count: 2 });
+    expect(screen.queryByTestId('shopping-more')).toBeNull();
   });
 
   it('G1 · «Очистити куплене» asks first and removes only bought items', async () => {

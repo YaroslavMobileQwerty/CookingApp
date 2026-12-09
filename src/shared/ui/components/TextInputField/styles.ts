@@ -19,6 +19,11 @@ const styles = StyleSheet.create(theme => ({
         true: { borderColor: theme.colors.text.danger },
         false: {},
       },
+      // While typing: a blue outline and a soft ring outside it.
+      isFocused: {
+        true: { borderColor: theme.colors.border.accent, boxShadow: theme.shadows.focus },
+        false: {},
+      },
       isMultiline: {
         true: {
           alignItems: 'flex-start',
@@ -32,6 +37,34 @@ const styles = StyleSheet.create(theme => ({
         true: {},
         false: {},
       },
+      isSmall: {
+        true: { height: theme.metrics.buttonMd, paddingHorizontal: theme.space.s10 },
+        false: {},
+      },
+      // A column: the small label over the text, the box grows with both.
+      isLabelInside: {
+        true: {
+          flexDirection: 'column',
+          alignItems: 'stretch',
+          justifyContent: 'center',
+          gap: 0,
+          height: 'auto',
+          minHeight: theme.metrics.field,
+          paddingVertical: theme.space.s6,
+        },
+        false: {},
+      },
+      isInline: {
+        true: {
+          height: 'auto',
+          minHeight: theme.metrics.touchMin,
+          paddingHorizontal: 0,
+          borderWidth: 0,
+          borderRadius: 0,
+          backgroundColor: 'transparent',
+        },
+        false: {},
+      },
     },
     compoundVariants: [
       {
@@ -39,7 +72,15 @@ const styles = StyleSheet.create(theme => ({
         isCompact: true,
         styles: { minHeight: theme.metrics.field },
       },
+      {
+        hasError: true,
+        isFocused: true,
+        styles: { borderColor: theme.colors.text.danger },
+      },
     ],
+  },
+  inlineLabel: {
+    flexShrink: 1,
   },
   input: {
     flex: 1,
@@ -54,6 +95,24 @@ const styles = StyleSheet.create(theme => ({
       },
       isCompact: {
         true: {},
+        false: {},
+      },
+      isSmall: {
+        true: {},
+        false: {},
+      },
+      isLabelInside: {
+        true: { flex: 0, height: 'auto' },
+        false: {},
+      },
+      isInline: {
+        true: {
+          ...theme.typography.caption,
+          fontFamily: theme.fonts.textSemiBold,
+          height: 'auto',
+          minHeight: theme.metrics.touchMin,
+          textAlign: 'right',
+        },
         false: {},
       },
     },

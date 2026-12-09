@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react';
-
-export interface RowAction {
-  label: string;
-  onPress: () => void;
-  testID: string;
-}
+import type { ComponentRef, ReactNode, RefObject } from 'react';
+import type { View } from 'react-native';
 
 export interface NotebookRowProps {
   // The printed text of the original; absent for a row I added.
@@ -15,9 +10,12 @@ export interface NotebookRowProps {
   handwritten?: string;
   note?: string;
   isStruck: boolean;
-  // Above the row once it is tapped: «Замінити», «Закреслити», «Нотатка» or «Змінити», «Повернути
-  // як було».
-  actions?: RowAction[];
+  // The row's menu is open: the line is tinted and holds `anchorRef`.
+  isSelected: boolean;
+  // The note's menu is open: the note is tinted and holds `anchorRef`.
+  isNoteSelected: boolean;
+  // Where the open menu measures its line.
+  anchorRef: RefObject<ComponentRef<typeof View> | null>;
   // The handwritten field while the row is being written.
   editor?: ReactNode;
   onPress: () => void;

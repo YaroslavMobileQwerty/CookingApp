@@ -22,12 +22,16 @@ const styles = StyleSheet.create(theme => ({
     justifyContent: 'center',
     overflow: 'hidden',
     borderRadius: theme.radius.sm,
-    borderWidth: theme.borderWidth.regular,
-    borderColor: theme.colors.border.strong,
     backgroundColor: theme.colors.fill.track,
   },
   author: {
     alignSelf: 'flex-start',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    columnGap: theme.space.s8,
   },
   lines: {
     flex: 1,

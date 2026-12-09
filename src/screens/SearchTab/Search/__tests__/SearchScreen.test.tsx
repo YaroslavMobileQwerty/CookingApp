@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { SearchScreen } from '~/screens/SearchTab/Search';
+import { FEATURES } from '~/shared/config/features';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { useAuthGateStore } from '~/shared/store/authGate';
@@ -47,6 +48,9 @@ const submit = async (query: string) => {
 };
 
 describe('SearchScreen', () => {
+  // Set by the tests of what waits for the community.
+  let community: { restore: () => void } | undefined;
+
   beforeAll(async () => {
     await i18n.changeLanguage('uk');
   });
@@ -62,6 +66,10 @@ describe('SearchScreen', () => {
   });
 
   afterEach(flushDelayedWrites);
+  afterEach(() => {
+    community?.restore();
+    community = undefined;
+  });
 
   it('C1 · the «Не знаю, що хочу» banner opens C3', async () => {
     await renderScreen();
@@ -284,7 +292,19 @@ describe('SearchScreen', () => {
     expect(track).toHaveBeenCalledWith('recipe_unsaved', { recipe_id: BORSCHT, source: 'search' });
   });
 
+  it('C2 · «Де шукати» has no «Друзі» without the community', async () => {
+    await renderScreen();
+    await submit('борщ');
+    await screen.findByTestId('search-results');
+
+    await fireEvent.press(screen.getByTestId('search-filters'));
+
+    expect(await screen.findByTestId('filters-scope-book')).toBeTruthy();
+    expect(screen.queryByTestId('filters-scope-friends')).toBeNull();
+  });
+
   it('C2 · «Де шукати»: «Друзі» asks a guest to sign in; «Моя книга» works offline', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     useSavedRecipesStore.setState({ byId: { [BORSCHT]: 1 } });
     await renderScreen();
     await submit('борщ');

@@ -16,9 +16,9 @@ const styles = StyleSheet.create(theme => ({
   headerSpacer: {
     width: theme.metrics.buttonMd,
   },
+  // `FormScroll` already keeps the side margins.
   content: {
     gap: theme.space.s16,
-    paddingHorizontal: theme.space.s20,
     paddingBottom: theme.space.s24,
   },
   avatar: {
@@ -34,6 +34,20 @@ const styles = StyleSheet.create(theme => ({
         false: {},
       },
     },
+  },
+  // The «+» on the avatar's lower right edge, ringed in white so it reads on any photo.
+  badge: {
+    position: 'absolute',
+    right: -theme.space.s2,
+    bottom: -theme.space.s2,
+    width: theme.metrics.iconButtonSm,
+    height: theme.metrics.iconButtonSm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: theme.radius.full,
+    borderWidth: theme.borderWidth.regular,
+    borderColor: theme.colors.surface.card,
+    backgroundColor: theme.colors.fill.accent,
   },
   footer: {
     paddingHorizontal: theme.space.s20,

@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { recipe, step, timerStep } from '~/domain/recipe/__tests__/fixtures';
 import { CookingFinishScreen } from '~/screens/CookingScreens/CookingFinish';
 import { postCookedPhoto } from '~/shared/api/comments';
+import { FEATURES } from '~/shared/config/features';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { shareRecipe } from '~/shared/services/share';
@@ -89,6 +90,14 @@ const finishSession = (dishes = [omelette]) => {
 };
 
 describe('CookingFinishScreen', () => {
+  // Set by the tests of what waits for the community.
+  let community: { restore: () => void } | undefined;
+
+  afterEach(() => {
+    community?.restore();
+    community = undefined;
+  });
+
   beforeAll(async () => {
     await i18n.changeLanguage('uk');
   });
@@ -145,7 +154,25 @@ describe('CookingFinishScreen', () => {
     });
   });
 
+  it('F7 · without the community the photo is saved to the history with «Зберегти»', async () => {
+    const sessionId = finishSession();
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-photo-omelette'));
+    await fireEvent.press(screen.getByTestId('photo-camera'));
+    await screen.findByTestId('photo-caption');
+    expect(screen.queryByTestId('photo-public')).toBeNull();
+    await fireEvent.press(screen.getByTestId('photo-save'));
+
+    const entry = useHistoryStore
+      .getState()
+      .entries.find(item => item.id === historyEntryId(sessionId, 'omelette'));
+    expect(entry?.photo).toMatchObject({ isPublic: false });
+    expect(postCookedPhoto).not.toHaveBeenCalled();
+  });
+
   it('F7 · a private photo is attached to the history entry', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     const sessionId = finishSession();
     await renderScreen();
 
@@ -167,6 +194,7 @@ describe('CookingFinishScreen', () => {
   });
 
   it('F7 · «Показати всім» from a guest opens A4 first', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     finishSession();
     await renderScreen();
 
@@ -180,6 +208,7 @@ describe('CookingFinishScreen', () => {
   });
 
   it('F7 · a public photo of a recipe on the server also goes to D4, without waiting', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     jest.mocked(postCookedPhoto).mockResolvedValue('photo-1');
     useAuthStore.setState({ user: { id: 'u1', isAnonymous: false } });
     finishSession([recipe(SERVER_RECIPE_ID, [step('boil')])]);

@@ -2,19 +2,22 @@ import { StyleSheet } from 'react-native-unistyles';
 
 const styles = StyleSheet.create(theme => ({
   list: {
-    gap: theme.space.s4,
-  },
-  row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.space.s12,
-    minHeight: theme.metrics.touchMin,
+    flexWrap: 'wrap',
+    gap: theme.space.s6,
+    paddingTop: theme.space.s4,
+    paddingBottom: theme.space.s6,
+  },
+  // A light-blue pill; `hitSlop` brings the target to 44 pt.
+  chip: {
+    justifyContent: 'center',
+    paddingVertical: theme.space.s8,
+    paddingHorizontal: theme.space.s12,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.fill.accentSoft,
   },
   pressed: {
     opacity: theme.opacity.pressed,
-  },
-  text: {
-    flex: 1,
   },
 }));
 

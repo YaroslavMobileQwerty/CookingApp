@@ -28,7 +28,7 @@ export const SCREEN_ROUTES: Readonly<Record<string, string>> = {
   '/recipe/[id]/photos': 'D4',
   '/review/[draftId]': 'E7',
   '/search': 'C1',
-  '/settings': 'I5',
+  '/settings/[section]': 'I5',
   '/shopping': 'G1',
   '/shopping/add-recipes': 'G2',
   '/sign-in': 'A4',

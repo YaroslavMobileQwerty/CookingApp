@@ -1,12 +1,16 @@
 import { Platform } from 'react-native';
 import Purchases, {
   type CustomerInfo,
+  INTRO_ELIGIBILITY_STATUS,
+  type MakePurchaseResult,
   PACKAGE_TYPE,
   PURCHASES_ERROR_CODE,
   type PurchasesPackage,
+  type PurchasesWinBackOffer,
+  type SubscriptionOption,
 } from 'react-native-purchases';
 
-import type { PlanId, PlanOffer } from '~/domain/subscription/plans';
+import type { Discount, PlanId, PlanOffer } from '~/domain/subscription/plans';
 
 import {
   type Entitlement,
@@ -21,6 +25,9 @@ import {
 
 export const ENTITLEMENT_ID = 'cookingapp_pro';
 export const OFFERING_ID = 'default';
+// Google Play: the win-back offer on the base plan carries this tag (and `rc-ignore-offer`, so
+// RevenueCat never picks it as the default option).
+export const WINBACK_TAG = 'winback';
 
 const PACKAGE_OF_PLAN: Record<PlanId, PACKAGE_TYPE> = {
   weekly: PACKAGE_TYPE.WEEKLY,
@@ -60,14 +67,80 @@ const entitlementOf = (info: CustomerInfo): Entitlement => {
   };
 };
 
-const offerOf = (plan: PlanId, item: PurchasesPackage): PlanOffer => {
+const MICROS = 1_000_000;
+
+// Android: the base plan's win-back offer, when Google Play returns it for this account.
+const winBackOption = (item: PurchasesPackage): SubscriptionOption | undefined =>
+  item.product.subscriptionOptions?.find(option => option.tags.includes(WINBACK_TAG));
+
+// iOS 18+: the win-back offers the App Store has for this account (none elsewhere, or on error).
+const winBackOffer = async (item: PurchasesPackage): Promise<PurchasesWinBackOffer | undefined> => {
+  if (Platform.OS !== 'ios') return undefined;
+  try {
+    return (await Purchases.getEligibleWinBackOffersForPackage(item))?.[0];
+  } catch {
+    return undefined;
+  }
+};
+
+// The first-period price of the win-back offer, when there is one and it is a discount.
+const winBackPrice = async (item: PurchasesPackage): Promise<number | undefined> => {
+  const option = winBackOption(item);
+  const price =
+    option?.pricingPhases[0] !== undefined
+      ? option.pricingPhases[0].price.amountMicros / MICROS
+      : (await winBackOffer(item))?.price;
+  return price !== undefined && price < item.product.price ? price : undefined;
+};
+
+// The introductory price, unless the store says this account already took it. Google Play returns
+// it only to those who may take it; RevenueCat answers «unknown» there and in the Test Store.
+const introPriceOf = async (item: PurchasesPackage): Promise<number | undefined> => {
   const intro = item.product.introPrice?.price;
+  if (intro === undefined || intro >= item.product.price) return undefined;
+  try {
+    const id = item.product.identifier;
+    const eligibility = await Purchases.checkTrialOrIntroductoryPriceEligibility([id]);
+    const status = eligibility[id]?.status;
+    return status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_INELIGIBLE ||
+      status === INTRO_ELIGIBILITY_STATUS.INTRO_ELIGIBILITY_STATUS_NO_INTRO_OFFER_EXISTS
+      ? undefined
+      : intro;
+  } catch {
+    return intro;
+  }
+};
+
+const offerOf = async (plan: PlanId, item: PurchasesPackage): Promise<PlanOffer> => {
+  const intro = await introPriceOf(item);
+  const winback = plan === 'weekly' ? await winBackPrice(item) : undefined;
   return {
     plan,
     price: item.product.price,
     currency: item.product.currencyCode,
-    ...(intro !== undefined && intro < item.product.price ? { introPrice: intro } : {}),
+    ...(intro !== undefined ? { introPrice: intro } : {}),
+    ...(winback !== undefined ? { winbackPrice: winback } : {}),
   };
+};
+
+// Buys with the win-back offer when asked and the store still has it; the regular way otherwise.
+const buy = async (
+  item: PurchasesPackage,
+  discount: Discount | null,
+): Promise<{ result: MakePurchaseResult; isWinBack: boolean }> => {
+  if (discount === 'winback') {
+    const option = winBackOption(item);
+    if (option)
+      return { result: await Purchases.purchaseSubscriptionOption(option), isWinBack: true };
+    const offer = await winBackOffer(item);
+    if (offer) {
+      return {
+        result: await Purchases.purchasePackageWithWinBackOffer(item, offer),
+        isWinBack: true,
+      };
+    }
+  }
+  return { result: await Purchases.purchasePackage(item), isWinBack: false };
 };
 
 // `apiKey`: the store's public key, or the Test Store's in a development build.
@@ -95,16 +168,21 @@ export const createRevenueCatBackend = (apiKey: string): PurchasesBackend => {
   return {
     offers: () =>
       asPurchaseError(async () =>
-        [...(await packages()).entries()].map(([plan, item]) => offerOf(plan, item)),
+        Promise.all([...(await packages()).entries()].map(([plan, item]) => offerOf(plan, item))),
       ),
-    purchase: plan =>
+    purchase: (plan, discount) =>
       asPurchaseError(async () => {
         const item = (await packages()).get(plan);
         if (!item) throw new PurchaseError('unavailable');
-        const { customerInfo } = await Purchases.purchasePackage(item);
-        const entitlement = entitlementOf(customerInfo);
+        const { result, isWinBack } = await buy(item, discount);
+        const { customerInfo } = result;
         const periodType = customerInfo.entitlements.active[ENTITLEMENT_ID]?.periodType;
-        return { ...entitlement, isIntroOffer: periodType === 'INTRO' };
+        const offerType: Discount | null = isWinBack
+          ? 'winback'
+          : periodType === 'INTRO'
+            ? 'intro'
+            : null;
+        return { ...entitlementOf(customerInfo), offerType };
       }),
     restore: () =>
       asPurchaseError(async () => {
@@ -114,6 +192,11 @@ export const createRevenueCatBackend = (apiKey: string): PurchasesBackend => {
     current: async () => {
       configure();
       return entitlementOf(await Purchases.getCustomerInfo());
+    },
+    lastActiveUntil: async () => {
+      configure();
+      const info = await Purchases.getCustomerInfo();
+      return info.entitlements.all[ENTITLEMENT_ID]?.expirationDateMillis ?? null;
     },
     identify: async userId => {
       configure();

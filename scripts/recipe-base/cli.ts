@@ -216,6 +216,9 @@ const main = async () => {
   const [command, ...rest] = positionals;
   const store = createWorkStore(WORK);
   const dryRun = values['dry-run'] ?? false;
+  // A dry run reports what it would do and saves nothing: a saved `media` or `loadedAt` would make
+  // the real run skip the recipe.
+  const stageStore = dryRun ? { ...store, save: async () => undefined } : store;
 
   switch (command) {
     case 'collect': {
@@ -389,7 +392,7 @@ const main = async () => {
       return;
     case 'media':
       await runMedia(
-        store,
+        stageStore,
         sourceId =>
           createMediaWikiClient(
             SOURCES[sourceId],
@@ -404,7 +407,7 @@ const main = async () => {
       return;
     case 'load': {
       const result = await runLoad(
-        store,
+        stageStore,
         dryRun ? dryBase : createBaseStore(tableClient()),
         { refusedProviders: ['mock'] },
         log,

@@ -6,15 +6,20 @@ import { reportError } from '~/shared/services/crashReporting';
 // Haptic feedback and the phone's vibration with the alarm (F2, F4). I5 · «Вібрація» switches
 // both off; the caller checks it. Nothing here throws.
 
-export type Feedback = 'light' | 'medium' | 'success';
+// `selection`: the tick of a wheel passing a row, as the system timer's wheels click.
+export type Feedback = 'selection' | 'light' | 'medium' | 'success';
 
 export const feedback = (kind: Feedback) => {
   const run =
-    kind === 'success'
-      ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      : Haptics.impactAsync(
-          kind === 'light' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium,
-        );
+    kind === 'selection'
+      ? Haptics.selectionAsync()
+      : kind === 'success'
+        ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+        : Haptics.impactAsync(
+            kind === 'light'
+              ? Haptics.ImpactFeedbackStyle.Light
+              : Haptics.ImpactFeedbackStyle.Medium,
+          );
   run.catch(error => reportError(error, 'haptics.feedback'));
 };
 

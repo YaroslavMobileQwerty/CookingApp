@@ -240,7 +240,7 @@ describe('CookingScreen', () => {
   });
 
   describe('F10 · a session of quick timers only', () => {
-    const eggs = { process: 'boil' as const, label: 'яйця', durationSec: 60, hasCustomName: true };
+    const eggs = { process: 'boil' as const, label: 'яйця', durationSec: 60 };
     const startQuick = () => {
       const sessionId = useCookingSessionStore.getState().startQuickTimer(eggs);
       mockParams = { sessionId };
@@ -266,6 +266,7 @@ describe('CookingScreen', () => {
       );
       expect(screen.getByTestId('detail-finish-early')).toBeTruthy();
       expect(screen.queryByTestId('detail-go-to-step')).toBeNull();
+      expect(screen.queryByText('Скасувати таймер')).toBeNull();
     });
 
     it('goes back by itself once the last timer is acknowledged, with no F7 and no history', async () => {
@@ -288,7 +289,7 @@ describe('CookingScreen', () => {
       );
     });
 
-    it('«Завершити» on F6 just leaves', async () => {
+    it('«назад» leaves at once, without F6, and the timer runs on', async () => {
       startQuick();
       await render(
         <GestureHandlerRootView>
@@ -296,13 +297,13 @@ describe('CookingScreen', () => {
         </GestureHandlerRootView>,
       );
 
-      await fireEvent.press(screen.getByTestId('cooking-close'));
-      await fireEvent.press(screen.getByTestId('exit-finish'));
-      await fireEvent.press(screen.getByTestId('exit-confirm-confirm'));
+      expect(screen.queryByTestId('cooking-close')).toBeNull();
+      await fireEvent.press(screen.getByTestId('cooking-back'));
 
+      expect(screen.queryByTestId('exit-finish')).toBeNull();
+      expect(track).toHaveBeenCalledWith('cooking_minimized', { timers_running: 1 });
       expect(mockRouter.back).toHaveBeenCalled();
-      expect(mockRouter.replace).not.toHaveBeenCalled();
-      expect(mockRouter.dismissTo).not.toHaveBeenCalled();
+      expect(useCookingSessionStore.getState().session?.status).toBe('active');
     });
   });
 

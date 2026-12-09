@@ -1093,6 +1093,31 @@ export type Database = {
           },
         ];
       };
+      subscription_offers: {
+        Row: {
+          id: string;
+          kind: string;
+          plan: string;
+          used_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          kind: string;
+          plan: string;
+          used_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          id?: string;
+          kind?: string;
+          plan?: string;
+          used_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       subscriptions: {
         Row: {
           active_until: string | null;

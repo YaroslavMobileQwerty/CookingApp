@@ -6,4 +6,6 @@ export interface ActiveCookingCardProps {
   title: string;
   onOpen: () => void;
   onAcknowledge: (stepId: string) => void;
+  // One quick timer and nothing else: «Готово раніше» in place of «Повернутись».
+  onFinishEarly?: () => void;
 }

@@ -1,12 +1,6 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 const styles = StyleSheet.create(theme => ({
-  root: {
-    gap: theme.space.s4,
-  },
-  credit: {
-    alignItems: 'flex-end',
-  },
   // «Не знаю, що хочу»: a photo of a dish with the words over its shaded bottom. The card grows
   // with the text at large sizes.
   card: {
@@ -39,21 +33,25 @@ const styles = StyleSheet.create(theme => ({
     ...StyleSheet.absoluteFillObject,
     backgroundImage: `linear-gradient(180deg, ${theme.colors.overlay.photoShadeTop} 28%, ${theme.colors.overlay.photoShadeBottom} 100%)`,
   },
+  // Fills the card, so the arrow can sit in the middle of its whole height. The vertical padding
+  // lives on the text, which stays on the shaded bottom.
   body: {
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: theme.space.s12,
-    padding: theme.space.s16,
+    paddingHorizontal: theme.space.s16,
+  },
+  text: {
+    flex: 1,
+    gap: theme.space.s4,
+    paddingBottom: theme.space.s16,
     variants: {
       isCompact: {
         true: { paddingTop: theme.space.s24 },
         false: { paddingTop: theme.space.s48 },
       },
     },
-  },
-  text: {
-    flex: 1,
-    gap: theme.space.s4,
   },
   go: {
     width: theme.metrics.touchMin,
@@ -64,6 +62,13 @@ const styles = StyleSheet.create(theme => ({
     borderColor: theme.colors.border.strong,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.surface.card,
+    variants: {
+      isCompact: {
+        // B1: centred on the card's height. C1: beside the text, on the shaded bottom.
+        true: { alignSelf: 'center' },
+        false: { marginBottom: theme.space.s16 },
+      },
+    },
   },
 }));
 

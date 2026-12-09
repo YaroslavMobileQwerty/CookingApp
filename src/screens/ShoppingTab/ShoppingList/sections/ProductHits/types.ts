@@ -5,6 +5,8 @@ export interface ProductHit {
   department: string;
   // Where the typed text sits in `name`; null when it matched through a synonym.
   range: readonly [number, number] | null;
+  // Already in the list and not bought: a filled check instead of «+», and not added again.
+  isAdded: boolean;
 }
 
 export interface ProductHitsProps {

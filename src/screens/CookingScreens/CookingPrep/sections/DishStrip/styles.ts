@@ -10,25 +10,29 @@ const styles = StyleSheet.create(theme => ({
     gap: theme.space.s8,
   },
   dish: (ink: DishInk) => ({
+    maxWidth: '100%',
     minHeight: theme.metrics.touchMin,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingLeft: theme.space.s12,
+    paddingLeft: theme.space.s16,
     borderRadius: theme.radius.full,
-    borderWidth: theme.borderWidth.regular,
-    borderColor: theme.colors.recipe[ink],
+    backgroundColor: theme.colors.recipe[ink],
   }),
   dishAlone: {
-    paddingRight: theme.space.s12,
+    paddingRight: theme.space.s16,
   },
-  add: {
-    minHeight: theme.metrics.touchMin,
+  title: {
+    flexShrink: 1,
+  },
+  // The 44 pt target of «×»: the chip's own height and width.
+  remove: {
+    width: theme.metrics.touchMin,
+    height: theme.metrics.touchMin,
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: theme.space.s12,
-    borderRadius: theme.radius.full,
-    borderWidth: theme.borderWidth.regular,
-    borderStyle: 'dashed',
-    borderColor: theme.colors.border.muted,
+  },
+  pressed: {
+    opacity: theme.opacity.pressed,
   },
 }));
 

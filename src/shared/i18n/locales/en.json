@@ -210,19 +210,9 @@
     },
     "signIn": {
       "title": "Let's keep your cookbook safe",
-      "body": "You need an account to publish recipes, comment and add friends. Everything you've saved stays.",
+      "body": "You need an account to publish recipes. Everything you've saved stays.",
       "apple": "Continue with Apple",
       "google": "Continue with Google",
-      "email": "With email",
-      "emailPlaceholder": "Your email",
-      "emailInvalid": "Check the email address",
-      "sendCode": "Send code",
-      "codeSent": "Code sent to {{email}}",
-      "codePlaceholder": "Six digits from the email",
-      "codeInvalid": "That code didn't work",
-      "resend": "Send again",
-      "resendIn": "Send again in {{seconds}} s",
-      "changeEmail": "Change email",
       "skip": "Continue without an account",
       "legalPrefix": "By continuing, you agree to the ",
       "legalJoin": " and ",
@@ -238,7 +228,7 @@
       "photo_post": "Sign in to show your photo to everyone",
       "collection_share": "Sign in to share a collection",
       "search_friends": "Sign in to see your friends' recipes",
-      "profile": "Sign in to have a profile and friends",
+      "profile": "Sign in to have a profile",
       "friend_request": "Sign in to add friends",
       "friend_invite": "Sign in to accept the friend invite",
       "like": "Sign in to like"
@@ -271,8 +261,7 @@
       "methods": "Sign-in methods",
       "methodNames": {
         "apple": "Apple",
-        "google": "Google",
-        "email": "Email"
+        "google": "Google"
       },
       "signOut": "Sign out"
     },
@@ -325,14 +314,23 @@
       "unblock": "Unblock",
       "empty": "No one is blocked"
     },
+    "deleteData": {
+      "row": "Delete my data",
+      "title": "Delete my data",
+      "failed": "Couldn't delete your data. Try again"
+    },
     "deleteAccount": {
       "row": "Delete account",
       "title": "Delete account",
-      "body": "Your recipes, photos, comments, book, shopping list and friends will be deleted for good. They can't be restored.",
+      "body": "Your recipes, photos, book and shopping list will be deleted for good. They can't be restored.",
       "confirmHint": "To confirm, type {{word}}",
       "word": "DELETE",
       "confirm": "Delete for good",
       "failed": "Couldn't delete the account. Try again"
+    },
+    "general": {
+      "title": "Units and language",
+      "summary": "{{units}} · {{language}}"
     }
   },
   "offline": {
@@ -377,7 +375,6 @@
       },
       "minutes": "min",
       "seconds": "sec",
-      "name": "Name",
       "start": "Start"
     },
     "duration": {
@@ -433,11 +430,6 @@
       "minus": "−1 min",
       "plus": "+1 min",
       "finishEarly": "Done early",
-      "cancel": "Cancel timer",
-      "cancelConfirmTitle": "Cancel the timer?",
-      "cancelConfirmBody": "The step goes back in the queue and the timer leaves the block.",
-      "cancelConfirm": "Cancel timer",
-      "keep": "Keep it",
       "goToStep": "Go to step",
       "done": "Done",
       "extend": "One more minute",
@@ -537,7 +529,8 @@
       "caption": "Photo caption",
       "public": "Show everyone",
       "private": "Just for me",
-      "shareFailed": "Couldn't show the photo to everyone. It's in your history"
+      "shareFailed": "Couldn't show the photo to everyone. It's in your history",
+      "save": "Save"
     }
   },
   "recipe": {
@@ -628,7 +621,14 @@
       "photo": "Photo of the dish",
       "cookAgain": "Cook again",
       "deleted": "Entry deleted",
-      "delete": "Delete entry"
+      "delete": "Delete entry",
+      "when": "{{day}}, {{time}}",
+      "fold": "Collapse entry",
+      "rating": "Rated {{rating}} of {{max}}",
+      "groups": {
+        "thisWeek": "This week",
+        "lastWeek": "Last week"
+      }
     },
     "addRecipe": "Add a recipe",
     "searchPlaceholder": "Search by name or ingredient",
@@ -661,7 +661,8 @@
       "addTo": "Add to collection",
       "namePlaceholder": "Collection name",
       "submitCreate": "Create",
-      "createAndAdd": "Create and add"
+      "createAndAdd": "Create and add",
+      "createShort": "Collection"
     },
     "empty": {
       "find": "Find recipes",
@@ -690,7 +691,18 @@
         "message": "Write a recipe or bookmark someone else's"
       }
     },
-    "sortSheet": "Sort"
+    "sortSheet": "Sort",
+    "recent": {
+      "title": "Recently cooked",
+      "all": "All history",
+      "today": "today",
+      "yesterday": "yesterday"
+    },
+    "marks": {
+      "mine": "mine",
+      "saved": "saved",
+      "rewritten": "rewritten"
+    }
   },
   "home": {
     "greeting": {
@@ -796,10 +808,19 @@
     "ingredients": {
       "name": "Name",
       "amount": "Amount",
+      "amountShort": "qty",
       "unit": "Unit: {{unit}}",
       "unitTitle": "Unit",
       "add": "Add an ingredient",
       "paste": "Paste a list",
+      "pasteHint": {
+        "title": "Got a list already?",
+        "body": "Copy the ingredients from a website or your notes and paste them all at once. We’ll sort out the name, amount and unit.",
+        "exampleLine": "flour — 200 g",
+        "exampleName": "flour",
+        "exampleAmount": "200",
+        "exampleUnit": "g"
+      },
       "pasteTitle": "Paste a list",
       "pastePlaceholder": "One ingredient per line: “flour — 200 g”",
       "pasteParse": "Read the list",
@@ -837,9 +858,11 @@
       "text": "In detail",
       "textPlaceholder": "How exactly to do it",
       "photo": "Step photo",
+      "photoChip": "Photo",
       "place": "Where",
       "placeTitle": "What to cook on",
       "duration": "Duration",
+      "summary": "{{place}} · {{duration}}",
       "timerLabel": "Timer name",
       "timerLabelPlaceholder": "spinach",
       "ring": "What to say when it's done",
@@ -898,6 +921,7 @@
     "revert": "Put it back",
     "undo": "Undo",
     "redo": "Redo",
+    "original": "Original",
     "showOriginal": "Show original",
     "showEdits": "Show my edits",
     "addIngredient": "Add ingredient",
@@ -979,10 +1003,8 @@
     "share": "Share",
     "shareNote": "{{line}} ({{note}})",
     "menu": {
-      "title": "List menu",
       "byDepartment": "By aisle",
-      "byRecipe": "By recipe",
-      "clearAll": "Clear all"
+      "byRecipe": "By recipe"
     },
     "sourcesTitle": "Recipes",
     "empty": {
@@ -1004,10 +1026,6 @@
       "title": "Clear bought items?",
       "message_one": "{{count}} item will leave the list",
       "message_other": "{{count}} items will leave the list"
-    },
-    "clearAllConfirm": {
-      "title": "Delete all items?",
-      "message": "The list will be empty"
     },
     "add": {
       "title": "Add recipes",
@@ -1036,7 +1054,11 @@
       "open": "Add a product or a recipe",
       "hitLabel": "Add “{{name}}”, {{department}}",
       "found_one": "{{count}} product",
-      "found_other": "{{count}} products"
+      "found_other": "{{count}} products",
+      "hitAddedLabel": "“{{name}}” is already on the list, {{department}}",
+      "recipeOpenLabel": "Open the recipe “{{title}}”",
+      "recipeAddLabel": "Add “{{title}}” to the list",
+      "recipeAddedLabel": "“{{title}}” is already on the list"
     }
   },
   "discover": {
@@ -1207,6 +1229,7 @@
     "annualBadge": "save {{percent}}%",
     "weeklyThen": "then {{price}} a week",
     "firstWeekNote": "for the first week!",
+    "winBackNote": "welcome back!",
     "perWeek": "a week",
     "perYear": "a year",
     "continue": "Continue · {{price}}",
@@ -1259,8 +1282,7 @@
     "recentRemove": "Remove “{{query}}”",
     "discoverBanner": {
       "title": "Not sure what I want",
-      "hint": "We'll find a recipe from what you have",
-      "credit": "Photo: Léia Silva · CC BY 2.5 BR"
+      "hint": "We'll find a recipe from what you have"
     },
     "scope": {
       "all": "All",
@@ -1342,7 +1364,7 @@
     "title": "Profile",
     "guest": {
       "title": "Your profile",
-      "text": "Sign in to have a profile, add friends and share recipes",
+      "text": "Sign in to keep your data",
       "signIn": "Sign in or create an account"
     },
     "edit": "Edit",

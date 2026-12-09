@@ -14,6 +14,7 @@ import {
   listNotifications,
   searchPeople,
 } from '~/shared/api/people';
+import { FEATURES } from '~/shared/config/features';
 import { PEOPLE_QUERY_MIN } from '~/domain/people/profile';
 
 // People (plan 4.3). Everything here belongs to a signed-in person: a guest has no friends,
@@ -73,7 +74,7 @@ export const useBlocked = () => {
   return useQuery({
     queryKey: keys.people.blocked(memberId ?? ''),
     queryFn: listBlocked,
-    enabled: memberId !== undefined,
+    enabled: FEATURES.community && memberId !== undefined,
   });
 };
 
@@ -87,9 +88,10 @@ export const useNotificationsFeed = () => {
   });
 };
 
-// The bell on B1 and I1. Zero for a guest.
+// The bell on B1 and I1. Zero for a guest, and while the community is off.
 export const useUnreadCount = (): number => {
-  const memberId = useMemberId();
+  const member = useMemberId();
+  const memberId = FEATURES.community ? member : undefined;
   const query = useQuery({
     queryKey: keys.notifications.unread(memberId ?? ''),
     queryFn: countUnreadNotifications,

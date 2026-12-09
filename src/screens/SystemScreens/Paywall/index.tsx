@@ -67,9 +67,9 @@ export const PaywallScreen = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const cards = offers.data ? planCards(offers.data) : [];
+  const cards = offers.data ? planCards(offers.data.offers, offers.data.isWinBackAllowed) : [];
   const currency = (plan: PlanId) =>
-    offers.data?.find(offer => offer.plan === plan)?.currency ?? 'USD';
+    offers.data?.offers.find(offer => offer.plan === plan)?.currency ?? 'USD';
   const money = (amount: number, plan: PlanId) =>
     formatPrice(amount, currency(plan), i18n.language);
   const chosen = cards.find(card => card.plan === selected) ?? cards[0];
@@ -115,8 +115,8 @@ export const PaywallScreen = () => {
     track('purchase_started', { plan });
     setBusy('buy');
     try {
-      const result = await buyPlan(plan);
-      track('purchase_succeeded', { plan, is_intro_offer: result.isIntroOffer });
+      const result = await buyPlan(plan, chosen.discount);
+      track('purchase_succeeded', { plan, offer_type: result.offerType ?? 'none' });
       leaveUnlocked();
     } catch (error) {
       const code = errorCode(error);
@@ -159,16 +159,18 @@ export const PaywallScreen = () => {
     // The in-app browser and the documents' addresses come with the legal pages (phase 6).
   };
 
-  // Variant «М · було і стало»: the introductory week is marked in pen; without an introductory
-  // price (a store that does not return one, as the RevenueCat test store) it is a plain row.
+  // Variant «М · було і стало»: a discounted week (introductory or win-back) is marked in pen;
+  // without a discount (a store that returns none, as the RevenueCat test store) it is a plain row.
   const cardProps = (card: PlanCardData) =>
     card.plan === 'weekly'
-      ? card.isIntro
+      ? card.discount
         ? {
             title: t('paywall.plans.weekly'),
             price: money(card.charged, 'weekly'),
             regularPrice: card.charged < card.regular ? money(card.regular, 'weekly') : undefined,
-            offerNote: t('paywall.firstWeekNote'),
+            offerNote: t(
+              card.discount === 'winback' ? 'paywall.winBackNote' : 'paywall.firstWeekNote',
+            ),
             caption: t('paywall.weeklyThen', { price: money(card.regular, 'weekly') }),
           }
         : {
@@ -179,6 +181,9 @@ export const PaywallScreen = () => {
       : {
           title: t('paywall.plans.annual'),
           price: money(card.charged, 'annual'),
+          // A year at the weekly price, struck out: only when the weekly plan came in the same
+          // currency and costs more over a year.
+          regularPrice: card.regular > card.charged ? money(card.regular, 'annual') : undefined,
           priceNote: t('paywall.perYear'),
           badge:
             card.percentOff > 0

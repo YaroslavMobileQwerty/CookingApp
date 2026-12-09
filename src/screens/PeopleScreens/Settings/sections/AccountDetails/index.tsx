@@ -5,9 +5,33 @@ import { ListItem } from '~/shared/ui/components/ListItem';
 
 import type { AccountDetailsProps } from './types';
 
-// I5 · «Акаунт»: email, linked sign-ins, «Вийти» and «Видалити акаунт».
-export const AccountDetails = ({ email, methods, onSignOut, onDelete }: AccountDetailsProps) => {
+// I5 · «Акаунт»: email, linked sign-ins, «Вийти» and «Видалити акаунт». A guest has no sign-ins
+// to show, only the way to sign in and «Видалити мої дані»: what they made on this device and on
+// the server goes the same way an account does.
+export const AccountDetails = ({
+  email,
+  methods,
+  isGuest = false,
+  onSignIn,
+  onSignOut,
+  onDelete,
+}: AccountDetailsProps) => {
   const { t } = useTranslation();
+
+  if (isGuest) {
+    return (
+      <View>
+        <ListItem title={t('profile.guest.signIn')} onPress={onSignIn} testID="settings-sign-in" />
+        <ListItem
+          title={t('settings.deleteData.row')}
+          onPress={onDelete}
+          isDanger
+          hasDivider
+          testID="settings-delete-account"
+        />
+      </View>
+    );
+  }
 
   return (
     <View>

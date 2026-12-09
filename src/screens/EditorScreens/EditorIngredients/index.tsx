@@ -37,6 +37,7 @@ import { SwipeToDelete } from '~/widgets/SwipeToDelete';
 import { UnitSheet } from '~/widgets/UnitSheet';
 
 import { IngredientRow } from './sections/IngredientRow';
+import { PasteHint } from './sections/PasteHint';
 import { NoIngredientsSheet } from './sheets/NoIngredientsSheet';
 import { PasteSheet } from './sheets/PasteSheet';
 
@@ -165,6 +166,11 @@ export const EditorIngredientsScreen = () => {
     track('editor_ingredient_added', { method: 'paste' });
   };
 
+  const openPaste = () => {
+    setIsPasting(true);
+    track('editor_paste_opened');
+  };
+
   const goNext = () => {
     setIsWarning(false);
     track('editor_step_completed', { step: STEP });
@@ -222,6 +228,7 @@ export const EditorIngredientsScreen = () => {
     <Screen hasTopInset hasBottomInset testID="screen-E3">
       <EditorHeader step={STEP} onClose={() => setIsClosing(true)} onBack={handleBack} />
       <FormScroll testID="editor-ingredients">
+        <PasteHint onPaste={openPaste} testID="ingredient-paste-hint" />
         <SortableList
           items={items}
           keyOf={itemKey}
@@ -247,19 +254,10 @@ export const EditorIngredientsScreen = () => {
           <Button
             label={t('editor.ingredients.add')}
             icon="plus"
-            variant="secondary"
+            variant="ghost"
+            size="md"
             onPress={addIngredient}
             testID="ingredient-add"
-          />
-          <Button
-            label={t('editor.ingredients.paste')}
-            icon="paste"
-            variant="ghost"
-            onPress={() => {
-              setIsPasting(true);
-              track('editor_paste_opened');
-            }}
-            testID="ingredient-paste"
           />
         </View>
       </FormScroll>

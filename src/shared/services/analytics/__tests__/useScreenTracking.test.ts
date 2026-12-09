@@ -26,6 +26,15 @@ describe('useScreenTracking', () => {
     expect(jest.mocked(trackScreenView).mock.calls).toEqual([['A1']]);
   });
 
+  it('does not count a closed route on the way to where the router sends the user', async () => {
+    navigateTo('/friends', ['friends']);
+    const { rerender } = await renderHook(() => useScreenTracking(undefined, ['friends']));
+    navigateTo('/', ['(tabs)']);
+    await rerender({});
+
+    expect(jest.mocked(trackScreenView).mock.calls).toEqual([['B1']]);
+  });
+
   it('sends the screen code of the route', async () => {
     navigateTo('/welcome', ['welcome']);
     await renderHook(() => useScreenTracking());

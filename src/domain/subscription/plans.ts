@@ -14,7 +14,29 @@ export interface PlanOffer {
   currency: string;
   // The first-period price when this account may still take the introductory offer.
   introPrice?: number;
+  // The first-period price of the store's win-back offer, when the store has one for this account.
+  // Whether the account may take it is `canWinBack`.
+  winbackPrice?: number;
 }
+
+// The two discounts on the weekly plan (decision of 08.12.2026): the introductory one on the first
+// payment, and the win-back one for those who come back.
+export type Discount = 'intro' | 'winback';
+
+// Win-back: at least 30 days after the subscription ended, at most twice per account.
+export const WINBACK_WAIT_DAYS = 30;
+export const WINBACK_MAX = 2;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface WinBackHistory {
+  // When the last subscription ended or ends; null when the account never subscribed.
+  activeUntil: number | null;
+  // Win-back discounts already taken.
+  used: number;
+}
+
+export const canWinBack = ({ activeUntil, used }: WinBackHistory, now: number): boolean =>
+  activeUntil !== null && activeUntil + WINBACK_WAIT_DAYS * DAY_MS <= now && used < WINBACK_MAX;
 
 // What a card shows: the price crossed out above the price that will be charged.
 export interface PlanCard {
@@ -26,7 +48,8 @@ export interface PlanCard {
   // Annual only: what a week costs on it, and what it costs on the weekly plan.
   perWeek?: number;
   weeklyPrice?: number;
-  isIntro: boolean;
+  // The discount behind `charged`; null at the regular price.
+  discount: Discount | null;
 }
 
 const percentOff = (regular: number, charged: number): number =>
@@ -34,20 +57,34 @@ const percentOff = (regular: number, charged: number): number =>
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
-export const planCards = (offers: readonly PlanOffer[]): PlanCard[] => {
+// The weekly card takes the introductory price first; the win-back one only when that is gone and
+// `isWinBackAllowed` (from `canWinBack`).
+const weeklyDiscount = (
+  offer: PlanOffer,
+  isWinBackAllowed: boolean,
+): { discount: Discount; price: number } | null => {
+  if (offer.introPrice !== undefined) return { discount: 'intro', price: offer.introPrice };
+  if (isWinBackAllowed && offer.winbackPrice !== undefined) {
+    return { discount: 'winback', price: offer.winbackPrice };
+  }
+  return null;
+};
+
+export const planCards = (offers: readonly PlanOffer[], isWinBackAllowed = false): PlanCard[] => {
   const weekly = offers.find(offer => offer.plan === 'weekly');
   return PLANS.flatMap((plan): PlanCard[] => {
     const offer = offers.find(item => item.plan === plan);
     if (!offer) return [];
     if (plan === 'weekly') {
-      const charged = offer.introPrice ?? offer.price;
+      const found = weeklyDiscount(offer, isWinBackAllowed);
+      const charged = found?.price ?? offer.price;
       return [
         {
           plan,
           regular: offer.price,
           charged,
           percentOff: percentOff(offer.price, charged),
-          isIntro: offer.introPrice !== undefined,
+          discount: found?.discount ?? null,
         },
       ];
     }
@@ -62,7 +99,7 @@ export const planCards = (offers: readonly PlanOffer[]): PlanCard[] => {
         percentOff: percentOff(regular, offer.price),
         perWeek: round2(offer.price / WEEKS_IN_YEAR),
         ...(sameCurrency ? { weeklyPrice: sameCurrency.price } : {}),
-        isIntro: false,
+        discount: null,
       },
     ];
   });

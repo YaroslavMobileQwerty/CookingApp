@@ -8,14 +8,13 @@ describe('DiscoverBanner', () => {
     await i18n.changeLanguage('uk');
   });
 
-  it('opens C3 and credits the photo', async () => {
+  it('opens C3', async () => {
     const onPress = jest.fn();
     await render(<DiscoverBanner onPress={onPress} testID="banner" />);
 
     await fireEvent.press(screen.getByTestId('banner'));
 
     expect(onPress).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('banner-credit')).toBeTruthy();
   });
 
   it('says where it leads', async () => {

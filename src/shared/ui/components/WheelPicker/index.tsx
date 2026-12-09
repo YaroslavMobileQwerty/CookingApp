@@ -48,8 +48,9 @@ const WheelRow = ({ label }: { label: string }) => (
 const Row = memo(WheelRow);
 
 // «Коліщата»: a vertical wheel of options that snaps to a row, carries on after a fling and ticks
-// a light haptic on every row it passes under the finger. Reduce Motion drops the fling: the
-// wheel stops on the nearest row at once. Screen readers adjust it one option at a time.
+// the system's selection haptic on every row it passes, as the iOS timer's wheels do. Reduce
+// Motion drops the fling: the wheel stops on the nearest row at once. Screen readers adjust it
+// one option at a time.
 export const WheelPicker = ({
   options,
   value,
@@ -132,7 +133,7 @@ export const WheelPicker = ({
     () => clamp(Math.round(position.get()), 0, last),
     (current, previous) => {
       if (previous !== null && current !== previous && isTouched.get()) {
-        scheduleOnRN(feedback, 'light');
+        scheduleOnRN(feedback, 'selection');
       }
     },
   );

@@ -4,12 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 
 import { RootSheets } from '~/screens/Navigation/RootSheets';
 import { queryClient } from '~/shared/api/queryClient';
+import { COMMUNITY_ROUTES, FEATURES } from '~/shared/config/features';
 import { useAccountStart } from '~/shared/hooks/useAccountStart';
 import { useAppFonts } from '~/shared/hooks/useAppFonts';
 import { useBookMedia } from '~/shared/hooks/useBookMedia';
 import { useCookingLifecycle } from '~/shared/hooks/useCookingLifecycle';
 import { useDeepLinkTracking } from '~/shared/hooks/useDeepLinkTracking';
-import { useLanguageChange } from '~/shared/hooks/useLanguageChange';
+import { useAppLanguage } from '~/shared/hooks/useAppLanguage';
 import { useNetworkWatch } from '~/shared/hooks/useNetworkWatch';
 import { usePushRegistration } from '~/shared/hooks/usePushRegistration';
 import { useSubscriptionLifecycle } from '~/shared/hooks/useSubscriptionLifecycle';
@@ -38,10 +39,13 @@ cleanUpPendingPhotos();
 const RootLayout = () => {
   const isReady = useAppFonts();
   const hasPassedOnboarding = usePreferencesStore(state => state.hasPassedOnboarding);
-  useScreenTracking(hasPassedOnboarding ? undefined : '(tabs)');
+  useScreenTracking(
+    hasPassedOnboarding ? undefined : '(tabs)',
+    FEATURES.community ? undefined : COMMUNITY_ROUTES,
+  );
   useAccountStart();
   useSync();
-  useLanguageChange();
+  useAppLanguage();
   useNetworkWatch();
   useBookMedia();
   usePushRegistration();
@@ -64,6 +68,13 @@ const RootLayout = () => {
             <Stack.Screen name="(tabs)" />
           </Stack.Protected>
           <Stack.Screen name="(entry)" />
+          {/* The community is off for the first release: its screens cannot be opened, by a
+              link either. */}
+          <Stack.Protected guard={FEATURES.community}>
+            {COMMUNITY_ROUTES.map(route => (
+              <Stack.Screen key={route} name={route} />
+            ))}
+          </Stack.Protected>
         </Stack>
         <RootSheets />
       </BottomSheetProvider>

@@ -20,6 +20,7 @@ import { useTranslateRecipe } from '~/shared/api/mutations/translateRecipe';
 import { useRecipe } from '~/shared/api/queries/recipes';
 import { BASE_AUTHOR_ID } from '~/shared/api/recipeRows';
 import { getRecipe } from '~/shared/api/recipes';
+import { FEATURES } from '~/shared/config/features';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { useOpenDraft } from '~/shared/hooks/useOpenDraft';
@@ -203,6 +204,21 @@ export const RecipeScreen = () => {
     router.push({ pathname: '/recipe/[id]/notebook', params: { id: page.id } });
   };
 
+  // D1 «Редагувати» (the menu, or the pen on my own recipe): E2 with this recipe, so it changes in
+  // place instead of turning into a copy; an edit already under way goes on where it stopped.
+  const openEditor = () => {
+    if (!page) return;
+    const draft =
+      useDraftsStore.getState().byId[page.id] ??
+      recipeToDraft(page, { method: 'manual', now: Date.now() });
+    useDraftsStore.getState().save(draft);
+    track('recipe_edit_opened', { recipe_id: page.id });
+    openDraft(draft);
+  };
+
+  // The pen: my own recipe (not a rewritten one) is edited in E2, anyone else's in E8.
+  const isEditedInPlace = own !== undefined && notebook === undefined;
+
   // D1 «Закладка»: in «Збережені» or out of it. After saving, «До колекції» in the toast.
   const toggleSaved = () => {
     if (!page) return;
@@ -242,8 +258,8 @@ export const RecipeScreen = () => {
       {page && (
         <IconButton
           icon="pen"
-          accessibilityLabel={t('recipe.writeOwn')}
-          onPress={() => openNotebook('header')}
+          accessibilityLabel={isEditedInPlace ? t('recipe.menu.edit') : t('recipe.writeOwn')}
+          onPress={isEditedInPlace ? openEditor : () => openNotebook('header')}
           testID="recipe-notebook"
         />
       )}
@@ -436,15 +452,7 @@ export const RecipeScreen = () => {
       });
     }
     if (key === 'collection') setPickerSource('recipe_menu');
-    if (key === 'edit') {
-      // E2 with this recipe: an edit already under way goes on where it stopped.
-      const draft =
-        useDraftsStore.getState().byId[pageId] ??
-        recipeToDraft(page, { method: 'manual', now: Date.now() });
-      useDraftsStore.getState().save(draft);
-      track('recipe_edit_opened', { recipe_id: pageId });
-      openDraft(draft);
-    }
+    if (key === 'edit') openEditor();
     if (key === 'visibility') {
       const previous = page.visibility;
       const next = previous === 'public' ? 'private' : 'public';
@@ -644,17 +652,23 @@ export const RecipeScreen = () => {
     <Screen lined hasTopInset hasBottomInset testID="screen-D1">
       {header}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        {/* My own recipe shows no stand-in: without its photo there is no cover at all. */}
         {recipe.coverPhoto && (
-          <View style={styles.cover}>
-            <RecipePhoto
-              path={recipe.coverPhoto}
-              accessibilityLabel={recipe.title}
-              fallback={
-                <ProcessIcon process={mainProcess(recipe)} size={theme.metrics.stepIconGlyph} />
-              }
-              testID="recipe-cover"
-            />
-          </View>
+          <RecipePhoto
+            path={recipe.coverPhoto}
+            accessibilityLabel={recipe.title}
+            frameStyle={styles.cover}
+            fallback={
+              isMine ? null : (
+                <ProcessIcon
+                  process={mainProcess(recipe)}
+                  size={theme.metrics.stepIconGlyph}
+                  testID="recipe-cover-placeholder"
+                />
+              )
+            }
+            testID="recipe-cover"
+          />
         )}
         <RecipeTitle
           title={recipe.title}
@@ -732,7 +746,7 @@ export const RecipeScreen = () => {
           }
         />
         {sourceLines.length > 0 && <RecipeSource lines={sourceLines} />}
-        {isServerId(page.id) && <RecipeCommunity recipeId={page.id} />}
+        {FEATURES.community && isServerId(page.id) && <RecipeCommunity recipeId={page.id} />}
       </ScrollView>
       <View style={styles.footer}>
         <Button

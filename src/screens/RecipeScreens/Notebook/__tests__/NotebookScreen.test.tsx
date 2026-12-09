@@ -12,7 +12,13 @@ import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
 import { usePreferencesStore } from '~/shared/store/preferences';
 import { EMPTY_TASTES } from '~/domain/tastes/tastes';
 
-const mockRouter = { push: jest.fn(), back: jest.fn(), replace: jest.fn() };
+const mockRouter = {
+  push: jest.fn(),
+  back: jest.fn(),
+  replace: jest.fn(),
+  dismiss: jest.fn(),
+  canDismiss: jest.fn(() => true),
+};
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
@@ -54,7 +60,8 @@ const renderScreen = async () => {
       <NotebookScreen />
     </QueryClientProvider>,
   );
-  await screen.findByTestId('notebook-save');
+  // An open row menu hides the page from assistive tech, so the page is found among hidden views too.
+  await screen.findByTestId('notebook-save', { includeHiddenElements: true });
 };
 
 const copies = () =>
@@ -67,6 +74,7 @@ describe('NotebookScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = { id: 'r1' };
     useOwnRecipesStore.setState({ byId: { r1: ORIGINAL } });
     useNotebookStore.setState({ byRecipe: {} });
     useAuthStore.setState({ status: 'ready', user: { id: 'u1', isAnonymous: false } });
@@ -92,6 +100,44 @@ describe('NotebookScreen', () => {
       target: 'ingredient',
     });
     expect(screen.getByTestId('notebook-save')).toBeEnabled();
+  });
+
+  it('E8 · a tap outside the menu closes it and changes nothing', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('ingredient-salt'));
+    await fireEvent.press(screen.getByTestId('ingredient-salt-actions-dismiss'));
+
+    expect(screen.queryByTestId('ingredient-salt-actions')).toBeNull();
+    expect(screen.getByTestId('notebook-save')).toBeDisabled();
+  });
+
+  it('E8 · the keyboard «Готово» in the last field keeps the edit at once', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('title'));
+    await fireEvent.press(screen.getByTestId('title-replace'));
+    await fireEvent.changeText(screen.getByTestId('title-editor-title'), 'Паста з песто');
+    await fireEvent(screen.getByTestId('title-editor-title'), 'submitEditing');
+
+    expect(screen.queryByTestId('title-editor')).toBeNull();
+    expect(screen.getByTestId('title-handwritten')).toHaveTextContent('Паста з песто');
+  });
+
+  it('E8 · «Готово» on an untouched edit leaves no step to undo', async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByTestId('title'));
+    await fireEvent.press(screen.getByTestId('title-replace'));
+    await fireEvent.changeText(screen.getByTestId('title-editor-title'), 'Паста з песто');
+    await fireEvent.press(screen.getByTestId('title-editor-done'));
+
+    await fireEvent.press(screen.getByTestId('title'));
+    await fireEvent.press(screen.getByTestId('title-change'));
+    await fireEvent.press(screen.getByTestId('title-editor-done'));
+    await fireEvent.press(screen.getByTestId('notebook-undo'));
+
+    expect(screen.queryByTestId('title-handwritten')).toBeNull();
+    expect(screen.getByTestId('notebook-undo')).toBeDisabled();
   });
 
   it('E8 · «Замінити» on a step writes the new text and minutes', async () => {
@@ -195,7 +241,7 @@ describe('NotebookScreen', () => {
     expect(screen.getByText('Пармезан · 30 г')).toBeTruthy();
   });
 
-  it('E8 · «Зберегти в мою книгу» makes my copy and opens it', async () => {
+  it('E8 · «Зберегти в мою книгу» makes my copy and opens it in place of the original', async () => {
     await renderScreen();
     await fireEvent.press(screen.getByTestId('ingredient-salt'));
     await fireEvent.press(screen.getByTestId('ingredient-salt-strike'));
@@ -215,10 +261,14 @@ describe('NotebookScreen', () => {
       edits_count: 1,
       notes_count: 0,
     });
+    expect(mockRouter.dismiss).toHaveBeenCalledTimes(1);
     expect(mockRouter.replace).toHaveBeenCalledWith({
       pathname: '/recipe/[id]',
       params: { id: copy?.id },
     });
+    expect(mockRouter.dismiss.mock.invocationCallOrder[0]).toBeLessThan(
+      mockRouter.replace.mock.invocationCallOrder[0] ?? 0,
+    );
   });
 
   it('E8 · «×» with unsaved edits asks, «Відкинути правки» leaves without a copy', async () => {
@@ -237,9 +287,26 @@ describe('NotebookScreen', () => {
   it('E8 · opened from D1 on a row, that row is already selected', async () => {
     mockParams = { id: 'r1', focus: 'title' };
     await renderScreen();
-    mockParams = { id: 'r1' };
 
     expect(screen.getByTestId('title-replace')).toBeTruthy();
+  });
+
+  it('E8 · opened from D1 on a note, the note menu is open', async () => {
+    useNotebookStore.setState({
+      byRecipe: {
+        r1: {
+          parentId: 'r0',
+          snapshot: ORIGINAL,
+          notes: [
+            { id: 'n1', recipeId: 'r1', target: { kind: 'recipe' }, text: 'на двох', createdAt: 0 },
+          ],
+        },
+      },
+    });
+    mockParams = { id: 'r1', focus: 'note:title' };
+    await renderScreen();
+
+    expect(screen.getByTestId('title-note-revert')).toBeTruthy();
   });
 
   it('E8 · «×» without edits just leaves', async () => {

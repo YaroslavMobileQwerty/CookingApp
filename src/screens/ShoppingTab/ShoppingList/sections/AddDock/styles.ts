@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-// The «+» glyph on the round button, as on the approved G1 board (variant Б).
-export const PLUS_GLYPH = 26;
 // Results scroll inside the dock past about five rows.
 const RESULTS_MAX_HEIGHT = 236;
 const DOCK_FROM_SCALE = 0.9;
@@ -15,24 +13,15 @@ const styles = StyleSheet.create((theme, rt) => {
   const aboveKeyboard = rt.insets.ime + theme.space.s8;
 
   return {
-    // Flat: no frame, no shadow, no motion of its own.
+    // The «+» stands a little past the cards' right edge, so its circle does not run into their
+    // border (08.12.2026).
     button: {
       position: 'absolute',
-      right: theme.space.s20,
-      width: theme.metrics.buttonLg,
-      height: theme.metrics.buttonLg,
-      alignItems: 'center',
-      justifyContent: 'center',
-      borderRadius: theme.radius.full,
-      backgroundColor: theme.colors.fill.accent,
+      right: theme.space.s12,
       variants: {
         isRaised: {
           true: { bottom: barTop + panel + theme.space.s16 },
           false: { bottom: barTop + theme.space.s16 },
-        },
-        isPressed: {
-          true: { backgroundColor: theme.colors.fill.accentPressed },
-          false: {},
         },
       },
     },

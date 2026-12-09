@@ -20,6 +20,19 @@ describe('ProductSuggestions', () => {
     expect(onPick).toHaveBeenCalledWith({ id: 'green-onion', name: 'Зелена цибуля' });
   });
 
+  it('puts the typed start of a name in bold and the rest after it', async () => {
+    await render(
+      <ProductSuggestions
+        suggestions={[{ id: 'spinach', name: 'Шпинат свіжий' }]}
+        onPick={jest.fn()}
+        query="шпин"
+        testID="suggest"
+      />,
+    );
+    expect(screen.getByText('Шпин')).toBeTruthy();
+    expect(screen.getByText(/ат свіжий/)).toBeTruthy();
+  });
+
   it('draws nothing without suggestions', async () => {
     await render(<ProductSuggestions suggestions={[]} onPick={jest.fn()} testID="suggest" />);
     expect(screen.queryByTestId('suggest')).toBeNull();

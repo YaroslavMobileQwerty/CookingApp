@@ -8,7 +8,7 @@ import {
   isCookingCounted,
   recipesInList,
 } from '~/domain/subscription/limits';
-import { formatPrice, planCards } from '~/domain/subscription/plans';
+import { canWinBack, formatPrice, planCards } from '~/domain/subscription/plans';
 import { isOneTimeTrigger, isPaywallTrigger, isSubscribed } from '~/domain/subscription/triggers';
 
 const session = (states: Partial<StepState>[]): CookingSession => {
@@ -78,6 +78,26 @@ describe('free plan limits', () => {
   });
 });
 
+describe('canWinBack', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const now = 100 * DAY;
+
+  it('opens 30 days after the subscription ended', () => {
+    expect(canWinBack({ activeUntil: now - 30 * DAY, used: 0 }, now)).toBe(true);
+    expect(canWinBack({ activeUntil: now - 29 * DAY, used: 0 }, now)).toBe(false);
+  });
+
+  it('is closed while subscribed and for those who never subscribed', () => {
+    expect(canWinBack({ activeUntil: now + DAY, used: 0 }, now)).toBe(false);
+    expect(canWinBack({ activeUntil: null, used: 0 }, now)).toBe(false);
+  });
+
+  it('is given at most twice', () => {
+    expect(canWinBack({ activeUntil: now - 60 * DAY, used: 1 }, now)).toBe(true);
+    expect(canWinBack({ activeUntil: now - 60 * DAY, used: 2 }, now)).toBe(false);
+  });
+});
+
 describe('planCards', () => {
   const offers = [
     { plan: 'weekly' as const, price: 4.99, currency: 'USD', introPrice: 0.99 },
@@ -90,7 +110,7 @@ describe('planCards', () => {
       regular: 4.99,
       charged: 0.99,
       percentOff: 80,
-      isIntro: true,
+      discount: 'intro',
     });
   });
 
@@ -102,13 +122,28 @@ describe('planCards', () => {
       percentOff: 85,
       perWeek: 0.77,
       weeklyPrice: 4.99,
-      isIntro: false,
+      discount: null,
     });
   });
 
   it('shows the regular weekly price without the intro offer', () => {
     const [weekly] = planCards([{ plan: 'weekly', price: 4.99, currency: 'USD' }]);
-    expect(weekly).toMatchObject({ charged: 4.99, percentOff: 0, isIntro: false });
+    expect(weekly).toMatchObject({ charged: 4.99, percentOff: 0, discount: null });
+  });
+
+  it('shows the win-back price only when it is allowed', () => {
+    const back = [{ plan: 'weekly' as const, price: 4.99, currency: 'USD', winbackPrice: 0.99 }];
+    expect(planCards(back)[0]).toMatchObject({ charged: 4.99, discount: null });
+    expect(planCards(back, true)[0]).toMatchObject({
+      charged: 0.99,
+      percentOff: 80,
+      discount: 'winback',
+    });
+  });
+
+  it('prefers the intro price to the win-back one', () => {
+    const both = [{ ...offers[0]!, introPrice: 0.49, winbackPrice: 0.99 }];
+    expect(planCards(both, true)[0]).toMatchObject({ charged: 0.49, discount: 'intro' });
   });
 
   it('does not compare prices in different currencies', () => {

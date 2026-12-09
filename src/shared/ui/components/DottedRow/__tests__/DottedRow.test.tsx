@@ -10,6 +10,12 @@ describe('DottedRow', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
+  it('without an amount reads the name alone', async () => {
+    await render(<DottedRow name="Сковорідка" quantity="" />);
+
+    expect(screen.getByLabelText('Сковорідка')).toBeTruthy();
+  });
+
   it('works as a checklist row', async () => {
     const onToggle = jest.fn();
     await render(

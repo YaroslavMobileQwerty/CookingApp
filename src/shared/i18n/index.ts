@@ -2,6 +2,8 @@ import { getLocales } from 'expo-localization';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
+import { usePreferencesStore } from '~/shared/store/preferences';
+
 import { FALLBACK_LANGUAGE, pickLanguage } from './languages';
 import de from './locales/de.json';
 import en from './locales/en.json';
@@ -28,7 +30,11 @@ installPluralRules();
 // eslint-disable-next-line import/no-named-as-default-member -- i18next's documented API
 i18n.use(initReactI18next).init({
   resources,
-  lng: pickLanguage(getLocales().map(locale => locale.languageCode)),
+  // The language picked in I5 · «Мова»; the phone's only on the first launch, before it is recorded
+  // (`useAppLanguage`). The store reads the device storage synchronously, so it is ready here.
+  lng:
+    usePreferencesStore.getState().language ??
+    pickLanguage(getLocales().map(locale => locale.languageCode)),
   fallbackLng: FALLBACK_LANGUAGE,
   interpolation: { escapeValue: false },
   returnNull: false,

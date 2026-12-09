@@ -210,19 +210,9 @@
     },
     "signIn": {
       "title": "Wir sichern dein Kochbuch",
-      "body": "Ein Konto brauchst du, um Rezepte zu veröffentlichen, zu kommentieren und Freunde hinzuzufügen. Alles Gespeicherte bleibt.",
+      "body": "Ein Konto brauchst du, um Rezepte zu veröffentlichen. Alles Gespeicherte bleibt.",
       "apple": "Weiter mit Apple",
       "google": "Weiter mit Google",
-      "email": "Per E-Mail",
-      "emailPlaceholder": "Deine E-Mail",
-      "emailInvalid": "Prüfe die E-Mail-Adresse",
-      "sendCode": "Code senden",
-      "codeSent": "Code an {{email}} gesendet",
-      "codePlaceholder": "Sechs Ziffern aus der E-Mail",
-      "codeInvalid": "Der Code passt nicht",
-      "resend": "Erneut senden",
-      "resendIn": "Erneut senden in {{seconds}} s",
-      "changeEmail": "E-Mail ändern",
       "skip": "Ohne Konto weiter",
       "legalPrefix": "Wenn du fortfährst, stimmst du den ",
       "legalJoin": " und der ",
@@ -238,7 +228,7 @@
       "photo_post": "Melde dich an, um dein Foto allen zu zeigen",
       "collection_share": "Melde dich an, um eine Sammlung zu teilen",
       "search_friends": "Melde dich an, um die Rezepte deiner Freunde zu sehen",
-      "profile": "Melde dich an, um ein Profil und Freunde zu haben",
+      "profile": "Melde dich an, um ein Profil zu haben",
       "friend_request": "Melde dich an, um Freunde hinzuzufügen",
       "friend_invite": "Melde dich an, um die Einladung anzunehmen",
       "like": "Melde dich an, um etwas zu liken"
@@ -271,8 +261,7 @@
       "methods": "Anmeldemethoden",
       "methodNames": {
         "apple": "Apple",
-        "google": "Google",
-        "email": "E-Mail"
+        "google": "Google"
       },
       "signOut": "Abmelden"
     },
@@ -325,14 +314,23 @@
       "unblock": "Freigeben",
       "empty": "Niemand ist blockiert"
     },
+    "deleteData": {
+      "row": "Meine Daten löschen",
+      "title": "Meine Daten löschen",
+      "failed": "Daten konnten nicht gelöscht werden. Versuch es noch einmal"
+    },
     "deleteAccount": {
       "row": "Konto löschen",
       "title": "Konto löschen",
-      "body": "Deine Rezepte, Fotos, Kommentare, dein Buch, deine Einkaufsliste und Freunde werden endgültig gelöscht. Sie lassen sich nicht wiederherstellen.",
+      "body": "Deine Rezepte, Fotos, dein Buch und deine Einkaufsliste werden endgültig gelöscht. Sie lassen sich nicht wiederherstellen.",
       "confirmHint": "Gib zur Bestätigung {{word}} ein",
       "word": "LÖSCHEN",
       "confirm": "Endgültig löschen",
       "failed": "Konto konnte nicht gelöscht werden. Versuch es noch einmal"
+    },
+    "general": {
+      "title": "Einheiten und Sprache",
+      "summary": "{{units}} · {{language}}"
     }
   },
   "offline": {
@@ -377,7 +375,6 @@
       },
       "minutes": "Min.",
       "seconds": "Sek.",
-      "name": "Name",
       "start": "Starten"
     },
     "duration": {
@@ -433,11 +430,6 @@
       "minus": "−1 Min.",
       "plus": "+1 Min.",
       "finishEarly": "Früher fertig",
-      "cancel": "Timer abbrechen",
-      "cancelConfirmTitle": "Timer abbrechen?",
-      "cancelConfirmBody": "Der Schritt kommt zurück in die Reihe, der Timer verschwindet.",
-      "cancelConfirm": "Timer abbrechen",
-      "keep": "Behalten",
       "goToStep": "Zum Schritt",
       "done": "Fertig",
       "extend": "Noch eine Minute",
@@ -537,7 +529,8 @@
       "caption": "Bildunterschrift",
       "public": "Allen zeigen",
       "private": "Nur für mich",
-      "shareFailed": "Das Foto konnte nicht für alle geteilt werden. Es ist in deinem Verlauf"
+      "shareFailed": "Das Foto konnte nicht für alle geteilt werden. Es ist in deinem Verlauf",
+      "save": "Speichern"
     }
   },
   "recipe": {
@@ -628,7 +621,14 @@
       "photo": "Foto des Gerichts",
       "cookAgain": "Nochmal kochen",
       "deleted": "Eintrag gelöscht",
-      "delete": "Eintrag löschen"
+      "delete": "Eintrag löschen",
+      "when": "{{day}}, {{time}}",
+      "fold": "Eintrag einklappen",
+      "rating": "Bewertung {{rating}} von {{max}}",
+      "groups": {
+        "thisWeek": "Diese Woche",
+        "lastWeek": "Letzte Woche"
+      }
     },
     "addRecipe": "Rezept hinzufügen",
     "searchPlaceholder": "Nach Name oder Zutat suchen",
@@ -661,7 +661,8 @@
       "addTo": "Zur Sammlung hinzufügen",
       "namePlaceholder": "Name der Sammlung",
       "submitCreate": "Erstellen",
-      "createAndAdd": "Erstellen und hinzufügen"
+      "createAndAdd": "Erstellen und hinzufügen",
+      "createShort": "Sammlung"
     },
     "empty": {
       "find": "Rezepte finden",
@@ -690,7 +691,18 @@
         "message": "Schreib ein Rezept oder speichere ein fremdes mit dem Lesezeichen"
       }
     },
-    "sortSheet": "Sortieren"
+    "sortSheet": "Sortieren",
+    "recent": {
+      "title": "Zuletzt gekocht",
+      "all": "Ganzer Verlauf",
+      "today": "heute",
+      "yesterday": "gestern"
+    },
+    "marks": {
+      "mine": "meins",
+      "saved": "gespeichert",
+      "rewritten": "umgeschrieben"
+    }
   },
   "home": {
     "greeting": {
@@ -796,10 +808,19 @@
     "ingredients": {
       "name": "Name",
       "amount": "Menge",
+      "amountShort": "Mng.",
       "unit": "Einheit: {{unit}}",
       "unitTitle": "Einheit",
       "add": "Zutat hinzufügen",
       "paste": "Als Liste einfügen",
+      "pasteHint": {
+        "title": "Schon eine Liste?",
+        "body": "Kopiere die Zutaten von einer Website oder aus deinen Notizen und füge sie auf einmal ein. Name, Menge und Einheit sortieren wir selbst.",
+        "exampleLine": "Mehl — 200 g",
+        "exampleName": "Mehl",
+        "exampleAmount": "200",
+        "exampleUnit": "g"
+      },
       "pasteTitle": "Als Liste einfügen",
       "pastePlaceholder": "Jede Zutat in eine neue Zeile: „Mehl — 200 g“",
       "pasteParse": "Liste lesen",
@@ -837,9 +858,11 @@
       "text": "Ausführlich",
       "textPlaceholder": "Wie genau es geht",
       "photo": "Foto des Schritts",
+      "photoChip": "Foto",
       "place": "Wo",
       "placeTitle": "Worauf kochen",
       "duration": "Dauer",
+      "summary": "{{place}} · {{duration}}",
       "timerLabel": "Name des Timers",
       "timerLabelPlaceholder": "Spinat",
       "ring": "Text, wenn es fertig ist",
@@ -898,6 +921,7 @@
     "revert": "Zurücksetzen",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
+    "original": "Original",
     "showOriginal": "Original zeigen",
     "showEdits": "Meine Änderungen zeigen",
     "addIngredient": "Zutat ergänzen",
@@ -979,10 +1003,8 @@
     "share": "Teilen",
     "shareNote": "{{line}} ({{note}})",
     "menu": {
-      "title": "Listenmenü",
       "byDepartment": "Nach Abteilung",
-      "byRecipe": "Nach Rezept",
-      "clearAll": "Alles löschen"
+      "byRecipe": "Nach Rezept"
     },
     "sourcesTitle": "Rezepte",
     "empty": {
@@ -1004,10 +1026,6 @@
       "title": "Gekauftes entfernen?",
       "message_one": "{{count}} Artikel verschwindet von der Liste",
       "message_other": "{{count}} Artikel verschwinden von der Liste"
-    },
-    "clearAllConfirm": {
-      "title": "Alle Artikel löschen?",
-      "message": "Die Liste wird leer"
     },
     "add": {
       "title": "Rezepte hinzufügen",
@@ -1036,7 +1054,11 @@
       "open": "Produkt oder Rezept hinzufügen",
       "hitLabel": "„{{name}}“ hinzufügen, {{department}}",
       "found_one": "{{count}} Produkt",
-      "found_other": "{{count}} Produkte"
+      "found_other": "{{count}} Produkte",
+      "hitAddedLabel": "„{{name}}“ steht schon auf der Liste, {{department}}",
+      "recipeOpenLabel": "Rezept „{{title}}“ öffnen",
+      "recipeAddLabel": "„{{title}}“ zur Liste hinzufügen",
+      "recipeAddedLabel": "„{{title}}“ steht schon auf der Liste"
     }
   },
   "discover": {
@@ -1207,6 +1229,7 @@
     "annualBadge": "{{percent}} % günstiger",
     "weeklyThen": "danach {{price}} pro Woche",
     "firstWeekNote": "für die erste Woche!",
+    "winBackNote": "willkommen zurück!",
     "perWeek": "pro Woche",
     "perYear": "pro Jahr",
     "continue": "Weiter · {{price}}",
@@ -1259,8 +1282,7 @@
     "recentRemove": "„{{query}}“ entfernen",
     "discoverBanner": {
       "title": "Ich weiß nicht, was ich will",
-      "hint": "Wir finden ein Rezept aus dem, was da ist",
-      "credit": "Foto: Léia Silva · CC BY 2.5 BR"
+      "hint": "Wir finden ein Rezept aus dem, was da ist"
     },
     "scope": {
       "all": "Alle",
@@ -1342,7 +1364,7 @@
     "title": "Profil",
     "guest": {
       "title": "Dein Profil",
-      "text": "Melde dich an, um ein Profil zu haben, Freunde hinzuzufügen und Rezepte zu teilen",
+      "text": "Melde dich an, um deine Daten zu sichern",
       "signIn": "Anmelden oder Konto erstellen"
     },
     "edit": "Bearbeiten",

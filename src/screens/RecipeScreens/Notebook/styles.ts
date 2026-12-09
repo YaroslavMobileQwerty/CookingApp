@@ -11,13 +11,10 @@ const styles = StyleSheet.create(theme => ({
   spacer: {
     flex: 1,
   },
+  // FormScroll already keeps the page's 20 pt margins.
   content: {
     gap: theme.space.s20,
-    paddingHorizontal: theme.space.s20,
     paddingVertical: theme.space.s12,
-  },
-  original: {
-    alignItems: 'flex-start',
   },
   section: {
     gap: theme.space.s4,

@@ -38,14 +38,19 @@ interface HitRowProps {
 const HitRow = ({ hit, hasDivider, onPick, testID }: HitRowProps) => {
   const { t } = useTranslation();
   const { theme } = useUnistyles();
-  const variantStyles = styles.useVariants({ hasDivider });
+  const variantStyles = styles.useVariants({ hasDivider, isAdded: hit.isAdded });
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('shopping.dock.hitLabel', {
-        name: hit.name,
-        department: hit.department,
-      })}
+      accessibilityLabel={t(
+        hit.isAdded ? 'shopping.dock.hitAddedLabel' : 'shopping.dock.hitLabel',
+        {
+          name: hit.name,
+          department: hit.department,
+        },
+      )}
+      accessibilityState={{ disabled: hit.isAdded, selected: hit.isAdded }}
+      disabled={hit.isAdded}
       onPress={() => onPick(hit)}
       style={({ pressed }) => [variantStyles.row, pressed && styles.pressed]}
       testID={testID}
@@ -58,15 +63,20 @@ const HitRow = ({ hit, hasDivider, onPick, testID }: HitRowProps) => {
           {hit.department}
         </StyledText>
       </View>
-      <View style={styles.plus}>
-        <Icon name="plus" size={theme.metrics.iconButtonSmGlyph} intent="accent" />
+      <View style={variantStyles.mark}>
+        <Icon
+          name={hit.isAdded ? 'check' : 'plus'}
+          size={theme.metrics.iconButtonSmGlyph}
+          intent={hit.isAdded ? 'onAccent' : 'accent'}
+        />
       </View>
     </Pressable>
   );
 };
 
 // G1 «Поле „Продукт“ · Введення»: products from the catalogue in the add dock, the typed part of
-// the name in bold blue, the department on the right and «+» to add. Nothing when no match.
+// the name in bold blue, the department on the right and «+» to add; one already in the list has a
+// filled check in its place. Nothing when no match.
 export const ProductHits = ({ hits, onPick, testID }: ProductHitsProps) => {
   if (hits.length === 0) return null;
   return (

@@ -13,6 +13,7 @@ const styles = StyleSheet.create(theme => ({
       size: {
         md: { width: theme.metrics.buttonMd, height: theme.metrics.buttonMd },
         sm: { width: theme.metrics.iconButtonSm, height: theme.metrics.iconButtonSm },
+        xs: { width: theme.metrics.iconButtonXs, height: theme.metrics.iconButtonXs },
       },
       isPressed: {
         true: { opacity: theme.opacity.pressed },
@@ -20,6 +21,10 @@ const styles = StyleSheet.create(theme => ({
       },
       isDisabled: {
         true: { opacity: theme.opacity.disabled },
+        false: {},
+      },
+      isOverPhoto: {
+        true: { boxShadow: 'none' },
         false: {},
       },
     },

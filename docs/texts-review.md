@@ -163,7 +163,6 @@
 | `search.dishTypes.baking` | випічка | baking | Gebäck | forno e confeitaria |  |  |
 | `search.sheet.title` | Фільтри | Filters | Filter | Filtros |  |  |
 | `search.sheet.scope` | Де шукати | Search in | Suchen in | Buscar em | Додано 07.12.2026: група «Усі / Друзі / Моя книга» в шторці фільтрів. |  |
-| `search.discoverBanner.credit` | Фото: Léia Silva · CC BY 2.5 BR | Photo: Léia Silva · CC BY 2.5 BR | Foto: Léia Silva · CC BY 2.5 BR | Foto: Léia Silva · CC BY 2.5 BR | Додано 07.12.2026: підпис автора фото під карткою «Не знаю, що хочу» (вимога ліцензії). |  |
 | `search.sheet.anyTime` | будь-який | any | egal | qualquer |  |  |
 | `search.sheet.servings` | Порції | Servings | Portionen | Porções | Додано 07.12.2026: група фільтрів «Порції». |  |
 | `search.sheet.difficulty` | Складність | Difficulty | Schwierigkeit | Dificuldade |  |  |
@@ -334,6 +333,12 @@
 | `editor.stepsScreen.parallelFailed` | Не вдалося розкласти — спробуй ще | Couldn't lay it out — try again | Planen hat nicht geklappt – versuch es noch einmal | Não deu para organizar — tente de novo | de: тире «—» → «–», як прийнято в німецькій. (Рядок цитують документи.) |  |
 | `editor.review.viewTracks` | Доріжки | Lanes | Bahnen | Faixas | «Доріжки»: en Lanes, de Bahnen, pt Faixas. Пейвол казав tracks / Spuren / trilhas — тепер так само, як тут. | Чи влаштовує lanes / Bahnen / faixas як переклад «Доріжки» в усьому застосунку? |
 | `editor.review.save` | Виглядає добре — зберегти | Looks good — save | Sieht gut aus – speichern | Está bom — salvar | de: тире як вище. (Рядок цитують документи.) |  |
+| `editor.ingredients.pasteHint.title` | Маєш готовий список? | Got a list already? | Schon eine Liste? | Já tem uma lista? | Новий рядок (E3, 08.12.2026). |  |
+| `editor.ingredients.pasteHint.body` | Скопіюй інгредієнти з сайту чи нотаток і встав разом. Назву, кількість і одиницю розкладемо самі. | Copy the ingredients from a website or your notes and paste them all at once. We’ll sort out the name, amount and unit. | Kopiere die Zutaten von einer Website oder aus deinen Notizen und füge sie auf einmal ein. Name, Menge und Einheit sortieren wir selbst. | Copie os ingredientes de um site ou das suas notas e cole tudo de uma vez. Nós separamos o nome, a quantidade e a unidade. | Новий рядок (E3). (Рядок цитують документи.) |  |
+| `editor.ingredients.pasteHint.exampleLine` · `exampleName` · `exampleAmount` · `exampleUnit` | борошно — 200 г · борошно · 200 · г | flour — 200 g · flour · 200 · g | Mehl — 200 g · Mehl · 200 · g | farinha — 200 g · farinha · 200 · g | Приклад розбору в блоці E3. |  |
+| `editor.ingredients.amountShort` | к-ть | qty | Mng. | qtd | Заповнювач вузького поля кількості в рядку E3; читач екрана чує повне «Кількість». | Чи зрозуміле скорочення? |
+| `editor.stepsScreen.photoChip` | Фото | Photo | Foto | Foto | Чип у відкритому кроці E4; читач екрана чує «Додати фото». |  |
+| `editor.stepsScreen.summary` | {{place}} · {{duration}} | {{place}} · {{duration}} | {{place}} · {{duration}} | {{place}} · {{duration}} | Підпис згорнутого кроку E4 («Сковорідка · 4 хв»). |  |
 
 ### E6 · Генерація рецепта (Т60)
 
@@ -456,7 +461,6 @@
 | `settings.account.methods` | Входи | Sign-in methods | Anmeldemethoden | Formas de entrar |  |  |
 | `settings.account.methodNames.apple` | Apple | Apple | Apple | Apple |  |  |
 | `settings.account.methodNames.google` | Google | Google | Google | Google |  |  |
-| `settings.account.methodNames.email` | Пошта | Email | E-Mail | E-mail |  |  |
 | `settings.signOut.title` | Вийти з акаунта? | Sign out? | Abmelden? | Sair da conta? |  |  |
 | `settings.signOut.body` | Рецепти й книга залишаться в акаунті. На цьому телефоні застосунок почне спочатку, доки не увійдеш знову. | Your recipes and book stay in your account. On this phone the app starts over until you sign in again. | Deine Rezepte und dein Buch bleiben im Konto. Auf diesem Handy startet die App neu, bis du dich wieder anmeldest. | Suas receitas e seu livro ficam na conta. Neste celular o app começa do zero até você entrar de novo. |  |  |
 | `settings.signOut.failed` | Не вдалося вийти. Спробуй ще раз. | Couldn't sign out. Try again. | Abmelden fehlgeschlagen. Versuch es noch einmal. | Não foi possível sair. Tente de novo. |  |  |
@@ -481,7 +485,7 @@
 | `people.failed` | Не вдалося. Спробуй ще раз | That didn't work. Try again | Das hat nicht geklappt. Versuch es noch einmal | Não deu certo. Tente de novo |  |  |
 | `people.block.done` | Заблоковано | Blocked | Blockiert | Bloqueado |  |  |
 | `profile.guest.title` | Твій профіль | Your profile | Dein Profil | Seu perfil |  |  |
-| `profile.guest.text` | Увійди, щоб мати профіль, додавати друзів і ділитися рецептами | Sign in to have a profile, add friends and share recipes | Melde dich an, um ein Profil zu haben, Freunde hinzuzufügen und Rezepte zu teilen | Entre para ter um perfil, adicionar amigos e compartilhar receitas |  |  |
+| `profile.guest.text` | Увійди, щоб зберегти свої дані | Sign in to keep your data | Melde dich an, um deine Daten zu sichern | Entre para guardar seus dados |  |  |
 | `profile.addName` | Додай ім'я, щоб друзі тебе знайшли | Add your name so friends can find you | Gib deinen Namen an, damit Freunde dich finden | Adicione seu nome para os amigos te encontrarem |  |  |
 | `profile.shareOwn` | Мої рецепти — тут | My recipes are here | Hier sind meine Rezepte | Minhas receitas estão aqui |  |  |
 | `profile.shareOther` | Рецепти {{name}} — тут | {{name}}'s recipes are here | Hier sind die Rezepte von {{name}} | As receitas de {{name}} estão aqui |  |  |

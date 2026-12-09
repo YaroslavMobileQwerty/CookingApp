@@ -6,6 +6,7 @@ import { useUnistyles } from 'react-native-unistyles';
 
 import { matchesQuery, recipeItem } from '~/domain/book/list';
 import { productName } from '~/domain/products/catalog';
+import { mainProcess } from '~/domain/cooking/process';
 import type { Recipe, RecipeLocale } from '~/domain/recipe/types';
 import { findProductByName, matchProducts, matchRange } from '~/domain/search/match';
 import { type DepartmentId } from '~/domain/shopping/departments';
@@ -24,7 +25,6 @@ import { shareShoppingList } from '~/shared/services/share';
 import {
   addItems,
   addRecipe,
-  clearAll,
   clearBought,
   deleteItems,
   editItem,
@@ -39,7 +39,6 @@ import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
 import { IconButton } from '~/shared/ui/components/IconButton';
-import { ListItem } from '~/shared/ui/components/ListItem';
 import { RingProgress } from '~/shared/ui/components/RingProgress';
 import { Screen } from '~/shared/ui/components/Screen';
 import { SegmentedControl } from '~/shared/ui/components/SegmentedControl';
@@ -54,15 +53,15 @@ import { AddDock } from './sections/AddDock';
 import type { AddMode } from './sections/AddDock/types';
 import { ProductHits } from './sections/ProductHits';
 import type { ProductHit } from './sections/ProductHits/types';
+import { RecipeHits } from './sections/RecipeHits';
+import type { RecipeHit } from './sections/RecipeHits/types';
 import { ShoppingRow } from './sections/ShoppingRow';
 import { DepartmentSheet } from './sheets/DepartmentSheet';
 import { ShoppingItemSheet } from './sheets/ShoppingItemSheet';
 import styles from './styles';
 
-export const SHOPPING_MENU_SHEET = 'sheet_shopping_menu';
 export const SHOPPING_SOURCES_SHEET = 'sheet_shopping_sources';
 export const SHOPPING_CLEAR_BOUGHT_SHEET = 'sheet_shopping_clear_bought_confirm';
-export const SHOPPING_CLEAR_ALL_SHEET = 'sheet_shopping_clear_all_confirm';
 // G2 «Додати N позицій»: new and changed rows stay lit this long.
 export const HIGHLIGHT_MS = 2000;
 const BOUGHT = 'bought';
@@ -70,11 +69,8 @@ const BOUGHT = 'bought';
 // Read in handlers only; kept outside the component so render stays pure.
 const now = () => Date.now();
 
-type MenuKey = 'clearAll';
-
 const SORTS: readonly ShoppingSort[] = ['department', 'recipe'];
-type Sheet =
-  'menu' | 'item' | 'unit' | 'department' | 'sources' | 'clearBought' | 'clearAll' | null;
+type Sheet = 'item' | 'unit' | 'department' | 'sources' | 'clearBought' | null;
 
 interface Draft {
   id: string;
@@ -113,6 +109,18 @@ export const ShoppingListScreen = () => {
   const items = useMemo(() => Object.values(itemsById), [itemsById]);
   const { sections, bought } = useMemo(() => groupItems(items, sort), [items, sort]);
   const openCount = items.length - bought.length;
+  // What is in the list and not bought yet: a product or a recipe found in the dock shows a filled
+  // check instead of being added again.
+  const listed = useMemo(() => {
+    const products = new Set<string>();
+    const recipes = new Set<string>();
+    items.forEach(item => {
+      if (item.checked) return;
+      if (item.productId) products.add(item.productId);
+      item.sources.forEach(source => recipes.add(source.recipeId));
+    });
+    return { products, recipes };
+  }, [items]);
 
   // Other devices' changes arrive when the list comes on screen.
   useFocusEffect(
@@ -168,21 +176,33 @@ export const ShoppingListScreen = () => {
               name,
               department: t(`shopping.departments.${product.department}`),
               range: matchRange(name, text),
+              isAdded: listed.products.has(product.id),
             };
           })
         : [],
-    [isAddOpen, addMode, catalogue.products, text, locale, t],
+    [isAddOpen, addMode, catalogue.products, text, locale, t, listed],
   );
 
   // «Рецепт»: the recipes G2 offers (the book and those on the device), by title or ingredient,
   // as soon as something is typed.
-  const recipeResults = useMemo(() => {
-    if (!isAddOpen || addMode !== 'recipe' || text.trim().length === 0) return [];
+  const recipesById = useMemo(() => {
     const known = new Map<string, Recipe>();
     device.data?.forEach(recipe => known.set(recipe.id, recipe));
     book.data?.forEach(recipe => known.set(recipe.id, recipe));
-    return [...known.values()].filter(recipe => matchesQuery(recipeItem(recipe, 0), text));
-  }, [isAddOpen, addMode, text, device.data, book.data]);
+    return known;
+  }, [device.data, book.data]);
+  const recipeResults = useMemo<RecipeHit[]>(() => {
+    if (!isAddOpen || addMode !== 'recipe' || text.trim().length === 0) return [];
+    return [...recipesById.values()]
+      .filter(recipe => matchesQuery(recipeItem(recipe, 0), text))
+      .map(recipe => ({
+        id: recipe.id,
+        title: recipe.title,
+        coverPhoto: recipe.coverPhoto,
+        process: mainProcess(recipe),
+        isAdded: listed.recipes.has(recipe.id),
+      }));
+  }, [isAddOpen, addMode, text, recipesById, listed]);
 
   const openAdd = () => {
     setIsAddOpen(true);
@@ -199,9 +219,12 @@ export const ShoppingListScreen = () => {
     setText('');
   };
 
-  // A recipe picked under «Рецепт»: its ingredients for its own servings, merged like G2's.
-  // J1 · «Список покупок»: a second recipe opens J1 without a subscription.
-  const addFoundRecipe = (recipe: Recipe) =>
+  // «Рецепт у результатах · галочка»: its ingredients for its own servings, merged like G2's. The
+  // dock and the field stay, so the next recipe can follow. J1 · «Список покупок»: a second recipe
+  // opens J1 without a subscription.
+  const addFoundRecipe = (hit: RecipeHit) => {
+    const recipe = recipesById.get(hit.id);
+    if (!recipe) return;
     guardShopping([recipe.id], () => {
       const added = addRecipe(recipe, recipe.servings, [], now());
       useShoppingListStore.getState().setHighlighted([...added.addedIds, ...added.mergedIds]);
@@ -210,17 +233,21 @@ export const ShoppingListScreen = () => {
         recipe_id: recipe.id,
         items_count: added.count,
       });
-      closeAdd();
       if (added.count > 0) showToast(t('recipe.shoppingAdded', { count: added.count }));
     });
+  };
 
-  // «Підказка або клавіша «Готово»»: the row goes to its department (the catalogue's, «Інше»
-  // without it); the field clears and the keyboard stays open for the next one. «Готово» links
-  // the product whose name or synonym is exactly what was typed.
+  // «Рецепт у результатах · фото чи назва»: D1; the dock stays as it was for the way back.
+  const openFoundRecipe = (hit: RecipeHit) => {
+    track('shopping_found_recipe_opened', { recipe_id: hit.id });
+    router.push({ pathname: '/recipe/[id]', params: { id: hit.id } });
+  };
+
+  // The row goes to its department (the catalogue's, «Інше» without it). «Готово» links the
+  // product whose name or synonym is exactly what was typed.
   const addEntry = (name: string, productId: string | undefined) => {
     addItems([{ name, amount: null, unit: 'pcs', ...(productId ? { productId } : {}) }], now());
     track('shopping_item_added_manually', { has_product_id: productId !== undefined });
-    setText('');
   };
 
   const addTyped = () => {
@@ -230,8 +257,11 @@ export const ShoppingListScreen = () => {
     const product = findProductByName(catalogue.products, name, locale);
     if (product) addEntry(productName(product, locale), product.id);
     else addEntry(name, undefined);
+    // «+» or «Готово»: the field clears and the keyboard stays open for the next one.
+    setText('');
   };
 
+  // «Підказка»: the hint turns into a check and the typed text stays, for the next hint.
   const addHit = (hit: ProductHit) => addEntry(hit.name, hit.id);
 
   const toggle = (item: ShoppingItem) => {
@@ -328,10 +358,6 @@ export const ShoppingListScreen = () => {
     });
   };
 
-  const selectMenu = (key: MenuKey) => {
-    if (key === 'clearAll') setSheet('clearAll');
-  };
-
   // «За відділами / За рецептами»: the switch under the title (variant Б).
   const changeSort = (next: ShoppingSort) => {
     if (next === sort) return;
@@ -343,12 +369,6 @@ export const ShoppingListScreen = () => {
     setSheet(null);
     const removed = clearBought(now());
     track('shopping_bought_cleared', { count: removed.length });
-  };
-
-  const confirmClearAll = () => {
-    setSheet(null);
-    const removed = clearAll(now());
-    track('shopping_list_cleared', { count: removed.length });
   };
 
   const row = (item: ShoppingItem, sectionId: string) => (
@@ -385,14 +405,18 @@ export const ShoppingListScreen = () => {
         testID={`shopping-section-${id}`}
       >
         <View style={styles.sectionTitle}>
-          <StyledText variant="titleSm" accent numberOfLines={2}>
+          <StyledText variant="bodySm" bold numberOfLines={2}>
             {title}
           </StyledText>
         </View>
         <StyledText variant="meta" secondary>
           {String(count)}
         </StyledText>
-        <Icon name={isCollapsed ? 'chev' : 'chevdown'} size={theme.metrics.iconButtonSmGlyph} />
+        <Icon
+          name={isCollapsed ? 'chev' : 'chevdown'}
+          size={theme.metrics.iconButtonSmGlyph}
+          intent="secondary"
+        />
       </Pressable>
     );
   };
@@ -404,18 +428,12 @@ export const ShoppingListScreen = () => {
         <ProductHits hits={hits} onPick={addHit} testID="shopping-suggestions" />
       ) : null
     ) : text.trim().length === 0 ? null : recipeResults.length > 0 ? (
-      <View testID="shopping-recipe-results">
-        {recipeResults.map((recipe, index) => (
-          <ListItem
-            key={recipe.id}
-            title={recipe.title}
-            icon="book"
-            onPress={() => addFoundRecipe(recipe)}
-            hasDivider={index > 0}
-            testID={`shopping-recipe-${recipe.id}`}
-          />
-        ))}
-      </View>
+      <RecipeHits
+        hits={recipeResults}
+        onOpen={openFoundRecipe}
+        onAdd={addFoundRecipe}
+        testID="shopping-recipe-results"
+      />
     ) : (
       <StyledText variant="caption" secondary testID="shopping-recipe-none">
         {t('shopping.add.emptySearch')}
@@ -462,12 +480,6 @@ export const ShoppingListScreen = () => {
             isDisabled={openCount === 0}
             testID="shopping-share"
           />
-          <IconButton
-            icon="more"
-            accessibilityLabel={t('shopping.menu.title')}
-            onPress={() => setSheet('menu')}
-            testID="shopping-more"
-          />
         </View>
         {items.length > 0 && (
           <SegmentedControl
@@ -479,6 +491,7 @@ export const ShoppingListScreen = () => {
             }))}
             selectedValue={sort}
             onChange={changeSort}
+            tone="accent"
             testID="shopping-sort"
           />
         )}
@@ -487,6 +500,7 @@ export const ShoppingListScreen = () => {
         style={styles.scroll}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         {items.length === 0 && (
           <View style={styles.empty}>
@@ -541,23 +555,6 @@ export const ShoppingListScreen = () => {
       >
         {dockResults}
       </AddDock>
-      <MenuSheet
-        code={SHOPPING_MENU_SHEET}
-        isOpen={sheet === 'menu'}
-        title={t('shopping.menu.title')}
-        items={[
-          {
-            key: 'clearAll',
-            label: t('shopping.menu.clearAll'),
-            icon: 'trash',
-            isDanger: true,
-            isDisabled: items.length === 0,
-          },
-        ]}
-        onSelect={selectMenu}
-        onDismiss={() => setSheet(null)}
-        testID="shopping-menu"
-      />
       <MenuSheet
         code={SHOPPING_SOURCES_SHEET}
         isOpen={sheet === 'sources'}
@@ -622,17 +619,6 @@ export const ShoppingListScreen = () => {
         onConfirm={confirmClearBought}
         onDismiss={() => setSheet(null)}
         testID="shopping-clear-bought-confirm"
-      />
-      <ConfirmSheet
-        code={SHOPPING_CLEAR_ALL_SHEET}
-        isOpen={sheet === 'clearAll'}
-        title={t('shopping.clearAllConfirm.title')}
-        message={t('shopping.clearAllConfirm.message')}
-        confirmLabel={t('shopping.menu.clearAll')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={confirmClearAll}
-        onDismiss={() => setSheet(null)}
-        testID="shopping-clear-all-confirm"
       />
     </Screen>
   );

@@ -7,12 +7,10 @@ import {
   canStartQuickTimer,
   QUICK_TIMER_DEFAULT_PROCESS,
   QUICK_TIMER_MINUTES,
-  QUICK_TIMER_NAME_MAX_LENGTH,
   QUICK_TIMER_PRESETS_SEC,
   QUICK_TIMER_PROCESSES,
   QUICK_TIMER_SECONDS,
   type QuickTimerProcess,
-  quickTimerLabel,
   setDurationPart,
   splitDuration,
 } from '~/domain/cooking/quickTimer';
@@ -21,7 +19,6 @@ import { BottomSheet } from '~/shared/ui/components/BottomSheet';
 import { Button } from '~/shared/ui/components/Button';
 import { Chip } from '~/shared/ui/components/Chip';
 import { StyledText } from '~/shared/ui/components/StyledText';
-import { TextInputField } from '~/shared/ui/components/TextInputField';
 import { WheelPicker } from '~/shared/ui/components/WheelPicker';
 import { ProcessIcon } from '~/widgets/ProcessIcon';
 
@@ -32,7 +29,8 @@ export const QUICK_TIMER_SHEET = 'sheet_quick_timer';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-// F10 · Швидкий таймер (docs/06-interactions/F-cooking.md): process, time, name, «Запустити».
+// F10 · Швидкий таймер (docs/06-interactions/F-cooking.md): process, time, «Запустити». The
+// timer is named after its process.
 export const QuickTimerSheet = ({
   isOpen,
   onProcessSelect,
@@ -44,16 +42,14 @@ export const QuickTimerSheet = ({
   const format = useCookingFormat();
   const [process, setProcess] = useState<QuickTimerProcess>(QUICK_TIMER_DEFAULT_PROCESS);
   const [durationSec, setDurationSec] = useState(0);
-  const [name, setName] = useState('');
   const [wasOpen, setWasOpen] = useState(isOpen);
 
-  // Every opening starts afresh: «інше», no time, no name.
+  // Every opening starts afresh: «інше», no time.
   if (wasOpen !== isOpen) {
     setWasOpen(isOpen);
     if (isOpen) {
       setProcess(QUICK_TIMER_DEFAULT_PROCESS);
       setDurationSec(0);
-      setName('');
     }
   }
 
@@ -92,12 +88,7 @@ export const QuickTimerSheet = ({
 
   const start = () => {
     if (!canStart) return;
-    onStart({
-      process,
-      label: quickTimerLabel(name, processLabel),
-      durationSec,
-      hasCustomName: name.trim().length > 0,
-    });
+    onStart({ process, label: processLabel, durationSec });
   };
 
   return (
@@ -149,16 +140,6 @@ export const QuickTimerSheet = ({
             testID="quick-timer-seconds"
           />
         </View>
-        <TextInputField
-          label={t('cooking.quickTimer.name')}
-          value={name}
-          onChangeText={setName}
-          placeholder={processLabel}
-          maxLength={QUICK_TIMER_NAME_MAX_LENGTH}
-          returnKeyType="done"
-          onSubmitEditing={start}
-          testID="quick-timer-name"
-        />
         <View style={styles.actions}>
           <Button
             label={t('cooking.quickTimer.start')}

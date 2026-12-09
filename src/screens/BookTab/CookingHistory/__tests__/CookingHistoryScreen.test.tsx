@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -19,7 +20,9 @@ jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 jest.mock('~/shared/services/analytics', () => ({ track: jest.fn() }));
 
 const MIN = 60_000;
-const day = Date.UTC(2026, 11, 5, 18, 0);
+// Local times; «now» is Tuesday, 8 December 2026, so 5 December falls in last week.
+const day = new Date(2026, 11, 5, 18, 0).getTime();
+const NOW = new Date(2026, 11, 8, 13, 0).getTime();
 
 const entry = (id: string, recipeId: string, title: string, cookedAt: number): HistoryEntry => ({
   id,
@@ -36,9 +39,13 @@ const older = entry('s1:soup', 'soup', 'Борщ', day);
 
 const renderScreen = async () => {
   await render(
-    <GestureHandlerRootView>
-      <CookingHistoryScreen />
-    </GestureHandlerRootView>,
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}
+    >
+      <GestureHandlerRootView>
+        <CookingHistoryScreen />
+      </GestureHandlerRootView>
+    </QueryClientProvider>,
   );
 };
 
@@ -50,6 +57,7 @@ describe('CookingHistoryScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(Date, 'now').mockReturnValue(NOW);
     useHistoryStore.setState({ entries: [newest, older] });
     useNotesStore.setState({
       byRecipe: { pasta: [{ text: 'менше солі', at: newest.cookedAt - 10 * MIN }] },
@@ -70,8 +78,20 @@ describe('CookingHistoryScreen', () => {
   it('lists entries newest first', async () => {
     await renderScreen();
 
-    const titles = screen.getAllByTestId(/^history-title-/).map(node => node.props.testID);
-    expect(titles).toEqual(['history-title-s2:pasta', 'history-title-s1:soup']);
+    const rows = screen.getAllByTestId(/^history-entry-/).map(node => node.props.testID);
+    expect(rows).toEqual(['history-entry-s2:pasta', 'history-entry-s1:soup']);
+  });
+
+  it('groups the entries by week, then by month, and names the day and time', async () => {
+    const thisWeek = entry('s3:cake', 'cake', 'Пиріг', new Date(2026, 11, 7, 19, 40).getTime());
+    const november = entry('s0:salad', 'salad', 'Салат', new Date(2026, 10, 28, 10, 30).getTime());
+    useHistoryStore.setState({ entries: [{ ...thisWeek, rating: 4 }, newest, older, november] });
+    await renderScreen();
+
+    expect(screen.getByText('Цього тижня')).toBeTruthy();
+    expect(screen.getByText('Минулого тижня')).toBeTruthy();
+    expect(screen.getByText('Листопад')).toBeTruthy();
+    expect(screen.getByLabelText('Пиріг, учора, 19:40, Оцінка 4 з 5')).toBeTruthy();
   });
 
   it('«Запис · Тап» expands with notes, time and servings; a second tap folds it', async () => {
@@ -92,6 +112,7 @@ describe('CookingHistoryScreen', () => {
   it('«Назва рецепта» opens D1', async () => {
     await renderScreen();
 
+    await fireEvent.press(screen.getByTestId('history-entry-s1:soup'));
     await fireEvent.press(screen.getByTestId('history-title-s1:soup'));
 
     expect(track).toHaveBeenCalledWith('book_recipe_tapped', {

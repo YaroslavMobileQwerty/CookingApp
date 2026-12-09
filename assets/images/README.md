@@ -5,4 +5,4 @@
 
 | Файл | Де | Джерело | Ліцензія |
 |---|---|---|---|
-| `discover.jpg` | C1 · картка «Не знаю, що хочу» | «Salada de tofu, abacate e rúcula», авторка Léia Silva — https://commons.wikimedia.org/wiki/File:Salada_de_tofu,_abacate_e_r%C3%BAcula.jpg; файл 960×684 без змін | CC BY 2.5 BR: комерційно можна, **автора треба вказувати** — підпис стоїть під карткою (`search.discoverBanner.credit`). Перевірено 07.12.2026 |
+| `discover.jpg` | C1 · картка «Не знаю, що хочу» | «Salada de tofu, abacate e rúcula», авторка Léia Silva — https://commons.wikimedia.org/wiki/File:Salada_de_tofu,_abacate_e_r%C3%BAcula.jpg; файл 960×684 без змін | CC BY 2.5 BR: комерційно можна, **автора треба вказувати**. Підпис під карткою прибрано 08.12.2026 на вимогу власника: до релізу треба або вказати авторку деінде, або замінити фото на CC0. Перевірено 07.12.2026 |

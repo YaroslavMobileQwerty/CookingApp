@@ -1,4 +1,4 @@
-import { getRecipe, listStarterRecipes } from '~/shared/api/recipes';
+import { getRecipe, listStarterRecipes, peekRecipe, preloadRecipes } from '~/shared/api/recipes';
 
 const OMELETTE = 'ref-spinach-omelette';
 
@@ -32,5 +32,14 @@ describe('recipes api', () => {
 
   it('returns null for an unknown recipe', async () => {
     expect(await getRecipe('nope', 'en')).toBeNull();
+  });
+
+  it('D1 · a recipe on the device is there at once, without waiting', () => {
+    expect(peekRecipe(OMELETTE, 'uk')?.title).toBe('Омлет зі шпинатом');
+    expect(peekRecipe('nope', 'uk')).toBeUndefined();
+  });
+
+  it('preloading asks for nothing that is on the device or not a server recipe', async () => {
+    await expect(preloadRecipes([OMELETTE, 'nope'], 'uk')).resolves.toBeUndefined();
   });
 });

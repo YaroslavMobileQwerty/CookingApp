@@ -74,3 +74,82 @@ export const entryNotes = <Note extends TimedNote>(
     .reduce((earliest, at) => Math.min(earliest, at), Number.POSITIVE_INFINITY);
   return notes.filter(note => note.at >= from && note.at < next);
 };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DAYS_IN_WEEK = 7;
+
+// Midnight of the day `at` falls on, on this device.
+const startOfDay = (at: number): number => {
+  const day = new Date(at);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+};
+
+// Whole calendar days from the day of `at` to the day of `now`; rounding absorbs a daylight
+// saving shift.
+const daysBetween = (at: number, now: number): number =>
+  Math.round((startOfDay(now) - startOfDay(at)) / DAY_MS);
+
+// The week starts on Monday, as in the first release's languages.
+const startOfWeek = (at: number): number => {
+  const day = new Date(startOfDay(at));
+  const sinceMonday = (day.getDay() + DAYS_IN_WEEK - 1) % DAYS_IN_WEEK;
+  day.setDate(day.getDate() - sinceMonday);
+  return day.getTime();
+};
+
+// H1 «Нещодавно готували», H3: how the day of a cooking is named. `week` is one of the six days
+// before yesterday, named by its weekday; `date` is older, named by its date.
+export type CookedDay = 'today' | 'yesterday' | 'week' | 'date';
+
+export const cookedDay = (at: number, now: number): CookedDay => {
+  const days = daysBetween(at, now);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < DAYS_IN_WEEK) return 'week';
+  return 'date';
+};
+
+// H3 groups the entries: «Цього тижня», «Минулого тижня», then one group per month.
+export type HistoryGroup =
+  { kind: 'thisWeek' } | { kind: 'lastWeek' } | { kind: 'month'; year: number; month: number };
+
+export const historyGroup = (at: number, now: number): HistoryGroup => {
+  const thisWeek = startOfWeek(now);
+  if (at >= thisWeek) return { kind: 'thisWeek' };
+  if (daysBetween(at, thisWeek) <= DAYS_IN_WEEK) return { kind: 'lastWeek' };
+  const day = new Date(at);
+  return { kind: 'month', year: day.getFullYear(), month: day.getMonth() };
+};
+
+const groupKey = (group: HistoryGroup): string =>
+  group.kind === 'month' ? `${group.year}-${group.month}` : group.kind;
+
+// The entries, newest first as the store keeps them, cut into H3's groups in that order.
+export const groupHistory = <Entry extends { cookedAt: number }>(
+  entries: readonly Entry[],
+  now: number,
+): { key: string; group: HistoryGroup; entries: Entry[] }[] =>
+  entries.reduce<{ key: string; group: HistoryGroup; entries: Entry[] }[]>((groups, entry) => {
+    const group = historyGroup(entry.cookedAt, now);
+    const key = groupKey(group);
+    const last = groups[groups.length - 1];
+    if (last?.key === key) last.entries.push(entry);
+    else groups.push({ key, group, entries: [entry] });
+    return groups;
+  }, []);
+
+// H1 «Нещодавно готували»: the latest cooking of each recipe, newest first, at most `limit`.
+export const recentCookings = <Entry extends { recipeId: string }>(
+  entries: readonly Entry[],
+  limit: number,
+): Entry[] => {
+  const seen = new Set<string>();
+  return entries
+    .filter(entry => {
+      if (seen.has(entry.recipeId)) return false;
+      seen.add(entry.recipeId);
+      return true;
+    })
+    .slice(0, limit);
+};

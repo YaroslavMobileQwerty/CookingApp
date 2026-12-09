@@ -23,6 +23,7 @@ import type { SearchScope } from '~/shared/api/search';
 import { matchProducts } from '~/domain/search/match';
 import { useProductCatalogue } from '~/shared/api/queries/products';
 import { useSearchCount } from '~/shared/api/queries/search';
+import { FEATURES } from '~/shared/config/features';
 import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useDebounced } from '~/shared/hooks/useDebounced';
 import { track } from '~/shared/services/analytics';
@@ -38,6 +39,8 @@ import type { FiltersSheetProps } from './types';
 export const FILTERS_SHEET = 'sheet_filters';
 const COUNT_DELAY_MS = 400;
 const SCOPES: readonly SearchScope[] = ['all', 'friends', 'book'];
+// «Друзі» waits for the community.
+const SOLO_SCOPES: readonly SearchScope[] = ['all', 'book'];
 
 // C2 · Фільтри (docs/06-interactions/C-search.md). Changes, the place to search included, stay in
 // the sheet until «Показати N»; closing it any other way drops them. «Скинути» starts the search
@@ -173,7 +176,7 @@ export const FiltersSheet = ({
               {t('search.sheet.scope')}
             </StyledText>
             <View style={styles.chips}>
-              {SCOPES.map(value => (
+              {(FEATURES.community ? SCOPES : SOLO_SCOPES).map(value => (
                 <Chip
                   key={value}
                   label={t(`search.scope.${value}`)}

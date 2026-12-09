@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { View } from 'react-native';
 
 import { Chip } from '~/shared/ui/components/Chip';
 
@@ -52,5 +53,21 @@ describe('Chip', () => {
 
     expect(screen.getByText('2 яйця')).toBeTruthy();
     expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('draws a leading node the caller passes, in place of its own glyph', async () => {
+    await render(
+      <Chip
+        label="Сковорідка"
+        leading={<View testID="place-icon" />}
+        tone="outline"
+        isSelected
+        isAction
+        onPress={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId('place-icon')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Сковорідка' })).toBeTruthy();
   });
 });

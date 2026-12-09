@@ -280,13 +280,6 @@ describe('cookingSession store', () => {
     store().finishEarly('fry');
     expect(store().session?.steps.fry?.status).toBe('done');
     expect(lastEvent('timer_finished_early')).toEqual({ step_id: 'fry', remaining_sec: 100 });
-
-    store().undo('fry');
-    store().startTimer('fry');
-    store().cancelTimer('fry');
-    expect(store().session?.steps.fry?.status).toBe('todo');
-    expect(cancelTimerNotification).toHaveBeenCalledWith('fry');
-    expect(lastEvent('timer_cancelled')).toEqual({ step_id: 'fry', remaining_sec: 120 });
   });
 
   it('F5 · skip and undo', () => {
@@ -404,7 +397,7 @@ describe('cookingSession store', () => {
   });
 
   describe('F10 · quick timer', () => {
-    const eggs = { process: 'boil' as const, label: 'яйця', durationSec: 300, hasCustomName: true };
+    const eggs = { process: 'boil' as const, label: 'яйця', durationSec: 300 };
     const quickId = () => store().session?.timers.find(id => id.startsWith('quick-')) ?? '';
 
     it('without cooking starts a timers-only session with its notification', () => {
@@ -420,7 +413,6 @@ describe('cookingSession store', () => {
       expect(lastEvent('quick_timer_started')).toEqual({
         process: 'boil',
         duration_sec: 300,
-        has_custom_name: true,
         during_cooking: false,
       });
       expect(store().freeCookingsUsed).toBe(0);
@@ -439,7 +431,7 @@ describe('cookingSession store', () => {
       store().startQuickTimer(eggs);
       jest.mocked(track).mockClear();
 
-      store().cancelTimer(quickId());
+      store().finishEarly(quickId());
 
       expect(store().session?.status).not.toBe('active');
       expect(cancelAllCookingNotifications).toHaveBeenCalled();
@@ -464,6 +456,8 @@ describe('cookingSession store', () => {
       startOmelette();
       store().startTimer('fry');
       store().startQuickTimer(eggs);
+      // The ongoing notification follows the render of the new timer.
+      jest.advanceTimersByTime(0);
 
       const [current, next] = jest.mocked(showOngoingTimers).mock.calls.at(-1) ?? [];
       expect(current).toMatchObject({ title: 'Ідуть 2 таймери', stepId: 'fry' });

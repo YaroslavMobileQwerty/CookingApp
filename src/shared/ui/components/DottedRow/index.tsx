@@ -44,6 +44,9 @@ export const DottedRow = ({
   const variant = isHandwritten ? 'note' : 'body';
   const isAccent = isHandwritten && !isStruck;
 
+  // A row without an amount (cookware on F1) is named by its name alone.
+  const label = quantity ? `${name}, ${quantity}` : name;
+
   const variantStyles = styles.useVariants({ isChecked: isStruck });
 
   const content = (
@@ -87,12 +90,7 @@ export const DottedRow = ({
 
   if (!isChecklist) {
     return (
-      <View
-        style={variantStyles.row}
-        accessible
-        accessibilityLabel={`${name}, ${quantity}`}
-        testID={testID}
-      >
+      <View style={variantStyles.row} accessible accessibilityLabel={label} testID={testID}>
         {content}
       </View>
     );
@@ -101,7 +99,7 @@ export const DottedRow = ({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityLabel={`${name}, ${quantity}`}
+      accessibilityLabel={label}
       accessibilityState={{ checked: isStruck }}
       onPress={() => onToggle(!isStruck)}
       style={variantStyles.row}

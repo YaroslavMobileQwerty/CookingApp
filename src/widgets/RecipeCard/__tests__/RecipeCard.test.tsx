@@ -42,6 +42,23 @@ describe('RecipeCard', () => {
     expect(screen.queryByTestId('card-cover')).toBeNull();
   });
 
+  it('H1 «Усі» · writes where the recipe came from, and says it', async () => {
+    await render(
+      <RecipeCard
+        title="Омлет"
+        meta="15 хв"
+        process="pan"
+        hasDivider={false}
+        onPress={onPress}
+        mark={{ label: 'переписано', isAccent: true }}
+        testID="card"
+      />,
+    );
+
+    expect(screen.getByTestId('card-mark')).toHaveTextContent('переписано');
+    expect(screen.getByLabelText('Омлет, 15 хв, переписано')).toBeTruthy();
+  });
+
   it('opens the recipe on tap', async () => {
     await renderCard();
 

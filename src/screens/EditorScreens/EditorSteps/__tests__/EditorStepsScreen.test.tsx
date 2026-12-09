@@ -148,9 +148,23 @@ describe('EditorStepsScreen', () => {
     expect(track).toHaveBeenCalledWith('editor_step_duration_set', { duration_sec: 300 });
   });
 
+  it('E4 · one step is open: the first, until another folded row is tapped', async () => {
+    await renderScreen();
+
+    expect(screen.getByTestId('step-title-s1')).toBeTruthy();
+    expect(screen.queryByTestId('step-title-s2')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('step-open-s2'));
+
+    expect(screen.getByTestId('step-title-s2')).toBeTruthy();
+    expect(screen.queryByTestId('step-title-s1')).toBeNull();
+    expect(screen.getByTestId('step-open-s1')).toBeTruthy();
+  });
+
   it('E4 · «Де» moves the step to another cookware', async () => {
     await renderScreen();
 
+    await fireEvent.press(screen.getByTestId('step-open-s2'));
     await fireEvent.press(screen.getByTestId('step-place-s2'));
     expect(screen.getByText('На чому готувати')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('place-pan'));

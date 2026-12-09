@@ -26,4 +26,33 @@ describe('TextInputField', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Перевір адресу');
   });
+
+  it('as an inline row keeps the label beside the text and still names the input', async () => {
+    const onChangeText = jest.fn();
+    await render(
+      <TextInputField
+        placeholder="шпинат"
+        label="Назва таймера"
+        value=""
+        onChangeText={onChangeText}
+        isInline
+      />,
+    );
+
+    expect(screen.getByText('Назва таймера')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Назва таймера'), 'соус');
+    expect(onChangeText).toHaveBeenCalledWith('соус');
+  });
+
+  it('passes focus and blur on to the caller while showing its focus outline', async () => {
+    const onFocus = jest.fn();
+    const onBlur = jest.fn();
+    await render(<TextInputField placeholder="Назва" value="" onFocus={onFocus} onBlur={onBlur} />);
+
+    await fireEvent(screen.getByPlaceholderText('Назва'), 'focus');
+    await fireEvent(screen.getByPlaceholderText('Назва'), 'blur');
+
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
 });

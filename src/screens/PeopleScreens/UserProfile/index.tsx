@@ -18,6 +18,7 @@ import { useAuthorRecipes, useProfile } from '~/shared/api/queries/people';
 import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useOnlineAction } from '~/shared/hooks/useOnlineAction';
 import { useRecipeCardItems } from '~/shared/hooks/useRecipeCardItems';
+import { useRecipePreload } from '~/shared/hooks/useRecipePreload';
 import { track } from '~/shared/services/analytics';
 import { profileLink, shareLink } from '~/shared/services/share';
 import { useAuthStore } from '~/shared/store/auth';
@@ -60,6 +61,7 @@ export const UserProfileScreen = () => {
   const authorRecipes = useAuthorRecipes(id, profile.data !== undefined && profile.data !== null);
   const photos = usePersonPhotos(id, profile.data !== undefined && profile.data !== null);
   const recipes = useRecipeCardItems(authorRecipes.data ?? []);
+  useRecipePreload(recipes.map(recipe => recipe.id));
   const friendAction = useFriendAction();
   const acceptInvite = useAcceptFriendInvite();
   const block = useBlockUser();

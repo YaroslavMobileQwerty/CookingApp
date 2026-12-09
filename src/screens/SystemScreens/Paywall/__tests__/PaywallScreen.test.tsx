@@ -23,6 +23,10 @@ jest.mock('expo-router', () => ({
   },
 }));
 jest.mock('~/shared/services/analytics', () => ({ track: jest.fn() }));
+jest.mock('~/shared/api/subscriptionOffers', () => ({
+  countWinBacks: jest.fn(async () => 0),
+  recordWinBack: jest.fn(async () => undefined),
+}));
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -30,9 +34,10 @@ const backend = (overrides: Partial<PurchasesBackend> = {}): PurchasesBackend =>
   offers: jest.fn().mockResolvedValue(MOCK_OFFERS),
   purchase: jest
     .fn()
-    .mockResolvedValue({ activeUntil: Date.now() + WEEK_MS, firstPaidAt: 1, isIntroOffer: true }),
+    .mockResolvedValue({ activeUntil: Date.now() + WEEK_MS, firstPaidAt: 1, offerType: 'intro' }),
   restore: jest.fn().mockResolvedValue({ activeUntil: null }),
   current: jest.fn().mockResolvedValue(null),
+  lastActiveUntil: jest.fn().mockResolvedValue(null),
   identify: jest.fn().mockResolvedValue(undefined),
   ...overrides,
 });
@@ -68,13 +73,30 @@ describe('PaywallScreen', () => {
     await renderScreen();
 
     expect(track).toHaveBeenCalledWith('paywall_viewed', { trigger: 'book_limit' });
-    expect(screen.getByText('4,99 USD')).toBeTruthy();
+    expect(screen.getByText('2,99 USD')).toBeTruthy();
     expect(screen.getByText('0,99 USD')).toBeTruthy();
     expect(screen.getByText('за перший тиждень!')).toBeTruthy();
-    expect(screen.getByText('далі 4,99 USD щотижня')).toBeTruthy();
+    expect(screen.getByText('далі 2,99 USD щотижня')).toBeTruthy();
     expect(screen.getByText('39,99 USD')).toBeTruthy();
-    expect(screen.getByText('вигідніше на 85%')).toBeTruthy();
+    expect(screen.getByText('вигідніше на 74%')).toBeTruthy();
+    // A year of weekly payments, 52 × 2.99, struck out above the annual price.
+    expect(screen.getByTestId('paywall-plan-annual-regular')).toHaveTextContent('155,48 USD');
     expect(screen.queryByText('найкраща ціна')).toBeNull();
+  });
+
+  it('J1 · without a weekly plan in the same currency the year has nothing struck out', async () => {
+    setPurchasesBackend(
+      backend({
+        offers: jest.fn().mockResolvedValue([
+          { plan: 'weekly', price: 4.99, currency: 'EUR' },
+          { plan: 'annual', price: 39.99, currency: 'USD' },
+        ]),
+      }),
+    );
+    await renderScreen();
+
+    expect(screen.getByText('39,99 USD')).toBeTruthy();
+    expect(screen.queryByTestId('paywall-plan-annual-regular')).toBeNull();
   });
 
   it('J1 · the week is chosen on open', async () => {
@@ -98,7 +120,7 @@ describe('PaywallScreen', () => {
 
     expect(screen.queryByText('за перший тиждень!')).toBeNull();
     expect(screen.getByText('на тиждень')).toBeTruthy();
-    expect(screen.getByText('Продовжити · 4,99 USD')).toBeTruthy();
+    expect(screen.getByText('Продовжити · 2,99 USD')).toBeTruthy();
   });
 
   it('J1 · a plan card selects the plan and the button shows its price', async () => {
@@ -121,11 +143,37 @@ describe('PaywallScreen', () => {
     expect(track).toHaveBeenCalledWith('purchase_started', { plan: 'weekly' });
     expect(track).toHaveBeenCalledWith('purchase_succeeded', {
       plan: 'weekly',
-      is_intro_offer: true,
+      offer_type: 'intro',
     });
     expect(useSubscriptionStore.getState().activeUntil).toBeGreaterThan(Date.now());
     expect(mockRouter.back).toHaveBeenCalled();
     expect(resume).toHaveBeenCalled();
+  });
+
+  it('J1 · a returning account sees the win-back week and buys with it', async () => {
+    const purchase = jest
+      .fn()
+      .mockResolvedValue({ activeUntil: Date.now() + WEEK_MS, offerType: 'winback' });
+    setPurchasesBackend(
+      backend({
+        offers: jest.fn().mockResolvedValue([
+          { plan: 'weekly', price: 4.99, currency: 'USD', winbackPrice: 0.99 },
+          { plan: 'annual', price: 39.99, currency: 'USD' },
+        ]),
+        lastActiveUntil: jest.fn().mockResolvedValue(Date.now() - 40 * 24 * 60 * 60 * 1000),
+        purchase,
+      }),
+    );
+    await renderScreen();
+
+    expect(screen.getByText('з поверненням!')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('paywall-continue'));
+
+    expect(purchase).toHaveBeenCalledWith('weekly', 'winback');
+    expect(track).toHaveBeenCalledWith('purchase_succeeded', {
+      plan: 'weekly',
+      offer_type: 'winback',
+    });
   });
 
   it('J1 · a closed store sheet keeps the screen; a failure shows a toast', async () => {

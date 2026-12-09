@@ -8,7 +8,7 @@ import styles from './styles';
 import type { HomeHeaderProps } from './types';
 
 // B1 · «Шапка»: the greeting and the date are not pressable; the bell opens I4, with a dot while
-// something is unread.
+// something is unread. Without the community there is no bell.
 export const HomeHeader = ({ greeting, date, hasUnread, onNotifications }: HomeHeaderProps) => {
   const { t } = useTranslation();
 
@@ -22,13 +22,15 @@ export const HomeHeader = ({ greeting, date, hasUnread, onNotifications }: HomeH
           {date}
         </StyledText>
       </View>
-      <BellButton
-        hasUnread={hasUnread}
-        label={t('home.notifications')}
-        unreadLabel={t('profile.a11y.notificationsUnread')}
-        onPress={onNotifications}
-        testID="home-notifications"
-      />
+      {onNotifications && (
+        <BellButton
+          hasUnread={hasUnread}
+          label={t('home.notifications')}
+          unreadLabel={t('profile.a11y.notificationsUnread')}
+          onPress={onNotifications}
+          testID="home-notifications"
+        />
+      )}
     </View>
   );
 };

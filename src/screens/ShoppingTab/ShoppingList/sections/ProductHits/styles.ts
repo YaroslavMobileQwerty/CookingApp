@@ -23,7 +23,8 @@ const styles = StyleSheet.create(theme => ({
   department: {
     flexShrink: 1,
   },
-  plus: {
+  // «+» to add; a filled check once the product is in the list.
+  mark: {
     width: theme.metrics.iconButtonSm,
     height: theme.metrics.iconButtonSm,
     alignItems: 'center',
@@ -31,6 +32,12 @@ const styles = StyleSheet.create(theme => ({
     borderRadius: theme.radius.full,
     borderWidth: theme.borderWidth.regular,
     borderColor: theme.colors.border.accent,
+    variants: {
+      isAdded: {
+        true: { backgroundColor: theme.colors.fill.accent },
+        false: {},
+      },
+    },
   },
   pressed: {
     opacity: theme.opacity.pressed,

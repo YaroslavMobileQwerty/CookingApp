@@ -9,7 +9,7 @@ describe('usePreferencesStore', () => {
       tastes: EMPTY_TASTES,
       hasPassedOnboarding: false,
       notificationsPrimerShownAt: null,
-      lastLanguage: null,
+      language: null,
     });
   });
 
@@ -31,10 +31,22 @@ describe('usePreferencesStore', () => {
         tastes: { ...EMPTY_TASTES, diet: ['vegan'] },
         hasPassedOnboarding: true,
         notificationsPrimerShownAt: null,
-        lastLanguage: null,
+        language: null,
       },
       version: 1,
     });
+  });
+
+  it('I5 · «Мова» · keeps the language the app last ran in as the chosen one', async () => {
+    storage.set(
+      'store.preferences',
+      JSON.stringify({ state: { hasPassedOnboarding: true, lastLanguage: 'de' }, version: 1 }),
+    );
+
+    await usePreferencesStore.persist.rehydrate();
+
+    expect(usePreferencesStore.getState().language).toBe('de');
+    expect(usePreferencesStore.getState()).not.toHaveProperty('lastLanguage');
   });
 
   it('starts over when the stored shape is from an unknown version', async () => {

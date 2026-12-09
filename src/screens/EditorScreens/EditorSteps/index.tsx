@@ -3,14 +3,14 @@ import { type ComponentRef, createRef, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { recipePlanView } from '~/domain/cooking/view';
 import { processGroup } from '~/domain/cooking/process';
+import { recipePlanView } from '~/domain/cooking/view';
 import {
   addStep,
   applyParallel,
   draftToRecipe,
-  PLACE_PROCESS,
   publishIssues,
+  PLACE_PROCESS,
   type PublishIssue,
   removeDraftStep,
   reorderSteps,
@@ -88,6 +88,8 @@ export const EditorStepsScreen = () => {
   const cardRefs = useRef(new Map<string, RevealTarget>());
   const [view, setView] = useState<StepsView>('list');
   const [focusId, setFocusId] = useState<string | null>(null);
+  // The step open for editing; the first one until another is tapped.
+  const [openId, setOpenId] = useState<string | null>(null);
   const [sheet, setSheet] = useState<{ kind: StepSheet; stepId: string } | null>(null);
   const [issues, setIssues] = useState<PublishIssue[]>([]);
   const [isClosing, setIsClosing] = useState(false);
@@ -131,6 +133,7 @@ export const EditorStepsScreen = () => {
       addStep(current, { id: stepId, place: DEFAULT_PLACE, placeLabel: placeLabel(DEFAULT_PLACE) }),
     );
     setFocusId(stepId);
+    setOpenId(stepId);
     setIssues(current => current.filter(issue => issue !== 'stepsMissing'));
     track('editor_step_added');
   };
@@ -248,6 +251,7 @@ export const EditorStepsScreen = () => {
               ? cardRef(firstUntitled.id)
               : topRef;
       setView('list');
+      if (first === 'stepTitleMissing' && firstUntitled) setOpenId(firstUntitled.id);
       requestAnimationFrame(() => scrollRef.current?.scrollToTarget(scrollTarget));
       return;
     }
@@ -289,8 +293,17 @@ export const EditorStepsScreen = () => {
     router.back();
   };
 
+  const openStepId = draft.steps.some(step => step.id === openId)
+    ? openId
+    : (draft.steps[0]?.id ?? null);
+
   const durationText = (step: Step) =>
-    step.durationSec ? format.duration(step.durationSec) : t('editor.stepsScreen.noTimer');
+    step.durationSec ? format.duration(step.durationSec) : undefined;
+
+  const stepSummary = (step: Step, place: string) => {
+    const duration = durationText(step);
+    return duration ? t('editor.stepsScreen.summary', { place, duration }) : place;
+  };
 
   const renderStep = (step: Step, handle: React.ReactNode) => {
     const index = draft.steps.indexOf(step);
@@ -305,8 +318,10 @@ export const EditorStepsScreen = () => {
           step={step}
           index={index}
           handle={handle}
+          isOpen={step.id === openStepId}
           placeLabel={placeLabel(place)}
-          placeIcon={processGroup(PLACE_PROCESS[place])}
+          placeProcess={processGroup(PLACE_PROCESS[place])}
+          summary={stepSummary(step, placeLabel(place))}
           durationText={durationText(step)}
           ringText={step.ringLabel ?? ringPresetLabel('done')}
           canWait={index < draft.steps.length - 1}
@@ -318,6 +333,7 @@ export const EditorStepsScreen = () => {
               : undefined
           }
           cardRef={cardRef(step.id)}
+          onOpen={() => setOpenId(step.id)}
           onChangeTitle={title => changeStep(step.id, current => ({ ...current, title }))}
           onChangeText={text => changeStep(step.id, current => ({ ...current, text }))}
           onChangeTimerLabel={timerLabel =>
@@ -349,6 +365,7 @@ export const EditorStepsScreen = () => {
               { value: 'timeline', label: t('editor.stepsScreen.viewTimeline') },
             ]}
             selectedValue={view}
+            tone="accent"
             onChange={next => {
               setView(next);
               track('editor_view_changed', { view: next });
@@ -383,13 +400,6 @@ export const EditorStepsScreen = () => {
               testID="step-list"
             />
             <View ref={addRef} style={styles.add}>
-              <Button
-                label={t('editor.stepsScreen.add')}
-                icon="plus"
-                variant="secondary"
-                onPress={handleAddStep}
-                testID="step-add"
-              />
               {issues.includes('stepsMissing') && (
                 <StyledText variant="meta" danger accessibilityRole="alert">
                   {t('editor.stepsScreen.stepsMissing')}
@@ -406,33 +416,45 @@ export const EditorStepsScreen = () => {
             />
           </View>
         )}
-        <View style={styles.parallel}>
-          {draft.beforeParallel && (
+        <View style={styles.links}>
+          {view === 'list' && (
+            <Button
+              label={t('editor.stepsScreen.add')}
+              icon="plus"
+              variant="ghost"
+              size="md"
+              onPress={handleAddStep}
+              testID="step-add"
+            />
+          )}
+          <Button
+            label={t('editor.stepsScreen.parallelize')}
+            icon="timeline"
+            variant="ghost"
+            size="md"
+            onPress={handleParallelize}
+            isLoading={parallelize.isPending}
+            isDisabled={draft.steps.length < MIN_STEPS_TO_PARALLELIZE}
+            testID="steps-parallelize"
+          />
+        </View>
+        {draft.beforeParallel && (
+          <View style={styles.parallel}>
             <StyledText variant="note" accent testID="steps-parallel-gain">
               {t('editor.stepsScreen.parallelGain', {
                 parallel: minutes(planView.totalSec),
                 sequential: minutes(planView.sequentialSec),
               })}
             </StyledText>
-          )}
-          <Button
-            label={t('editor.stepsScreen.parallelize')}
-            icon="timeline"
-            variant="secondary"
-            onPress={handleParallelize}
-            isLoading={parallelize.isPending}
-            isDisabled={draft.steps.length < MIN_STEPS_TO_PARALLELIZE}
-            testID="steps-parallelize"
-          />
-          {draft.beforeParallel && (
             <Button
               label={t('editor.stepsScreen.revert')}
               variant="ghost"
+              size="md"
               onPress={handleRevert}
               testID="steps-revert"
             />
-          )}
-        </View>
+          </View>
+        )}
       </FormScroll>
       <View style={styles.footer}>
         <Button

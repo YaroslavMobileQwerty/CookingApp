@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { CAPTION_MAX } from '~/domain/community/comments';
+import { FEATURES } from '~/shared/config/features';
 import { BottomSheet } from '~/shared/ui/components/BottomSheet';
 import { Button } from '~/shared/ui/components/Button';
 import { StyledText } from '~/shared/ui/components/StyledText';
@@ -15,6 +16,7 @@ import type { CookedPhotoSheetProps } from './types';
 export const COOKED_PHOTO_SHEET = 'sheet_cooked_photo';
 
 // F7 · «Сфотографувати страву»: «Камера / Галерея» → caption → «Показати всім / Лише для себе».
+// Without the community the photo only goes to the history: one button, «Зберегти».
 export const CookedPhotoSheet = ({
   isOpen,
   hasPhoto,
@@ -43,21 +45,29 @@ export const CookedPhotoSheet = ({
               returnKeyType="done"
               testID="photo-caption"
             />
-            <View style={styles.actions}>
+            {FEATURES.community ? (
+              <View style={styles.actions}>
+                <Button
+                  label={t('cooking.photo.public')}
+                  icon="globe"
+                  onPress={() => submit(true)}
+                  testID="photo-public"
+                />
+                <Button
+                  label={t('cooking.photo.private')}
+                  variant="secondary"
+                  icon="lock"
+                  onPress={() => submit(false)}
+                  testID="photo-private"
+                />
+              </View>
+            ) : (
               <Button
-                label={t('cooking.photo.public')}
-                icon="globe"
-                onPress={() => submit(true)}
-                testID="photo-public"
-              />
-              <Button
-                label={t('cooking.photo.private')}
-                variant="secondary"
-                icon="lock"
+                label={t('cooking.photo.save')}
                 onPress={() => submit(false)}
-                testID="photo-private"
+                testID="photo-save"
               />
-            </View>
+            )}
           </>
         ) : (
           <View style={styles.actions}>

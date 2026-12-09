@@ -43,11 +43,10 @@ describe('QuickTimerSheet', () => {
       process: 'other',
       label: 'інше',
       durationSec: 300,
-      hasCustomName: false,
     });
   });
 
-  it('process, wheels and name make the timer', async () => {
+  it('process and wheels make the timer, named after its process', async () => {
     const handlers = props();
     await render(<QuickTimerSheet {...handlers} />, { wrapper: GestureHandlerRootView });
 
@@ -57,14 +56,14 @@ describe('QuickTimerSheet', () => {
     await turn('quick-timer-minutes', 'increment');
     await turn('quick-timer-minutes', 'increment');
     await turn('quick-timer-seconds', 'increment');
-    await fireEvent.changeText(screen.getByTestId('quick-timer-name'), 'яйця');
+    expect(screen.queryByTestId('quick-timer-name')).toBeNull();
+    expect(screen.queryByTestId('quick-timer-process-rest')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('quick-timer-start'));
     expect(handlers.onStart).toHaveBeenCalledWith({
       process: 'boil',
-      label: 'яйця',
+      label: 'варю',
       durationSec: 125,
-      hasCustomName: true,
     });
   });
 
@@ -88,7 +87,6 @@ describe('QuickTimerSheet', () => {
       process: 'other',
       label: 'інше',
       durationSec: 550,
-      hasCustomName: false,
     });
   });
 

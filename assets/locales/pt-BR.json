@@ -1,4 +1,6 @@
 {
-  "NSCameraUsageDescription": "Fotografe o seu prato ou os ingredientes que você tem em casa.",
-  "NSPhotoLibraryUsageDescription": "Escolha uma foto do seu prato para guardá-la junto com a receita."
+  "ios": {
+    "NSCameraUsageDescription": "Fotografe o seu prato ou os ingredientes que você tem em casa.",
+    "NSPhotoLibraryUsageDescription": "Escolha uma foto do seu prato para guardá-la junto com a receita."
+  }
 }

@@ -11,7 +11,8 @@ import type { PlanCardProps } from './types';
 // J1 «Картка плану», variant «М · було і стало» (docs/06-interactions/J-system.md). The card is a
 // radio: one plan is chosen at a time, the chosen one stands on a graphite shadow. The
 // introductory offer is marked in pen like a notebook: the regular price struck out, an arrow, the
-// new price circled and a handwritten note. Any other plan is one row: name, saving, price.
+// new price circled and a handwritten note. Any other plan is one row: name, saving, price; the
+// annual one has a year of weekly payments struck out in pen above its price.
 export const PlanCard = ({
   title,
   price,
@@ -93,6 +94,13 @@ export const PlanCard = ({
             )}
           </View>
           <View style={variantStyles.prices}>
+            {regularPrice && (
+              <PenFrame mark="strike" testID={testID && `${testID}-regular`}>
+                <StyledText variant="meta" secondary>
+                  {regularPrice}
+                </StyledText>
+              </PenFrame>
+            )}
             <StyledText variant="bodyLg" bold>
               {price}
             </StyledText>

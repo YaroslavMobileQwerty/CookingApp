@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
+import { useUnistyles } from 'react-native-unistyles';
 
 import {
   BIO_MAX,
@@ -25,6 +26,7 @@ import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
+import { Icon } from '~/shared/ui/icons/Icon';
 import { PersonAvatar } from '~/widgets/PersonAvatar';
 import { PhotoPickSheet } from '~/widgets/PhotoPickSheet';
 
@@ -34,6 +36,7 @@ import styles from './styles';
 // up to 40, about me up to 160. «Зберегти» saves and goes back to the profile.
 export const ProfileEditScreen = () => {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   const router = useRouter();
   const runOnline = useOnlineAction();
   const profile = useProfile('me');
@@ -96,7 +99,7 @@ export const ProfileEditScreen = () => {
   const name = text.name.trim() || t('people.noName');
 
   return (
-    <Screen hasTopInset hasBottomInset testID="screen-I1-edit">
+    <Screen lined hasTopInset hasBottomInset testID="screen-I1-edit">
       <View style={styles.header}>
         <IconButton
           icon="back"
@@ -122,11 +125,17 @@ export const ProfileEditScreen = () => {
             style={variantStyles.avatar}
             testID="profile-edit-avatar"
           >
-            {avatarUri === undefined ? (
-              <PersonAvatar name={name} avatarPath={currentAvatarPath} size="lg" />
-            ) : (
-              <Avatar name={name} imageUri={avatarUri ?? undefined} size="lg" />
-            )}
+            <View>
+              {avatarUri === undefined ? (
+                <PersonAvatar name={name} avatarPath={currentAvatarPath} size="lg" />
+              ) : (
+                <Avatar name={name} imageUri={avatarUri ?? undefined} size="lg" />
+              )}
+              {/* «+»: a new photo (08.12.2026). */}
+              <View style={styles.badge}>
+                <Icon name="plus" size={theme.metrics.iconButtonSmGlyph} intent="onAccent" />
+              </View>
+            </View>
           </Pressable>
           <TextInputField
             label={t('profileEdit.name')}

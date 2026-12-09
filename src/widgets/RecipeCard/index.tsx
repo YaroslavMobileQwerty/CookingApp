@@ -14,7 +14,7 @@ const MENU_ACTION = 'menu';
 
 // A recipe in the book, a collection and the search (H1, H2, C1): the cover (the main process
 // without one), title, time, how many processes run at once, and for other people's recipes the
-// author and the bookmark.
+// author and the bookmark; in the book, where the recipe came from.
 export const RecipeCard = ({
   title,
   meta,
@@ -27,6 +27,7 @@ export const RecipeCard = ({
   menuLabel,
   author,
   bookmark,
+  mark,
   testID,
 }: RecipeCardProps) => {
   const { theme } = useUnistyles();
@@ -35,7 +36,7 @@ export const RecipeCard = ({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[title, meta, parallel].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, meta, parallel, mark?.label].filter(Boolean).join(', ')}
       accessibilityActions={hasMenu ? [{ name: MENU_ACTION, label: menuLabel }] : undefined}
       onAccessibilityAction={event => {
         if (event.nativeEvent.actionName === MENU_ACTION) onLongPress?.();
@@ -57,9 +58,22 @@ export const RecipeCard = ({
         <StyledText variant="body" semibold numberOfLines={2}>
           {title}
         </StyledText>
-        <StyledText variant="meta" secondary numberOfLines={1}>
-          {meta}
-        </StyledText>
+        <View style={styles.metaRow}>
+          <StyledText variant="meta" secondary numberOfLines={1}>
+            {meta}
+          </StyledText>
+          {mark && (
+            <StyledText
+              variant="noteXs"
+              accent={mark.isAccent}
+              secondary={!mark.isAccent}
+              numberOfLines={1}
+              testID={testID && `${testID}-mark`}
+            >
+              {mark.label}
+            </StyledText>
+          )}
+        </View>
         {parallel && (
           <StyledText variant="tag" accent numberOfLines={1}>
             {parallel}

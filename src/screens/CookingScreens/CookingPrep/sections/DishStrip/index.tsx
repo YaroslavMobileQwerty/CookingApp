@@ -1,16 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
+import { useUnistyles } from 'react-native-unistyles';
 
-import { IconButton } from '~/shared/ui/components/IconButton';
 import { StyledText } from '~/shared/ui/components/StyledText';
+import { Icon } from '~/shared/ui/icons/Icon';
 
 import styles from './styles';
 import type { DishStripProps } from './types';
 
-// F1 · «Смужка страв»: the session's dishes in their inks, «×» on each when there are several,
-// and «Додати ще страву» up to three.
-export const DishStrip = ({ dishes, canAdd, onAdd, onRemove }: DishStripProps) => {
+// F1 · «Смужка страв» (the approved F1 board): the session's dishes as chips filled with their
+// inks, «×» on each when there are several. A dish is added with the «+» of the screen.
+export const DishStrip = ({ dishes, onRemove }: DishStripProps) => {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   const canRemove = dishes.length > 1;
 
   return (
@@ -21,32 +23,25 @@ export const DishStrip = ({ dishes, canAdd, onAdd, onRemove }: DishStripProps) =
           style={[styles.dish(dish.ink), !canRemove && styles.dishAlone]}
           testID={`prep-dish-${dish.recipeId}`}
         >
-          <StyledText variant="body" ink={dish.ink} numberOfLines={1}>
-            {dish.title}
-          </StyledText>
+          <View style={styles.title}>
+            <StyledText variant="buttonSm" onAccent numberOfLines={1} isLifted>
+              {dish.title}
+            </StyledText>
+          </View>
           {canRemove && (
-            <IconButton
-              icon="close"
-              size="sm"
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t('cooking.prep.removeDish', { title: dish.title })}
               onPress={() => onRemove(dish.recipeId)}
+              hitSlop={theme.hitSlop.sm}
+              style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
               testID={`prep-remove-${dish.recipeId}`}
-            />
+            >
+              <Icon name="close" size={theme.metrics.iconButtonSmGlyph} intent="onAccent" />
+            </Pressable>
           )}
         </View>
       ))}
-      {canAdd && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAdd}
-          style={styles.add}
-          testID="prep-add-dish"
-        >
-          <StyledText variant="body" accent>
-            {t('cooking.prep.addDish')}
-          </StyledText>
-        </Pressable>
-      )}
     </View>
   );
 };

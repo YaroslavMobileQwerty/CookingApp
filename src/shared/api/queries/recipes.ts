@@ -1,27 +1,31 @@
-import { useQuery } from '@tanstack/react-query';
+import { type QueryObserverResult, useQueries, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { isServerId } from '~/domain/moderation/reports';
 import type { Recipe, RecipeLocale } from '~/domain/recipe/types';
 import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
 import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import { useServerRecipesStore } from '~/shared/store/serverRecipes';
 
 import { keys } from '~/shared/api/keys';
-import { getRecipe, listDeviceRecipes, listStarterRecipes } from '~/shared/api/recipes';
+import { getRecipe, listDeviceRecipes, listStarterRecipes, peekRecipe } from '~/shared/api/recipes';
 
 // Recipes live on the device first: these queries run with or without the network
 // (`networkMode: 'always'`), so F1 and the book open offline.
 // The interface language is always one of the four recipe languages (`i18n/languages.ts`).
 const useRecipeLocale = (): RecipeLocale => useTranslation().i18n.language as RecipeLocale;
 
-// My own recipe is read from its store, so a change (visibility, a new edit) shows at once.
+// My own recipe is read from its store, so a change (visibility, a new edit) shows at once. A
+// recipe the device already has (of the base, opened before, preloaded with its preview) shows
+// at once while the server's copy is asked for: D1 opens without a skeleton.
 export const useRecipe = (id: string | undefined) => {
   const locale = useRecipeLocale();
   const own = useOwnRecipesStore(state => (id ? state.byId[id] : undefined));
   const query = useQuery({
     queryKey: keys.recipe.detail(id ?? '', locale),
     queryFn: () => getRecipe(id ?? '', locale),
+    placeholderData: () => (id ? peekRecipe(id, locale) : undefined),
     enabled: Boolean(id),
     networkMode: 'always',
     staleTime: Infinity,
@@ -92,4 +96,42 @@ export const useBookRecipes = () => {
     [book.data],
   );
   return { data, isPending: book.isPending };
+};
+
+const recipesOf = (results: QueryObserverResult<Recipe | null>[]): Recipe[] =>
+  results.flatMap(result => (result.data ? [result.data] : []));
+
+// H1 «Нещодавно готували», H3 «Історія готувань»: the recipes behind a list of ids, for their
+// covers and processes. What is on the device comes at once; someone else's recipe that is not
+// kept here is asked for once (offline it stays without a cover).
+export const useRecipesById = (ids: readonly string[]): ReadonlyMap<string, Recipe> => {
+  const locale = useRecipeLocale();
+  const starters = useStarterRecipes();
+  const ownById = useOwnRecipesStore(state => state.byId);
+  const serverById = useServerRecipesStore(state => state.byId);
+  const known = useMemo(
+    () =>
+      new Map<string, Recipe>([
+        ...(starters.data ?? []).map(recipe => [recipe.id, recipe] as const),
+        ...Object.values(serverById).map(recipe => [recipe.id, recipe] as const),
+        ...Object.values(ownById).map(recipe => [recipe.id, recipe] as const),
+      ]),
+    [starters.data, serverById, ownById],
+  );
+  const missingKey = [...new Set(ids)].filter(id => !known.has(id) && isServerId(id)).join(',');
+  const fetched = useQueries({
+    queries: (missingKey ? missingKey.split(',') : []).map(id => ({
+      queryKey: keys.recipe.detail(id, locale),
+      queryFn: () => getRecipe(id, locale),
+      networkMode: 'always' as const,
+      staleTime: Infinity,
+    })),
+    combine: recipesOf,
+  });
+  return useMemo(() => {
+    if (fetched.length === 0) return known;
+    const all = new Map(known);
+    fetched.forEach(recipe => all.set(recipe.id, recipe));
+    return all;
+  }, [known, fetched]);
 };

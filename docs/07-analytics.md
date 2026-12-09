@@ -132,6 +132,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `place` | enum | Місце кроку: `pot`, `pan`, `oven`, `grill`, `multicooker`, `board`, `bowl`, `kettle`, `other` |
 | `process` | enum | Тип процесу з каталогу анімацій (`boil`, `fry`, `bake`, …) |
 | `plan` | string | Код тарифу |
+| `offer_type` | enum | Знижка в покупці: `intro` (перша оплата), `winback` (повернення), `none` |
 | `visibility` | enum | `public`, `private` |
 | `target` | enum | Що правили в зошиті: `title`, `ingredient`, `step` |
 | `target_kind` | enum | Об'єкт скарги: `recipe`, `comment`, `photo`, `user` |
@@ -230,17 +231,14 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `changed` | bool | Значення змінили |
 | `restored` | bool | Покупки відновлено |
 | `is_new_user` | bool | Акаунт створено цим входом |
-| `is_valid` | bool | Код підійшов |
 | `is_own` | bool | Мій профіль |
 | `is_reply` | bool | Це відповідь |
 | `is_custom` | bool | Власний текст |
 | `is_pantry` | bool | Продукт «завжди є вдома» |
-| `is_intro_offer` | bool | Перша оплата зі знижкою |
 | `is_cold_start` | bool | Запуск із нуля |
 | `has_photo` | bool | Є фото |
 | `has_caption` | bool | Є підпис |
 | `has_comment` | bool | Є коментар до скарги |
-| `has_custom_name` | bool | Назву таймера ввели вручну |
 | `has_product_id` | bool | Позиція прив'язана до довідника |
 | `has_recipes` | bool | Позиція прийшла з рецептів |
 | `did_rate` | bool | Оцінив на фініші |
@@ -268,7 +266,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `recipe_generate_opened` | `source` | `search_empty`, `discover`, `create_sheet` |
 | `discover_wizard_opened` | `source` | `home_banner`, `search` |
 | `discover_product_toggled` | `source` | `grid`, `search` |
-| `auth_method_tapped`, `auth_succeeded`, `auth_failed`, `auth_cancelled` | `method` | `apple`, `google`, `email` |
+| `auth_method_tapped`, `auth_succeeded`, `auth_failed`, `auth_cancelled` | `method` | `apple`, `google` |
 | `recipe_create_method_selected`, `recipe_draft_created` | `method` | `manual`, `link`, `ai` |
 | `recipe_published` | `method` | `manual`, `import`, `ai`, `fork` |
 | `editor_ingredient_added` | `method` | `manual`, `paste` |
@@ -308,7 +306,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 ## Каталог івентів
 
 <!-- events:start -->
-Усього івентів: **303**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
+Усього івентів: **298**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
 
 ### account
 
@@ -342,9 +340,6 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | Івент | Властивості | Де виникає |
 |---|---|---|
 | `auth_cancelled` | `method` | [A4](06-interactions/A-entry.md) |
-| `auth_code_resend_tapped` | — | [A4](06-interactions/A-entry.md) |
-| `auth_code_submitted` | `is_valid` | [A4](06-interactions/A-entry.md) |
-| `auth_email_submitted` | — | [A4](06-interactions/A-entry.md) |
 | `auth_failed` | `method`, `error_code` | [A4](06-interactions/A-entry.md) |
 | `auth_gate_dismissed` | `action` | [A4](06-interactions/A-entry.md) |
 | `auth_gate_shown` | `action` | [I1](06-interactions/I-people.md), [Спільне](06-interactions/README.md) |
@@ -719,7 +714,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `purchase_failed` | `plan`, `error_code` | [J1](06-interactions/J-system.md) |
 | `purchase_restore_tapped` | `restored` | [J1](06-interactions/J-system.md) |
 | `purchase_started` | `plan` | [J1](06-interactions/J-system.md) |
-| `purchase_succeeded` | `plan`, `is_intro_offer` | [J1](06-interactions/J-system.md) |
+| `purchase_succeeded` | `plan`, `offer_type` | [J1](06-interactions/J-system.md) |
 
 ### question
 
@@ -734,7 +729,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `quick_timer_opened` | `source` | [B1](06-interactions/B-today.md) |
 | `quick_timer_preset_tapped` | `duration_sec` | [F10](06-interactions/F-cooking.md) |
 | `quick_timer_process_selected` | `process` | [F10](06-interactions/F-cooking.md) |
-| `quick_timer_started` | `process`, `duration_sec`, `has_custom_name`, `during_cooking` | [F10](06-interactions/F-cooking.md) |
+| `quick_timer_started` | `process`, `duration_sec`, `during_cooking` | [F10](06-interactions/F-cooking.md) |
 
 ### recipe
 
@@ -819,8 +814,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `settings_opened` | — | [I1](06-interactions/I-people.md) |
-| `settings_section_opened` | `section` | [I5](06-interactions/I-people.md) |
+| `settings_section_opened` | `section` | [I1](06-interactions/I-people.md), [I5](06-interactions/I-people.md) |
 
 ### share
 
@@ -840,13 +834,13 @@ export const track = <Name extends keyof AnalyticsEvents>(
 |---|---|---|
 | `shopping_add_recipes_opened` | `source` | [G1](06-interactions/G-shopping.md) |
 | `shopping_bought_cleared` | `count` | [G1](06-interactions/G-shopping.md) |
+| `shopping_found_recipe_opened` | `recipe_id` | [G1](06-interactions/G-shopping.md) |
 | `shopping_item_added_manually` | `has_product_id` | [G1](06-interactions/G-shopping.md) |
 | `shopping_item_checked` | `item_id`, `checked`, `has_recipes` | [G1](06-interactions/G-shopping.md) |
 | `shopping_item_deleted` | `item_id`, `source` | [G1](06-interactions/G-shopping.md), [G3](06-interactions/G-shopping.md) |
 | `shopping_item_edited` | `item_id`, `changed_fields` | [G3](06-interactions/G-shopping.md) |
 | `shopping_item_opened` | `item_id` | [G1](06-interactions/G-shopping.md) |
 | `shopping_items_added` | `source`, `recipe_id`, `items_count`, `recipes_count`, `merged_count`, `pantry_skipped` | [C5](06-interactions/C-search.md), [D1](06-interactions/D-recipe.md), [G1](06-interactions/G-shopping.md), [G2](06-interactions/G-shopping.md) |
-| `shopping_list_cleared` | `count` | [G1](06-interactions/G-shopping.md) |
 | `shopping_list_shared` | `items_count` | [G1](06-interactions/G-shopping.md) |
 | `shopping_preview_item_toggled` | `selected`, `is_pantry` | [G2](06-interactions/G-shopping.md) |
 | `shopping_preview_opened` | `recipes_count` | [G2](06-interactions/G-shopping.md) |
@@ -891,10 +885,9 @@ export const track = <Name extends keyof AnalyticsEvents>(
 |---|---|---|
 | `timer_acknowledged` | `step_id`, `overdue_sec`, `source` | [B1](06-interactions/B-today.md), [F2](06-interactions/F-cooking.md), [F3](06-interactions/F-cooking.md), [F8](06-interactions/F-cooking.md), [F9](06-interactions/F-cooking.md) |
 | `timer_adjusted` | `step_id`, `delta_sec`, `remaining_sec` | [F3](06-interactions/F-cooking.md) |
-| `timer_cancelled` | `step_id`, `remaining_sec` | [F3](06-interactions/F-cooking.md) |
 | `timer_detail_opened` | `step_id`, `remaining_sec`, `source` | [F2](06-interactions/F-cooking.md) |
 | `timer_extended` | `step_id`, `add_sec`, `overdue_sec` | [F3](06-interactions/F-cooking.md), [F9](06-interactions/F-cooking.md) |
-| `timer_finished_early` | `step_id`, `remaining_sec` | [F3](06-interactions/F-cooking.md) |
+| `timer_finished_early` | `step_id`, `remaining_sec` | [B1](06-interactions/B-today.md), [F3](06-interactions/F-cooking.md) |
 | `timer_rang` | `step_id`, `app_state`, `concurrent_ringing` | [F2](06-interactions/F-cooking.md) |
 | `timer_reminder_fired` | `step_id`, `app_state` | [F2](06-interactions/F-cooking.md) |
 | `timer_started` | `step_id`, `step_index`, `duration_sec`, `process`, `concurrent_timers` | [F2](06-interactions/F-cooking.md) |

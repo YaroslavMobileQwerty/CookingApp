@@ -10,7 +10,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DELAY_MS = 600;
 
 export const MOCK_OFFERS: PlanOffer[] = [
-  { plan: 'weekly', price: 4.99, currency: 'USD', introPrice: 0.99 },
+  { plan: 'weekly', price: 2.99, currency: 'USD', introPrice: 0.99 },
   { plan: 'annual', price: 39.99, currency: 'USD' },
 ];
 
@@ -27,13 +27,18 @@ export const createMockBackend = (now: () => number = Date.now): PurchasesBacken
       await wait();
       return MOCK_OFFERS;
     },
-    purchase: async plan => {
+    purchase: async (plan, discount) => {
       await wait();
       const paidAt = now();
       const result: PurchaseResult = {
         activeUntil: paidAt + PERIOD_DAYS[plan] * DAY_MS,
         firstPaidAt: bought?.firstPaidAt ?? paidAt,
-        isIntroOffer: plan === 'weekly' && bought === null,
+        offerType:
+          discount === 'winback'
+            ? 'winback'
+            : plan === 'weekly' && bought === null
+              ? 'intro'
+              : null,
       };
       bought = { activeUntil: result.activeUntil, firstPaidAt: result.firstPaidAt };
       return result;
@@ -43,6 +48,7 @@ export const createMockBackend = (now: () => number = Date.now): PurchasesBacken
       return bought ?? { activeUntil: null };
     },
     current: async () => null,
+    lastActiveUntil: async () => null,
     identify: async () => undefined,
   };
 };

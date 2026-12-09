@@ -9,30 +9,13 @@ import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
 import { Icon } from '~/shared/ui/icons/Icon';
 import { timing } from '~/shared/ui/motion';
+import { PlusButton } from '~/widgets/PlusButton';
+import { PLUS_GLYPH } from '~/widgets/PlusButton/styles';
 
-import styles, { DOCK_FROM, PLUS_GLYPH } from './styles';
+import styles, { DOCK_FROM } from './styles';
 import type { AddDockProps, AddMode } from './types';
 
 const MODES: readonly AddMode[] = ['product', 'recipe'];
-
-const PlusButton = ({ isRaised, onOpen }: Pick<AddDockProps, 'isRaised' | 'onOpen'>) => {
-  const { t } = useTranslation();
-  const { isPressed, onPressIn, onPressOut } = usePressed();
-  const variantStyles = styles.useVariants({ isRaised, isPressed });
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('shopping.dock.open')}
-      onPress={onOpen}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      style={variantStyles.button}
-      testID="shopping-add-open"
-    >
-      <Icon name="plus" size={PLUS_GLYPH} intent="onAccent" />
-    </Pressable>
-  );
-};
 
 const SubmitButton = ({ isDisabled, onSubmit }: { isDisabled: boolean; onSubmit: () => void }) => {
   const { t } = useTranslation();
@@ -86,7 +69,17 @@ export const AddDock = ({
     transform: [{ scale: DOCK_FROM.scale + (1 - DOCK_FROM.scale) * shown.value }],
   }));
 
-  if (!isOpen) return <PlusButton isRaised={isRaised} onOpen={onOpen} />;
+  if (!isOpen) {
+    return (
+      <View style={variantStyles.button}>
+        <PlusButton
+          accessibilityLabel={t('shopping.dock.open')}
+          onPress={onOpen}
+          testID="shopping-add-open"
+        />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -104,6 +97,7 @@ export const AddDock = ({
               options={MODES.map(value => ({ value, label: t(`shopping.addBar.${value}`) }))}
               selectedValue={mode}
               onChange={onModeChange}
+              tone="accent"
               testID="shopping-add-mode"
             />
           </View>

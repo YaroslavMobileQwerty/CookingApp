@@ -4,6 +4,9 @@
 
 export const TASTE_QUESTIONS = ['diet', 'cuisines', 'equipment', 'units'] as const;
 export type TasteQuestion = (typeof TASTE_QUESTIONS)[number];
+// «Смаки та обладнання» from I1: the units are edited in I5 «Одиниці та мова», so they are not
+// asked again (decision of 08.12.2026).
+export const EDIT_TASTE_QUESTIONS = TASTE_QUESTIONS.filter(question => question !== 'units');
 
 export const DIET_OPTIONS = ['vegetarian', 'vegan', 'pescatarian', 'halal', 'kosher'] as const;
 export type DietOption = (typeof DIET_OPTIONS)[number];

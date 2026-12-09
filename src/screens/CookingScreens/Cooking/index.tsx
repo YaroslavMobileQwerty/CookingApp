@@ -47,6 +47,7 @@ import { EmptyState } from '~/shared/ui/components/EmptyState';
 import { Screen } from '~/shared/ui/components/Screen';
 import { CookingNoteSheet } from '~/widgets/CookingNoteSheet';
 import type { TimerItem } from '~/widgets/TimerCard/types';
+import { TimerDetailSheet } from '~/widgets/TimerDetailSheet';
 import { TimersBlock } from '~/widgets/TimersBlock';
 
 import { useTimersBlock } from './hooks/useTimersBlock';
@@ -58,7 +59,6 @@ import { CookingExitSheet } from './sheets/CookingExitSheet';
 import { CookingPlanSheet } from './sheets/CookingPlanSheet';
 import type { PlanView } from './sheets/CookingPlanSheet/types';
 import { DependencySheet } from './sheets/DependencySheet';
-import { TimerDetailSheet } from './sheets/TimerDetailSheet';
 import styles from './styles';
 
 type ViewMethod = 'auto' | 'swipe' | 'plan' | 'peek' | 'timer_detail';
@@ -70,7 +70,6 @@ type OpenSheet =
   | { kind: 'finishConfirm'; count: number }
   | { kind: 'note' }
   | { kind: 'detail'; stepId: string }
-  | { kind: 'cancelTimer'; stepId: string }
   | { kind: 'dependency'; view: StepView; blockingId: string };
 
 const NONE: OpenSheet = { kind: 'none' };
@@ -194,12 +193,18 @@ export const CookingScreen = () => {
   const openExit = useCallback(() => {
     const current = store().session;
     if (!current) return;
+    // A timers-only session goes back at once, its timers running on (no F6; decided 08.12.2026).
+    if (isTimersOnly(current)) {
+      track('cooking_minimized', { timers_running: runningTimers(current).length });
+      leave(goBack);
+      return;
+    }
     track('cooking_exit_opened', {
       steps_done: stepCounts(current).done,
       timers_running: runningTimers(current).length,
     });
     setSheet({ kind: 'exit' });
-  }, [store]);
+  }, [store, leave, goBack]);
 
   // F2 · «Системне «назад»»: the same as «×» — the session does not stop.
   usePreventRemove(isActive && !isLeaving, openExit);
@@ -408,9 +413,7 @@ export const CookingScreen = () => {
   const visibleView = visible && visible !== FINAL_PAGE ? visible : views.at(-1);
   const headerRecipe = visibleView?.recipe ?? recipes[session.recipes[0]?.recipeId ?? ''];
   const detailTimer =
-    sheet.kind === 'detail' || sheet.kind === 'cancelTimer'
-      ? (timers.find(timer => timer.stepId === sheet.stepId) ?? null)
-      : null;
+    sheet.kind === 'detail' ? (timers.find(timer => timer.stepId === sheet.stepId) ?? null) : null;
   const detailView = detailTimer ? views[indexOfStep(detailTimer.stepId)] : undefined;
   const timeline =
     sheet.kind === 'plan' ? timelineView(session, recipes) : { rows: [], totalSec: 0 };
@@ -494,6 +497,7 @@ export const CookingScreen = () => {
             : undefined
         }
         onClose={openExit}
+        isBack={isTimersSession}
         onPlan={
           isTimersSession
             ? undefined
@@ -641,9 +645,6 @@ export const CookingScreen = () => {
           if (detailTimer) store().finishEarly(detailTimer.stepId);
           setSheet(NONE);
         }}
-        onCancel={() =>
-          detailTimer && setSheet({ kind: 'cancelTimer', stepId: detailTimer.stepId })
-        }
         onGoToStep={
           detailTimer && isQuickTimer(session, detailTimer.stepId)
             ? undefined
@@ -662,21 +663,6 @@ export const CookingScreen = () => {
           setSheet(NONE);
         }}
         onDismiss={() => setSheet(NONE)}
-      />
-
-      <ConfirmSheet
-        code="sheet_timer_cancel_confirm"
-        isOpen={sheet.kind === 'cancelTimer'}
-        title={t('cooking.detail.cancelConfirmTitle')}
-        body={t('cooking.detail.cancelConfirmBody')}
-        confirmLabel={t('cooking.detail.cancelConfirm')}
-        cancelLabel={t('cooking.detail.keep')}
-        onConfirm={() => {
-          if (sheet.kind === 'cancelTimer') store().cancelTimer(sheet.stepId);
-          setSheet(NONE);
-        }}
-        onDismiss={() => setSheet(NONE)}
-        testID="cancel-timer-confirm"
       />
 
       <DependencySheet

@@ -8,6 +8,7 @@ export interface HandwrittenInputProps extends Pick<
   | 'onBlur'
   | 'onSubmitEditing'
   | 'returnKeyType'
+  | 'submitBehavior'
   | 'autoFocus'
   | 'maxLength'
   | 'keyboardType'

@@ -24,8 +24,6 @@ const styles = StyleSheet.create(theme => ({
     justifyContent: 'center',
     overflow: 'hidden',
     borderRadius: theme.radius.sm,
-    borderWidth: theme.borderWidth.regular,
-    borderColor: theme.colors.border.strong,
     backgroundColor: theme.colors.fill.track,
   },
   titleLines: {

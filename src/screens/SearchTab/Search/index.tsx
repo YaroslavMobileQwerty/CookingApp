@@ -19,11 +19,13 @@ import { useBook } from '~/shared/api/queries/recipes';
 import { useSearchResults, useTitleSuggestions } from '~/shared/api/queries/search';
 import { getRecipe } from '~/shared/api/recipes';
 import { hitFromRecipe, type SearchHit } from '~/shared/api/search';
+import { FEATURES } from '~/shared/config/features';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useDebounced } from '~/shared/hooks/useDebounced';
 import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { useOnlineAction } from '~/shared/hooks/useOnlineAction';
 import { useRecipeMediaPreload } from '~/shared/hooks/useRecipeMediaPreload';
+import { useRecipePreload } from '~/shared/hooks/useRecipePreload';
 import { useTodayPicks } from '~/shared/hooks/useTodayPicks';
 import { track } from '~/shared/services/analytics';
 import { saveRecipe, unsaveRecipe } from '~/shared/services/book';
@@ -180,7 +182,9 @@ export const SearchScreen = () => {
             : undefined,
         process: hit.process,
         coverPhoto: hit.coverPhoto,
-        authorLabel: hit.authorId && hit.authorName ? hit.authorName : undefined,
+        // The author's name opens their profile, which waits for the community.
+        authorLabel:
+          FEATURES.community && hit.authorId && hit.authorName ? hit.authorName : undefined,
         isSaved: ownById[hit.id] ? undefined : savedById[hit.id] !== undefined,
       })),
     [hits, format, t, ownById, savedById],
@@ -190,6 +194,8 @@ export const SearchScreen = () => {
   // Covers are asked for as soon as a page of results or the picks are known, not when a card
   // scrolls into view: the card then arrives with its photo.
   useRecipeMediaPreload(hits.map(hit => hit.coverPhoto));
+  // The same for the recipes themselves: a result opens at once, without a skeleton.
+  useRecipePreload(hits.map(hit => hit.id));
   useRecipeMediaPreload(todayPicks.items.map(item => item.coverPhoto));
   const todayItems = useMemo<ResultItem[]>(
     () =>

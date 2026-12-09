@@ -62,7 +62,8 @@ export const ContinueStrip = ({ cards, onOpen, onRemove }: ContinueStripProps) =
             <View style={styles.remove}>
               <IconButton
                 icon="close"
-                size="sm"
+                size="xs"
+                isOverPhoto
                 accessibilityLabel={t('home.continue.remove', { title: card.title })}
                 onPress={() => onRemove(card.recipeId)}
                 testID={`home-continue-remove-${card.recipeId}`}

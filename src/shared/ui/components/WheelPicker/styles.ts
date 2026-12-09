@@ -26,14 +26,14 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.colors.surface.card,
     boxShadow: theme.shadows.paperSm,
   },
-  // The selected row's band, behind the numbers.
+  // The selected row's band, behind the numbers: the blue tint of a chosen row (as E8's).
   band: {
     position: 'absolute',
     top: wheelRowHeight(theme.metrics.wheelRow, rt.fontScale) * sideRows(theme.metrics.wheelRows),
     left: 0,
     right: 0,
     height: wheelRowHeight(theme.metrics.wheelRow, rt.fontScale),
-    backgroundColor: theme.colors.fill.track,
+    backgroundColor: theme.colors.fill.selected,
   },
   column: {
     paddingTop:

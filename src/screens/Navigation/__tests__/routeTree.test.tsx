@@ -3,6 +3,7 @@ import path from 'path';
 import { router } from 'expo-router';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 
+import { COMMUNITY_ROUTES, FEATURES } from '~/shared/config/features';
 import { trackScreenView } from '~/shared/services/analytics';
 import { SCREEN_ROUTES } from '~/shared/services/analytics/screens';
 import { usePreferencesStore } from '~/shared/store/preferences';
@@ -23,7 +24,15 @@ jest.mock('expo-video', () => ({
 // The real route tree in src/app: every documented route opens the screen with its code.
 const APP_DIR = path.resolve(__dirname, '../../../app');
 
-const urlOf = (route: string) => route.replace(/\[[^\]]+\]/g, 'test-id');
+// I5 opens only for a section it knows.
+const urlOf = (route: string) =>
+  route.replace('[section]', 'general').replace(/\[[^\]]+\]/g, 'test-id');
+
+// The screens of the community: closed while it is off, by a link too.
+const isCommunity = (route: string) => COMMUNITY_ROUTES.some(closed => `/${closed}` === route);
+const ROUTES = Object.entries(SCREEN_ROUTES);
+const OPEN_ROUTES = ROUTES.filter(([route]) => !isCommunity(route));
+const CLOSED_ROUTES = ROUTES.filter(([route]) => isCommunity(route));
 
 describe('route tree', () => {
   beforeEach(() => {
@@ -42,10 +51,29 @@ describe('route tree', () => {
     expect(jest.mocked(trackScreenView).mock.calls).toEqual([['A1']]);
   });
 
-  it.each(Object.entries(SCREEN_ROUTES))('%s opens %s', async (route, code) => {
+  it.each(OPEN_ROUTES)('%s opens %s', async (route, code) => {
     await renderRouter(APP_DIR, { initialUrl: urlOf(route) });
 
     expect(await screen.findByTestId(`screen-${code}`)).toBeTruthy();
+  });
+
+  it.each(CLOSED_ROUTES)('%s does not open %s without the community', async (route, code) => {
+    await renderRouter(APP_DIR, { initialUrl: urlOf(route) });
+
+    expect(await screen.findByTestId('screen-B1')).toBeTruthy();
+    expect(screen.queryByTestId(`screen-${code}`)).toBeNull();
+    expect(trackScreenView).not.toHaveBeenCalledWith(code);
+  });
+
+  it.each(CLOSED_ROUTES)('%s opens %s with the community', async (route, code) => {
+    const community = jest.replaceProperty(FEATURES, 'community', true);
+    try {
+      await renderRouter(APP_DIR, { initialUrl: urlOf(route) });
+
+      expect(await screen.findByTestId(`screen-${code}`)).toBeTruthy();
+    } finally {
+      community.restore();
+    }
   });
 
   it('opens a recipe link over the tabs, so «back» lands on B1', async () => {

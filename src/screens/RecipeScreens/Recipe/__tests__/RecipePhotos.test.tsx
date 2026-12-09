@@ -83,6 +83,8 @@ describe('RecipeScreen · photos', () => {
 
     expect(cacheRecipeMedia).toHaveBeenCalledWith([COVER]);
     expect(screen.queryByTestId('recipe-cover')).toBeNull();
+    // My own recipe draws no stand-in in an empty frame.
+    expect(screen.queryByTestId('recipe-cover-placeholder')).toBeNull();
   });
 
   it('D1 · without a cover the page has no photo', async () => {

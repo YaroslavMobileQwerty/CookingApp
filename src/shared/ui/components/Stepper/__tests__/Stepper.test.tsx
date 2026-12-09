@@ -23,6 +23,14 @@ describe('Stepper', () => {
     expect(onIncrease).toHaveBeenCalledTimes(1);
   });
 
+  it('inline, reads the value and the caption as one line', async () => {
+    await render(
+      <Stepper value="8" caption="порцій" onDecrease={jest.fn()} onIncrease={jest.fn()} isInline />,
+    );
+
+    expect(screen.getByText('8 порцій')).toBeTruthy();
+  });
+
   it('blocks a side that reached its limit', async () => {
     const onDecrease = jest.fn();
     await render(

@@ -15,8 +15,6 @@ const styles = StyleSheet.create(theme => ({
     width: '100%',
     height: '100%',
     borderRadius: theme.radius.sm,
-    borderWidth: theme.borderWidth.regular,
-    borderColor: theme.colors.border.strong,
     backgroundColor: theme.colors.fill.track,
   },
   badge: {

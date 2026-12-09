@@ -84,24 +84,54 @@ describe('BookScreen', () => {
 
     expect(screen.getByText('3 рецепти')).toBeTruthy();
     expect(screen.getByTestId('book-section-all').props.accessibilityState).toMatchObject({
-      checked: true,
+      selected: true,
     });
-    expect(screen.getByTestId(`book-recipe-${MINE}`)).toBeTruthy();
-    expect(screen.getByTestId(`book-recipe-${OMELETTE}`)).toBeTruthy();
-    expect(screen.getByTestId(`book-recipe-${REWRITTEN}`)).toBeTruthy();
+    // In «Усі» each recipe says by hand where it came from.
+    expect(screen.getByTestId(`book-recipe-${MINE}-mark`)).toHaveTextContent('моє');
+    expect(screen.getByTestId(`book-recipe-${OMELETTE}-mark`)).toHaveTextContent('збережено');
+    expect(screen.getByTestId(`book-recipe-${REWRITTEN}-mark`)).toHaveTextContent('переписано');
 
     await fireEvent.press(screen.getByTestId('book-section-mine'));
     expect(screen.getByTestId(`book-recipe-${MINE}`)).toBeTruthy();
+    expect(screen.queryByTestId(`book-recipe-${MINE}-mark`)).toBeNull();
     expect(screen.queryByTestId(`book-recipe-${OMELETTE}`)).toBeNull();
     expect(screen.queryByTestId(`book-recipe-${REWRITTEN}`)).toBeNull();
   });
 
-  it('H1 · collections and «+ Колекція» close the section row as buttons', async () => {
+  it('H1 · «+ Колекція» closes the row of tabs; no shelf without collections', async () => {
     await renderScreen();
 
     const create = screen.getByTestId('book-collection-create');
     expect(create.props.accessibilityRole).toBe('button');
-    expect(screen.getByTestId('book-chips')).toBeTruthy();
+    expect(screen.getByTestId('book-tabs')).toBeTruthy();
+    expect(screen.queryByTestId('book-shelf')).toBeNull();
+  });
+
+  it('H1 · a collection on the shelf opens H2', async () => {
+    useCollectionsStore.setState({
+      byId: { c1: { id: 'c1', name: 'Сніданки', recipeIds: [MINE], createdAt: 1 } },
+    });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('book-collection-c1'));
+
+    expect(screen.getByLabelText('Сніданки, 1 рецепт')).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('collection_opened', {
+      collection_id: 'c1',
+      source: 'book',
+    });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/book/collection/[id]',
+      params: { id: 'c1' },
+    });
+  });
+
+  it('H1 · «+» opens E1', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('book-add-recipe'));
+
+    expect(useRecipeCreateStore.getState().source).toBe('book');
   });
 
   it('H1 · an empty book says so in «Усі» and offers to write the first recipe', async () => {
@@ -255,8 +285,40 @@ describe('BookScreen', () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith('/search');
   });
 
-  it('H1 · «Історія готувань» opens H3', async () => {
+  it('H1 · no «Нещодавно готували» before the first cooking', async () => {
     await renderScreen();
+
+    expect(screen.queryByTestId('book-recent')).toBeNull();
+  });
+
+  it('H1 · «Нещодавно готували» shows each recipe once and opens D1', async () => {
+    const cooked = (id: string, recipeId: string, cookedAt: number) => ({
+      id,
+      sessionId: id,
+      recipeId,
+      title: 'Борщ бабусі',
+      servings: 2,
+      cookedAt,
+      elapsedSec: 600,
+    });
+    const now = Date.now();
+    useHistoryStore.setState({
+      entries: [cooked('a', MINE, now), cooked('b', MINE, now - 1000)],
+    });
+    await renderScreen();
+
+    expect(screen.getByLabelText('Борщ бабусі, сьогодні')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId(`book-recent-${MINE}`));
+
+    expect(track).toHaveBeenCalledWith('book_recipe_tapped', {
+      recipe_id: MINE,
+      section: 'history',
+      position: 0,
+    });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: MINE },
+    });
 
     await fireEvent.press(screen.getByTestId('book-history'));
 

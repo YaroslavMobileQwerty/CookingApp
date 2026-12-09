@@ -16,6 +16,11 @@ const CENTRE = GRID / 2;
 export const ScenePart = ({ part, clock, size, colors }: ScenePartProps) => {
   const unit = size / GRID;
   const [originX, originY] = part.origin ?? [CENTRE, CENTRE];
+  // A view turns and grows around its centre. The part's own point is reached by moving there
+  // and back inside the transform: `transformOrigin` was lost on a remounted layer, and the
+  // flames then shrank towards the middle of the icon, into the pot.
+  const pivotX = (originX - CENTRE) * unit;
+  const pivotY = (originY - CENTRE) * unit;
   const offsetMs = part.offsetMs ?? 0;
   const { motion } = part;
 
@@ -25,9 +30,13 @@ export const ScenePart = ({ part, clock, size, colors }: ScenePartProps) => {
       opacity: frame.opacity,
       transform: [
         { translateY: frame.translateY },
+        { translateX: pivotX },
+        { translateY: pivotY },
         { rotate: `${frame.rotateDeg}deg` },
         { scaleX: frame.scaleX },
         { scaleY: frame.scaleY },
+        { translateX: -pivotX },
+        { translateY: -pivotY },
       ],
     };
   });
@@ -73,7 +82,7 @@ export const ScenePart = ({ part, clock, size, colors }: ScenePartProps) => {
   };
 
   return (
-    <Animated.View style={[styles.layer(originX * unit, originY * unit), animatedStyle]}>
+    <Animated.View style={[styles.layer, animatedStyle]}>
       <Svg
         width={size}
         height={size}

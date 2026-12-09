@@ -7,17 +7,25 @@ import { StyledText } from '~/shared/ui/components/StyledText';
 import styles from './styles';
 import type { CookingHeaderProps } from './types';
 
-// F2 · Шапка: «×» (F6), the recipe or the current dish, «Усі кроки» (F5).
-export const CookingHeader = ({ title, ink, dishCaption, onClose, onPlan }: CookingHeaderProps) => {
+// F2 · Шапка: «×» (F6), the recipe or the current dish, «Усі кроки» (F5). A timers-only session
+// has «назад» instead, which leaves without asking.
+export const CookingHeader = ({
+  title,
+  ink,
+  dishCaption,
+  onClose,
+  isBack = false,
+  onPlan,
+}: CookingHeaderProps) => {
   const { t } = useTranslation();
 
   return (
     <View style={styles.row}>
       <IconButton
-        icon="close"
-        accessibilityLabel={t('cooking.header.exit')}
+        icon={isBack ? 'back' : 'close'}
+        accessibilityLabel={isBack ? t('common.a11y.back') : t('cooking.header.exit')}
         onPress={onClose}
-        testID="cooking-close"
+        testID={isBack ? 'cooking-back' : 'cooking-close'}
       />
       <View style={styles.title}>
         <StyledText

@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { HomeScreen } from '~/screens/TodayTab/Home';
 import { getRecipe } from '~/shared/api/recipes';
+import { FEATURES } from '~/shared/config/features';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { getNotificationsPermission } from '~/shared/services/notifications';
@@ -108,7 +109,6 @@ describe('HomeScreen', () => {
   it('B1 · the «Не знаю, що хочу» banner opens C3', async () => {
     await renderScreen();
 
-    expect(screen.getByTestId('home-discover-credit')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-discover'));
     expect(track).toHaveBeenCalledWith('discover_wizard_opened', { source: 'home_banner' });
     expect(mockRouter.push).toHaveBeenCalledWith('/discover');
@@ -129,7 +129,6 @@ describe('HomeScreen', () => {
     expect(track).toHaveBeenCalledWith('quick_timer_started', {
       process: 'boil',
       duration_sec: 180,
-      has_custom_name: false,
       during_cooking: false,
     });
     expect(useCookingSessionStore.getState().session).toMatchObject({
@@ -138,6 +137,25 @@ describe('HomeScreen', () => {
     });
     expect(await screen.findByTestId('home-active-cooking')).toBeTruthy();
     expect(screen.getAllByText('Швидкий таймер').length).toBeGreaterThan(0);
+  });
+
+  it('B1 · one quick timer: «Готово раніше» ends it, the card opens its F3', async () => {
+    useCookingSessionStore
+      .getState()
+      .startQuickTimer({ process: 'boil', label: 'варю', durationSec: 300 });
+    await renderScreen();
+
+    expect(screen.queryByTestId('home-active-return')).toBeNull();
+    await fireEvent.press(screen.getByTestId('home-active-open'));
+    expect(await screen.findByTestId('timer-detail')).toBeTruthy();
+    expect(screen.queryByText('Скасувати таймер')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('home-active-finish-early'));
+    expect(track).toHaveBeenCalledWith(
+      'timer_finished_early',
+      expect.objectContaining({ remaining_sec: expect.any(Number) }),
+    );
+    expect(useCookingSessionStore.getState().session?.status).not.toBe('active');
   });
 
   it('F10 · «Запустити» asks A5 first when notifications were never asked; the timer waits for it', async () => {
@@ -262,13 +280,27 @@ describe('HomeScreen', () => {
     });
   });
 
-  it('B1 · the bell opens I4', async () => {
+  it('B1 · without the community there is no bell', async () => {
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('home-notifications'));
+    expect(screen.queryByTestId('home-notifications')).toBeNull();
+  });
 
-    expect(track).toHaveBeenCalledWith('notifications_opened', { source: 'home', unread_count: 0 });
-    expect(mockRouter.push).toHaveBeenCalledWith('/notifications');
+  it('B1 · the bell opens I4', async () => {
+    const community = jest.replaceProperty(FEATURES, 'community', true);
+    try {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByTestId('home-notifications'));
+
+      expect(track).toHaveBeenCalledWith('notifications_opened', {
+        source: 'home',
+        unread_count: 0,
+      });
+      expect(mockRouter.push).toHaveBeenCalledWith('/notifications');
+    } finally {
+      community.restore();
+    }
   });
 
   it('opens the kit gallery in a development build', async () => {

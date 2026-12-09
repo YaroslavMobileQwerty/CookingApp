@@ -8,8 +8,5 @@ export interface StripDish {
 
 export interface DishStripProps {
   dishes: StripDish[];
-  // «Додати ще страву» is gone when there are three dishes.
-  canAdd: boolean;
-  onAdd: () => void;
   onRemove: (recipeId: string) => void;
 }

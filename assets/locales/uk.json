@@ -1,4 +1,6 @@
 {
-  "NSCameraUsageDescription": "Сфотографуй страву або продукти, які є вдома.",
-  "NSPhotoLibraryUsageDescription": "Обери фото страви, щоб зберегти його разом із рецептом."
+  "ios": {
+    "NSCameraUsageDescription": "Сфотографуй страву або продукти, які є вдома.",
+    "NSPhotoLibraryUsageDescription": "Обери фото страви, щоб зберегти його разом із рецептом."
+  }
 }

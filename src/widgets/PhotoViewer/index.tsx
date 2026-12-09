@@ -70,6 +70,7 @@ export const PhotoViewer = ({
       <View style={styles.header}>
         <IconButton
           icon="close"
+          isOverPhoto
           accessibilityLabel={closeLabel}
           onPress={onClose}
           testID={testID && `${testID}-close`}

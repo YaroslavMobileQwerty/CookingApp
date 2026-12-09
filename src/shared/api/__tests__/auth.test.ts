@@ -3,10 +3,7 @@ import {
   ensureSession,
   getAccountDetails,
   linkWithProvider,
-  MOCK_EMAIL_CODE,
-  sendEmailCode,
   signOut,
-  verifyEmailCode,
 } from '~/shared/api/auth';
 import { getSupabase } from '~/shared/api/client';
 import { isDevMember, setDevMember } from '~/shared/api/devMember';
@@ -126,24 +123,16 @@ describe('ensureSession', () => {
       await expect(ensureSession()).resolves.toEqual({ id: anonymous.id, isAnonymous: false });
     });
 
-    it('accepts only the mock email code', async () => {
-      await expect(sendEmailCode('cook@example.com')).resolves.toBeUndefined();
-      await expect(verifyEmailCode('cook@example.com', '000000')).resolves.toBeNull();
-      await expect(verifyEmailCode('cook@example.com', MOCK_EMAIL_CODE)).resolves.toMatchObject({
-        user: { isAnonymous: false },
-      });
-    });
-
-    it('remembers the linked identities and the email for the account section', async () => {
+    it('remembers the linked identities for the account section', async () => {
       await ensureSession();
       await expect(getAccountDetails()).resolves.toEqual({ email: null, methods: [] });
 
       await linkWithProvider('google');
-      await verifyEmailCode('cook@example.com', MOCK_EMAIL_CODE);
+      await linkWithProvider('apple');
 
       await expect(getAccountDetails()).resolves.toEqual({
-        email: 'cook@example.com',
-        methods: ['google', 'email'],
+        email: null,
+        methods: ['apple', 'google'],
       });
     });
 
@@ -165,89 +154,6 @@ describe('ensureSession', () => {
       jest.mocked(getConfig).mockReturnValueOnce({ appEnv: 'production', appVersion: '1.0.0' });
       await expect(linkWithProvider('google')).rejects.toThrow('not configured');
     });
-  });
-});
-
-describe('email code with a Supabase project', () => {
-  const authError = (code: string) => Object.assign(new Error(code), { code });
-
-  const fakeEmailAuth = ({
-    isAnonymous = true,
-    updateError,
-    verifyError,
-  }: {
-    isAnonymous?: boolean;
-    updateError?: Error;
-    verifyError?: Error;
-  }) => {
-    const auth = {
-      getSession: jest.fn().mockResolvedValue({
-        data: { session: { user: { id: 'anon-user', is_anonymous: isAnonymous } } },
-        error: null,
-      }),
-      updateUser: jest.fn().mockResolvedValue({ data: {}, error: updateError ?? null }),
-      signInWithOtp: jest.fn().mockResolvedValue({ data: {}, error: null }),
-      verifyOtp: jest
-        .fn()
-        .mockResolvedValue(
-          verifyError
-            ? { data: { user: null }, error: verifyError }
-            : { data: { user: { id: 'anon-user', is_anonymous: false } }, error: null },
-        ),
-    };
-    jest.mocked(getSupabase).mockReturnValue({ auth } as unknown as ReturnType<typeof getSupabase>);
-    return auth;
-  };
-
-  it('adds the address to the anonymous account, keeping its id', async () => {
-    const auth = fakeEmailAuth({});
-
-    await sendEmailCode(' Cook@Example.com ');
-    const result = await verifyEmailCode('cook@example.com', '123456');
-
-    expect(auth.updateUser).toHaveBeenCalledWith({ email: 'cook@example.com' });
-    expect(auth.signInWithOtp).not.toHaveBeenCalled();
-    expect(auth.verifyOtp).toHaveBeenCalledWith({
-      email: 'cook@example.com',
-      token: '123456',
-      type: 'email_change',
-    });
-    expect(result).toEqual({ user: { id: 'anon-user', isAnonymous: false }, isNewUser: true });
-  });
-
-  it('signs in to the account that already owns the address', async () => {
-    const auth = fakeEmailAuth({ updateError: authError('email_exists') });
-    auth.verifyOtp.mockResolvedValue({
-      data: { user: { id: 'existing-user', is_anonymous: false } },
-      error: null,
-    });
-
-    await sendEmailCode('taken@example.com');
-    const result = await verifyEmailCode('taken@example.com', '123456');
-
-    expect(auth.signInWithOtp).toHaveBeenCalledWith({
-      email: 'taken@example.com',
-      options: { shouldCreateUser: false },
-    });
-    expect(auth.verifyOtp).toHaveBeenCalledWith(expect.objectContaining({ type: 'email' }));
-    expect(result).toEqual({
-      user: { id: 'existing-user', isAnonymous: false },
-      isNewUser: false,
-    });
-  });
-
-  it('treats a wrong code as a wrong code, not a failure', async () => {
-    fakeEmailAuth({ verifyError: authError('otp_expired') });
-
-    await sendEmailCode('cook@example.com');
-
-    await expect(verifyEmailCode('cook@example.com', '000000')).resolves.toBeNull();
-  });
-
-  it('passes other errors on', async () => {
-    fakeEmailAuth({ updateError: authError('over_email_send_rate_limit') });
-
-    await expect(sendEmailCode('cook@example.com')).rejects.toThrow('over_email_send_rate_limit');
   });
 });
 

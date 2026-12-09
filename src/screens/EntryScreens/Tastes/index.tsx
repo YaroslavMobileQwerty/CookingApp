@@ -9,6 +9,7 @@ import {
   AVOIDED_OPTIONS,
   CUISINE_OPTIONS,
   DIET_OPTIONS,
+  EDIT_TASTE_QUESTIONS,
   EQUIPMENT_OPTIONS,
   MAX_BURNERS,
   MAX_CUSTOM_AVOIDED_LENGTH,
@@ -46,7 +47,6 @@ import { UnitOption } from './sections/UnitOption';
 import styles from './styles';
 
 const SCREEN_CODE = 'A3';
-const LAST_PAGE = TASTE_QUESTIONS.length - 1;
 // `option` of `tastes_option_toggled` for a product typed into «Додати своє»: the text itself
 // stays on the device.
 const CUSTOM_OPTION = 'custom';
@@ -56,8 +56,9 @@ const NO_DIET = 'none';
 type Outcome = 'answered' | 'skipped';
 
 // A3 · Смаки та кухня (docs/06-interactions/A-entry.md): four questions, one per page.
-// In onboarding answers are kept on the device at once. Opened from I5 (`/tastes?mode=edit`) the
-// answers are a draft until «Зберегти», and there is no «Пропустити».
+// In onboarding answers are kept on the device at once. Opened from I1 (`/tastes?mode=edit`) the
+// answers are a draft until «Зберегти», there is no «Пропустити», and the units are not asked:
+// I5 «Одиниці та мова» edits them.
 export const TastesScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
@@ -71,9 +72,11 @@ export const TastesScreen = () => {
   const setTastes = isEditing ? setDraft : storeTastes;
   const isLinked = useAuthStore(state => state.user?.isAnonymous === false);
   const [page, setPage] = useState(0);
+  const questions = isEditing ? EDIT_TASTE_QUESTIONS : TASTE_QUESTIONS;
+  const lastPage = questions.length - 1;
   const outcomes = useRef(new Map<TasteQuestion, Outcome>());
 
-  const question: TasteQuestion = TASTE_QUESTIONS[page] ?? 'diet';
+  const question: TasteQuestion = questions[page] ?? 'diet';
   const regionUnits = unitsForRegion(getLocales()[0]?.measurementSystem);
   const units = tastes.units ?? regionUnits;
 
@@ -85,8 +88,8 @@ export const TastesScreen = () => {
 
   const goBack = useCallback(() => {
     if (page > 0) setPage(page - 1);
-    // Unsaved edits are dropped on the way back to I5.
-    else if (isEditing) router.dismissTo('/settings');
+    // Unsaved edits are dropped on the way back to I1.
+    else if (isEditing) router.dismissTo('/profile');
     else router.back();
   }, [isEditing, page, router]);
 
@@ -108,7 +111,7 @@ export const TastesScreen = () => {
 
   const leavePage = (outcome: Outcome) => {
     outcomes.current.set(question, outcome);
-    if (page < LAST_PAGE) {
+    if (page < lastPage) {
       setPage(page + 1);
       return;
     }
@@ -140,8 +143,8 @@ export const TastesScreen = () => {
     const saved = { ...tastes, units: tastes.units ?? units };
     track('tastes_updated', { changed_questions: changedQuestions(storedTastes, saved) });
     storeTastes(saved);
-    // I5 shows «Збережено» for this save.
-    router.dismissTo({ pathname: '/settings', params: { saved: String(Date.now()) } });
+    // I1 shows «Збережено» for this save.
+    router.dismissTo({ pathname: '/profile', params: { saved: String(Date.now()) } });
   };
 
   const handleSkip = () => {
@@ -361,11 +364,11 @@ export const TastesScreen = () => {
           )}
         </View>
         <QuestionProgress
-          total={TASTE_QUESTIONS.length}
+          total={questions.length}
           current={page}
           accessibilityLabel={t('entry.tastes.progress', {
             current: page + 1,
-            total: TASTE_QUESTIONS.length,
+            total: questions.length,
           })}
         />
       </View>
@@ -381,7 +384,7 @@ export const TastesScreen = () => {
         {pages[question]()}
       </FormScroll>
       <View style={styles.footer}>
-        {isEditing && page === LAST_PAGE ? (
+        {isEditing && page === lastPage ? (
           <Button label={t('entry.tastes.save')} onPress={handleSave} testID="tastes-save" />
         ) : (
           <Button label={t('entry.tastes.next')} onPress={handleNext} testID="tastes-next" />

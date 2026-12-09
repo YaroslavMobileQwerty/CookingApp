@@ -112,11 +112,11 @@ describe('EditorIngredientsScreen', () => {
     expect(screen.queryByTestId('ingredient-amount-i1')).toBeNull();
   });
 
-  it('E3 · «Вставити списком» reads the lines, marks the unread one and adds the rest', async () => {
+  it('E3 · «Вставити списком» in the hint above the rows reads the lines, marks the unread one and adds the rest', async () => {
     useDraftsStore.setState({ byId: { d1: BASE } });
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('ingredient-paste'));
+    await fireEvent.press(screen.getByTestId('ingredient-paste-hint-open'));
     expect(track).toHaveBeenCalledWith('editor_paste_opened');
     await fireEvent.changeText(screen.getByTestId('paste-text'), 'Борошно 200 г\nЯйця 2 шт\n???');
     await fireEvent.press(screen.getByTestId('paste-parse'));

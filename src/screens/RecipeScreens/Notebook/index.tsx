@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
@@ -45,8 +45,10 @@ import { StyledText } from '~/shared/ui/components/StyledText';
 import { UnitSheet } from '~/widgets/UnitSheet';
 
 import { NotebookRow } from './sections/NotebookRow';
-import type { RowAction } from './sections/NotebookRow/types';
+import { OriginalToggle } from './sections/OriginalToggle';
 import { RowEditor } from './sections/RowEditor';
+import { RowMenu } from './sections/RowMenu';
+import type { RowMenuItem } from './sections/RowMenu/types';
 import type { RowDraft } from './sections/RowEditor/types';
 import { NotebookCloseSheet } from './sheets/NotebookCloseSheet';
 import type { NotebookCloseChoice } from './sheets/NotebookCloseSheet/types';
@@ -62,8 +64,39 @@ interface Writing {
   draft: RowDraft;
 }
 
+// The row (or its note) whose menu is open.
+interface Selection {
+  target: NotebookTarget;
+  isNote: boolean;
+}
+
+const NOTE_PREFIX = 'note:';
+
 const minutesText = (durationSec: number | undefined) =>
   durationSec ? String(Math.round(durationSec / SECONDS_IN_MINUTE)) : '';
+
+const rowTestID = (target: NotebookTarget) =>
+  target.kind === 'title' ? 'title' : `${target.kind}-${target.id}`;
+
+const selectionKey = ({ target, isNote }: Selection) =>
+  `${isNote ? NOTE_PREFIX : ''}${targetKey(target)}`;
+
+const isSelectionOf = (selection: Selection | null, target: NotebookTarget, isNote: boolean) =>
+  selection !== null &&
+  selection.isNote === isNote &&
+  targetKey(selection.target) === targetKey(target);
+
+// D1 opens the page on a row: `focus` is `targetKey`, with `note:` in front for the row's note.
+const selectionFromFocus = (focus: string | undefined): Selection | null => {
+  if (!focus) return null;
+  const isNote = focus.startsWith(NOTE_PREFIX);
+  const key = isNote ? focus.slice(NOTE_PREFIX.length) : focus;
+  if (key === 'title') return { target: { kind: 'title' }, isNote };
+  const [kind, ...rest] = key.split(':');
+  const id = rest.join(':');
+  if ((kind === 'ingredient' || kind === 'step') && id) return { target: { kind, id }, isNote };
+  return null;
+};
 
 const SCREEN = 'E8';
 const LOAD_FAILED = 'load_failed';
@@ -83,7 +116,9 @@ export const NotebookScreen = () => {
   const [notebook, setNotebook] = useState<OpenNotebook | null>(null);
   const [history, setHistory] = useState<EditHistory>(() => startHistory([]));
   const [isOriginal, setIsOriginal] = useState(false);
-  const [selected, setSelected] = useState<string | null>(focus ?? null);
+  const [selected, setSelected] = useState<Selection | null>(() => selectionFromFocus(focus));
+  // The selected row's line or note: the menu lies next to it.
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const [writing, setWriting] = useState<Writing | null>(null);
   const [isUnitOpen, setIsUnitOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -157,8 +192,11 @@ export const NotebookScreen = () => {
   const shown = isOriginal ? [] : edits;
   const isDirty = JSON.stringify(edits) !== JSON.stringify(notebook.edits);
 
+  // An edit that changes nothing («Готово» on an untouched field) closes the field and leaves no
+  // step to undo.
   const commit = (next: NotebookEdit[]) => {
-    setHistory(current => record(current, next));
+    if (JSON.stringify(next) !== JSON.stringify(edits))
+      setHistory(current => record(current, next));
     setSelected(null);
     setWriting(null);
   };
@@ -342,8 +380,14 @@ export const NotebookScreen = () => {
       edits_count: counts.edits,
       notes_count: counts.notes,
     });
-    if (notebook.copyId) router.back();
-    else router.replace({ pathname: '/recipe/[id]', params: { id: copy.id } });
+    if (notebook.copyId) {
+      router.back();
+      return;
+    }
+    // My copy takes the place of the original's D1 under this page, so «Назад» from the copy goes
+    // where the original was opened from, not to the same recipe a second time.
+    if (router.canDismiss()) router.dismiss();
+    router.replace({ pathname: '/recipe/[id]', params: { id: copy.id } });
   };
 
   const handleClose = () => {
@@ -358,55 +402,68 @@ export const NotebookScreen = () => {
     if (choice === 'discard') router.back();
   };
 
-  const actionsFor = (target: NotebookTarget, key: string): RowAction[] | undefined => {
-    if (selected === key) {
-      const change = changeFor(edits, target);
-      if (change)
-        return [
-          {
-            label: t('notebook.change'),
-            onPress: () => startReplace(target),
-            testID: `${key}-change`,
-          },
-          { label: t('notebook.revert'), onPress: () => revert(target), testID: `${key}-revert` },
-        ];
-      return [
-        {
-          label: t('notebook.replace'),
-          onPress: () => startReplace(target),
-          testID: `${key}-replace`,
-        },
-        ...(target.kind === 'title'
-          ? []
-          : [
-              {
-                label: t('notebook.strike'),
-                onPress: () => strike(target),
-                testID: `${key}-strike`,
-              },
-            ]),
-        { label: t('notebook.note'), onPress: () => startNote(target), testID: `${key}-note-add` },
-      ];
-    }
-    if (selected === `note:${key}`)
+  // E8 · the menu of the selected row: what can be done to a printed line, or to my edit or note.
+  const menuItems = ({ target, isNote }: Selection): RowMenuItem[] => {
+    const key = rowTestID(target);
+    if (isNote)
       return [
         {
           label: t('notebook.change'),
+          icon: 'pen',
           onPress: () => startNote(target),
           testID: `${key}-note-change`,
         },
         {
           label: t('notebook.revert'),
+          icon: 'back',
           onPress: () => removeNote(target),
           testID: `${key}-note-revert`,
         },
       ];
-    return undefined;
+    if (changeFor(edits, target))
+      return [
+        {
+          label: t('notebook.change'),
+          icon: 'pen',
+          onPress: () => startReplace(target),
+          testID: `${key}-change`,
+        },
+        {
+          label: t('notebook.revert'),
+          icon: 'back',
+          onPress: () => revert(target),
+          testID: `${key}-revert`,
+        },
+      ];
+    return [
+      {
+        label: t('notebook.replace'),
+        icon: 'pen',
+        onPress: () => startReplace(target),
+        testID: `${key}-replace`,
+      },
+      ...(target.kind === 'title'
+        ? []
+        : [
+            {
+              label: t('notebook.strike'),
+              icon: 'strike' as const,
+              onPress: () => strike(target),
+              testID: `${key}-strike`,
+            },
+          ]),
+      {
+        label: t('notebook.note'),
+        icon: 'note',
+        onPress: () => startNote(target),
+        testID: `${key}-note-add`,
+      },
+    ];
   };
 
-  const select = (key: string) => {
+  const select = (target: NotebookTarget, isNote: boolean) => {
     if (isOriginal || writing) return;
-    setSelected(current => (current === key ? null : key));
+    setSelected(current => (isSelectionOf(current, target, isNote) ? null : { target, isNote }));
   };
 
   const rowProps = (target: NotebookTarget, testID: string) => {
@@ -419,7 +476,8 @@ export const NotebookScreen = () => {
         change?.kind === 'strike' ||
         change?.kind === 'replace' ||
         (isWriting && writing.mode === 'replace'),
-      actions: actionsFor(target, testID),
+      isSelected: isSelectionOf(selected, target, false),
+      isNoteSelected: isSelectionOf(selected, target, true),
       editor:
         isWriting && writing ? (
           <RowEditor
@@ -433,8 +491,8 @@ export const NotebookScreen = () => {
             testID={`${testID}-editor`}
           />
         ) : undefined,
-      onPress: () => select(testID),
-      onNotePress: () => select(`note:${testID}`),
+      onPress: () => select(target, false),
+      onNotePress: () => select(target, true),
       testID,
     };
   };
@@ -456,7 +514,7 @@ export const NotebookScreen = () => {
 
   const pendingAdd = (kind: 'ingredient' | 'step') =>
     writing?.mode === 'add' && writing.target.kind === kind && !changeFor(edits, writing.target) ? (
-      <NotebookRow {...rowProps(writing.target, `${kind}-new`)} />
+      <NotebookRow anchorRef={anchorRef} {...rowProps(writing.target, `${kind}-new`)} />
     ) : null;
 
   const titleTarget: NotebookTarget = { kind: 'title' };
@@ -464,6 +522,7 @@ export const NotebookScreen = () => {
     const target: NotebookTarget = { kind: 'ingredient', id: ingredient.id };
     return (
       <NotebookRow
+        anchorRef={anchorRef}
         key={ingredient.id}
         printed={ingredient.name}
         printedMeta={format.quantity(ingredient)}
@@ -476,6 +535,7 @@ export const NotebookScreen = () => {
     const target: NotebookTarget = { kind: 'step', id: step.id };
     return (
       <NotebookRow
+        anchorRef={anchorRef}
         key={step.id}
         printed={step.text || step.title}
         printedMeta={step.durationSec ? format.duration(step.durationSec) : undefined}
@@ -495,6 +555,13 @@ export const NotebookScreen = () => {
           testID="notebook-close"
         />
         <View style={styles.spacer} />
+        <OriginalToggle
+          label={t('notebook.original')}
+          accessibilityLabel={isOriginal ? t('notebook.showEdits') : t('notebook.showOriginal')}
+          isOn={isOriginal}
+          onPress={toggleOriginal}
+          testID="notebook-original"
+        />
         <IconButton
           icon="back"
           accessibilityLabel={t('notebook.undo')}
@@ -512,16 +579,8 @@ export const NotebookScreen = () => {
       </View>
       <FormScroll testID="notebook-scroll">
         <View style={styles.content}>
-          <View style={styles.original}>
-            <Button
-              label={isOriginal ? t('notebook.showEdits') : t('notebook.showOriginal')}
-              variant="ghost"
-              size="md"
-              onPress={toggleOriginal}
-              testID="notebook-original"
-            />
-          </View>
           <NotebookRow
+            anchorRef={anchorRef}
             printed={snapshot.title}
             handwritten={handwrittenFor(titleTarget)}
             isHeading
@@ -534,6 +593,7 @@ export const NotebookScreen = () => {
             {snapshot.ingredients.map(ingredientRow)}
             {addedRows('ingredient').map(edit => (
               <NotebookRow
+                anchorRef={anchorRef}
                 key={edit.target.id}
                 handwritten={handwrittenFor(edit.target)}
                 {...rowProps(edit.target, `ingredient-${edit.target.id}`)}
@@ -559,6 +619,7 @@ export const NotebookScreen = () => {
             {snapshot.steps.map(stepRow)}
             {addedRows('step').map(edit => (
               <NotebookRow
+                anchorRef={anchorRef}
                 key={edit.target.id}
                 handwritten={handwrittenFor(edit.target)}
                 {...rowProps(edit.target, `step-${edit.target.id}`)}
@@ -607,6 +668,15 @@ export const NotebookScreen = () => {
         onDismiss={() => setIsUnitOpen(false)}
       />
       <NotebookCloseSheet isOpen={isClosing} onChoice={handleCloseChoice} />
+      {selected && (!selected.isNote || noteFor(edits, selected.target)) && (
+        <RowMenu
+          key={selectionKey(selected)}
+          anchor={anchorRef}
+          items={menuItems(selected)}
+          onDismiss={() => setSelected(null)}
+          testID={`${rowTestID(selected.target)}${selected.isNote ? '-note' : ''}-actions`}
+        />
+      )}
     </Screen>
   );
 };

@@ -234,6 +234,19 @@ describe('RecipeScreen · book actions', () => {
       expect(mockRouter.push).toHaveBeenCalled();
     });
 
+    it('D1 · the pen edits it in E2 instead of rewriting it into a copy', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByTestId('recipe-notebook'));
+
+      expect(useDraftsStore.getState().byId[MINE]).toBeDefined();
+      expect(track).toHaveBeenCalledWith('recipe_edit_opened', { recipe_id: MINE });
+      expect(track).not.toHaveBeenCalledWith('notebook_opened', expect.anything());
+      expect(mockRouter.push).not.toHaveBeenCalledWith(
+        expect.objectContaining({ pathname: '/recipe/[id]/notebook' }),
+      );
+    });
+
     it('D1 · «Видалити» asks first, then the recipe leaves the book', async () => {
       await renderScreen();
 
@@ -281,6 +294,18 @@ describe('RecipeScreen · book actions', () => {
             ],
           },
         },
+      });
+    });
+
+    it('D1 · the pen opens E8 with my edits', async () => {
+      await renderScreen();
+
+      await fireEvent.press(screen.getByTestId('recipe-notebook'));
+
+      expect(track).toHaveBeenCalledWith('notebook_opened', { recipe_id: COPY, source: 'header' });
+      expect(mockRouter.push).toHaveBeenCalledWith({
+        pathname: '/recipe/[id]/notebook',
+        params: { id: COPY },
       });
     });
 

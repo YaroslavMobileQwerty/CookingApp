@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { cookedDay, recentCookings } from '~/domain/book/history';
 import {
+  coverOf,
   isInSection,
   matchesQuery,
   ownSection,
@@ -22,7 +24,7 @@ import {
 import { parallelTimers, plan } from '~/domain/cooking/planner';
 import { mainProcess, type ProcessGroup } from '~/domain/cooking/process';
 import type { Recipe } from '~/domain/recipe/types';
-import { useBook } from '~/shared/api/queries/recipes';
+import { useBook, useRecipesById } from '~/shared/api/queries/recipes';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useOpenDraft } from '~/shared/hooks/useOpenDraft';
 import { track } from '~/shared/services/analytics';
@@ -36,12 +38,13 @@ import {
 } from '~/shared/services/book';
 import { shareRecipe } from '~/shared/services/share';
 import { sortedCollections, useCollectionsStore } from '~/shared/store/collections';
+import { selectActiveSession, useCookingSessionStore } from '~/shared/store/cookingSession';
 import { useDraftsStore } from '~/shared/store/drafts';
 import { useHistoryStore } from '~/shared/store/history';
 import { useRecipeCreateStore } from '~/shared/store/recipeCreate';
 import { useToastStore } from '~/shared/store/toast';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
-import { ListItem } from '~/shared/ui/components/ListItem';
+import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { StyledText } from '~/shared/ui/components/StyledText';
@@ -51,14 +54,26 @@ import { CollectionPickerSheet } from '~/widgets/CollectionPickerSheet';
 import { ConfirmSheet } from '~/widgets/ConfirmSheet';
 import { MenuSheet } from '~/widgets/MenuSheet';
 import type { MenuItem } from '~/widgets/MenuSheet/types';
+import { PlusButton } from '~/widgets/PlusButton';
 import { RecipeCard } from '~/widgets/RecipeCard';
 
-import { BookFilters } from './sections/BookFilters';
+import { BookTabs } from './sections/BookTabs';
+import { CollectionShelf } from './sections/CollectionShelf';
+import { RecentlyCooked } from './sections/RecentlyCooked';
+import type { RecentDish } from './sections/RecentlyCooked/types';
 import styles from './styles';
 
 const SCREEN = 'H1';
 // `book_searched` once the person stops typing, not on every letter.
 const SEARCH_REPORT_DELAY_MS = 600;
+// «Нещодавно готували» shows this many recipes.
+const RECENT_LIMIT = 3;
+// H3 lists cooked recipes; `book_recipe_tapped` names it as the section, from H1 too.
+const HISTORY_SECTION = 'history';
+// H1 «Усі»: the hand-written mark of where each recipe came from.
+const MARK_ACCENT = { mine: false, saved: false, rewritten: true } as const;
+type MarkedSection = keyof typeof MARK_ACCENT;
+const isMarked = (from: BookSection): from is MarkedSection => from in MARK_ACCENT;
 export const BOOK_SORT_SHEET = 'sheet_sort';
 export const BOOK_RECIPE_MENU_SHEET = 'sheet_book_recipe_menu';
 export const BOOK_DELETE_SHEET = 'sheet_recipe_delete_confirm';
@@ -85,6 +100,7 @@ export const BookScreen = () => {
   const drafts = useDraftsStore(state => state.byId);
   const collectionsById = useCollectionsStore(state => state.byId);
   const history = useHistoryStore(state => state.entries);
+  const isCooking = useCookingSessionStore(state => selectActiveSession(state) !== null);
   const openRecipeCreate = useRecipeCreateStore(state => state.open);
   const showToast = useToastStore(state => state.show);
   const openDraft = useOpenDraft();
@@ -97,6 +113,8 @@ export const BookScreen = () => {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [pickerFor, setPickerFor] = useState<string | null>(null);
   const [deleteFor, setDeleteFor] = useState<Entry | null>(null);
+  // «сьогодні», «учора» count from when the book was opened.
+  const [openedAt] = useState(Date.now);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   // «позиція скролу кожного розділу зберігається».
   const offsets = useRef<Partial<Record<BookSection, number>>>({});
@@ -154,6 +172,58 @@ export const BookScreen = () => {
   );
   const collections = sortedCollections(collectionsById);
   const recipeCount = bookIds.size;
+  const recipesById = useMemo(
+    () => new Map(entries.flatMap(entry => (entry.recipe ? [[entry.id, entry.recipe]] : []))),
+    [entries],
+  );
+  // While a search is typed, the list stands right under the field (assumption).
+  const isSearching = query.trim().length > 0;
+  const variantStyles = styles.useVariants({ isRaised: isCooking });
+
+  // Built once per language: an Intl formatter is slow to build on Hermes for Android.
+  const dayNames = useMemo(
+    () => ({
+      weekday: new Intl.DateTimeFormat(i18n.language, { weekday: 'long' }),
+      date: new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }),
+    }),
+    [i18n.language],
+  );
+
+  // H1 «Колекція» on the shelf: its cover, else the cover recipe's process.
+  const shelf = collections.map(collection => {
+    const cover = coverOf(collection, bookIds);
+    const coverRecipe = cover?.kind === 'recipe' ? recipesById.get(cover.recipeId) : undefined;
+    return {
+      id: collection.id,
+      name: collection.name,
+      count: t('book.count', { count: visibleRecipeIds(collection, bookIds).length }),
+      coverPhoto: cover?.kind === 'photo' ? cover.uri : coverRecipe?.coverPhoto,
+      process: coverRecipe ? mainProcess(coverRecipe) : ('other' as ProcessGroup),
+    };
+  });
+
+  // H1 «Нещодавно готували»: the latest cooking of each recipe, with its cover even when the
+  // recipe is not in the book.
+  const recentEntries = useMemo(() => recentCookings(history, RECENT_LIMIT), [history]);
+  const recentRecipes = useRecipesById(recentEntries.map(entry => entry.recipeId));
+  const recent = useMemo<RecentDish[]>(() => {
+    const dayName = (at: number) => {
+      const day = cookedDay(at, openedAt);
+      if (day === 'today' || day === 'yesterday') return t(`book.recent.${day}` as const);
+      return (day === 'week' ? dayNames.weekday : dayNames.date).format(new Date(at));
+    };
+    return recentEntries.map(entry => {
+      const recipe = recentRecipes.get(entry.recipeId);
+      return {
+        id: entry.id,
+        recipeId: entry.recipeId,
+        title: recipe?.title ?? entry.title,
+        when: dayName(entry.cookedAt),
+        photo: entry.photo?.uri ?? recipe?.coverPhoto,
+        process: recipe ? mainProcess(recipe) : 'other',
+      };
+    });
+  }, [recentEntries, recentRecipes, dayNames, t, openedAt]);
 
   // H1 «Поле пошуку»: reported once the typing stops.
   const shownCount = shown.length;
@@ -296,6 +366,12 @@ export const BookScreen = () => {
     router.push('/book/history');
   };
 
+  // «Нещодавно готували» · a recipe: D1, as from H3.
+  const openRecent = (dish: RecentDish, position: number) => {
+    track('book_recipe_tapped', { recipe_id: dish.recipeId, section: HISTORY_SECTION, position });
+    router.push({ pathname: '/recipe/[id]', params: { id: dish.recipeId } });
+  };
+
   // H1 «Кнопка порожнього стану»: «Знайти рецепти» goes to «Пошук», «Написати перший» to E1.
   const emptyAction =
     section === 'saved' || section === 'rewritten'
@@ -317,14 +393,24 @@ export const BookScreen = () => {
   return (
     <Screen hasTopInset testID="screen-H1">
       <View style={styles.header}>
-        <StyledText variant="titleLg" accessibilityRole="header">
-          {t('tabs.book')}
-        </StyledText>
-        {book.data && (
-          <StyledText variant="meta" secondary testID="book-count">
-            {t('book.count', { count: recipeCount })}
-          </StyledText>
-        )}
+        <View style={styles.titleRow}>
+          <View style={styles.title}>
+            <StyledText variant="titleLg" accessibilityRole="header">
+              {t('tabs.book')}
+            </StyledText>
+            {book.data && (
+              <StyledText variant="meta" secondary testID="book-count">
+                {t('book.count', { count: recipeCount })}
+              </StyledText>
+            )}
+          </View>
+          <IconButton
+            icon="filter"
+            accessibilityLabel={t('book.sortSheet')}
+            onPress={() => setIsSortOpen(true)}
+            testID="book-sort"
+          />
+        </View>
         {/* Pinned above the list, so the keyboard never covers it. */}
         <TextInputField
           value={query}
@@ -353,18 +439,17 @@ export const BookScreen = () => {
           }}
         >
           <View style={styles.tools}>
-            <BookFilters
+            {!isSearching && shelf.length > 0 && (
+              <CollectionShelf collections={shelf} onOpen={openCollection} />
+            )}
+            {!isSearching && recent.length > 0 && (
+              <RecentlyCooked dishes={recent} onOpen={openRecent} onOpenHistory={openHistory} />
+            )}
+            <BookTabs
               sections={BOOK_SECTIONS.map(value => ({ value, label: t(`book.sections.${value}`) }))}
               selected={section}
               onSelect={changeSection}
-              collections={collections.map(collection => ({
-                id: collection.id,
-                name: collection.name,
-                count: t('book.count', { count: visibleRecipeIds(collection, bookIds).length }),
-              }))}
-              onOpenCollection={openCollection}
               onCreateCollection={() => setIsCreateOpen(true)}
-              onSort={() => setIsSortOpen(true)}
             />
           </View>
           {shown.map((entry, index) => (
@@ -379,6 +464,14 @@ export const BookScreen = () => {
               onPress={() => openEntry(entry, index)}
               onLongPress={() => openMenu(entry)}
               menuLabel={t('book.menu.title')}
+              mark={
+                section === 'all' && isMarked(entry.section)
+                  ? {
+                      label: t(`book.marks.${entry.section}`),
+                      isAccent: MARK_ACCENT[entry.section],
+                    }
+                  : undefined
+              }
               testID={`book-recipe-${entry.id}`}
             />
           ))}
@@ -403,23 +496,16 @@ export const BookScreen = () => {
               )}
             </View>
           )}
-          <View style={styles.history}>
-            <ListItem
-              title={t('book.addRecipe')}
-              icon="plus"
-              onPress={() => openRecipeCreate('book')}
-              testID="book-add-recipe"
-            />
-            <ListItem
-              hasDivider
-              title={t('book.history')}
-              icon="clock"
-              onPress={openHistory}
-              testID="book-history"
-            />
-          </View>
         </ScrollView>
       )}
+      {/* H1 «+»: a new recipe (E1), over the list like the «+» of the shopping list. */}
+      <View style={variantStyles.add}>
+        <PlusButton
+          accessibilityLabel={t('book.addRecipe')}
+          onPress={() => openRecipeCreate('book')}
+          testID="book-add-recipe"
+        />
+      </View>
       <MenuSheet
         code={BOOK_RECIPE_MENU_SHEET}
         isOpen={menuFor !== null}

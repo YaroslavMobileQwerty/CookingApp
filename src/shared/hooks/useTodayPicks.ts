@@ -8,6 +8,7 @@ import { useDeviceRecipes } from '~/shared/api/queries/recipes';
 import { useTodayPool } from '~/shared/api/queries/search';
 import { todayPoolOnDevice } from '~/shared/api/search';
 import { type RecipeCardItem, useRecipeCardItems } from '~/shared/hooks/useRecipeCardItems';
+import { useRecipePreload } from '~/shared/hooks/useRecipePreload';
 import { useHistoryStore } from '~/shared/store/history';
 import { useNetworkStore } from '~/shared/store/network';
 import { usePreferencesStore } from '~/shared/store/preferences';
@@ -55,6 +56,8 @@ export const useTodayPicks = (openedAt: number, isShown: boolean): TodayPicks =>
     [pool, meal, openedAt, tastes.cuisines, history],
   );
   const items = useRecipeCardItems(picks);
+  // A pick opens at once (D1 without a skeleton).
+  useRecipePreload(items.map(item => item.id));
 
   return {
     meal,

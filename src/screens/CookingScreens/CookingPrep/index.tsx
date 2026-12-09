@@ -32,8 +32,11 @@ import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { StyledText } from '~/shared/ui/components/StyledText';
+import { Icon } from '~/shared/ui/icons/Icon';
 import { AddRecipeSheet } from '~/widgets/AddRecipeSheet';
 import { CookingConflictSheet } from '~/widgets/CookingConflictSheet';
+import { PlusButton } from '~/widgets/PlusButton';
+import { ProcessIcon } from '~/widgets/ProcessIcon';
 
 import { DishChecklist } from './sections/DishChecklist';
 import type { ChecklistRow } from './sections/DishChecklist/types';
@@ -245,7 +248,8 @@ export const CookingPrepScreen = () => {
       return {
         key: item.key,
         kind: item.kind,
-        label: ingredient ? format.ingredient(ingredient) : (trackItem?.label ?? ''),
+        name: ingredient ? ingredient.name : (trackItem?.label ?? ''),
+        quantity: ingredient ? format.quantity(ingredient) : '',
       };
     });
 
@@ -276,113 +280,141 @@ export const CookingPrepScreen = () => {
             {t('cooking.prep.title')}
           </StyledText>
         </View>
+        <View style={styles.headerSpacer} />
       </View>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <DishStrip
-          dishes={dishes.map(recipe => ({
-            recipeId: recipe.id,
-            title: recipe.title,
-            ink: inkOf(recipe.id),
-          }))}
-          canAdd={dishes.length < MAX_RECIPES}
-          onAdd={() => {
-            setIsPickerOpen(true);
-            track('prep_recipe_picker_opened', { recipes_count: dishes.length });
-          }}
-          onRemove={removeRecipe}
-        />
+      <View style={styles.body}>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <DishStrip
+            dishes={dishes.map(recipe => ({
+              recipeId: recipe.id,
+              title: recipe.title,
+              ink: inkOf(recipe.id),
+            }))}
+            onRemove={removeRecipe}
+          />
 
-        <View style={styles.summary}>
-          <StyledText variant="display" testID="prep-total">
-            {t('cooking.prep.total', { time: format.duration(schedule.totalSec) })}
-          </StyledText>
-          {/* «по черзі було б …» only where it says something: two or three dishes that are
-              faster together (decision of 07.12.2026). */}
-          {dishes.length > 1 && (
-            <StyledText variant="caption" secondary testID="prep-together">
-              {schedule.sequentialSec > schedule.totalSec
-                ? `${t('cooking.prep.together', { count: dishes.length })} · ${t('cooking.prep.sequential', { time: format.duration(schedule.sequentialSec) })}`
-                : t('cooking.prep.together', { count: dishes.length })}
-            </StyledText>
-          )}
-          {sharedText && (
-            <StyledText variant="caption" accent testID="prep-shared-cookware">
-              {sharedText}
-            </StyledText>
-          )}
-        </View>
-
-        <View style={styles.section}>
-          <View style={styles.sectionHead}>
-            <StyledText variant="overline" secondary accessibilityRole="header">
-              {t('cooking.prep.checklist')}
-            </StyledText>
-            <Button
-              label={t('cooking.prep.checkAll')}
-              variant="ghost"
-              size="md"
-              onPress={checkAll}
-              testID="prep-check-all"
-            />
+          <View style={styles.summary}>
+            <View style={styles.summaryIcon}>
+              <Icon name="clock" size={theme.metrics.tabBarIcon} intent="onAccent" />
+            </View>
+            <View style={styles.summaryText}>
+              <StyledText variant="heading" accent testID="prep-total">
+                {t('cooking.prep.total', { time: format.duration(schedule.totalSec) })}
+              </StyledText>
+              {/* «по черзі було б …» only where it says something: two or three dishes that are
+                faster together (decision of 07.12.2026). */}
+              {dishes.length > 1 && (
+                <StyledText variant="meta" secondary testID="prep-together">
+                  {schedule.sequentialSec > schedule.totalSec
+                    ? `${t('cooking.prep.together', { count: dishes.length })} · ${t('cooking.prep.sequential', { time: format.duration(schedule.sequentialSec) })}`
+                    : t('cooking.prep.together', { count: dishes.length })}
+                </StyledText>
+              )}
+            </View>
           </View>
-          {scaled.map(recipe => (
-            <DishChecklist
-              key={recipe.id}
-              recipeId={recipe.id}
-              title={recipe.title}
-              ink={inkOf(recipe.id)}
-              servings={servingsOf(recipe)}
-              canDecrease={servingsOf(recipe) > MIN_SERVINGS}
-              canIncrease={servingsOf(recipe) < MAX_SERVINGS}
-              rows={rowsOf(recipe)}
-              checked={checked}
-              onServings={delta => changeServings(recipe, delta)}
-              onToggle={toggleItem}
-            />
-          ))}
-        </View>
+          {sharedText && (
+            <View style={styles.shared}>
+              <ProcessIcon
+                process={shared[0] === 'oven' ? 'oven' : 'other'}
+                size={theme.metrics.control}
+              />
+              <View style={styles.sharedText}>
+                <StyledText variant="bodySm" testID="prep-shared-cookware">
+                  {sharedText}
+                </StyledText>
+              </View>
+            </View>
+          )}
 
-        {preps.length > 0 && (
           <View style={styles.section}>
-            <StyledText variant="overline" secondary accessibilityRole="header">
-              {t('cooking.prep.prepSteps')}
-            </StyledText>
-            {preps.map(({ step }) => (
-              <Checkbox
-                key={step.id}
-                label={step.title}
-                isChecked={prepDone.has(step.id)}
-                onToggle={isChecked => togglePrepStep(step.id, isChecked)}
-                testID={`prep-step-${step.id}`}
+            <View style={styles.sectionHead}>
+              <StyledText variant="titleSm" accessibilityRole="header">
+                {t('cooking.prep.checklist')}
+              </StyledText>
+              <Button
+                label={t('cooking.prep.checkAll')}
+                variant="ghost"
+                size="md"
+                onPress={checkAll}
+                testID="prep-check-all"
+              />
+            </View>
+            {scaled.map(recipe => (
+              <DishChecklist
+                key={recipe.id}
+                recipeId={recipe.id}
+                title={recipe.title}
+                ink={inkOf(recipe.id)}
+                servings={servingsOf(recipe)}
+                canDecrease={servingsOf(recipe) > MIN_SERVINGS}
+                canIncrease={servingsOf(recipe) < MAX_SERVINGS}
+                rows={rowsOf(recipe)}
+                checked={checked}
+                onServings={delta => changeServings(recipe, delta)}
+                onToggle={toggleItem}
               />
             ))}
           </View>
-        )}
 
-        <View style={styles.section}>
-          <StyledText variant="overline" secondary accessibilityRole="header">
-            {t('cooking.prep.steps')}
-          </StyledText>
-          <StepsOverview
-            steps={schedule.order.flatMap(stepId => {
-              const step = stepById.get(stepId);
-              const owner = recipeOfStep.get(stepId);
-              if (!step || !owner) return [];
-              return [
-                {
-                  id: step.id,
-                  title: step.title,
-                  ink: inkOf(owner),
-                  process: processGroup(step.process),
-                  timerTag: step.durationSec
-                    ? t('cooking.prep.timerTag', { time: format.duration(step.durationSec) })
-                    : undefined,
-                },
-              ];
-            })}
-          />
-        </View>
-      </ScrollView>
+          {preps.length > 0 && (
+            <View style={styles.section}>
+              <StyledText variant="titleSm" accessibilityRole="header">
+                {t('cooking.prep.prepSteps')}
+              </StyledText>
+              {preps.map(({ step }) => (
+                <Checkbox
+                  key={step.id}
+                  label={step.title}
+                  isChecked={prepDone.has(step.id)}
+                  onToggle={isChecked => togglePrepStep(step.id, isChecked)}
+                  testID={`prep-step-${step.id}`}
+                />
+              ))}
+            </View>
+          )}
+
+          <View style={styles.section}>
+            <StyledText variant="titleSm" accessibilityRole="header">
+              {t('cooking.prep.steps')}
+            </StyledText>
+            <StepsOverview
+              steps={schedule.order.flatMap(stepId => {
+                const step = stepById.get(stepId);
+                const owner = recipeOfStep.get(stepId);
+                if (!step || !owner) return [];
+                return [
+                  {
+                    id: step.id,
+                    title: step.title,
+                    ink: inkOf(owner),
+                    process: processGroup(step.process),
+                    timerTag: step.durationSec
+                      ? t('cooking.prep.timerTag', { time: format.duration(step.durationSec) })
+                      : undefined,
+                  },
+                ];
+              })}
+            />
+          </View>
+        </ScrollView>
+        {/* F1 · «Додати ще страву»: the «+» over the list, gone at three dishes. */}
+        {dishes.length < MAX_RECIPES && (
+          <View style={styles.add}>
+            <PlusButton
+              accessibilityLabel={t('cooking.prep.addDish')}
+              onPress={() => {
+                setIsPickerOpen(true);
+                track('prep_recipe_picker_opened', { recipes_count: dishes.length });
+              }}
+              testID="prep-add-dish"
+            />
+          </View>
+        )}
+      </View>
       <View style={styles.footer}>
         <Button
           label={t('cooking.prep.go')}

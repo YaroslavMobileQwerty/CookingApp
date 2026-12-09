@@ -2,6 +2,7 @@ import { StyleSheet } from 'react-native-unistyles';
 
 export const CHECK_ICON_SIZE = 14;
 export const CHECK_STROKE_WIDTH = 2.4;
+export const CHIP_ICON_SIZE = 18;
 
 const styles = StyleSheet.create(theme => ({
   select: {
@@ -12,7 +13,7 @@ const styles = StyleSheet.create(theme => ({
     gap: theme.space.s6,
     minHeight: theme.metrics.touchMin,
     minWidth: theme.metrics.touchMin,
-    paddingHorizontal: theme.space.s14,
+    paddingHorizontal: theme.space.s12,
     borderRadius: theme.radius.full,
     borderWidth: theme.borderWidth.regular,
     borderColor: theme.colors.border.strong,
@@ -26,6 +27,7 @@ const styles = StyleSheet.create(theme => ({
       tone: {
         accent: {},
         ink: {},
+        outline: {},
       },
       isPressed: {
         true: { opacity: theme.opacity.pressed },
@@ -43,6 +45,14 @@ const styles = StyleSheet.create(theme => ({
         styles: {
           backgroundColor: theme.colors.fill.accent,
           borderColor: theme.colors.fill.accent,
+        },
+      },
+      {
+        isSelected: true,
+        tone: 'outline',
+        styles: {
+          borderColor: theme.colors.border.accent,
+          boxShadow: theme.shadows.paperSm,
         },
       },
       {

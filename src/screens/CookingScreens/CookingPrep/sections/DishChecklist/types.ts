@@ -4,7 +4,9 @@ import type { DishInk } from '~/shared/ui/styles/intent';
 export interface ChecklistRow {
   key: string;
   kind: ChecklistKind;
-  label: string;
+  name: string;
+  // Display-ready amount; empty for cookware.
+  quantity: string;
 }
 
 export interface DishChecklistProps {

@@ -8,7 +8,6 @@ import {
   QUICK_TIMER_MAX_SEC,
   QUICK_TIMER_MINUTES,
   QUICK_TIMER_SECONDS,
-  quickTimerLabel,
   setDurationPart,
   splitDuration,
 } from '~/domain/cooking/quickTimer';
@@ -73,11 +72,6 @@ describe('quick timer · duration controls', () => {
     expect(canStartQuickTimer(5)).toBe(false);
     expect(canStartQuickTimer(10)).toBe(true);
     expect(canStartQuickTimer(QUICK_TIMER_MAX_SEC + 1)).toBe(false);
-  });
-
-  it('an empty name falls back to the process, a long one is cut to 14', () => {
-    expect(quickTimerLabel('  ', 'варю')).toBe('варю');
-    expect(quickTimerLabel('дуже довга назва таймера', 'варю')).toHaveLength(14);
   });
 });
 

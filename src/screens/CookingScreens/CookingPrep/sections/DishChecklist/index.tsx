@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { Checkbox } from '~/shared/ui/components/Checkbox';
+import { DottedRow } from '~/shared/ui/components/DottedRow';
 import { Stepper } from '~/shared/ui/components/Stepper';
 import { StyledText } from '~/shared/ui/components/StyledText';
 
@@ -9,7 +9,7 @@ import styles from './styles';
 import type { DishChecklistProps } from './types';
 
 // F1 · one dish's part of the checklist: its title in its ink, its own servings, its ingredients
-// and cookware to tick off.
+// and cookware to tick off, the amount at the end of a dotted leader (the approved F1 board).
 export const DishChecklist = ({
   recipeId,
   title,
@@ -39,13 +39,15 @@ export const DishChecklist = ({
           onIncrease={() => onServings(1)}
           canDecrease={canDecrease}
           canIncrease={canIncrease}
+          isInline
           testID={`prep-servings-${recipeId}`}
         />
       </View>
       {rows.map(row => (
-        <Checkbox
+        <DottedRow
           key={row.key}
-          label={row.label}
+          name={row.name}
+          quantity={row.quantity}
           isChecked={checked.has(row.key)}
           onToggle={isChecked => onToggle(row, isChecked)}
           testID={`prep-item-${row.key}`}

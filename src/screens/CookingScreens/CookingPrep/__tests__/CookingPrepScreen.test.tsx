@@ -85,6 +85,9 @@ describe('CookingPrepScreen', () => {
     expect(screen.queryByTestId('prep-remove-ref-spinach-omelette')).toBeNull();
     // One dish: nothing to compare «по черзі» with.
     expect(screen.queryByTestId('prep-together')).toBeNull();
+    // The servings read as one line; another dish is added with the round «+».
+    expect(screen.getByText('2 порції')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Додати ще страву' })).toBeTruthy();
     expect(track).toHaveBeenCalledWith('cooking_prep_opened', {
       recipe_id: 'ref-spinach-omelette',
       source: 'recipe',

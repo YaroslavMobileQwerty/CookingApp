@@ -72,7 +72,6 @@ export interface StartInput {
 // F10 · «Запустити».
 export interface QuickTimerInput extends QuickTimer {
   durationSec: number;
-  hasCustomName: boolean;
 }
 
 export interface StepRef {
@@ -114,7 +113,6 @@ interface CookingState extends PersistedCooking {
   adjust: (stepId: string, deltaSec: number) => void;
   extend: (stepId: string) => void;
   finishEarly: (stepId: string) => void;
-  cancelTimer: (stepId: string) => void;
   skip: (stepId: string) => void;
   undo: (stepId: string) => void;
   finish: () => CookingSession | null;
@@ -491,7 +489,7 @@ export const useCookingSessionStore = create<CookingState>()(
           return session.id;
         },
 
-        startQuickTimer: ({ process, label, durationSec, hasCustomName }) => {
+        startQuickTimer: ({ process, label, durationSec }) => {
           const now = Date.now();
           const current = get().session;
           const isCooking = current?.status === 'active';
@@ -517,11 +515,12 @@ export const useCookingSessionStore = create<CookingState>()(
             scheduleTimerNotification(stepId, state.endsAt, quickNotificationCopy(label));
           }
           haptic('medium');
-          afterChange(now);
+          // The block shows the timer first; the alarm, the ongoing notification and the Live
+          // Activity (slow native calls on the first start) follow right after the render.
+          setTimeout(() => afterChange(Date.now()), 0);
           track('quick_timer_started', {
             process,
             duration_sec: durationSec,
-            has_custom_name: hasCustomName,
             during_cooking: Boolean(current && isCooking && !isTimersOnly(current)),
           });
           return get().session?.id ?? '';
@@ -619,16 +618,6 @@ export const useCookingSessionStore = create<CookingState>()(
           haptic('success');
           afterChange(now);
           track('timer_finished_early', { step_id: stepId, remaining_sec: left });
-        },
-
-        cancelTimer: stepId => {
-          const now = Date.now();
-          const before = get().session?.steps[stepId];
-          const left = before ? remainingSec(before, now) : 0;
-          if (!dispatch({ type: 'cancelTimer', stepId }, now)) return;
-          rescheduleTimer(stepId);
-          afterChange(now);
-          track('timer_cancelled', { step_id: stepId, remaining_sec: left });
         },
 
         skip: stepId => {

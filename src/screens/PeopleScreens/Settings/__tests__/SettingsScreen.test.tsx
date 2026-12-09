@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { EMPTY_TASTES } from '~/domain/tastes/tastes';
 import { SettingsScreen } from '~/screens/PeopleScreens/Settings';
 import { getAccountDetails, signOut } from '~/shared/api/auth';
+import { FEATURES } from '~/shared/config/features';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import {
@@ -23,11 +24,16 @@ import { useAuthStore } from '~/shared/store/auth';
 import { usePreferencesStore } from '~/shared/store/preferences';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismissAll: jest.fn(), replace: jest.fn() };
-let mockParams: { section?: string; saved?: string } = {};
+let mockParams: { section?: string } = {};
+const mockRedirect = jest.fn();
 
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
+  Redirect: ({ href }: { href: string }) => {
+    mockRedirect(href);
+    return null;
+  },
   useFocusEffect: (effect: () => void) => {
     const { useEffect } = jest.requireActual('react');
     useEffect(effect, [effect]);
@@ -77,8 +83,16 @@ const signIn = () =>
   useAuthStore.setState({ status: 'ready', user: { id: 'u1', isAnonymous: false } });
 
 describe('SettingsScreen', () => {
+  // Set by the tests of what waits for the community.
+  let community: { restore: () => void } | undefined;
+
   beforeAll(async () => {
     await i18n.changeLanguage('uk');
+  });
+
+  afterEach(() => {
+    community?.restore();
+    community = undefined;
   });
 
   beforeEach(() => {
@@ -88,7 +102,7 @@ describe('SettingsScreen', () => {
     usePreferencesStore.setState({ tastes: { ...EMPTY_TASTES, diet: ['vegan'] } });
     jest
       .mocked(getAccountDetails)
-      .mockResolvedValue({ email: 'cook@example.com', methods: ['google', 'email'] });
+      .mockResolvedValue({ email: 'cook@example.com', methods: ['apple', 'google'] });
     jest.mocked(openAppSettings).mockResolvedValue();
     useNetworkStore.setState({ isOnline: true });
     jest.mocked(getCommunitySettings).mockResolvedValue({
@@ -105,38 +119,67 @@ describe('SettingsScreen', () => {
       .mockResolvedValue({ status: 'granted', canAskAgain: true });
   });
 
-  it('I5 · «Акаунт» opens the account subscreen and shows the email', async () => {
+  it('I5 · an unknown section, or «Заблоковані» for a guest, goes back to I1', async () => {
+    await renderScreen();
+    expect(mockRedirect).toHaveBeenCalledWith('/profile');
+
+    mockRedirect.mockClear();
+    mockParams = { section: 'blocked' };
+    await renderScreen();
+    expect(mockRedirect).toHaveBeenCalledWith('/profile');
+  });
+
+  it("I5 · a guest's «Акаунт»: sign in, or «Видалити мої дані»", async () => {
+    mockParams = { section: 'account' };
+    await renderScreen();
+
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('settings-sign-out')).toBeNull();
+    expect(screen.getByTestId('settings-sign-in')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Видалити мої дані'));
+
+    expect(track).toHaveBeenCalledWith('account_deletion_opened');
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/delete-account');
+  });
+
+  it('I5 · a guest deletes their data the same way and starts over at A1', async () => {
+    mockParams = { section: 'delete-account' };
+    jest.mocked(signOut).mockResolvedValue({ id: 'u2', isAnonymous: true });
+    await renderScreen();
+
+    expect(screen.getByText('Видалити мої дані')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('settings-delete-word'), 'видалити');
+    await fireEvent.press(screen.getByTestId('settings-delete-confirm'));
+
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/welcome'));
+    expect(deleteAccount).toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith('account_deleted');
+  });
+
+  it('I5 · «Акаунт» shows the email and the linked sign-ins', async () => {
     signIn();
+    mockParams = { section: 'account' };
     await renderScreen();
 
     await waitFor(() => expect(screen.getByText('cook@example.com')).toBeTruthy());
-    await fireEvent.press(screen.getByTestId('settings-account'));
-
-    expect(track).toHaveBeenCalledWith('settings_section_opened', { section: 'account' });
-    expect(mockRouter.push).toHaveBeenCalledWith('/settings/account');
+    expect(screen.getByText('Apple, Google')).toBeTruthy();
+    // The community rows wait for the community.
+    expect(screen.queryByTestId('settings-visibility')).toBeNull();
+    expect(screen.queryByTestId('settings-blocked')).toBeNull();
   });
 
-  it('I5 · a guest signs in from «Акаунт»', async () => {
+  it('I5 · «Таймери» keeps the timer switches', async () => {
+    mockParams = { section: 'cooking' };
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('settings-account'));
+    await fireEvent.press(screen.getByRole('switch', { name: 'Вібрація' }));
 
-    expect(mockRouter.push).toHaveBeenCalledWith('/sign-in');
-  });
-
-  it('I5 · «Смаки та обладнання» opens A3 in edit mode', async () => {
-    await renderScreen();
-
-    await fireEvent.press(screen.getByTestId('settings-tastes'));
-
-    expect(track).toHaveBeenCalledWith('settings_section_opened', { section: 'tastes' });
-    expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: '/tastes',
-      params: { mode: 'edit' },
-    });
+    expect(usePreferencesStore.getState().cooking.vibration).toBe(false);
+    expect(track).toHaveBeenCalledWith('setting_changed', { key: 'vibration', value: 'off' });
   });
 
   it('I5 · «Одиниці» switches the unit system and keeps the other answers', async () => {
+    mockParams = { section: 'general' };
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('settings-units-imperial'));
@@ -148,19 +191,34 @@ describe('SettingsScreen', () => {
     expect(track).toHaveBeenCalledWith('setting_changed', { key: 'units', value: 'imperial' });
   });
 
-  it('I5 · «Мова» opens the system settings of the app', async () => {
+  it('I5 · «Мова» opens the language sheet; a pick switches the copy at once and stays', async () => {
+    mockParams = { section: 'general' };
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('settings-language'));
+    expect(screen.getByTestId('language-sheet')).toBeTruthy();
+    expect(openAppSettings).not.toHaveBeenCalled();
 
-    expect(openAppSettings).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByTestId('language-de'));
+
+    expect(i18n.language).toBe('de');
+    expect(usePreferencesStore.getState().language).toBe('de');
+    expect(track).toHaveBeenCalledWith('setting_changed', { key: 'language', value: 'de' });
+    expect(screen.getAllByText('Sprache').length).toBeGreaterThan(0);
+    await i18n.changeLanguage('uk');
   });
 
-  it('A3 · back from a save, I5 says «Збережено»', async () => {
-    mockParams = { saved: '1' };
+  it('I5 · «Мова» · picking the current language changes nothing', async () => {
+    mockParams = { section: 'general' };
     await renderScreen();
 
-    expect(screen.getByText('Збережено')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('settings-language'));
+    await fireEvent.press(screen.getByTestId('language-uk'));
+
+    expect(track).not.toHaveBeenCalledWith(
+      'setting_changed',
+      expect.objectContaining({ key: 'language' }),
+    );
   });
 
   it('I5 · «Вийти» asks, then starts a new empty account and opens A4', async () => {
@@ -168,7 +226,7 @@ describe('SettingsScreen', () => {
     mockParams = { section: 'account' };
     jest.mocked(signOut).mockResolvedValue({ id: 'u2', isAnonymous: true });
     await renderScreen();
-    await waitFor(() => expect(screen.getByText('Google, Пошта')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Apple, Google')).toBeTruthy());
 
     await fireEvent.press(screen.getByTestId('settings-sign-out'));
     await fireEvent.press(screen.getByTestId('sign-out-confirm'));
@@ -194,16 +252,18 @@ describe('SettingsScreen', () => {
     expect(useAuthStore.getState().user?.isAnonymous).toBe(false);
   });
 
-  it('I5 · «Сповіщення» opens the subscreen', async () => {
+  it('I5 · «Сповіщення» without the community: the timers switch only', async () => {
+    signIn();
+    mockParams = { section: 'notifications' };
     await renderScreen();
 
-    await fireEvent.press(screen.getByTestId('settings-notifications'));
-
-    expect(track).toHaveBeenCalledWith('settings_section_opened', { section: 'notifications' });
-    expect(mockRouter.push).toHaveBeenCalledWith('/settings/notifications');
+    expect(screen.getByRole('switch', { name: 'Таймери й нагадування' })).toBeTruthy();
+    expect(screen.queryByRole('switch', { name: 'Коментарі й питання' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'Друзі' })).toBeNull();
   });
 
   it('I5 · the notification switches: timers on the device, comments on the server', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     signIn();
     mockParams = { section: 'notifications' };
     await renderScreen();
@@ -240,7 +300,9 @@ describe('SettingsScreen', () => {
   });
 
   it('I5 · «Нові рецепти бачать» saves the choice', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     signIn();
+    mockParams = { section: 'account' };
     await renderScreen();
 
     await fireEvent.press(await screen.findByTestId('settings-visibility-private'));
@@ -254,14 +316,16 @@ describe('SettingsScreen', () => {
     expect(updateCommunitySettings).toHaveBeenCalledWith({ newRecipeVisibility: 'private' });
   });
 
-  it('I5 · a guest has no visibility or blocked rows', async () => {
+  it('I5 · «Заблоковані» waits for the community', async () => {
+    signIn();
+    mockParams = { section: 'blocked' };
     await renderScreen();
 
-    expect(screen.queryByTestId('settings-visibility')).toBeNull();
-    expect(screen.queryByTestId('settings-blocked')).toBeNull();
+    expect(mockRedirect).toHaveBeenCalledWith('/profile');
   });
 
   it('I5 · «Розблокувати» lifts the block at once', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     signIn();
     mockParams = { section: 'blocked' };
     await renderScreen();

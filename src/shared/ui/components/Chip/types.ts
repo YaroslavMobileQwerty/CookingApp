@@ -1,4 +1,9 @@
-export type ChipTone = 'accent' | 'ink';
+import type { ReactNode } from 'react';
+
+import type { IconName } from '~/shared/ui/icons/glyphs';
+
+// outline: selected keeps the paper and turns the outline and text blue — a value that is set (E4).
+export type ChipTone = 'accent' | 'ink' | 'outline';
 
 interface ChipBase {
   label: string;
@@ -19,6 +24,11 @@ export interface SelectChipProps extends ChipBase {
   // H1 · a collection or «+ Колекція» in the section row: a press opens something instead of
   // toggling, so screen readers hear a button, not a checkbox.
   isAction?: boolean;
+  // A glyph before the label, in place of the tick (E4 «Фото», «Де», «Тривалість»).
+  icon?: IconName;
+  // A drawing before the label that the kit does not own, in place of `icon` (E4 «Де»: the
+  // place's process icon, the same one as in the «Де» sheet). Decorative.
+  leading?: ReactNode;
   accessibilityLabel?: string;
 }
 

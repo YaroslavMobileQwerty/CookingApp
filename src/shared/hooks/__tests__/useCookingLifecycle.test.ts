@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking';
 
 import { recipe, timerStep } from '~/domain/recipe/__tests__/fixtures';
 import { markNotificationsRead } from '~/shared/api/people';
+import { FEATURES } from '~/shared/config/features';
 import { useCookingLifecycle } from '~/shared/hooks/useCookingLifecycle';
 import { track } from '~/shared/services/analytics';
 import { liveActivityUrl } from '~/shared/services/liveActivity';
@@ -61,6 +62,9 @@ const respond = (response: NotificationResponse) => {
 };
 
 describe('useCookingLifecycle', () => {
+  // Set by the tests of what waits for the community.
+  let community: { restore: () => void } | undefined;
+
   let sessionId = '';
 
   beforeEach(() => {
@@ -76,6 +80,8 @@ describe('useCookingLifecycle', () => {
   });
 
   afterEach(() => {
+    community?.restore();
+    community = undefined;
     useCookingSessionStore.getState().clear();
     jest.useRealTimers();
   });
@@ -187,7 +193,28 @@ describe('useCookingLifecycle', () => {
     });
   });
 
+  it('a tap on a push about the community does nothing while it is off', async () => {
+    await renderHook(() => useCookingLifecycle());
+    mockNavigate.mockClear();
+
+    respond({
+      data: null,
+      push: {
+        notificationId: '0c7e2d9a-3b4f-4a8e-8a40-5f5a3c2b1d10',
+        kind: 'friend_request',
+        actorId: '6a1f6a2e-1b8c-4c55-9f2e-2d7d7d1b9c01',
+        recipeId: null,
+        targetId: null,
+      },
+      action: 'default',
+    });
+
+    expect(markNotificationsRead).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
   it('a tap on a push about a friend request opens I2 and reads the record (припущення)', async () => {
+    community = jest.replaceProperty(FEATURES, 'community', true);
     await renderHook(() => useCookingLifecycle());
     mockNavigate.mockClear();
     const actorId = '6a1f6a2e-1b8c-4c55-9f2e-2d7d7d1b9c01';

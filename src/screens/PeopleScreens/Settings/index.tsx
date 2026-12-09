@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
@@ -15,7 +15,8 @@ import { useSignOut } from '~/shared/api/mutations/signOut';
 import type { FeedActor, RecipeVisibilityDefault } from '~/shared/api/people';
 import { useBlocked, useCommunitySettings } from '~/shared/api/queries/people';
 import { useAccountDetails } from '~/shared/api/queries/account';
-import { pickLanguage } from '~/shared/i18n/languages';
+import { FEATURES } from '~/shared/config/features';
+import { type Language, pickLanguage } from '~/shared/i18n/languages';
 import { track } from '~/shared/services/analytics';
 import { reportError } from '~/shared/services/crashReporting';
 import {
@@ -24,11 +25,11 @@ import {
   openAppSettings,
   requestNotificationsPermission,
 } from '~/shared/services/notifications';
-import { isSubscriberNow, openSubscriptionManagement } from '~/shared/services/purchases';
 import { playOnce } from '~/shared/services/sound';
 import { useAuthStore } from '~/shared/store/auth';
+import { changeAppLanguage } from '~/shared/hooks/useAppLanguage';
+import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useOnlineAction } from '~/shared/hooks/useOnlineAction';
-import { usePaywallGate } from '~/shared/hooks/usePaywallGate';
 import { useUnitSystem } from '~/shared/hooks/useUnitSystem';
 import { usePreferencesStore } from '~/shared/store/preferences';
 import { IconButton } from '~/shared/ui/components/IconButton';
@@ -41,9 +42,10 @@ import { BlockedList } from './sections/BlockedList';
 import { CommunityRows } from './sections/CommunityRows';
 import { CookingSettings } from './sections/CookingSettings';
 import { DeleteAccount } from './sections/DeleteAccount';
+import { GeneralSettings } from './sections/GeneralSettings';
 import { NotificationSettings } from './sections/NotificationSettings';
 import type { CommunityNotificationKey } from './sections/NotificationSettings/types';
-import { SettingsList } from './sections/SettingsList';
+import { LanguageSheet } from './sheets/LanguageSheet';
 import { SignOutSheet } from './sheets/SignOutSheet';
 import styles from './styles';
 
@@ -66,15 +68,27 @@ const COMMUNITY_KEYS: Record<CommunityNotificationKey, string> = {
   notifyFriends: 'notify_friends',
 };
 
-type Section = 'list' | 'account' | 'notifications' | 'blocked' | 'delete-account';
+const SECTIONS = [
+  'account',
+  'cooking',
+  'notifications',
+  'general',
+  'blocked',
+  'delete-account',
+] as const;
+type Section = (typeof SECTIONS)[number];
 
-// I5 · Налаштування (docs/06-interactions/I-people.md). `/settings` is the list; `/settings/account`,
-// `/settings/notifications`, `/settings/blocked` and `/settings/delete-account` the subscreens.
-// `saved` comes back from A3 in edit mode.
+// Open to a signed-in person only; «Заблоковані» also waits for the community. A guest opens
+// «Акаунт» too: to sign in or to delete what they made.
+const MEMBER_SECTIONS: readonly Section[] = ['blocked'];
+
+// I5 · Налаштування (docs/06-interactions/I-people.md): the screens the settings groups of I1
+// open. `/settings/account`, `/settings/cooking`, `/settings/notifications`, `/settings/general`,
+// and from «Акаунт» `/settings/delete-account` and `/settings/blocked`. The list itself is on I1.
 export const SettingsScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { section, saved } = useLocalSearchParams<{ section?: string; saved?: string }>();
+  const { section } = useLocalSearchParams<{ section?: string }>();
   const isLinked = useAuthStore(state => state.user?.isAnonymous === false);
   const tastes = usePreferencesStore(state => state.tastes);
   const setTastes = usePreferencesStore(state => state.setTastes);
@@ -83,8 +97,8 @@ export const SettingsScreen = () => {
   const setProcessSound = usePreferencesStore(state => state.setProcessSound);
   const account = useAccountDetails();
   const signOut = useSignOut();
-  const { openPaywall } = usePaywallGate();
   const runOnline = useOnlineAction();
+  const requireAccount = useAuthGate();
   const community = useCommunitySettings();
   const updateCommunity = useUpdateCommunitySettings();
   const blocked = useBlocked();
@@ -92,32 +106,28 @@ export const SettingsScreen = () => {
   const deleteAccount = useDeleteAccount();
   const [permission, setPermission] = useState<NotificationsPermission | null>(null);
   const [isSignOutOpen, setIsSignOutOpen] = useState(false);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  // The `saved` value already answered with «Збережено»; each save from A3 brings a new one.
-  const [shownSaved, setShownSaved] = useState<string>();
 
-  const current: Section =
-    section === 'notifications'
-      ? 'notifications'
-      : isLinked && (section === 'account' || section === 'blocked' || section === 'delete-account')
-        ? section
-        : 'list';
+  const asked = SECTIONS.find(known => known === section);
+  const isOpen =
+    asked !== undefined &&
+    (isLinked || !MEMBER_SECTIONS.includes(asked)) &&
+    (FEATURES.community || asked !== 'blocked');
+  // Nothing to show under an unknown address or to a guest: the hooks below still need a section.
+  const current: Section = isOpen ? asked : 'general';
   const titles: Record<Section, string> = {
-    list: t('settings.title'),
     account: t('settings.account.title'),
+    cooking: t('settings.cooking.title'),
+    general: t('settings.general.title'),
     notifications: t('settings.notifications.title'),
     blocked: t('settings.blocked.title'),
-    'delete-account': t('settings.deleteAccount.title'),
+    'delete-account': t(isLinked ? 'settings.deleteAccount.title' : 'settings.deleteData.title'),
   };
   const units = useUnitSystem();
   const methods = (account.data?.methods ?? [])
     .map(method => t(`settings.account.methodNames.${method}`))
     .join(', ');
-
-  if (saved && saved !== shownSaved) {
-    setShownSaved(saved);
-    setToast(t('settings.saved'));
-  }
 
   useEffect(() => {
     if (!toast) return;
@@ -135,9 +145,9 @@ export const SettingsScreen = () => {
   // Back from the system settings, «Увімкнути» follows the new answer.
   useFocusEffect(readPermission);
 
-  const openSection = (next: 'notifications' | 'blocked') => {
-    track('settings_section_opened', { section: next });
-    router.push(`/settings/${next}`);
+  const handleBlockedOpen = () => {
+    track('settings_section_opened', { section: 'blocked' });
+    router.push('/settings/blocked');
   };
 
   const handleTimerNotifications = (value: boolean) =>
@@ -219,22 +229,10 @@ export const SettingsScreen = () => {
         },
         onError: error => {
           reportError(error, 'settings.deleteAccount');
-          setToast(t('settings.deleteAccount.failed'));
+          setToast(t(isLinked ? 'settings.deleteAccount.failed' : 'settings.deleteData.failed'));
         },
       });
     });
-  };
-
-  const handleAccount = () => {
-    track('settings_section_opened', { section: 'account' });
-    // A guest has no account to show yet: «Акаунт» is where they sign in (A4).
-    if (isLinked) router.push('/settings/account');
-    else router.push('/sign-in');
-  };
-
-  const handleTastes = () => {
-    track('settings_section_opened', { section: 'tastes' });
-    router.push({ pathname: '/tastes', params: { mode: 'edit' } });
   };
 
   const handleUnitsChange = (value: UnitSystem) => {
@@ -255,19 +253,13 @@ export const SettingsScreen = () => {
     track('setting_changed', { key: `process_sound_${group}`, value: value ? 'on' : 'off' });
   };
 
-  // The language lives in the system settings of the app; `useLanguageChange` reports the change.
-  const handleLanguage = () => {
-    openAppSettings().catch(error => reportError(error, 'settings.language'));
-  };
-
-  // «Підписка»: J1 without a subscription, the store's management with one (assumption).
-  const handleSubscription = () => {
-    track('settings_section_opened', { section: 'subscription' });
-    if (!isSubscriberNow()) {
-      openPaywall('settings');
-      return;
-    }
-    openSubscriptionManagement().catch(error => reportError(error, 'settings.subscription'));
+  // The language picked here stays, whatever the phone's is (I5 · «Мова»); the copy switches at once.
+  const language = pickLanguage([i18n.language]);
+  const handleLanguageSelect = (picked: Language) => {
+    setIsLanguageOpen(false);
+    if (picked === language) return;
+    changeAppLanguage(picked);
+    track('setting_changed', { key: 'language', value: picked });
   };
 
   const handleSignOut = () => {
@@ -287,6 +279,8 @@ export const SettingsScreen = () => {
     });
   };
 
+  if (!isOpen) return <Redirect href="/profile" />;
+
   return (
     <Screen hasBottomInset testID="screen-I5">
       <View style={styles.header}>
@@ -305,18 +299,44 @@ export const SettingsScreen = () => {
       </View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {current === 'account' && (
-          <AccountDetails
-            email={account.data?.email ?? null}
-            methods={methods}
-            onSignOut={() => setIsSignOutOpen(true)}
-            onDelete={handleDeleteOpen}
+          <>
+            <AccountDetails
+              email={account.data?.email ?? null}
+              methods={methods}
+              isGuest={!isLinked}
+              onSignIn={() => requireAccount('profile', () => undefined)}
+              onSignOut={() => setIsSignOutOpen(true)}
+              onDelete={handleDeleteOpen}
+            />
+            {FEATURES.community && isLinked && (
+              <CommunityRows
+                visibility={community.data?.newRecipeVisibility ?? 'public'}
+                onVisibilityChange={handleVisibility}
+                onBlocked={handleBlockedOpen}
+              />
+            )}
+          </>
+        )}
+        {current === 'cooking' && (
+          <CookingSettings
+            settings={cooking}
+            onChange={handleCookingSetting}
+            onProcessSoundChange={handleProcessSound}
+          />
+        )}
+        {current === 'general' && (
+          <GeneralSettings
+            units={units}
+            languageName={t(`settings.languages.${language}`)}
+            onUnitsChange={handleUnitsChange}
+            onLanguage={() => setIsLanguageOpen(true)}
           />
         )}
         {current === 'notifications' && (
           <NotificationSettings
             timerNotifications={cooking.timerNotifications}
             onTimerNotificationsChange={handleTimerNotifications}
-            community={isLinked ? community.data : undefined}
+            community={FEATURES.community && isLinked ? community.data : undefined}
             onCommunityChange={handleCommunityNotification}
             isSystemOff={permission !== null && permission.status !== 'granted'}
             onEnable={() => void handleEnableNotifications()}
@@ -339,38 +359,18 @@ export const SettingsScreen = () => {
             isBusy={deleteAccount.isPending || signOut.isPending}
           />
         )}
-        {current === 'list' && (
-          <>
-            <SettingsList
-              accountSubtitle={isLinked ? (account.data?.email ?? methods) || undefined : undefined}
-              units={units}
-              languageName={t(`settings.languages.${pickLanguage([i18n.language])}`)}
-              onAccount={handleAccount}
-              onTastes={handleTastes}
-              onUnitsChange={handleUnitsChange}
-              onLanguage={handleLanguage}
-              onSubscription={handleSubscription}
-            />
-            <CookingSettings
-              settings={cooking}
-              onChange={handleCookingSetting}
-              onProcessSoundChange={handleProcessSound}
-            />
-            <CommunityRows
-              isMember={isLinked}
-              visibility={community.data?.newRecipeVisibility ?? 'public'}
-              onNotifications={() => openSection('notifications')}
-              onVisibilityChange={handleVisibility}
-              onBlocked={() => openSection('blocked')}
-            />
-          </>
-        )}
       </ScrollView>
       {toast && (
         <View style={styles.toast} pointerEvents="none">
           <Toast message={toast} testID="settings-toast" />
         </View>
       )}
+      <LanguageSheet
+        isOpen={isLanguageOpen}
+        selected={language}
+        onSelect={handleLanguageSelect}
+        onDismiss={() => setIsLanguageOpen(false)}
+      />
       <SignOutSheet
         isOpen={isSignOutOpen}
         isBusy={signOut.isPending}

@@ -1,36 +1,42 @@
 import { StyleSheet } from 'react-native-unistyles';
 
+export const UNIT_CHEVRON_SIZE = 14;
+
 const styles = StyleSheet.create(theme => ({
+  root: {
+    paddingVertical: theme.space.s2,
+  },
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.space.s6,
-    paddingVertical: theme.space.s6,
-  },
-  fields: {
-    flex: 1,
-    gap: theme.space.s6,
-  },
-  quantity: {
-    flexDirection: 'row',
     alignItems: 'center',
     gap: theme.space.s6,
+  },
+  name: {
+    flex: 1,
+    minWidth: 0,
   },
   amount: {
-    flex: 1,
+    width: theme.metrics.ingredientAmount,
   },
   unit: {
-    minHeight: theme.metrics.field,
-    minWidth: theme.metrics.field,
+    width: theme.metrics.ingredientUnit,
+    height: theme.metrics.buttonMd,
     flexDirection: 'row',
-    gap: theme.space.s4,
-    paddingHorizontal: theme.space.s12,
+    gap: theme.space.s2,
+    paddingHorizontal: theme.space.s8,
     alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: theme.radius.sm,
     borderWidth: theme.borderWidth.regular,
     borderColor: theme.colors.border.strong,
     backgroundColor: theme.colors.surface.card,
+  },
+  unitText: {
+    flex: 1,
+    minWidth: 0,
+  },
+  // Product hints under the name, past the drag handle.
+  suggestions: {
+    paddingLeft: theme.metrics.touchMin + theme.space.s6,
   },
 }));
 

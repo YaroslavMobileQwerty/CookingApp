@@ -9,6 +9,7 @@ import { eventTypeOf, targetOf } from '~/domain/notifications/feed';
 import { keys } from '~/shared/api/keys';
 import { markNotificationsRead } from '~/shared/api/people';
 import { queryClient } from '~/shared/api/queryClient';
+import { FEATURES } from '~/shared/config/features';
 import { track } from '~/shared/services/analytics';
 import { isLiveActivityUrl } from '~/shared/services/liveActivity';
 import {
@@ -102,6 +103,8 @@ export const useCookingLifecycle = (isNavigatorMounted = true) => {
     if (!isNavigationReady) return undefined;
     return subscribeNotificationResponses(({ data, push, action }) => {
       if (push) {
+        // Every push of this kind is about the community, which may be off.
+        if (!FEATURES.community) return;
         track('notification_item_tapped', { type: eventTypeOf(push.kind) });
         markNotificationsRead([push.notificationId])
           .then(() => queryClient.invalidateQueries({ queryKey: keys.notifications.all }))

@@ -13,14 +13,6 @@ const styles = StyleSheet.create(theme => ({
   methods: {
     gap: theme.space.s14,
   },
-  form: {
-    gap: theme.space.s12,
-  },
-  codeActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
   bottom: {
     marginTop: 'auto',
     gap: theme.space.s8,

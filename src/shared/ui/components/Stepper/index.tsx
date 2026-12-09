@@ -15,29 +15,47 @@ export const Stepper = ({
   onIncrease,
   canDecrease = true,
   canIncrease = true,
+  isInline = false,
+  isCompact = false,
   testID,
 }: StepperProps) => {
   const { t } = useTranslation();
+  const variantStyles = styles.useVariants({ isCompact });
+  const buttonSize = isCompact ? 'sm' : 'md';
 
   return (
-    <View style={styles.stepper} testID={testID}>
+    <View style={variantStyles.stepper} testID={testID}>
       <IconButton
         icon="minus"
+        size={buttonSize}
         accessibilityLabel={t('common.a11y.decrease')}
         onPress={onDecrease}
         isDisabled={!canDecrease}
         testID={testID && `${testID}-decrease`}
       />
-      <View style={styles.value} accessibilityLiveRegion="polite">
-        <StyledText variant="timerLg">{value}</StyledText>
-        {caption && (
-          <StyledText variant="micro" secondary>
-            {caption}
+      <View style={variantStyles.value} accessibilityLiveRegion="polite">
+        {isCompact ? (
+          <StyledText variant="bodyLg" semibold>
+            {value}
           </StyledText>
+        ) : isInline ? (
+          <StyledText variant="buttonSm" numberOfLines={1}>
+            {caption ? `${value} ${caption}` : value}
+          </StyledText>
+        ) : (
+          <>
+            <StyledText variant="timerLg">{value}</StyledText>
+            {caption && (
+              <StyledText variant="micro" secondary>
+                {caption}
+              </StyledText>
+            )}
+          </>
         )}
       </View>
       <IconButton
         icon="plus"
+        size={buttonSize}
         accessibilityLabel={t('common.a11y.increase')}
         onPress={onIncrease}
         isDisabled={!canIncrease}

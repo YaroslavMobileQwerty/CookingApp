@@ -5,6 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { plan } from '~/domain/cooking/planner';
 import { mainProcess } from '~/domain/cooking/process';
+import { ADJUST_STEP_SEC } from '~/domain/cooking/constants';
 import { isTimersOnly } from '~/domain/cooking/quickTimer';
 import type { CookingSession } from '~/domain/cooking/types';
 import { miniPanelView } from '~/domain/cooking/view';
@@ -13,6 +14,7 @@ import { isDevMember } from '~/shared/api/devMember';
 import { useUnreadCount } from '~/shared/api/queries/people';
 import { useBookRecipes, useDeviceRecipes, useStarterRecipes } from '~/shared/api/queries/recipes';
 import { getConfig } from '~/shared/config/environment';
+import { FEATURES } from '~/shared/config/features';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useNotificationsPrimer } from '~/shared/hooks/useNotificationsPrimer';
 import { useNow } from '~/shared/hooks/useNow';
@@ -28,6 +30,7 @@ import { Screen } from '~/shared/ui/components/Screen';
 import { AddRecipeSheet } from '~/widgets/AddRecipeSheet';
 import { DiscoverBanner } from '~/widgets/DiscoverBanner';
 import { OfflineBanner } from '~/widgets/OfflineBanner';
+import { TimerDetailSheet } from '~/widgets/TimerDetailSheet';
 
 import { useTodaySuggestions } from './hooks/useTodaySuggestions';
 import { ActiveCookingCard } from './sections/ActiveCookingCard';
@@ -168,7 +171,7 @@ export const HomeScreen = () => {
         greeting={t(`home.greeting.${dayPart(openedAt)}`)}
         date={date}
         hasUnread={unread > 0}
-        onNotifications={openNotifications}
+        onNotifications={FEATURES.community ? openNotifications : undefined}
       />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         {active && (
@@ -247,27 +250,61 @@ const ActiveCookingSlot = ({ session }: { session: CookingSession }) => {
   const router = useRouter();
   const now = useNow();
   const recipes = useCookingSessionStore(state => state.recipes);
-  const acknowledge = useCookingSessionStore(state => state.acknowledge);
+  const store = useCookingSessionStore.getState;
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const view = miniPanelView(session, recipes, now, { defaultCall: t('cooking.ring.default') });
-  const title = isTimersOnly(session)
+  const isTimersSession = isTimersOnly(session);
+  const title = isTimersSession
     ? t('cooking.quickTimer.title')
     : session.recipes
         .map(item => recipes[item.recipeId]?.title ?? '')
         .filter(Boolean)
         .join(', ');
+  // B1 · one quick timer and nothing else: the card opens its details, «Готово раніше» ends it.
+  const single = isTimersSession && view.moreCount === 0 ? view.timer : undefined;
 
-  // B1 · «Картка або «Повернутись»»: F2 on the current step.
+  // B1 · «Картка або «Повернутись»»: F2 on the current step; with one quick timer, F3.
   const open = () => {
     track('home_active_cooking_tapped', { recipe_id: session.recipes[0]?.recipeId ?? '' });
-    router.navigate({ pathname: '/cook/[sessionId]', params: { sessionId: session.id } });
+    if (single) setIsDetailOpen(true);
+    else router.navigate({ pathname: '/cook/[sessionId]', params: { sessionId: session.id } });
   };
 
+  const closeDetail = () => setIsDetailOpen(false);
+
   return (
-    <ActiveCookingCard
-      view={view}
-      title={title}
-      onOpen={open}
-      onAcknowledge={stepId => acknowledge(stepId, 'home_card')}
-    />
+    <>
+      <ActiveCookingCard
+        view={view}
+        title={title}
+        onOpen={open}
+        onAcknowledge={stepId => store().acknowledge(stepId, 'home_card')}
+        onFinishEarly={single ? () => store().finishEarly(single.stepId) : undefined}
+      />
+      {single && (
+        <TimerDetailSheet
+          isOpen={isDetailOpen}
+          timer={single}
+          stepText=""
+          ingredientLabels={[]}
+          notes={[]}
+          onMinus={() => store().adjust(single.stepId, -ADJUST_STEP_SEC)}
+          onPlus={() => store().adjust(single.stepId, ADJUST_STEP_SEC)}
+          onFinishEarly={() => {
+            store().finishEarly(single.stepId);
+            closeDetail();
+          }}
+          onAcknowledge={() => {
+            store().acknowledge(single.stepId, 'detail');
+            closeDetail();
+          }}
+          onExtend={() => {
+            store().extend(single.stepId);
+            closeDetail();
+          }}
+          onDismiss={closeDetail}
+        />
+      )}
+    </>
   );
 };

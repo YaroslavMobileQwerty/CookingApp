@@ -4,7 +4,7 @@ import { usePressed } from '~/shared/hooks/usePressed';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { Icon } from '~/shared/ui/icons/Icon';
 
-import styles, { CHECK_ICON_SIZE, CHECK_STROKE_WIDTH } from './styles';
+import styles, { CHECK_ICON_SIZE, CHECK_STROKE_WIDTH, CHIP_ICON_SIZE } from './styles';
 import type { ChipProps, SelectChipProps } from './types';
 
 const SelectChip = ({
@@ -15,10 +15,15 @@ const SelectChip = ({
   isDisabled = false,
   isRemovable = false,
   isAction = false,
+  icon,
+  leading,
   accessibilityLabel,
   testID,
 }: SelectChipProps) => {
+  const hasGlyph = Boolean(icon || leading);
   const { isPressed, onPressIn, onPressOut } = usePressed();
+  const isFilled = isSelected && tone !== 'outline';
+  const isOutlined = isSelected && tone === 'outline';
 
   const variantStyles = styles.useVariants({
     isSelected,
@@ -43,15 +48,32 @@ const SelectChip = ({
       style={variantStyles.select}
       testID={testID}
     >
-      {isSelected && !isRemovable && (
-        <Icon
-          name="check"
-          size={CHECK_ICON_SIZE}
-          strokeWidth={CHECK_STROKE_WIDTH}
-          intent="onAccent"
-        />
-      )}
-      <StyledText variant="caption" onAccent={isSelected} numberOfLines={1} isLifted>
+      {leading ??
+        (icon ? (
+          <Icon
+            name={icon}
+            size={CHIP_ICON_SIZE}
+            intent={isFilled ? 'onAccent' : isOutlined ? 'accent' : 'primary'}
+          />
+        ) : (
+          isFilled &&
+          !isRemovable && (
+            <Icon
+              name="check"
+              size={CHECK_ICON_SIZE}
+              strokeWidth={CHECK_STROKE_WIDTH}
+              intent="onAccent"
+            />
+          )
+        ))}
+      <StyledText
+        variant="caption"
+        semibold={hasGlyph}
+        onAccent={isFilled}
+        accent={isOutlined}
+        numberOfLines={1}
+        isLifted
+      >
         {label}
       </StyledText>
       {isRemovable && (

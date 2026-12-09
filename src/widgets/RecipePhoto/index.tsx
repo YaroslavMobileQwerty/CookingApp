@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Image } from 'react-native';
+import { type ReactNode, useMemo, useState } from 'react';
+import { Image, View } from 'react-native';
 
 import { useRecipeMediaUri } from '~/shared/hooks/useRecipeMediaUri';
 import { isRemote } from '~/shared/services/recipeMedia';
@@ -14,6 +14,7 @@ export const RecipePhoto = ({
   path,
   fallback = null,
   accessibilityLabel,
+  frameStyle,
   testID,
 }: RecipePhotoProps) => {
   const uri = useRecipeMediaUri(path);
@@ -24,9 +25,12 @@ export const RecipePhoto = ({
     [uri],
   );
 
-  if (!source || failedUri === source.uri) return fallback;
+  const framed = (content: ReactNode) =>
+    frameStyle ? <View style={frameStyle}>{content}</View> : content;
 
-  return (
+  if (!source || failedUri === source.uri) return fallback === null ? null : framed(fallback);
+
+  return framed(
     <Image
       source={source}
       style={styles.image}
@@ -37,6 +41,6 @@ export const RecipePhoto = ({
       accessibilityIgnoresInvertColors
       onError={() => setFailedUri(source.uri)}
       testID={testID}
-    />
+    />,
   );
 };

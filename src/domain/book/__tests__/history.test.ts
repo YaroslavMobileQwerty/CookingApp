@@ -1,4 +1,13 @@
-import { cookingStartedAt, entryNotes, type HistoryEntry, putEntries } from '~/domain/book/history';
+import {
+  cookedDay,
+  cookingStartedAt,
+  entryNotes,
+  groupHistory,
+  type HistoryEntry,
+  historyGroup,
+  putEntries,
+  recentCookings,
+} from '~/domain/book/history';
 
 const MIN = 60_000;
 
@@ -62,5 +71,54 @@ describe('Т94 · entries from another device', () => {
     expect(next.map(entry => entry.id)).toEqual(['n', 'c', 'b', 'a', 'z']);
     expect(next.find(entry => entry.id === 'a')?.title).toBe('renamed');
     expect(list.map(entry => entry.id)).toEqual(['c', 'a']);
+  });
+});
+
+// Local dates: the helpers count calendar days on the device. 8 December 2026 is a Tuesday.
+const at = (day: number, hour = 12, month = 11) => new Date(2026, month, day, hour, 0).getTime();
+const NOW = at(8, 13);
+
+describe('H1, H3 · the day of a cooking', () => {
+  it.each([
+    [at(8, 0), 'today'],
+    [at(7, 23), 'yesterday'],
+    [at(2), 'week'],
+    [at(1), 'date'],
+  ] as const)('names %s as %s', (when, day) => {
+    expect(cookedDay(when, NOW)).toBe(day);
+  });
+});
+
+describe('H3 · groups', () => {
+  it('cuts this week from Monday, then last week, then months', () => {
+    expect(historyGroup(at(7, 0), NOW)).toEqual({ kind: 'thisWeek' });
+    expect(historyGroup(at(6, 23), NOW)).toEqual({ kind: 'lastWeek' });
+    expect(historyGroup(at(30, 12, 10), NOW)).toEqual({ kind: 'lastWeek' });
+    expect(historyGroup(at(29, 12, 10), NOW)).toEqual({ kind: 'month', year: 2026, month: 10 });
+  });
+
+  it('keeps the newest-first order inside each group', () => {
+    const entries = [at(8), at(7), at(5), at(28, 12, 10), at(21, 12, 10)].map(cookedAt => ({
+      cookedAt,
+    }));
+
+    const groups = groupHistory(entries, NOW);
+
+    expect(groups.map(group => [group.group.kind, group.entries.length])).toEqual([
+      ['thisWeek', 2],
+      ['lastWeek', 1],
+      ['month', 2],
+    ]);
+  });
+});
+
+describe('H1 · recently cooked', () => {
+  it('takes the latest cooking of each recipe, up to the limit', () => {
+    const entries = ['soup', 'pasta', 'soup', 'salad', 'cake'].map((recipeId, index) => ({
+      id: String(index),
+      recipeId,
+    }));
+
+    expect(recentCookings(entries, 3).map(entry => entry.id)).toEqual(['0', '1', '3']);
   });
 });

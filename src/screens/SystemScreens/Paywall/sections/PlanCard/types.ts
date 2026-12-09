@@ -8,11 +8,12 @@ export interface PlanCardProps {
   // The introductory offer, marked in pen: the regular price struck out, an arrow, the price
   // circled and this note, «за перший тиждень!». Without it the card is one row.
   offerNote?: string;
-  // The regular price, struck out; only with `offerNote`.
+  // Struck out in pen: with `offerNote`, the regular price before the arrow; in a row, above the
+  // price — on «Рік», 52 weeks of the weekly plan.
   regularPrice?: string;
-  // Under the offer: «далі $4.99 щотижня».
+  // Under the offer: «далі $2.99 щотижня».
   caption?: string;
-  // In the row: «вигідніше на 85%».
+  // In the row: «вигідніше на 74%».
   badge?: string;
   isSelected: boolean;
   onSelect: () => void;

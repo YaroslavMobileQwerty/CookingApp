@@ -1,4 +1,4 @@
-import type { PlanId, PlanOffer } from '~/domain/subscription/plans';
+import type { Discount, PlanId, PlanOffer } from '~/domain/subscription/plans';
 
 // What the app needs from the purchases SDK (RevenueCat, docs/02-architecture.md, «Покупки»).
 // One implementation per source: the RevenueCat SDK (`revenueCat.ts`) and the stand-in
@@ -28,15 +28,23 @@ export interface Entitlement {
 }
 
 export interface PurchaseResult extends Entitlement {
-  isIntroOffer: boolean;
+  // The discount the purchase was made with; null at the regular price.
+  offerType: Discount | null;
 }
 
 export interface PurchasesBackend {
+  // `introPrice` only while the store lets this account take it; `winbackPrice` when the store has
+  // a win-back offer for this account.
   offers: () => Promise<PlanOffer[]>;
-  purchase: (plan: PlanId) => Promise<PurchaseResult>;
+  // `discount`: 'winback' buys with the win-back offer; otherwise the store applies the
+  // introductory price itself when the account may still take it.
+  purchase: (plan: PlanId, discount: Discount | null) => Promise<PurchaseResult>;
   restore: () => Promise<Entitlement>;
   // The store's current answer, or null when this backend cannot know (the stand-in).
   current: () => Promise<Entitlement | null>;
+  // When the last subscription ended or ends (ms); null when there was none or this backend cannot
+  // know. The win-back rule counts from it.
+  lastActiveUntil: () => Promise<number | null>;
   // RevenueCat app user id = the Supabase user id, so the webhook can name the user.
   identify: (userId: string) => Promise<void>;
 }

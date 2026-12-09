@@ -19,9 +19,9 @@ interface PersistedPreferences {
   hasPassedOnboarding: boolean;
   // When A5 · Дозвіл на сповіщення was last shown, for its 7-day repeat.
   notificationsPrimerShownAt: number | null;
-  // The language the app last ran in. The language is changed in the system settings (I5 ·
-  // «Мова»), so the app notices the change when it next starts or comes back.
-  lastLanguage: Language | null;
+  // The language of the app (I5 · «Мова»): the phone's, recorded on the first launch, then the
+  // one picked in the settings. `null` until the first launch records it.
+  language: Language | null;
 }
 
 interface PreferencesState extends PersistedPreferences {
@@ -30,7 +30,7 @@ interface PreferencesState extends PersistedPreferences {
   setProcessSound: (group: ProcessGroup, value: boolean) => void;
   markOnboardingPassed: () => void;
   markNotificationsPrimerShown: (at: number) => void;
-  setLastLanguage: (language: Language) => void;
+  setLanguage: (language: Language) => void;
   // Signing out leaves a new empty account on the device: its answers start over. Onboarding
   // stays passed, since the person has already seen it.
   resetForNewAccount: () => void;
@@ -43,7 +43,7 @@ const INITIAL: PersistedPreferences = {
   tastes: EMPTY_TASTES,
   hasPassedOnboarding: false,
   notificationsPrimerShownAt: null,
-  lastLanguage: null,
+  language: null,
 };
 
 // Version 1 is the first persisted shape; anything older or unreadable starts over. Fields added
@@ -51,10 +51,14 @@ const INITIAL: PersistedPreferences = {
 // zustand calls `migrate` only when the version changes.
 const migrate = (persisted: unknown, fromVersion: number): PersistedPreferences => {
   if (fromVersion === VERSION && persisted && typeof persisted === 'object') {
-    const stored = persisted as Partial<PersistedPreferences>;
+    // `lastLanguage`: the language the app last ran in, from when it followed the phone's.
+    const { lastLanguage, ...stored } = persisted as Partial<PersistedPreferences> & {
+      lastLanguage?: Language | null;
+    };
     return {
       ...INITIAL,
       ...stored,
+      language: stored.language ?? lastLanguage ?? null,
       cooking: {
         ...DEFAULT_COOKING_SETTINGS,
         ...stored.cooking,
@@ -86,7 +90,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         })),
       markOnboardingPassed: () => set({ hasPassedOnboarding: true }),
       markNotificationsPrimerShown: at => set({ notificationsPrimerShownAt: at }),
-      setLastLanguage: language => set({ lastLanguage: language }),
+      setLanguage: language => set({ language }),
       resetForNewAccount: () => set({ tastes: EMPTY_TASTES, notificationsPrimerShownAt: null }),
     }),
     persistOptions<PreferencesState, PersistedPreferences>({
@@ -99,13 +103,13 @@ export const usePreferencesStore = create<PreferencesState>()(
         tastes,
         hasPassedOnboarding,
         notificationsPrimerShownAt,
-        lastLanguage,
+        language,
       }) => ({
         cooking,
         tastes,
         hasPassedOnboarding,
         notificationsPrimerShownAt,
-        lastLanguage,
+        language,
       }),
     }),
   ),

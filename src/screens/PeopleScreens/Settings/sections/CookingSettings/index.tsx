@@ -5,7 +5,6 @@ import { View } from 'react-native';
 import { PROCESS_GROUPS } from '~/domain/cooking/process';
 import type { CookingSettingKey } from '~/domain/cooking/settings';
 import { ListItem } from '~/shared/ui/components/ListItem';
-import { StyledText } from '~/shared/ui/components/StyledText';
 import { Toggle } from '~/shared/ui/components/Toggle';
 
 import styles from './styles';
@@ -13,7 +12,7 @@ import type { CookingSettingsProps } from './types';
 
 const AFTER_SOUND: CookingSettingKey[] = ['repeatAlarm', 'soundInSilent', 'vibration', 'keepAwake'];
 
-// I5 · the timer switches: «Звук таймерів», «Звуки за процесами», «Повторювати, доки не
+// I5 · «Таймери», the switches: «Звук таймерів», «Звуки за процесами», «Повторювати, доки не
 // підтверджу», «Звук у беззвучному режимі», «Вібрація», «Не гасити екран під час готування».
 export const CookingSettings = ({
   settings,
@@ -40,12 +39,7 @@ export const CookingSettings = ({
   );
 
   return (
-    <View style={styles.section}>
-      <View style={styles.heading}>
-        <StyledText variant="overline" secondary accessibilityRole="header">
-          {t('settings.cooking.title')}
-        </StyledText>
-      </View>
+    <View>
       {toggleRow('timerSound', false)}
       {settings.timerSound && (
         <ListItem

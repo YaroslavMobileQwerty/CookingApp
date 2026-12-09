@@ -10,6 +10,12 @@ const styles = StyleSheet.create(theme => ({
     borderWidth: theme.borderWidth.regular,
     borderColor: theme.colors.border.strong,
     backgroundColor: theme.colors.surface.card,
+    variants: {
+      isActive: {
+        true: { borderColor: theme.colors.fill.accent, backgroundColor: theme.colors.fill.accent },
+        false: {},
+      },
+    },
   },
 }));
 

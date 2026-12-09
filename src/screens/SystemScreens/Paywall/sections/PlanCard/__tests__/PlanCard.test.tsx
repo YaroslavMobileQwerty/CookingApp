@@ -35,6 +35,7 @@ describe('PlanCard', () => {
         title="Рік"
         price="$39.99"
         priceNote="на рік"
+        regularPrice="$259.48"
         badge="вигідніше на 85%"
         isSelected={false}
         onSelect={jest.fn()}
@@ -44,8 +45,9 @@ describe('PlanCard', () => {
 
     expect(screen.getByText('$39.99')).toBeTruthy();
     expect(screen.getByText('вигідніше на 85%')).toBeTruthy();
+    expect(screen.getByTestId('plan-regular')).toHaveTextContent('$259.48');
     expect(screen.getByTestId('plan').props.accessibilityLabel).toBe(
-      'Рік, вигідніше на 85%, $39.99, на рік',
+      'Рік, вигідніше на 85%, $259.48, $39.99, на рік',
     );
   });
 });

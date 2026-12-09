@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { SegmentedControl } from '~/shared/ui/components/SegmentedControl';
+import { palette } from '~/shared/ui/styles/tokens';
 
 const OPTIONS = [
   { value: 'all', label: 'Усі' },
@@ -25,6 +26,21 @@ describe('SegmentedControl', () => {
     await fireEvent.press(screen.getByRole('radio', { name: 'Моя книга' }));
 
     expect(onChange).toHaveBeenCalledWith('book');
+  });
+
+  it('fills the selected pill with the accent in the accent tone', async () => {
+    await render(
+      <SegmentedControl
+        options={OPTIONS}
+        selectedValue="all"
+        onChange={jest.fn()}
+        tone="accent"
+        testID="sort"
+      />,
+    );
+
+    expect(screen.getByTestId('sort-all')).toHaveStyle({ backgroundColor: palette.blue });
+    expect(screen.getByTestId('sort-book')).not.toHaveStyle({ backgroundColor: palette.blue });
   });
 
   it('shows a count next to the label, and none at zero', async () => {

@@ -107,9 +107,7 @@ src/
 │  ├─ user/[id].tsx                  I2 (`?invite=<token>` — посилання-запрошення)
 │  ├─ friends.tsx                    I3
 │  ├─ notifications.tsx              I4
-│  ├─ settings/
-│  │  ├─ index.tsx                   I5
-│  │  └─ [section].tsx               підекрани налаштувань (той самий екран Settings; `account` — «Акаунт»)
+│  ├─ settings/[section].tsx         I5: екрани груп налаштувань з I1 (`account`, `cooking`, `notifications`, `general`, `delete-account`, `blocked`)
 │  ├─ paywall.tsx                    J1
 │  └─ dev/kit.tsx                    галерея UI-набору, лише при APP_ENV=development (план 0.2)
 │
@@ -129,6 +127,7 @@ src/
 │
 ├─ widgets/                          СКЛАДЕНІ БЛОКИ
 │  ├─ RecipeCard/
+│  ├─ PlusButton/                    синя кругла «+», що додає на екрані під нею: продукт на G1, страву на F1; місце задає екран
 │  ├─ TabBar/                        скляна нижня панель (вигляд; переходи й івенти — у TabsLayout)
 │  ├─ ScreenPlaceholder/             заглушка з кодом екрана, доки екран не зроблено (план 0.5)
 │  ├─ TimersBlock/                   блок таймерів F2 (згорнутий і розгорнутий)
@@ -180,7 +179,6 @@ src/
 │  ├─ discover/      match.ts (збіг рецептів із продуктами, час, сортування C5) · moods.ts (чипи кроку 2 C3 і обмеження зі смаків A3)
 │  ├─ products/      catalog.ts (продукт довідника: назви й синоніми чотирма мовами, відділ, склад для фільтрів, типова одиниця; рядок сервера → продукт; версія довідника)
 │  ├─ tastes/        options.ts · tastes.ts (питання й варіанти A3)
-│  ├─ account/       email.ts (перевірка пошти й коду A4)
 │  ├─ notifications/ primer.ts (коли показувати A5) · feed.ts (види записів I4, куди веде тап, тексти push, що несе push)
 │  ├─ links/         deepLink.ts (вид відкритого посилання для `deep_link_opened`)
 │  ├─ people/        profile.ts (межі профілю, пошук від двох символів, стосунок двох людей)
@@ -212,11 +210,11 @@ src/
    │  ├─ styles/     theme.ts · tokens.ts · unistyles.ts · fonts.ts
    │  ├─ icons/      іконки інтерфейсу
    │  └─ motion/     пресети анімацій
-   ├─ hooks/         useNow.ts · useNetworkWatch.ts · useOnlineAction.ts · useAppFonts.ts · useAccountStart.ts · useLanguageChange.ts · useAuthGate.ts · useNotificationsPrimer.ts · useUnitSystem.ts · useReduceTransparency.ts · useDraft.ts (чернетка зі стора `drafts` і її зміна) · useOpenDraft.ts (редактор на кроці, де чернетку покинули)
+   ├─ hooks/         useNow.ts · useNetworkWatch.ts · useOnlineAction.ts · useAppFonts.ts · useAccountStart.ts · useAppLanguage.ts (мова застосунку: телефона лише при першому запуску, далі обрана в I5) · useAuthGate.ts · useNotificationsPrimer.ts · useUnitSystem.ts · useReduceTransparency.ts · useDraft.ts (чернетка зі стора `drafts` і її зміна) · useOpenDraft.ts (редактор на кроці, де чернетку покинули)
    │                 usePressed.ts · useCookingFormat.ts (кількість, тривалість і час на D1, F1, F2) · useCookingLifecycle.ts (перемикачі I5, дії сповіщень, повернення в незавершену сесію) · usePaywallGate.ts (відкрити J1 з приводом) · useLimitGates.ts (ліміти безкоштовного плану перед дією) · useSubscriptionLifecycle.ts (підписка при запуску, підрахунок готувань, пейвол після знайомства) · useDebounced.ts (значення після паузи) · usePushRegistration.ts (токен push, коли є акаунт і дозвіл) · useNewRecipeVisibility.ts (видимість нової чернетки з I5) …
    ├─ utils/
    ├─ i18n/          index.ts · locales/uk.json · en.json · de.json · pt.json
-   └─ config/        environment.ts · constants.ts
+   └─ config/        environment.ts · constants.ts · features.ts (що вимкнено в цьому релізі: `FEATURES.community`)
 ```
 
 ## Файл маршруту

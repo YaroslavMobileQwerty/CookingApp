@@ -23,6 +23,7 @@ import { Stepper } from '~/shared/ui/components/Stepper';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
 import { Toggle } from '~/shared/ui/components/Toggle';
+import { Icon } from '~/shared/ui/icons/Icon';
 import { EditorCloseSheet } from '~/widgets/EditorCloseSheet';
 import type { EditorCloseChoice } from '~/widgets/EditorCloseSheet/types';
 import { EditorHeader } from '~/widgets/EditorHeader';
@@ -116,62 +117,69 @@ export const EditorBasicsScreen = () => {
       <EditorHeader step={STEP} onClose={() => setIsClosing(true)} />
       <FormScroll testID="editor-basics">
         <View style={styles.form}>
-          <TextInputField
-            label={t('editor.basics.title')}
-            placeholder={t('editor.basics.titlePlaceholder')}
-            value={draft.title}
-            onChangeText={changeTitle}
-            maxLength={DRAFT_LIMITS.title}
-            error={isTitleMissing ? t('editor.basics.titleMissing') : undefined}
-            testID="editor-title"
-          />
-          {draft.coverPhoto ? (
+          <View style={styles.head}>
             <Pressable
               onPress={() => setIsPickingPhoto(true)}
               accessibilityRole="button"
-              accessibilityLabel={t('editor.basics.cover')}
-              testID="editor-cover"
+              accessibilityLabel={
+                draft.coverPhoto ? t('editor.basics.cover') : t('editor.basics.addPhoto')
+              }
+              style={draft.coverPhoto ? styles.cover : styles.addPhoto}
+              testID={draft.coverPhoto ? 'editor-cover' : 'editor-add-photo'}
             >
-              <View style={styles.cover}>
+              {draft.coverPhoto ? (
                 <RecipePhoto
                   path={draft.coverPhoto}
                   accessibilityLabel={t('editor.basics.cover')}
                 />
-              </View>
+              ) : (
+                <>
+                  <Icon name="camera" intent="accent" />
+                  <StyledText variant="meta" semibold accent isCentered>
+                    {t('editor.basics.addPhoto')}
+                  </StyledText>
+                </>
+              )}
             </Pressable>
-          ) : (
-            <Button
-              label={t('editor.basics.addPhoto')}
-              icon="camera"
-              variant="secondary"
-              onPress={() => setIsPickingPhoto(true)}
-              testID="editor-add-photo"
-            />
-          )}
-          <TextInputField
-            label={t('editor.basics.description')}
-            placeholder={t('editor.basics.descriptionPlaceholder')}
-            value={draft.description}
-            onChangeText={description => update(current => ({ ...current, description }))}
-            maxLength={DRAFT_LIMITS.description}
-            isMultiline
-            testID="editor-description"
-          />
-          <View style={styles.servings}>
-            <StyledText variant="bodyLg" semibold>
-              {t('editor.basics.servings')}
-            </StyledText>
-            <Stepper
-              value={String(draft.servings)}
-              caption={t('editor.basics.servingsUnit', { count: draft.servings })}
-              onDecrease={() => changeServings(draft.servings - 1)}
-              onIncrease={() => changeServings(draft.servings + 1)}
-              canDecrease={draft.servings > DRAFT_LIMITS.servingsMin}
-              canIncrease={draft.servings < DRAFT_LIMITS.servingsMax}
-              testID="editor-servings"
-            />
+            <View style={styles.fields}>
+              <TextInputField
+                label={t('editor.basics.title')}
+                placeholder={t('editor.basics.titlePlaceholder')}
+                value={draft.title}
+                onChangeText={changeTitle}
+                maxLength={DRAFT_LIMITS.title}
+                error={isTitleMissing ? t('editor.basics.titleMissing') : undefined}
+                isLabelInside
+                testID="editor-title"
+              />
+              <TextInputField
+                label={t('editor.basics.description')}
+                placeholder={t('editor.basics.descriptionPlaceholder')}
+                value={draft.description}
+                onChangeText={description => update(current => ({ ...current, description }))}
+                maxLength={DRAFT_LIMITS.description}
+                isMultiline
+                isCompact
+                isLabelInside
+                testID="editor-description"
+              />
+            </View>
           </View>
-          <View>
+          <View style={styles.settings}>
+            <ListItem
+              title={t('editor.basics.servings')}
+              trailing={
+                <Stepper
+                  value={String(draft.servings)}
+                  onDecrease={() => changeServings(draft.servings - 1)}
+                  onIncrease={() => changeServings(draft.servings + 1)}
+                  canDecrease={draft.servings > DRAFT_LIMITS.servingsMin}
+                  canIncrease={draft.servings < DRAFT_LIMITS.servingsMax}
+                  isCompact
+                  testID="editor-servings"
+                />
+              }
+            />
             <ListItem
               title={t('editor.basics.category')}
               subtitle={
@@ -180,6 +188,7 @@ export const EditorBasicsScreen = () => {
                   : t('editor.basics.categoryNone')
               }
               onPress={() => setIsPickingCategory(true)}
+              hasDivider
               testID="editor-category"
             />
             <ListItem

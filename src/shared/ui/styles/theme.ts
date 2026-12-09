@@ -29,6 +29,8 @@ const colors = {
     muted: palette.inkMuted,
     accent: palette.blue,
     rule: palette.rule,
+    // E4 · a rule between rows on the light-blue timer block.
+    accentRule: alpha.accentRule,
   },
   fill: {
     accent: palette.blue,
@@ -38,7 +40,11 @@ const colors = {
     disabled: palette.paperShadow,
     done: palette.ink,
     leader: palette.paperShadow,
+    // E8 · the row whose menu is open.
+    selected: alpha.lensTintTop,
     handle: palette.inkMuted,
+    accentTint: alpha.accentTint,
+    accentSoft: alpha.accentSoft,
   },
   icon: {
     stroke: palette.ink,
@@ -121,6 +127,8 @@ const metrics = {
   primerAppIcon: 38,
   iconButtonSm: 32,
   iconButtonSmGlyph: 16,
+  iconButtonXs: 28,
+  iconButtonXsGlyph: 14,
   timerRing: 72,
   timerRingInner: 60,
   timerChip: 44,
@@ -177,6 +185,19 @@ const metrics = {
   finishBadgeGlyph: 48,
   ratingStar: 30,
   photoThumb: 72,
+  // A small recipe photo in a row: G1 «Рецепт» results, H1 «Нещодавно готували», H3 entries.
+  photoThumbSm: 44,
+  // H1 · a collection on the shelf: the card and its cover strip.
+  collectionCard: 118,
+  collectionCardCover: 56,
+  // H1 · the hand-drawn stroke under the chosen tab: its height and line.
+  bookTabUnderline: 6,
+  bookTabUnderlineStroke: 2.4,
+  // H3 · a star of the rating in an entry, and the photo of an open entry.
+  ratingStarSm: 13,
+  historyPhoto: 120,
+  // I1 · a settings row on the notebook page.
+  settingsRow: 58,
   // C1 · the «Не знаю, що хочу» photo card.
   discoverCard: 216,
   // B1 · the same card, lower, between «Почати готування» and the two buttons.
@@ -193,6 +214,13 @@ const metrics = {
   homeCardPhoto: 110,
   // Editor covers and step photos are cropped to 4:3 (E2, E4).
   photoAspect: 4 / 3,
+  // E2 · the cover tile left of «Назва» and «Опис».
+  photoTile: 104,
+  // E3 · the amount and unit boxes of an ingredient row.
+  ingredientAmount: 52,
+  ingredientUnit: 72,
+  // E3 · the round badge of «Маєш готовий список?».
+  hintBadge: 40,
   // A place in the «Де» sheet (E4): its icon and name.
   placeTile: 76,
 } as const;
@@ -202,6 +230,10 @@ const shadows = {
   paperSm: `0 2px 0 ${colors.shadow.paper}`,
   ink: `0 3px 0 ${colors.shadow.ink}`,
   accent: `0 3px 0 ${colors.fill.accent}`,
+  // A field being typed in: a soft blue ring outside its blue outline.
+  focus: `0 0 0 3px ${alpha.accentRing}`,
+  // The one soft shadow on paper: a menu card lifted over the page (E8 row menu).
+  float: `0 10px 28px ${alpha.glassShadowFar}, 0 1px 3px ${alpha.glassShadowNear}`,
 } as const;
 
 // Liquid-glass tab bar (docs/09-design-system.md, «Нижня панель»). Values come from the approved

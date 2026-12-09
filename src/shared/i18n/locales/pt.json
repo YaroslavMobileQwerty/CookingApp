@@ -213,19 +213,9 @@
     },
     "signIn": {
       "title": "Vamos guardar seu livro de receitas",
-      "body": "A conta é necessária para publicar receitas, comentar e adicionar amigos. Tudo o que você já salvou continua aqui.",
+      "body": "A conta é necessária para publicar receitas. Tudo o que você já salvou continua aqui.",
       "apple": "Continuar com a Apple",
       "google": "Continuar com o Google",
-      "email": "Por e-mail",
-      "emailPlaceholder": "Seu e-mail",
-      "emailInvalid": "Confira o endereço de e-mail",
-      "sendCode": "Enviar código",
-      "codeSent": "Código enviado para {{email}}",
-      "codePlaceholder": "Seis dígitos do e-mail",
-      "codeInvalid": "O código não funcionou",
-      "resend": "Enviar de novo",
-      "resendIn": "Enviar de novo em {{seconds}} s",
-      "changeEmail": "Trocar e-mail",
       "skip": "Continuar sem conta",
       "legalPrefix": "Ao continuar, você concorda com os ",
       "legalJoin": " e a ",
@@ -241,7 +231,7 @@
       "photo_post": "Entre para mostrar sua foto para todos",
       "collection_share": "Entre para compartilhar uma coleção",
       "search_friends": "Entre para ver as receitas dos seus amigos",
-      "profile": "Entre para ter um perfil e amigos",
+      "profile": "Entre para ter um perfil",
       "friend_request": "Entre para adicionar amigos",
       "friend_invite": "Entre para aceitar o convite de amizade",
       "like": "Entre para curtir"
@@ -274,8 +264,7 @@
       "methods": "Formas de entrar",
       "methodNames": {
         "apple": "Apple",
-        "google": "Google",
-        "email": "E-mail"
+        "google": "Google"
       },
       "signOut": "Sair"
     },
@@ -328,14 +317,23 @@
       "unblock": "Desbloquear",
       "empty": "Ninguém está bloqueado"
     },
+    "deleteData": {
+      "row": "Excluir meus dados",
+      "title": "Excluir meus dados",
+      "failed": "Não foi possível excluir seus dados. Tente de novo"
+    },
     "deleteAccount": {
       "row": "Excluir conta",
       "title": "Excluir conta",
-      "body": "Suas receitas, fotos, comentários, livro, lista de compras e amigos serão excluídos para sempre. Não dá para recuperar.",
+      "body": "Suas receitas, fotos, livro e lista de compras serão excluídos para sempre. Não dá para recuperar.",
       "confirmHint": "Para confirmar, digite {{word}}",
       "word": "EXCLUIR",
       "confirm": "Excluir para sempre",
       "failed": "Não foi possível excluir a conta. Tente de novo"
+    },
+    "general": {
+      "title": "Unidades e idioma",
+      "summary": "{{units}} · {{language}}"
     }
   },
   "offline": {
@@ -381,7 +379,6 @@
       },
       "minutes": "min",
       "seconds": "s",
-      "name": "Nome",
       "start": "Iniciar"
     },
     "duration": {
@@ -438,11 +435,6 @@
       "minus": "−1 min",
       "plus": "+1 min",
       "finishEarly": "Pronto antes",
-      "cancel": "Cancelar timer",
-      "cancelConfirmTitle": "Cancelar o timer?",
-      "cancelConfirmBody": "O passo volta para a fila e o timer sai do bloco.",
-      "cancelConfirm": "Cancelar timer",
-      "keep": "Manter",
       "goToStep": "Ir para o passo",
       "done": "Pronto",
       "extend": "Mais um minuto",
@@ -545,7 +537,8 @@
       "caption": "Legenda da foto",
       "public": "Mostrar para todos",
       "private": "Só para mim",
-      "shareFailed": "Não foi possível mostrar a foto para todos. Ela está no seu histórico"
+      "shareFailed": "Não foi possível mostrar a foto para todos. Ela está no seu histórico",
+      "save": "Salvar"
     }
   },
   "recipe": {
@@ -640,7 +633,14 @@
       "photo": "Foto do prato",
       "cookAgain": "Preparar de novo",
       "deleted": "Registro excluído",
-      "delete": "Excluir registro"
+      "delete": "Excluir registro",
+      "when": "{{day}}, {{time}}",
+      "fold": "Recolher registro",
+      "rating": "Nota {{rating}} de {{max}}",
+      "groups": {
+        "thisWeek": "Esta semana",
+        "lastWeek": "Semana passada"
+      }
     },
     "addRecipe": "Adicionar receita",
     "searchPlaceholder": "Buscar por nome ou ingrediente",
@@ -673,7 +673,8 @@
       "addTo": "Adicionar à coleção",
       "namePlaceholder": "Nome da coleção",
       "submitCreate": "Criar",
-      "createAndAdd": "Criar e adicionar"
+      "createAndAdd": "Criar e adicionar",
+      "createShort": "Coleção"
     },
     "empty": {
       "find": "Encontrar receitas",
@@ -702,7 +703,18 @@
         "message": "Escreva uma receita ou salve a de outra pessoa"
       }
     },
-    "sortSheet": "Ordenar"
+    "sortSheet": "Ordenar",
+    "recent": {
+      "title": "Feitas recentemente",
+      "all": "Histórico completo",
+      "today": "hoje",
+      "yesterday": "ontem"
+    },
+    "marks": {
+      "mine": "meu",
+      "saved": "salvo",
+      "rewritten": "reescrito"
+    }
   },
   "home": {
     "greeting": {
@@ -811,10 +823,19 @@
     "ingredients": {
       "name": "Nome",
       "amount": "Quantidade",
+      "amountShort": "qtd",
       "unit": "Unidade: {{unit}}",
       "unitTitle": "Unidade",
       "add": "Adicionar ingrediente",
       "paste": "Colar uma lista",
+      "pasteHint": {
+        "title": "Já tem uma lista?",
+        "body": "Copie os ingredientes de um site ou das suas notas e cole tudo de uma vez. Nós separamos o nome, a quantidade e a unidade.",
+        "exampleLine": "farinha — 200 g",
+        "exampleName": "farinha",
+        "exampleAmount": "200",
+        "exampleUnit": "g"
+      },
       "pasteTitle": "Colar uma lista",
       "pastePlaceholder": "Um ingrediente por linha: “farinha — 200 g”",
       "pasteParse": "Ler a lista",
@@ -853,9 +874,11 @@
       "text": "Em detalhe",
       "textPlaceholder": "Como fazer exatamente",
       "photo": "Foto do passo",
+      "photoChip": "Foto",
       "place": "Onde",
       "placeTitle": "Onde cozinhar",
       "duration": "Duração",
+      "summary": "{{place}} · {{duration}}",
       "timerLabel": "Nome do timer",
       "timerLabelPlaceholder": "espinafre",
       "ring": "O que dizer quando estiver pronto",
@@ -914,6 +937,7 @@
     "revert": "Desfazer edição",
     "undo": "Desfazer",
     "redo": "Refazer",
+    "original": "Original",
     "showOriginal": "Mostrar original",
     "showEdits": "Mostrar minhas edições",
     "addIngredient": "Adicionar ingrediente",
@@ -997,10 +1021,8 @@
     "share": "Compartilhar",
     "shareNote": "{{line}} ({{note}})",
     "menu": {
-      "title": "Menu da lista",
       "byDepartment": "Por seção",
-      "byRecipe": "Por receita",
-      "clearAll": "Limpar tudo"
+      "byRecipe": "Por receita"
     },
     "sourcesTitle": "Receitas",
     "empty": {
@@ -1023,10 +1045,6 @@
       "message_one": "{{count}} item vai sair da lista",
       "message_many": "{{count}} itens vão sair da lista",
       "message_other": "{{count}} itens vão sair da lista"
-    },
-    "clearAllConfirm": {
-      "title": "Excluir todos os itens?",
-      "message": "A lista vai ficar vazia"
     },
     "add": {
       "title": "Adicionar receitas",
@@ -1057,7 +1075,11 @@
       "hitLabel": "Adicionar “{{name}}”, {{department}}",
       "found_one": "{{count}} produto",
       "found_many": "{{count}} produtos",
-      "found_other": "{{count}} produtos"
+      "found_other": "{{count}} produtos",
+      "hitAddedLabel": "“{{name}}” já está na lista, {{department}}",
+      "recipeOpenLabel": "Abrir a receita “{{title}}”",
+      "recipeAddLabel": "Adicionar “{{title}}” à lista",
+      "recipeAddedLabel": "“{{title}}” já está na lista"
     }
   },
   "discover": {
@@ -1231,6 +1253,7 @@
     "annualBadge": "economize {{percent}}%",
     "weeklyThen": "depois {{price}} por semana",
     "firstWeekNote": "na primeira semana!",
+    "winBackNote": "bom te ver de novo!",
     "perWeek": "por semana",
     "perYear": "por ano",
     "continue": "Continuar · {{price}}",
@@ -1283,8 +1306,7 @@
     "recentRemove": "Remover “{{query}}”",
     "discoverBanner": {
       "title": "Não sei o que quero",
-      "hint": "Achamos uma receita com o que você tem",
-      "credit": "Foto: Léia Silva · CC BY 2.5 BR"
+      "hint": "Achamos uma receita com o que você tem"
     },
     "scope": {
       "all": "Todas",
@@ -1367,7 +1389,7 @@
     "title": "Perfil",
     "guest": {
       "title": "Seu perfil",
-      "text": "Entre para ter um perfil, adicionar amigos e compartilhar receitas",
+      "text": "Entre para guardar seus dados",
       "signIn": "Entrar ou criar conta"
     },
     "edit": "Editar",

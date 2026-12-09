@@ -15,6 +15,7 @@ export const IconButton = ({
   isDisabled = false,
   isSelected,
   selectedIcon,
+  isOverPhoto = false,
   testID,
 }: IconButtonProps) => {
   const { theme } = useUnistyles();
@@ -24,8 +25,16 @@ export const IconButton = ({
     size,
     isPressed: isPressed && !isDisabled,
     isDisabled,
+    isOverPhoto,
   });
-  const isSmall = size === 'sm';
+  const glyphSize =
+    size === 'xs'
+      ? theme.metrics.iconButtonXsGlyph
+      : size === 'sm'
+        ? theme.metrics.iconButtonSmGlyph
+        : undefined;
+  // The touch area stays above 44 pt: 32 + 2 × 8 and 28 + 2 × 12.
+  const hitSlop = size === 'xs' ? theme.hitSlop.lg : size === 'sm' ? theme.hitSlop.md : undefined;
 
   return (
     <Pressable
@@ -33,8 +42,7 @@ export const IconButton = ({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: isDisabled, selected: isSelected }}
       disabled={isDisabled}
-      // (44 − 32) / 2 = 6 per side would do; the next step up keeps the target above 44 pt.
-      hitSlop={isSmall ? theme.hitSlop.md : undefined}
+      hitSlop={hitSlop}
       onPress={onPress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
@@ -43,7 +51,7 @@ export const IconButton = ({
     >
       <Icon
         name={isSelected && selectedIcon ? selectedIcon : icon}
-        size={isSmall ? theme.metrics.iconButtonSmGlyph : undefined}
+        size={glyphSize}
         intent={isSelected ? 'accent' : undefined}
       />
     </Pressable>

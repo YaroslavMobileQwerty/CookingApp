@@ -12,7 +12,8 @@ import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import { useServerRecipesStore } from '~/shared/store/serverRecipes';
 
 import { getSupabase } from './client';
-import { recipeFromRows } from './recipeRows';
+import { recipeFromRows, type RecipeRows } from './recipeRows';
+import type { Json } from './types.gen';
 
 // Recipes source. Until the recipes table exists (plan 2.1) this is a stand-in over the bundled
 // reference set: everything is on the device, so cooking and the book work without the network.
@@ -66,6 +67,23 @@ const loadReference = (locale: RecipeLocale): Recipe[] => {
 // The user's own recipes are on the device whole and stay in the language they were written in.
 const ownRecipes = (): Recipe[] => Object.values(useOwnRecipesStore.getState().byId);
 
+// A recipe row with its parts, in the reader's language when the recipe has that translation.
+// Null when the rows do not make a recipe (reported).
+const assembleServerRecipe = (
+  rows: RecipeRows,
+  translation: Json | undefined,
+  locale: RecipeLocale,
+): Recipe | null => {
+  const parsed = recipeFromRows(rows);
+  if (!parsed.ok) {
+    reportError(new Error(parsed.error), 'recipes.server');
+    return null;
+  }
+  if (translation === undefined || parsed.recipe.locale === locale) return parsed.recipe;
+  const words = parseRecipeTranslation(translation);
+  return words.ok ? translateRecipe(parsed.recipe, words.translation) : parsed.recipe;
+};
+
 // Someone else's recipe from C1 (plan 4.2): read through the row level security of 4.2, so only a
 // public approved recipe of someone not blocked comes back; in the reader's language when the
 // recipe has that translation. Null when the server has no such recipe for this reader.
@@ -87,19 +105,69 @@ export const getServerRecipe = async (id: string, locale: RecipeLocale): Promise
   const failed = [recipe, tracks, ingredients, steps, translation].find(result => result.error);
   if (failed?.error) throw new Error(failed.error.message);
   if (!recipe.data) return null;
-  const parsed = recipeFromRows({
-    recipe: recipe.data,
-    tracks: tracks.data ?? [],
-    ingredients: ingredients.data ?? [],
-    steps: steps.data ?? [],
+  return assembleServerRecipe(
+    {
+      recipe: recipe.data,
+      tracks: tracks.data ?? [],
+      ingredients: ingredients.data ?? [],
+      steps: steps.data ?? [],
+    },
+    translation.data?.content,
+    locale,
+  );
+};
+
+// Several recipes of C1 at once, in one request per table: the previews on screen load the whole
+// recipe, so opening one shows it at once (`preloadRecipes`).
+export const getServerRecipes = async (
+  ids: readonly string[],
+  locale: RecipeLocale,
+): Promise<Recipe[]> => {
+  const supabase = getSupabase();
+  const wanted = ids.filter(id => isServerId(id));
+  if (!supabase || wanted.length === 0) return [];
+  const [recipes, tracks, ingredients, steps, translations] = await Promise.all([
+    supabase.from('recipes').select('*').in('id', wanted).is('deleted_at', null),
+    supabase.from('recipe_tracks').select('*').in('recipe_id', wanted),
+    supabase.from('recipe_ingredients').select('*').in('recipe_id', wanted),
+    supabase.from('recipe_steps').select('*').in('recipe_id', wanted),
+    supabase
+      .from('recipe_translations')
+      .select('recipe_id, content')
+      .in('recipe_id', wanted)
+      .eq('locale', locale),
+  ]);
+  const failed = [recipes, tracks, ingredients, steps, translations].find(result => result.error);
+  if (failed?.error) throw new Error(failed.error.message);
+  const of = <T extends { recipe_id: string }>(rows: T[] | null, id: string): T[] =>
+    (rows ?? []).filter(row => row.recipe_id === id);
+  return (recipes.data ?? []).flatMap(row => {
+    const recipe = assembleServerRecipe(
+      {
+        recipe: row,
+        tracks: of(tracks.data, row.id),
+        ingredients: of(ingredients.data, row.id),
+        steps: of(steps.data, row.id),
+      },
+      (translations.data ?? []).find(item => item.recipe_id === row.id)?.content,
+      locale,
+    );
+    return recipe ? [recipe] : [];
   });
-  if (!parsed.ok) {
-    reportError(new Error(parsed.error), 'recipes.server');
-    return null;
-  }
-  if (!translation.data || parsed.recipe.locale === locale) return parsed.recipe;
-  const words = parseRecipeTranslation(translation.data.content);
-  return words.ok ? translateRecipe(parsed.recipe, words.translation) : parsed.recipe;
+};
+
+// Recipes loaded with their previews, for this run of the app only: opening one shows it at once,
+// and it is kept on the device then, as any opened recipe is. Fresh for a few minutes; after that
+// opening asks the server again.
+const PRELOAD_FRESH_MS = 5 * 60 * 1000;
+const PRELOAD_BATCH = 20;
+const preloaded = new Map<string, { recipe: Recipe; at: number; locale: RecipeLocale }>();
+
+const freshPreload = (id: string, locale: RecipeLocale): Recipe | undefined => {
+  const item = preloaded.get(id);
+  return item && item.locale === locale && Date.now() - item.at < PRELOAD_FRESH_MS
+    ? item.recipe
+    : undefined;
 };
 
 // Saved recipes and those in a collection stay on the device for good.
@@ -111,6 +179,11 @@ const keptIds = (): string[] => [
 // The server's copy when it answers, the device's when it does not (offline, or the request
 // failed). A recipe the server no longer shows this reader is gone from the device too.
 const openServerRecipe = async (id: string, locale: RecipeLocale): Promise<Recipe | null> => {
+  const ready = freshPreload(id, locale);
+  if (ready) {
+    useServerRecipesStore.getState().remember(ready, keptIds());
+    return ready;
+  }
   const cached = useServerRecipesStore.getState().byId[id];
   try {
     const fresh = await getServerRecipe(id, locale);
@@ -127,6 +200,30 @@ export const getRecipe = async (id: string, locale: RecipeLocale): Promise<Recip
   useOwnRecipesStore.getState().byId[id] ??
   loadReference(locale).find(recipe => recipe.id === id) ??
   (await openServerRecipe(id, locale));
+
+// What the device can show at once, without waiting: my recipe, one of the base, someone else's
+// that was opened or preloaded. D1 shows it while the server's copy is asked for.
+export const peekRecipe = (id: string, locale: RecipeLocale): Recipe | undefined =>
+  useOwnRecipesStore.getState().byId[id] ??
+  loadReference(locale).find(recipe => recipe.id === id) ??
+  freshPreload(id, locale) ??
+  useServerRecipesStore.getState().byId[id];
+
+// C1, C5, B1 «Що приготувати сьогодні»: the recipes behind the previews on screen, loaded in
+// batches before any is tapped. Recipes already on the device are skipped; a failure is quiet
+// (opening the recipe asks again).
+export const preloadRecipes = async (ids: readonly string[], locale: RecipeLocale) => {
+  const wanted = [...new Set(ids)].filter(id => isServerId(id) && !peekRecipe(id, locale));
+  for (let start = 0; start < wanted.length; start += PRELOAD_BATCH) {
+    try {
+      const recipes = await getServerRecipes(wanted.slice(start, start + PRELOAD_BATCH), locale);
+      const at = Date.now();
+      recipes.forEach(recipe => preloaded.set(recipe.id, { recipe, at, locale }));
+    } catch {
+      return;
+    }
+  }
+};
 
 // The recipes that ship with the app: B1 «Почати готування» offers them while the book is empty,
 // and saved base recipes are read from here.

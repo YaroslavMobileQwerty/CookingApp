@@ -27,8 +27,8 @@ Supabase, Firebase, Expo (проєкт EAS), RevenueCat і Google AI Studio вж
 |---|---|---|---|
 | Apple Developer Program | https://developer.apple.com/programs/enroll | Збірки iOS, TestFlight, App Store, вхід через Apple, push | $99 на рік |
 | Google Play Console | https://play.google.com/console/signup | Android, закрите тестування, Google Play | $25 одноразово |
-| Resend | https://resend.com | Листи з кодом входу й листи про скарги | Безкоштовно до 3 000 листів на місяць |
-| Домен | Будь-який реєстратор | Адреса відправника листів, політика конфіденційності, умови, сторінка видалення акаунта | ~$10–20 на рік |
+| Resend | https://resend.com | Листи команді про нові скарги (розділ 7); власний домен для них не потрібен | Безкоштовно до 3 000 листів на місяць |
+| Домен | Будь-який реєстратор | Політика конфіденційності, умови, сторінка видалення акаунта (розділ 11, крок 3) | ~$10–20 на рік |
 
 ---
 
@@ -37,38 +37,15 @@ Supabase, Firebase, Expo (проєкт EAS), RevenueCat і Google AI Studio вж
 1. Відкрийте https://aistudio.google.com → **API keys** і знайдіть ключ, який стоїть у секретах Supabase (`GEMINI_API_KEY`). У стовпці **Plan** має бути платний тариф. На безкоштовному запити йдуть на покращення продуктів Google, а ліміти низькі. Якщо тариф безкоштовний — **Set up billing** біля ключа.
 2. **Google Cloud Console → Billing → Budgets & alerts → Create budget:** проєкт цього ключа, сума — наприклад, $20 на місяць на час розробки, сповіщення на 50, 90 і 100 %.
 
-## 2. Листи з кодом входу (ПЛ2)
+## 2. Листи з кодом входу — не потрібно
 
-Зараз лист приходить із посиланням замість коду й лише на адреси учасників вашої організації Supabase. Потрібен домен.
-
-1. **Resend → Domains → Add domain:** ваш домен. Resend покаже записи DNS (MX, TXT для SPF і DKIM) — додайте їх у реєстратора домену й натисніть **Verify**. Перевірка триває від кількох хвилин до години.
-2. **Resend → API Keys → Create API key:** назва `supabase-smtp`, права **Sending access**, домен — ваш. Ключ показується один раз.
-3. **Supabase → Authentication → Emails → SMTP Settings → Enable custom SMTP:**
-
-   | Поле | Значення |
-   |---|---|
-   | Sender email | адреса на вашому домені, наприклад `no-reply@ваш-домен` |
-   | Sender name | назва застосунку |
-   | Host | `smtp.resend.com` |
-   | Port | `465` |
-   | Username | `resend` |
-   | Password | ключ із кроку 2 |
-
-4. **Supabase → Authentication → Emails → Templates:** у трьох шаблонах — **Confirm sign up**, **Magic Link**, **Change Email Address** — замініть посилання `{{ .ConfirmationURL }}` на код `{{ .Token }}`. Мінімальний вміст листа:
-
-   ```html
-   <h2>Ваш код входу</h2>
-   <p style="font-size: 28px; letter-spacing: 4px"><strong>{{ .Token }}</strong></p>
-   <p>Код діє одну годину. Якщо ви його не просили, просто не зважайте на цей лист.</p>
-   ```
-
-   Готові тексти шаблонів чотирма мовами агент підготує — попросіть.
-5. **Supabase → Authentication → Rate Limits:** «Rate limit for sending emails» — після ввімкнення власного SMTP там 30 листів на годину; підніміть, наприклад, до 100.
-6. Напишіть агенту «SMTP налаштовано» — він перевірить вхід за кодом на емуляторі.
+У першому релізі входу поштою немає, лише Apple і Google (рішення від 08.12.2026). Власний SMTP, шаблони листів і домен для входу не налаштовуємо. Коли вхід поштою повернеться, агент допише сюди кроки.
 
 ## 3. Вхід через Apple і Google (ПЛ3)
 
 Код готовий. Доки сервіси не налаштовано, кнопки показують помилку.
+
+**Спільне для обох:** **Supabase → Authentication → Sign In / Providers**, розділ **User Signups:** увімкнути **Allow manual linking** → **Save**. Без цього вхід не прив'яжеться до анонімного акаунта, з яким людина вже користувалася застосунком (A4).
 
 **Apple** (потрібен акаунт Apple Developer):
 
@@ -114,25 +91,86 @@ Supabase, Firebase, Expo (проєкт EAS), RevenueCat і Google AI Studio вж
 |---|---|---|
 | App Store, Product ID | `cookingapp_pro_weekly` | `cookingapp_pro_yearly` |
 | Google Play | підписка `cookingapp_pro`, базовий план `weekly` | та сама підписка, базовий план `yearly` |
-| Ціна для США | $4.99, перший тиждень $0.99 | $39.99 |
+| Ціна для США | $2.99; вступна знижка — перший тиждень $0.99; знижка повернення — тиждень $0.99 | $39.99 |
+
+Знижок на тижневий план дві (рішення від 08.12.2026, [J-system.md](06-interactions/J-system.md), J1): **вступна** — на першу оплату, один раз; **знижка повернення** — тим, чия підписка закінчилась щонайменше 30 днів тому, не більше двох разів. Застосунок сам перевіряє «30 днів» і «двічі», а магазин має лише мати саму пропозицію. Якщо пропозиції повернення в магазині немає, картка показує звичайну ціну, нічого не ламається.
 
 Спершу потрібні записи застосунку в обох магазинах (розділ 11, крок 2).
 
 1. **App Store Connect → Business → Agreements:** підписати **Paid Apps Agreement**, заповнити банківські й податкові дані. Без цього підписки не завантажуються навіть у тестовому середовищі.
 2. **App Store Connect → застосунок → Monetization → Subscriptions → Create subscription group:** назва `CookingApp Pro`. У групі — дві підписки:
-   - `cookingapp_pro_weekly`: тривалість 1 week, ціна $4.99. **Subscription Prices → + → Create Introductory Offer:** усі країни, тип **Pay as you go**, тривалість 1 week, ціна $0.99.
+   - `cookingapp_pro_weekly`: тривалість 1 week, ціна $2.99. **Subscription Prices → + → Create Introductory Offer:** усі країни, тип **Pay as you go**, тривалість 1 week, ціна $0.99.
+   - У `cookingapp_pro_weekly` ще **Win-Back Offers → Create Win-Back Offer** (працює на iOS 18 і новіших):
+     - **Reference Name** — `Winback week`, **Offer ID** — `winback_week`;
+     - **Eligibility:** оплачена підписка — від 1 тижня; час від останньої підписки — від 1 місяця (те саме правило, що в застосунку); час між пропозиціями — від 1 місяця;
+     - тип **Pay as you go**, тривалість 1 week, ціна $0.99, усі країни;
+     - показ пропозиції в самому App Store, якщо консоль його пропонує, можна лишити вимкненим. Ліміт «не більше двох разів» Apple не задає, його рахує застосунок, тож у App Store людина може побачити знижку й утретє.
    - `cookingapp_pro_yearly`: тривалість 1 year, ціна $39.99.
+   - **Порядок у групі** (Subscription Group → **Edit Subscription Levels**): річна — рівень 1, тижнева — рівень 2. Перехід з тижневої на річну Apple тоді проводить як підвищення, одразу.
+   - **Назва групи** (сторінка групи → **Display Name and Description → Create**), для кожної з чотирьох мов: **Subscription Group Display Name** — `Pro`, **App Name Display Options** — **Use App Name**. Цю назву людина бачить у Параметрах → Підписки. Назва застосунку підставиться сама, коли питання 9 закриють.
+   - **Щоб RevenueCat побачив підписки**, кожна має бути в стані **Ready to Submit**, не **Prepare for Submission** чи **Missing Metadata**. Для цього в неї мають бути ціна, назва й опис хоча б однією мовою та знімок для рецензента, а в групи — назва. До того ж має діяти **Paid Apps Agreement** (крок 1). Після переходу в **Ready to Submit** Apple віддає товари в тестове середовище протягом кількох годин, іноді до доби. Подавати підписки на рецензію для цього не треба.
 
-   Для кожної — назва й опис чотирма мовами (**Localization**) і знімок екрана J1 для рецензента. Тексти й знімок агент підготує.
-3. **App Store Connect → Users and Access → Integrations → In-App Purchase → Generate In-App Purchase Key:** завантажити файл `.p8` (віддається один раз). **RevenueCat → Apps & providers → iOS-застосунок → In-app purchase key configuration:** завантажити файл, вписати Key ID та Issuer ID з тієї ж сторінки App Store Connect.
-4. **App Store Small Business Program:** подати заявку на https://developer.apple.com/app-store/small-business-program/enroll — комісія 15 % замість 30 %.
+   **Що заповнити на сторінці кожної підписки** (блоки йдуть згори вниз):
+
+   - **Subscription Duration:** 1 Week або 1 Year.
+   - **Subscription Prices → Add Subscription Price:**
+     1. Країна — **United States (USD)**, ціна — $2.99 для тижневої або $39.99 для річної → **Next**.
+     2. Apple покаже ціни для решти країн, перераховані з долара. Їх лишити як є → **Next** → **Confirm**.
+     3. Україну й Бразилію змінити потім через **All Prices and Currencies** (крок 7).
+     4. Лише після цього в блоці з'явиться кнопка вступної пропозиції. У тижневій вона потрібна (див. вище), у річній — ні.
+   - **Retention Messaging** — повідомлення й знижка для тих, хто скасовує підписку в налаштуваннях iOS (рішення від 08.12.2026, J1, «Утримання при скасуванні»). Коду в застосунку для цього немає. Повідомлення одне на обидві підписки, а знижка в кожної своя.
+     1. На сторінці тижневої підписки **Add Retention Message → Create New**. **Reference Name** — `Cancel · kitchen gets smaller` (людина його не бачить).
+     2. Заголовок і текст для кожної з чотирьох мов:
+
+        | Мова | Заголовок | Текст |
+        |---|---|---|
+        | Ukrainian | Твоя кухня без Pro стане меншою | Готування без обмежень, AI-рецепти й книга без ліміту зникнуть разом із підпискою. Подумай, перш ніж скасовувати. |
+        | English (U.S.) | Your kitchen gets smaller without Pro | Unlimited cooking, AI recipes and a book without limits go away with your subscription. Think it over before you cancel. |
+        | German | Ohne Pro wird deine Küche kleiner | Unbegrenztes Kochen, KI-Rezepte und ein Buch ohne Limit enden mit dem Abo. Überleg es dir, bevor du kündigst. |
+        | Portuguese (Brazil) | Sem o Pro, sua cozinha fica menor | Cozinhar sem limites, receitas com IA e um livro sem limite acabam com a assinatura. Pense bem antes de cancelar. |
+
+        Ліміти — 66 символів на заголовок і 144 на текст; найдовші тут 37 і 120. Ціни, знижки й слово «пропозиція» в заголовок і текст не дописуйте: такі повідомлення App Review відхиляє. Переклади en, de і pt-BR зробив агент, їх варто вичитати разом із [texts-review.md](texts-review.md).
+     3. Картинку не додавати: знижку отримує кожен, хто має на неї право, а для них Apple однаково показує знижку замість картинки.
+     4. **Retention Offers → Create Offer** на тижневій підписці:
+        - **Reference Name** — `Retention week 4x half`, **Offer Identifier** — `retention_week`;
+        - тип **Pay as you go**, тривалість **4 weeks**, ціна **$1.49** (Apple перерахує її для інших країн);
+        - **Paid Subscription Duration** — від 1 місяця;
+        - **Wait Between Offers** — 6 місяців;
+        - країни — усі, де продається підписка.
+
+        Людина платить 4 тижні по $1.49, з п'ятого тижня — знову $2.99.
+     5. На сторінці річної підписки **Add Retention Message → Select Existing:** те саме повідомлення з кроку 1. Далі **Retention Offers → Create Offer:**
+        - **Reference Name** — `Retention year half`, **Offer Identifier** — `retention_year`;
+        - тип **Pay as you go**, тривалість **1 year**, ціна **$19.99**;
+        - **Paid Subscription Duration** — від 1 року;
+        - **Wait Between Offers** — 6 місяців;
+        - країни — усі.
+     6. Прив'язати кожну знижку до повідомлення на сторінці своєї підписки. Сама собою створена знижка не показується.
+     7. **Submit for Review**. Повідомлення проходить рецензію окремо від застосунку. Схвалену версію змінити не можна: правка створює нову версію, а стара працює, доки нову не схвалять.
+     8. Перевірка: тестовий акаунт **Sandbox** на iPhone, купити тижневу підписку в тестовій збірці, далі **Параметри → Apple ID → Підписки → Скасувати**. Має з'явитися повідомлення. Знижку воно покаже, лише якщо тестовий акаунт має на неї право, тобто «оплатив» щонайменше місяць. У Sandbox продовження йдуть прискорено, тож чекати доведеться менше, ніж насправді; скільки саме — показує **Параметри → App Store → Sandbox Account → Subscription Renewal Rate**.
+   - **Display Name and Description → Add**, для кожної з чотирьох мов. Мова в App Store Connect, далі назва й опис:
+
+     | Мова | Тижнева, назва | Річна, назва | Опис (однаковий для обох) |
+     |---|---|---|---|
+     | Ukrainian | Pro · тиждень | Pro · рік | Готування без обмежень, AI і книга без ліміту |
+     | English (U.S.) | Pro · Weekly | Pro · Yearly | Unlimited cooking, AI and an unlimited recipe book |
+     | German | Pro · wöchentlich | Pro · jährlich | Unbegrenzt kochen, KI und ein Rezeptbuch ohne Limit |
+     | Portuguese (Brazil) | Pro · semanal | Pro · anual | Cozinhe sem limites, com IA e livro sem limite |
+
+     Ліміти Apple — 35 символів на назву й 55 на опис, тексти в них вкладаються. Назву застосунку в текст не вписано, бо вона ще робоча (питання 9). Тексти склав агент зі слів пейвола: їх варто вичитати разом із [texts-review.md](texts-review.md).
+   - **Review Information:** знімок екрана J1 (пейвол) з будь-якого iPhone, не менше 640 × 920. У **Review Notes** — одне речення англійською: `The paywall opens after onboarding or from Settings → Subscription; purchases go through RevenueCat.` Знімок агент зробить із тестової збірки.
+   - Тексти, ціна й знімок заповнені — статус підписки зміниться на **Ready to Submit**. На рецензію підписки підуть разом із першою версією застосунку (розділ 12).
+3. **App Store Connect → Users and Access → Integrations → In-App Purchase → Generate In-App Purchase Key** (без цього ключа RevenueCat не продасть знижку повернення): завантажити файл `.p8` (віддається один раз). **RevenueCat → Apps & providers → iOS-застосунок → In-app purchase key configuration:** завантажити файл, вписати Key ID та Issuer ID з тієї ж сторінки App Store Connect.
+4. **App Store Small Business Program:** подати заявку на https://developer.apple.com/app-store/small-business-program/enroll — комісія 15 % замість 30 %. Чотири питання про «associated developer accounts» стосуються інших акаунтів Apple Developer, якими ви володієте більш ніж на 50 % або якими остаточно керуєте (і навпаки). Роль у чужій команді, наприклад роботодавця, не рахується. Якщо таких акаунтів немає — скрізь **No**. Якщо є — Apple попросить їхні Team ID і рахуватиме ліміт $1 млн доходу на всі разом.
 5. **Google Play Console → застосунок → Monetize with Play → Products → Subscriptions → Create subscription:** Product ID `cookingapp_pro`. У ній два базові плани:
-   - `weekly`: Auto-renewing, період 1 week, ціна $4.99. У цьому плані **Add offer:** ID `intro`, право — **New customer acquisition**, одна фаза зі зниженою ціною на 1 тиждень, $0.99 (тип фази — **Recurring payment** на один період або **Single payment**: що запропонує консоль).
+   - `weekly`: Auto-renewing, період 1 week, ціна $2.99. У цьому плані дві пропозиції (**Add offer**):
+     - ID `intro`, право — **New customer acquisition**, одна фаза зі зниженою ціною на 1 тиждень, $0.99 (тип фази — **Recurring payment** на один період або **Single payment**: що запропонує консоль);
+     - ID `winback`, право — **Developer determined**, та сама фаза: 1 тиждень за $0.99. **Offer tags:** `winback` і `rc-ignore-offer`. Перший тег — за ним застосунок знаходить пропозицію; другий не дає RevenueCat продавати її за замовчуванням усім підряд.
    - `yearly`: Auto-renewing, період 1 year, ціна $39.99.
 
-   Обидва плани й пропозицію — **Activate**. Розділ підписок відкривається лише після завантаження першої збірки (розділ 11, крок 8) і створення платіжного профілю.
+   Обидва плани й обидві пропозиції — **Activate**. Розділ підписок відкривається лише після завантаження першої збірки (розділ 11, крок 8) і створення платіжного профілю.
 6. **Сервісний акаунт для RevenueCat:** покроково — https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials. Коротко: Google Cloud → проєкт `recipesbook-62e28` → увімкнути **Google Play Android Developer API** → **IAM & Admin → Service accounts → Create**, ролі **Pub/Sub Admin** і **Monitoring Viewer** → **Keys → Add key → JSON**. Далі **Play Console → Users and permissions → Invite new users:** адреса сервісного акаунта, права «View app information and download bulk reports», «View financial data, orders, and cancellation survey responses» і «Manage orders and subscriptions». Файл JSON — у **RevenueCat → Apps & providers → Android-застосунок → Service Account Credentials JSON**. Google вмикає доступ до 36 годин.
-7. **Ціни для України й Бразилії** (питання 6): магазини перераховують ціну самі, але для цих двох країн її варто знизити вручну приблизно на третину. Числа — ваше рішення; задаються в ціновій таблиці кожної підписки в обох магазинах.
+7. **Ціни для України й Бразилії** (питання 6): магазини перераховують ціну самі, але для цих двох країн її варто знизити вручну приблизно на третину. Числа — ваше рішення; задаються в ціновій таблиці кожної підписки в обох магазинах, а також у вступній пропозиції, пропозиції повернення й знижках утримання ($1.49 і $19.99 — половина від ціни країни).
 8. **Вебхук (ПЛ9).** Згенеруйте випадковий рядок. **Supabase → Edge Functions → Secrets → Add new secret:** назва `REVENUECAT_WEBHOOK_AUTH`, значення — рядок. **RevenueCat → Integrations → Webhooks → Add new configuration:**
 
    | Поле | Значення |
@@ -142,7 +180,11 @@ Supabase, Firebase, Expo (проєкт EAS), RevenueCat і Google AI Studio вж
    | Environment | Production and Sandbox |
    | Events | All events |
 
-9. Напишіть агенту «підписки налаштовано». Він надішле тестову подію з RevenueCat, перевірить покупку в тестовому середовищі магазинів і ввімкне `ai_settings.require_subscription`.
+9. Напишіть агенту «підписки налаштовано». Він:
+   - застосує на проєкті розробки міграцію `20261218120000_subscription_offers.sql` (лічильник знижок повернення) і оновить типи бази;
+   - надішле тестову подію з RevenueCat;
+   - перевірить у тестовому середовищі магазинів покупку зі вступною ціною, а потім, після закінчення тестової підписки, — зі знижкою повернення;
+   - увімкне `ai_settings.require_subscription`.
 
 ## 5. Push-сповіщення спільноти (ПЛ10)
 
@@ -173,16 +215,16 @@ Android малює маленьку іконку сповіщення лише �
 
 ## 7. Листи про нові скарги (ПЛ12)
 
-Без власного домену лист прийде лише на адресу, з якою ви зареєструвались у Resend.
+Власний домен не потрібен: без нього Resend надсилає з адреси `onboarding@resend.dev` і лише на ту пошту, з якою ви в ньому зареєструвались. Для листів команді цього досить.
 
-1. **Resend → API Keys → Create API key:** назва `report-notify`, права **Sending access**. Ключ із розділу 2 теж підійде, але окремий простіше відкликати.
+1. **Resend → API Keys → Create API key:** назва `report-notify`, права **Sending access**.
 2. **Supabase → Edge Functions → Secrets:**
 
    | Назва | Значення |
    |---|---|
    | `RESEND_API_KEY` | ключ із кроку 1 |
-   | `REPORT_NOTIFY_TO` | адреса команди; кілька — через кому |
-   | `REPORT_NOTIFY_FROM` | адреса на вашому домені, наприклад `reports@ваш-домен` |
+   | `REPORT_NOTIFY_TO` | без домену — пошта, з якою ви зареєструвались у Resend; з доменом — адреси команди через кому |
+   | `REPORT_NOTIFY_FROM` | лише коли домен підтверджено в Resend (**Domains → Add domain**): адреса на ньому, наприклад `reports@ваш-домен`. Без домену секрет не додавайте |
    | `REPORT_WEBHOOK_SECRET` | новий випадковий рядок |
 
 3. **Supabase → Integrations → Database Webhooks → Create a new hook:** назва `report-notify`, таблиця `public.reports`, подія **Insert**, тип Supabase Edge Functions, функція `report-notify`, метод POST, заголовок `x-report-secret` = рядок із `REPORT_WEBHOOK_SECRET`.
@@ -258,7 +300,6 @@ Android малює маленьку іконку сповіщення лише �
 2. Напишіть агенту «бойовий проєкт створено» — він застосує міграції, розгорне шість функцій і завантажить базу рецептів.
 3. Повторіть у новому проєкті:
    - **Authentication → Sign In / Providers → Allow anonymous sign-ins** — увімкнути;
-   - розділ 2, кроки 3–5 (SMTP, шаблони, ліміт листів);
    - розділ 3, кроки 2 і 5 (провайдери Apple і Google);
    - секрети функцій: `GEMINI_API_KEY`, `REVENUECAT_WEBHOOK_AUTH`, `PUSH_WEBHOOK_SECRET`, `PUSH_MODE`, `RESEND_API_KEY`, `REPORT_NOTIFY_TO`, `REPORT_NOTIFY_FROM`, `REPORT_WEBHOOK_SECRET`, `FIREBASE_PROJECT_NUMBER`, за потреби `APP_CHECK_MODE`. Випадкові рядки згенеруйте нові, не ті, що на проєкті розробки;
    - два вебхуки бази даних (розділ 5, крок 2; розділ 7, крок 3);
@@ -281,6 +322,12 @@ Android малює маленьку іконку сповіщення лише �
 7. **Сторінки магазинів чотирма мовами** (uk, en, de, pt-BR): назва, підзаголовок, опис, ключові слова, знімки екрана (iPhone 6,9″ і телефон Android — обов'язкові). Тексти й знімки агент підготує з тестової збірки.
 8. **Закрите тестування:**
    - **TestFlight:** напишіть агенту — він надішле збірку `production` в App Store Connect. Внутрішні тестувальники (**Users and Access**) отримують її одразу, зовнішні — після перевірки Apple.
+   - **Перше завантаження в Google Play** (без нього не відкриються підписки, розділ 4, крок 5). Анкети, сторінку магазину й вікову категорію для цього заповнювати не треба, вони потрібні пізніше, перед перевіркою Google. Потрібні лише запис застосунку (крок 2) і файл `.aab`, який збере агент (`preview` дає `.apk`, магазин його не приймає):
+     1. **Test and release → Testing → Internal testing → Create new release.**
+     2. **Play App Signing:** погодитись (**Continue**). Google тримає ключ підпису, а ключ EAS стає ключем завантаження. Змінити це потім складно, тож тут іншого вибору не робіть.
+     3. Перетягнути `.aab`, назва релізу — будь-яка, **Next → Save**. Після збереження мають відкритися **Monetize with Play → Products → Subscriptions** і з'явитися анкети з кроків 10 і 11. Якщо підписки досі закриті, розгорніть реліз на внутрішніх тестувальників (пункт 5): перевірки Google внутрішнє тестування не потребує.
+     4. **Settings → Payments profile:** створити платіжний профіль, інакше підписки не збережуться.
+     5. Якщо потім захочете розгорнути реліз на внутрішніх тестувальників, Play Console на сторінці **Publishing overview** покаже, чого бракує. Напевно — анкети з кроків 10 і 11, бо збірка просить дозволи `FOREGROUND_SERVICE_SPECIAL_USE` і `USE_EXACT_ALARM`.
    - **Google Play → Test and release → Testing → Closed testing:** створити доріжку й завантажити збірку `.aab`. Для особистих акаунтів, створених після листопада 2023 року, Google вимагає закритий тест із щонайменше 12 тестувальниками протягом 14 днів до виходу в продакшн; чинні умови — на сторінці **Dashboard** у Play Console.
 9. Після першого завантаження в Play Console поверніться до розділу 3, крок 4 (клієнт Android із SHA-1 ключа Google Play), розділу 4, крок 5 і розділу 8, крок 1.
 10. **Google Play → App content → Foreground service permissions:** оголосити `FOREGROUND_SERVICE_SPECIAL_USE`. Опис: «таймери готування, які запустив користувач, із відліком у сповіщенні, доки їх не завершать». Google попросить коротке відео з постійним сповіщенням — агент запише його з емулятора.

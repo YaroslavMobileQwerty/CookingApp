@@ -6,12 +6,12 @@ import type { CookingSession } from './types';
 // F10 · Швидкий таймер (docs/06-interactions/F-cooking.md): a timer without a recipe, in the
 // cooking session's timers block, or in a session of its own that has only timers.
 
-// «варю / смажу / запікаю / настоюю / інше», in this order; «інше» by default.
+// «варю / смажу / запікаю / інше», in this order; «інше» by default. No «настоюю»: it was rare,
+// and without it the chips fit one line (decided 08.12.2026).
 export const QUICK_TIMER_PROCESSES = [
   'boil',
   'fry',
   'bake',
-  'rest',
   'other',
 ] as const satisfies readonly ProcessType[];
 export type QuickTimerProcess = (typeof QUICK_TIMER_PROCESSES)[number];
@@ -23,9 +23,6 @@ export const QUICK_TIMER_PRESETS_SEC = [60, 180, 300, 600, 900] as const;
 // «Довільний час від 10 с до 3 год».
 export const QUICK_TIMER_MIN_SEC = MIN_TIMER_SEC;
 export const QUICK_TIMER_MAX_SEC = 3 * 60 * 60;
-
-// «Поле назви · До 14 символів».
-export const QUICK_TIMER_NAME_MAX_LENGTH = 14;
 
 // The minutes and seconds wheels (F10): every minute from 0 to 3 h, seconds by five.
 export const QUICK_TIMER_SECONDS_STEP = 5;
@@ -70,10 +67,6 @@ export const setDurationPart = (totalSec: number, unit: 'min' | 'sec', value: nu
 // «Запустити · Неактивна при нульовому часі»; the shortest timer is 10 s.
 export const canStartQuickTimer = (durationSec: number): boolean =>
   durationSec >= QUICK_TIMER_MIN_SEC && durationSec <= QUICK_TIMER_MAX_SEC;
-
-// «Порожнє — назва процесу».
-export const quickTimerLabel = (name: string, processLabel: string): string =>
-  name.trim().slice(0, QUICK_TIMER_NAME_MAX_LENGTH) || processLabel;
 
 export const isQuickTimer = (session: CookingSession, stepId: string): boolean =>
   session.quick?.[stepId] !== undefined;

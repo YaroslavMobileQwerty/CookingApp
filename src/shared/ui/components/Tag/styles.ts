@@ -13,6 +13,7 @@ const styles = StyleSheet.create(theme => ({
         third: { backgroundColor: theme.colors.recipe.third },
         none: { backgroundColor: theme.colors.recipe.none },
         success: { backgroundColor: theme.colors.fill.success },
+        soft: { backgroundColor: theme.colors.fill.accentSoft },
       },
     },
   },

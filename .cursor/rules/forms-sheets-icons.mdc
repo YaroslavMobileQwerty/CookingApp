@@ -32,6 +32,8 @@ alwaysApply: true
 - Every modal, picker, chooser, confirmation and action list is a `BottomSheet`
   (`~/shared/ui/components/BottomSheet`). No RN `Modal`, no `Alert.alert`, no
   `presentation: 'modal' | 'formSheet'` screen for these. Full-screen editors are routes.
+  One agreed exception (08.12.2026): the E8 row menu is a card over the page next to the tapped
+  row (`screens/RecipeScreens/Notebook/sections/RowMenu`), so no row moves.
 - A sheet has a code (`sheet_filters`, `sheet_timer_detail`) from the interaction tables. The
   `BottomSheet` wrapper sends `screen_viewed` with that code on open and `sheet_dismissed` on a
   dismiss without action; the sheet's content does not send them itself.
