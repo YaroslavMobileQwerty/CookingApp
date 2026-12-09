@@ -20,7 +20,8 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run docs:events && npm run i18n:check && npm run functions:imports",
     "format": "prettier --write .",
     "recipe-base": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/recipe-base/run.mjs",
-    "db:check-rls": "node --env-file-if-exists=.env.local scripts/supabase/check-rls.mjs"
+    "db:check-rls": "node --env-file-if-exists=.env.local scripts/supabase/check-rls.mjs",
+    "stores": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/stores/run.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/caveat": "^0.4.2",

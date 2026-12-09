@@ -48,5 +48,8 @@ coverage/
 # get them from the file variables GOOGLE_SERVICES_JSON and GOOGLE_SERVICE_INFO_PLIST.
 /firebase/
 
+# Google Cloud service account key downloads for RevenueCat
+/recipesbook-62e28-*.json
+
 # recipe-base pipeline work folder
 scripts/recipe-base/work/

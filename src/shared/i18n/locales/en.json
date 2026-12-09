@@ -90,7 +90,7 @@
   },
   "entry": {
     "welcome": {
-      "quote": "Cooking made easy\nwith Cooking App",
+      "quote": "Cooking made easy\nwith CookMore",
       "start": "Get started",
       "signIn": "I already have an account"
     },
@@ -241,7 +241,7 @@
     "notNow": "Not now",
     "openSettings": "Open settings",
     "sample": {
-      "app": "COOKING APP",
+      "app": "COOKMORE",
       "now": "now",
       "title": "Time's up: pasta",
       "body": "Navy-style pasta · step 5 of 8",
@@ -312,7 +312,8 @@
     "blocked": {
       "title": "Blocked",
       "unblock": "Unblock",
-      "empty": "No one is blocked"
+      "empty": "No one is blocked",
+      "fromReport": "Blocked after you reported “{{title}}”"
     },
     "deleteData": {
       "row": "Delete my data",

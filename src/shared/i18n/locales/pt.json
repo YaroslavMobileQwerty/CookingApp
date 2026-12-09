@@ -92,7 +92,7 @@
   },
   "entry": {
     "welcome": {
-      "quote": "Cozinhar fica fácil\ncom o Cooking App",
+      "quote": "Cozinhar fica fácil\ncom o CookMore",
       "start": "Começar",
       "signIn": "Já tenho uma conta"
     },
@@ -244,7 +244,7 @@
     "notNow": "Agora não",
     "openSettings": "Abrir ajustes",
     "sample": {
-      "app": "COOKING APP",
+      "app": "COOKMORE",
       "now": "agora",
       "title": "Hora de tirar: macarrão",
       "body": "Macarrão à moda da marinha · passo 5 de 8",
@@ -315,7 +315,8 @@
     "blocked": {
       "title": "Bloqueados",
       "unblock": "Desbloquear",
-      "empty": "Ninguém está bloqueado"
+      "empty": "Ninguém está bloqueado",
+      "fromReport": "Bloqueado após sua denúncia de “{{title}}”"
     },
     "deleteData": {
       "row": "Excluir meus dados",

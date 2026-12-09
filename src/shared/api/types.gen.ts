@@ -1278,6 +1278,7 @@ export type Database = {
           blocked_at: string;
           display_name: string;
           id: string;
+          reported_recipe_title: string;
         }[];
       };
       list_comments: {

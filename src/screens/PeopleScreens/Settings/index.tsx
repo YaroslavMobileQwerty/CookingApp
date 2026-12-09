@@ -78,8 +78,8 @@ const SECTIONS = [
 ] as const;
 type Section = (typeof SECTIONS)[number];
 
-// Open to a signed-in person only; «Заблоковані» also waits for the community. A guest opens
-// «Акаунт» too: to sign in or to delete what they made.
+// Open to a signed-in person only, with or without the community (a block from I6 hides recipes
+// either way). A guest opens «Акаунт» too: to sign in or to delete what they made.
 const MEMBER_SECTIONS: readonly Section[] = ['blocked'];
 
 // I5 · Налаштування (docs/06-interactions/I-people.md): the screens the settings groups of I1
@@ -110,10 +110,7 @@ export const SettingsScreen = () => {
   const [toast, setToast] = useState<string | null>(null);
 
   const asked = SECTIONS.find(known => known === section);
-  const isOpen =
-    asked !== undefined &&
-    (isLinked || !MEMBER_SECTIONS.includes(asked)) &&
-    (FEATURES.community || asked !== 'blocked');
+  const isOpen = asked !== undefined && (isLinked || !MEMBER_SECTIONS.includes(asked));
   // Nothing to show under an unknown address or to a guest: the hooks below still need a section.
   const current: Section = isOpen ? asked : 'general';
   const titles: Record<Section, string> = {
@@ -308,10 +305,12 @@ export const SettingsScreen = () => {
               onSignOut={() => setIsSignOutOpen(true)}
               onDelete={handleDeleteOpen}
             />
-            {FEATURES.community && isLinked && (
+            {isLinked && (
               <CommunityRows
-                visibility={community.data?.newRecipeVisibility ?? 'public'}
-                onVisibilityChange={handleVisibility}
+                visibility={
+                  FEATURES.community ? (community.data?.newRecipeVisibility ?? 'public') : undefined
+                }
+                onVisibilityChange={FEATURES.community ? handleVisibility : undefined}
                 onBlocked={handleBlockedOpen}
               />
             )}

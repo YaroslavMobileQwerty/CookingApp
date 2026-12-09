@@ -270,5 +270,12 @@ module.exports = defineConfig([
     rules: { 'no-restricted-imports': 'off' },
   },
 
+  // ---------- store records script ----------
+  {
+    // A service script outside `src`, like the pipeline above: its own files by relative path.
+    files: ['scripts/stores/**'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+
   prettierConfig,
 ]);

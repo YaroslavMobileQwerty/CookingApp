@@ -74,7 +74,8 @@ export const useBlocked = () => {
   return useQuery({
     queryKey: keys.people.blocked(memberId ?? ''),
     queryFn: listBlocked,
-    enabled: FEATURES.community && memberId !== undefined,
+    // Not behind the community flag: a block from I6 (a recipe report) needs the list too.
+    enabled: memberId !== undefined,
   });
 };
 

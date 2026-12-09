@@ -90,7 +90,7 @@
   },
   "entry": {
     "welcome": {
-      "quote": "Einfach kochen\nmit Cooking App",
+      "quote": "Einfach kochen\nmit CookMore",
       "start": "Los geht's",
       "signIn": "Ich habe schon ein Konto"
     },
@@ -241,7 +241,7 @@
     "notNow": "Nicht jetzt",
     "openSettings": "Einstellungen öffnen",
     "sample": {
-      "app": "COOKING APP",
+      "app": "COOKMORE",
       "now": "jetzt",
       "title": "Zeit ist um: Nudeln",
       "body": "Nudeln nach Marineart · Schritt 5 von 8",
@@ -312,7 +312,8 @@
     "blocked": {
       "title": "Blockiert",
       "unblock": "Freigeben",
-      "empty": "Niemand ist blockiert"
+      "empty": "Niemand ist blockiert",
+      "fromReport": "Blockiert nach deiner Meldung zu „{{title}}“"
     },
     "deleteData": {
       "row": "Meine Daten löschen",

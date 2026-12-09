@@ -111,7 +111,9 @@ describe('SettingsScreen', () => {
       newRecipeVisibility: 'public',
     });
     jest.mocked(updateCommunitySettings).mockResolvedValue();
-    jest.mocked(listBlocked).mockResolvedValue([{ id: 'b1', name: 'Марія', avatarPath: null }]);
+    jest.mocked(listBlocked).mockResolvedValue([
+      { id: 'b1', name: 'Марія', avatarPath: null, reportedRecipeTitle: null },
+    ]);
     jest.mocked(unblockUser).mockResolvedValue();
     jest.mocked(deleteAccount).mockResolvedValue();
     jest
@@ -163,9 +165,12 @@ describe('SettingsScreen', () => {
 
     await waitFor(() => expect(screen.getByText('cook@example.com')).toBeTruthy());
     expect(screen.getByText('Apple, Google')).toBeTruthy();
-    // The community rows wait for the community.
+    // «Нові рецепти бачать» waits for the community; «Заблоковані» does not (a block from I6).
     expect(screen.queryByTestId('settings-visibility')).toBeNull();
-    expect(screen.queryByTestId('settings-blocked')).toBeNull();
+    await fireEvent.press(screen.getByTestId('settings-blocked'));
+
+    expect(track).toHaveBeenCalledWith('settings_section_opened', { section: 'blocked' });
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/blocked');
   });
 
   it('I5 · «Таймери» keeps the timer switches', async () => {
@@ -316,16 +321,22 @@ describe('SettingsScreen', () => {
     expect(updateCommunitySettings).toHaveBeenCalledWith({ newRecipeVisibility: 'private' });
   });
 
-  it('I5 · «Заблоковані» waits for the community', async () => {
+  it('I5 · «Заблоковані» without the community names the reported recipe', async () => {
+    jest.mocked(listBlocked).mockResolvedValue([
+      { id: 'b1', name: 'Марія', avatarPath: null, reportedRecipeTitle: 'Борщ' },
+      { id: 'b2', name: 'Олег', avatarPath: null, reportedRecipeTitle: null },
+    ]);
     signIn();
     mockParams = { section: 'blocked' };
     await renderScreen();
 
-    expect(mockRedirect).toHaveBeenCalledWith('/profile');
+    expect(mockRedirect).not.toHaveBeenCalled();
+    expect(await screen.findByText('Заблоковано зі скарги на рецепт «Борщ»')).toBeTruthy();
+    expect(screen.getByText('Олег')).toBeTruthy();
+    expect(screen.getAllByText(/Заблоковано зі скарги/)).toHaveLength(1);
   });
 
   it('I5 · «Розблокувати» lifts the block at once', async () => {
-    community = jest.replaceProperty(FEATURES, 'community', true);
     signIn();
     mockParams = { section: 'blocked' };
     await renderScreen();

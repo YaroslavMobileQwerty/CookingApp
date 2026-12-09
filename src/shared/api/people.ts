@@ -393,14 +393,24 @@ export const acceptFriendInvite = async (
   return row ? { inviterId: row.inviter_id, relation: asRelation(row.relation) } : null;
 };
 
-// I5 «Заблоковані».
-export const listBlocked = async (): Promise<FeedActor[]> => {
+// I5 «Заблоковані»: one person on the list.
+export interface BlockedPerson extends FeedActor {
+  // The recipe whose report the block came from (I6 «Заблокувати автора»); null otherwise.
+  reportedRecipeTitle: string | null;
+}
+
+export const listBlocked = async (): Promise<BlockedPerson[]> => {
   if (isMock()) {
     await mockDelay();
     const world = mockWorld();
     return world.people
       .filter(person => world.blocked[person.id] !== undefined)
-      .map(person => ({ id: person.id, name: person.name, avatarPath: person.avatarPath }));
+      .map(person => ({
+        id: person.id,
+        name: person.name,
+        avatarPath: person.avatarPath,
+        reportedRecipeTitle: null,
+      }));
   }
   const { data, error } = await client().rpc('list_blocked');
   if (error) throw failureFrom(error);
@@ -408,6 +418,7 @@ export const listBlocked = async (): Promise<FeedActor[]> => {
     id: row.id,
     name: row.display_name ?? '',
     avatarPath: row.avatar_path ?? null,
+    reportedRecipeTitle: row.reported_recipe_title || null,
   }));
 };
 

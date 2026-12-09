@@ -5,8 +5,8 @@ type AppEnv = 'development' | 'production';
 const APP_ENV: AppEnv = process.env.APP_ENV === 'production' ? 'production' : 'development';
 
 // The build identifier is final (decision of 06.12.2026): it cannot change once the app is in the
-// stores. The store name is still the working one until question 9 is closed
-// (docs/05-open-questions.md).
+// stores, so it keeps the working name. The app's name is CookMore (question 9,
+// docs/05-open-questions.md, closed 09.12.2026).
 const BUNDLE_ID = 'com.yarapps.cookingapp';
 
 const EAS_PROJECT_ID = '53f6313f-5619-4393-abd4-d12ec0d856cd';
@@ -27,12 +27,16 @@ const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'CookingApp',
+  // The name under the icon. The slug ties the app to its EAS project and the scheme is in every
+  // deep link the app has handed out, so both keep the working name.
+  name: 'CookMore',
   slug: 'cookingapp',
   scheme: 'cookingapp',
   version: '0.1.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
+  // Icon 7 · «Каструля на папері в кільці таймера» and splash 6 · «Сторінка зошита» from the
+  // design canvas (owner's choice, 09.12.2026). Masters only: prebuild cuts every platform size.
   icon: './assets/images/icon.png',
   ios: {
     bundleIdentifier: BUNDLE_ID,
@@ -47,7 +51,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     package: BUNDLE_ID,
     googleServicesFile: GOOGLE_SERVICES_JSON,
     adaptiveIcon: {
+      // The ring and the pot inside the safe zone; the ruled paper behind them; the single-colour
+      // layer for Android 13 themed icons.
       foregroundImage: './assets/images/android-icon-foreground.png',
+      backgroundImage: './assets/images/android-icon-background.png',
+      monochromeImage: './assets/images/android-icon-monochrome.png',
       backgroundColor: '#FFFFFF',
     },
   },
@@ -60,11 +68,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-localization', { supportedLocales: ['uk', 'en', 'de', 'pt-BR'] }],
     [
       'expo-splash-screen',
+      // The pot, «CookMore» and the underline on a 320 pt square, drawn at 4×. On iOS it shows at
+      // the canvas size. Android 12+ masks the splash icon to a 192 dp circle inside 288 dp, so
+      // there it is smaller, to keep the underline inside the circle. The ruled paper of the
+      // canvas cannot be drawn: the system splash is one image on one colour.
       {
         image: './assets/images/splash-icon.png',
-        imageWidth: 200,
         resizeMode: 'contain',
         backgroundColor: '#FFFFFF',
+        ios: { imageWidth: 320 },
+        android: { imageWidth: 176 },
       },
     ],
     'react-native-edge-to-edge',

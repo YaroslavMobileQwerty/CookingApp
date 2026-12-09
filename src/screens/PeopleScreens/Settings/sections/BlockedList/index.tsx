@@ -13,7 +13,8 @@ import type { BlockedListProps } from './types';
 
 const LOADING_ROWS = 2;
 
-// I5 · «Заблоковані»: «Розблокувати» lifts the block at once.
+// I5 · «Заблоковані»: «Розблокувати» lifts the block at once. Under a person blocked from a
+// recipe report (I6), the recipe it was: the reporter may never have seen the author's name.
 export const BlockedList = ({
   people,
   isLoading,
@@ -64,6 +65,11 @@ export const BlockedList = ({
           key={person.id}
           name={person.name || t('people.noName')}
           avatarPath={person.avatarPath}
+          subtitle={
+            person.reportedRecipeTitle
+              ? t('settings.blocked.fromReport', { title: person.reportedRecipeTitle })
+              : undefined
+          }
           hasDivider={index > 0}
           trailing={
             <Button
