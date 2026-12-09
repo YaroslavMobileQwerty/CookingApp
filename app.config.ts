@@ -33,6 +33,17 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'cookingapp',
   scheme: 'cookingapp',
   version: '1.0.0',
+  // EAS Update (owner decision 09.12.2026). The runtime version is a fingerprint of the native
+  // side: any change to native code, plugins or native config gives a new one, so an update only
+  // reaches builds whose native code it was made for. A build's channel is set in eas.json.
+  // The launch never waits for the network (`fallbackToCacheTimeout: 0`): the app starts on the
+  // bundle it has, downloads a new one in the background, and runs it from the next cold start.
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: {
+    url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+    checkAutomatically: 'ON_LOAD',
+    fallbackToCacheTimeout: 0,
+  },
   orientation: 'portrait',
   userInterfaceStyle: 'light',
   // Icon 7 · «Каструля на папері в кільці таймера» and splash 6 · «Сторінка зошита» from the

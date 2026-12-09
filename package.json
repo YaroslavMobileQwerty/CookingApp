@@ -21,7 +21,9 @@
     "format": "prettier --write .",
     "recipe-base": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/recipe-base/run.mjs",
     "db:check-rls": "node --env-file-if-exists=.env.local scripts/supabase/check-rls.mjs",
-    "stores": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/stores/run.mjs"
+    "stores": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/stores/run.mjs",
+    "update:preview": "APP_ENV=development npx eas-cli update --channel preview --environment preview",
+    "update:production": "APP_ENV=production npx eas-cli update --channel production --environment production"
   },
   "dependencies": {
     "@expo-google-fonts/caveat": "^0.4.2",
@@ -55,6 +57,7 @@
     "expo-router": "~58.0.34",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
+    "expo-updates": "~58.0.23",
     "expo-video": "~58.0.14",
     "expo-widgets": "~58.0.31",
     "i18next": "^27.2.11",
