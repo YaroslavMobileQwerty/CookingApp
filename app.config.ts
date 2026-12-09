@@ -32,7 +32,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: 'CookMore',
   slug: 'cookingapp',
   scheme: 'cookingapp',
-  version: '0.1.0',
+  version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
   // Icon 7 · «Каструля на папері в кільці таймера» and splash 6 · «Сторінка зошита» from the
