@@ -43,6 +43,10 @@ export const putEntries = (
   return next;
 };
 
+// How many cookings were finished: a session with several dishes is one cooking.
+export const finishedCookings = (entries: readonly Pick<HistoryEntry, 'sessionId'>[]): number =>
+  new Set(entries.map(entry => entry.sessionId)).size;
+
 export interface HistoryCooking {
   id: string;
   recipeId: string;

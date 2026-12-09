@@ -131,6 +131,10 @@ jest.mock('expo-keep-awake', () => ({
   activateKeepAwakeAsync: jest.fn(() => Promise.resolve()),
   deactivateKeepAwake: jest.fn(() => Promise.resolve()),
 }));
+jest.mock('expo-store-review', () => ({
+  isAvailableAsync: jest.fn(() => Promise.resolve(true)),
+  requestReview: jest.fn(() => Promise.resolve()),
+}));
 
 // Gesture Handler 3's swipeable row reaches for Reanimated listeners the Reanimated mock does not
 // have. Under Jest the row renders as is, with its actions laid out next to it, so tests press

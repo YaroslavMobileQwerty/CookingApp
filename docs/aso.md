@@ -20,6 +20,7 @@
 | iTunes Search API, вітрина US, 66 запитів | Топ-10 за кожним запитом, кількість оцінок і рейтинг кожного застосунку |
 | Сторінки застосунків на apps.apple.com, близько 50 конкурентів | Підзаголовки, вбудовані покупки й ціни |
 | Пошук Google Play (US), 10 запитів | Хто в топі на Android |
+| Відгуки App Store (RSS `customerreviews`, вітрина US), 22 конкуренти, 8 516 відгуків | На що скаржаться в оцінках 1–3 зірки: 2 745 відгуків, розбір — у розділі 3 |
 | Документація Expo | Схема `store.config.json`; файл пройшов `eas metadata:lint` |
 
 **Обмеження:**
@@ -72,6 +73,54 @@
 - Органайзери продають збереження рецептів із соцмереж. У CookMore імпорту з посилань у першій версії немає, тож у текстах його не обіцяємо й за «save recipes from TikTok» не змагаємось.
 - Ціна CookMore ($2.99 на тиждень, $39.99 на рік) — посередині ринку. Річна підписка в більшості конкурентів — $30–60. Тижнева трапляється рідко (mise — $9.99, simmer — $1.99).
 - Google Play: за «cooking timer» і «kitchen timer» у топі самі утиліти-таймери (Kitchen Timer, Kitchen Multi-Timer, Multi Kitchen Timer), жодна не поєднує таймери з рецептом. За «recipe keeper» і «recipe organizer» — ті самі великі органайзери, що й на iOS.
+
+### Скарги у відгуках конкурентів (09.12.2026)
+
+Зібрано до 500 останніх відгуків на кожен із 22 застосунків (ReciMe, Paprika, Recipe Keeper, Tasty, NYT Cooking, Kitchen Stories, SuperCook, MultiTimer, Timer+, SideChef, Crouton, Pestle, Mela, Samsung Food, Pepper, Cooklist, StoveWatch, Sous Chef, Deglaze, Osta, Bon Appétit, BigOven): 8 516 відгуків, із них 2 745 з оцінкою 1–3. Теми пораховано за ключовими словами, тож один відгук може потрапити в кілька тем, а частки — це порядок величин, не точна статистика. Bon Appétit дає 432 низькі відгуки з 500 і тягне вгору теми оплати й входу.
+
+| Тема | Низьких відгуків | Частка | Де найбільше |
+|---|---|---|---|
+| Оплата: пейвол, підписка, ціна | 736 | 27 % | Bon Appétit, ReciMe, Paprika, Cooklist |
+| Збої, зависання, повільність | 352 | 13 % | Bon Appétit, BigOven, Cooklist |
+| Вхід і акаунт | 277 | 10 % | Bon Appétit, ReciMe, Cooklist, Tasty |
+| Реклама | 242 | 9 % | Timer+, Osta, Samsung Food |
+| Імпорт рецептів не працює | 240 | 9 % | Paprika, ReciMe, Cooklist, Crouton |
+| Синхронізація, зниклі рецепти | 218 | 8 % | Recipe Keeper, Paprika, Mela |
+| Таймери | 209 | 8 % | Timer+, MultiTimer |
+| Редагування, нотатки, порції | 159 | 6 % | Cooklist, Paprika, BigOven |
+| Список покупок | 150 | 5 % | Cooklist, Samsung Food |
+| Режим готування, кроки, гортання | 27 | 1 % | Bon Appétit, Mela, Samsung Food |
+
+**Утиліти-таймери (MultiTimer, Timer+, Sous Chef; 347 низьких відгуків):**
+- 130 (37 %) — таймер не почули: немає звуку в беззвучному режимі, сигнал не грає на замкненому екрані чи у фоні, звучить один раз і зникає в сповіщеннях. Люди прямо порівнюють із системним будильником, який грає завжди.
+- 66 (19 %) — реклама, зокрема на весь екран під час запуску таймера.
+- 59 (17 %) — оплата; у Sous Chef скаржаться, що платним стало все понад два таймери.
+- 72 (21 %) — «після оновлення стало гірше»: зникли віджет чи таймери на замкненому екрані, звук перенесли.
+- Окремі побажання: різний звук для різних таймерів; видно, скільки часу минуло після сигналу.
+
+**Органайзери й медіа (решта, 2 398 низьких відгуків):**
+- 753 (31 %) — оплата. Найгостріше — приховані обмеження: «безкоштовний» застосунок із лімітом, про який не сказано на сторінці (у відгуках на ReciMe називають п'ять рецептів), і функції, які були безкоштовними, а стали платними (Cooklist, Osta, Paprika після переходу на підписку). 248 відгуків — саме про «вже платив» або «було безкоштовно».
+- 405 (17 %) — редизайн або оновлення погіршили застосунок.
+- 68 — рецепт подано як відео замість тексту (Tasty, Kitchen Stories).
+- 30 — під час готування доводиться гортати між інгредієнтами й кроками; кілька людей пишуть, що через це чи через рекламу «втратили місце» й зіпсували страву.
+- Про вбудований таймер у рецепті просять у Recipe Keeper і Cooklist; у Pestle таймери дублюють сповіщення й не потрапляють у Live Activity.
+- Про кілька страв одночасно в низьких відгуках майже не пишуть: цієї функції в конкурентів немає, тож і скаржитись нема на що. Попит на неї видно з пошукових підказок (розділ 4), а не з відгуків.
+
+**Що з цього взято в тексти:**
+
+| Скарга | Що є в CookMore (джерело) | Куди додано |
+|---|---|---|
+| Таймер не чути в беззвучному режимі, грає один раз | Будильник грає і в беззвучному режимі та повторюється, доки не підтвердять (F4 у [F-cooking.md](06-interactions/F-cooking.md)) | Опис, блок про таймери; рекламний текст; знімок 2 |
+| Не зрозуміло, який таймер спрацював | Кожен таймер підписаний, у каструлі, сковорідки, духовки й чайника свій звук | Опис; знімок 2 |
+| Гортання між інгредієнтами й кроком | Інгредієнти кроку стоять на самому кроці (F2) | Опис, перший блок; знімок 1 |
+| Екран гасне посеред кроку | Екран не гасне в режимі готування | Опис, блок про таймери |
+| Реклама | Реклами немає ([store-submission.md](store-submission.md)) | Перший абзац опису |
+| Вимагають акаунт до першого екрана | «Продовжити без акаунта» (A-entry) | Перший абзац опису |
+| Приховані ліміти й ціна | Ліміт (два готування, 10 рецептів) і ціна названі в описі | Блок CookMore Pro, без змін |
+
+**Застереження щодо будильника.** У беззвучному режимі звук грає, поки CookMore відкритий: екран у режимі готування не гасне, тож це звичайний випадок. Якщо телефон замкнули вручну, спрацьовує сповіщення, а воно підкоряється системному беззвучному режиму. Тому в текстах стоїть «With CookMore open», а не «завжди».
+
+**Ризик для самого CookMore.** Два безкоштовні готування — жорсткий ліміт, і він викличе такі самі відгуки з однією зіркою. Що пом'якшує: ліміт і ціна вже названі на сторінці магазину; системний запит оцінки спрацьовує після другого готування, тобто до пейволу ліміту, який з'являється на початку третього. На відгуки про оплату варто відповідати в App Store Connect.
 
 ### Назва CookMore
 
@@ -222,10 +271,10 @@
 
 | Мова | Текст |
 |---|---|
-| en | Three things on the stove? CookMore shows one step at a time and keeps every timer running, so dinner is ready all at once. |
-| pt-BR | Três panelas no fogo? O CookMore mostra um passo por vez e mantém todos os timers rodando, para tudo ficar pronto junto. |
-| de | Drei Töpfe auf dem Herd? CookMore zeigt einen Schritt nach dem anderen und lässt alle Timer laufen, damit alles gleichzeitig fertig wird. |
-| uk | Три каструлі на плиті? CookMore показує один крок за раз і веде всі таймери, щоб усе було готове одночасно. |
+| en | Three things on the stove? One step on screen, every timer running, and an alarm you hear even on silent, so dinner is ready all at once. |
+| pt-BR | Três panelas no fogo? Um passo na tela, todos os timers rodando e um alarme que toca até no silencioso, para tudo ficar pronto junto. |
+| de | Drei Töpfe auf dem Herd? Ein Schritt im Blick, alle Timer laufen, und der Alarm klingelt auch im Lautlos-Modus. So wird alles gleichzeitig fertig. |
+| uk | Три каструлі на плиті? Один крок на екрані, усі таймери йдуть, а будильник чути навіть у беззвучному режимі. Усе готове одночасно. |
 
 Це поле не індексується й міняється без нової версії: тут зручно писати сезонне («Thanksgiving dinner with five timers»).
 
@@ -245,11 +294,12 @@
 ### Повний опис, en-US
 
 ```
-CookMore is a step-by-step cooking assistant with multiple kitchen timers. Follow a recipe one step at a time, run a cooking timer for every pot and pan, and cook several dishes at once so everything is ready together.
+CookMore is a step-by-step cooking assistant with multiple kitchen timers. Follow a recipe one step at a time, run a cooking timer for every pot and pan, and cook several dishes at once so everything is ready together. No ads, and no account needed to start.
 
 ONE STEP ON SCREEN, EVERY TIMER RUNNING
 • Each recipe is laid out in lanes: pot, pan, oven, cutting board.
 • You see one step at a time, in type large enough to read from across the kitchen.
+• The ingredients for the step are on the step. No scrolling back up to the list.
 • Start a cooking timer and it moves to a pinned block at the top and keeps counting while you get on with the next step.
 • Run multiple timers at once. Each kitchen timer says what it is for, so you always know which one just went off.
 
@@ -257,7 +307,10 @@ UP TO THREE DISHES IN ONE GO
 • Main, side and salad in a single cooking session, each in its own color.
 • CookMore lines the steps up and tells you what to do next and when.
 
-TIMERS THAT STAY WITH YOU
+TIMERS YOU WON'T MISS
+• With CookMore open, the alarm sounds even when your phone is on silent and repeats until you tap it.
+• Pot, pan, oven and kettle each have their own sound.
+• The screen stays on while you cook.
 • An ongoing notification shows every running cooking timer with a live countdown, even when the app is in the background.
 • A notification when time is up, with one tap to add a minute.
 • Cooking mode works without an internet connection.
@@ -295,9 +348,9 @@ CookMore Pro is an auto-renewing subscription, weekly or yearly. The price is sh
 
 | Мова | Текст |
 |---|---|
-| pt-BR | O CookMore é um assistente de cozinha com receitas passo a passo e vários timers de cozinha. Siga a receita um passo por vez, ligue um timer para cada panela e faça vários pratos ao mesmo tempo, para tudo ficar pronto junto. |
-| de-DE | CookMore ist ein Kochassistent mit Rezepten Schritt für Schritt und mehreren Küchentimern. Folge dem Rezept Schritt für Schritt, starte für jeden Topf einen Timer und koche mehrere Gerichte gleichzeitig, damit alles zusammen fertig wird. |
-| uk | CookMore — помічник у готуванні з покроковими рецептами й кількома кухонними таймерами. Іди за рецептом крок за кроком, запускай таймер на кожну каструлю й готуй кілька страв одночасно, щоб усе було готове разом. |
+| pt-BR | O CookMore é um assistente de cozinha com receitas passo a passo e vários timers de cozinha. Siga a receita um passo por vez, ligue um timer para cada panela e faça vários pratos ao mesmo tempo, para tudo ficar pronto junto. Sem anúncios, e você começa sem criar conta. |
+| de-DE | CookMore ist ein Kochassistent mit Rezepten Schritt für Schritt und mehreren Küchentimern. Folge dem Rezept Schritt für Schritt, starte für jeden Topf einen Timer und koche mehrere Gerichte gleichzeitig, damit alles zusammen fertig wird. Ohne Werbung, und zum Start brauchst du kein Konto. |
+| uk | CookMore — помічник у готуванні з покроковими рецептами й кількома кухонними таймерами. Іди за рецептом крок за кроком, запускай таймер на кожну каструлю й готуй кілька страв одночасно, щоб усе було готове разом. Без реклами, і почати можна без акаунта. |
 
 **2. Рядок про Live Activity** (його на Android немає) замінити на:
 
@@ -325,8 +378,8 @@ iPhone 6,9″ (1320 × 2868), вісім знімків; для Google Play — 
 
 | # | Екран | Що в кадрі |
 |---|---|---|
-| 1 | F2 · Готування | Крок «Brown the mince», угорі блок із трьома таймерами, що йдуть |
-| 2 | F2 з розгорнутим блоком або F3 | Круглі таймери великим планом, кожен підписаний, один «пора зняти» |
+| 1 | F2 · Готування | Крок «Brown the mince» з чипами його інгредієнтів, угорі блок із трьома таймерами, що йдуть |
+| 2 | F2 з розгорнутим блоком або F3 | Круглі таймери великим планом, кожен підписаний, один спрацював і чекає підтвердження («пора зняти») |
 | 3 | F1 · Підготовка | Три страви в одній сесії, кожна своїм кольором |
 | 4 | Замкнений екран iPhone | Live Activity з двома таймерами, Dynamic Island. Для Google Play — шторка з постійним сповіщенням |
 | 5 | E8 · Зошит | Закреслений рядок, дописаний інгредієнт, нотатка на полях |
@@ -338,8 +391,8 @@ iPhone 6,9″ (1320 × 2868), вісім знімків; для Google Play — 
 
 | # | English | Português (BR) |
 |---|---|---|
-| 1 | **Cook everything at once** · One step on screen, multiple cooking timers running | **Cozinhe tudo ao mesmo tempo** · Um passo na tela, vários timers de cozinha rodando |
-| 2 | **A timer for every pot** · Each kitchen timer says what it's for | **Um timer para cada panela** · Cada timer mostra para que serve |
+| 1 | **Cook everything at once** · One step with its ingredients, multiple cooking timers running | **Cozinhe tudo ao mesmo tempo** · Um passo com seus ingredientes, vários timers de cozinha rodando |
+| 2 | **Kitchen timers you won't miss** · Labeled, heard even on silent, ringing until you tap | **Timers que você não perde** · Com nome, tocam até no silencioso, até você confirmar |
 | 3 | **Three dishes, ready together** · Main, side and salad in one session | **Três pratos prontos juntos** · Principal, acompanhamento e salada em uma sessão |
 | 4 | **Timers on your Lock Screen** · Live Activity and Dynamic Island | **Timers na Tela Bloqueada** · Atividade ao Vivo e Dynamic Island |
 | 5 | **Make any recipe yours** · Cross out, add, leave a note | **A receita do seu jeito** · Risque, acrescente, anote na margem |
@@ -349,8 +402,8 @@ iPhone 6,9″ (1320 × 2868), вісім знімків; для Google Play — 
 
 | # | Deutsch | Українська |
 |---|---|---|
-| 1 | **Alles gleichzeitig kochen** · Ein Schritt im Blick, mehrere Küchentimer laufen | **Готуй усе одночасно** · Один крок на екрані, кілька таймерів ідуть |
-| 2 | **Ein Timer für jeden Topf** · Jeder Timer zeigt, wofür er läuft | **Таймер на кожну каструлю** · Кожен таймер підписаний |
+| 1 | **Alles gleichzeitig kochen** · Ein Schritt mit seinen Zutaten, mehrere Küchentimer laufen | **Готуй усе одночасно** · Один крок з інгредієнтами, кілька таймерів ідуть |
+| 2 | **Timer, die du nicht überhörst** · Beschriftet, auch im Lautlos-Modus, bis du bestätigst | **Таймер, який не пропустиш** · Підписаний, грає і в беззвучному, доки не підтвердиш |
 | 3 | **Drei Gerichte, zusammen fertig** · Hauptgericht, Beilage und Salat in einer Sitzung | **Три страви, готові разом** · Основна, гарнір і салат в одному готуванні |
 | 4 | **Timer auf dem Sperrbildschirm** · Live-Aktivität und Dynamic Island | **Таймери на замкненому екрані** · Live Activity й Dynamic Island |
 | 5 | **Mach jedes Rezept zu deinem** · Streichen, ergänzen, Notiz am Rand | **Рецепт під себе** · Закресли, допиши, залиш нотатку |
@@ -360,6 +413,8 @@ iPhone 6,9″ (1320 × 2868), вісім знімків; для Google Play — 
 
 Четвертий знімок для Google Play: «Timers in your notifications · A live countdown for every pot» (pt: «Timers nas notificações · Contagem regressiva para cada panela», de: «Timer in den Mitteilungen · Countdown für jeden Topf», uk: «Таймери у сповіщеннях · Відлік для кожної каструлі»).
 
+Заголовки знімків 1 і 2 змінено 09.12.2026 за відгуками конкурентів (розділ 3): головна скарга на таймери — сигнал не почули, головна скарга на режим готування — гортання між інгредієнтами й кроком.
+
 Локалі es-MX і vi власних знімків не потребують: App Store покаже знімки основної мови.
 
 **Відео (необов'язково, 15–25 секунд):** запуск таймера, він злітає в блок угорі, наступний крок, другий таймер, один спрацьовує. Це єдине, що знімок не передає, і саме це відрізняє CookMore від конкурентів.
@@ -368,7 +423,7 @@ iPhone 6,9″ (1320 × 2868), вісім знімків; для Google Play — 
 
 Це рекомендації. Те, що змінює поведінку застосунку, спершу погоджується й описується в `docs/06-interactions/`.
 
-1. **Оцінки — головне обмеження на старті.** У прямих конкурентів їх 0–75, тож навіть 50–100 оцінок із середнім 4,7 виведуть CookMore в топ-3 за «cooking timer». Системний запит оцінки варто показувати після успішного завершення готування (F7), не раніше другого готування. Зараз такого рядка в таблицях взаємодій немає — це рішення за вами.
+1. **Оцінки — головне обмеження на старті.** У прямих конкурентів їх 0–75, тож навіть 50–100 оцінок із середнім 4,7 виведуть CookMore в топ-3 за «cooking timer». Системний запит оцінки зроблено 09.12.2026: на F7 після «Готово», коли завершених готувань стало 2, 5 і 10; не показується, якщо страві на цьому F7 поставили 1–3 зірки або цим тапом відкривається пейвол (рядок F7 у [F-cooking.md](06-interactions/F-cooking.md)). Чи показати вікно, вирішує магазин; на справжньому пристрої не перевірено.
 2. **Власні сторінки продукту (Custom Product Pages).** Дві: «Таймери» (знімки 1–4 першими) для запитів про таймери й «Що приготувати» (знімки 6–7 першими) для запитів про холодильник і AI. App Store Connect дозволяє прив'язати таку сторінку до ключових слів.
 3. **Apple Search Ads.** Навіть із бюджетом $5–10 на день кампанія на «cooking timer», «kitchen timer», «multiple timers» дасть перші встановлення за потрібними запитами, а це прискорює органічне ранжування. У кабінеті Search Ads видно популярність кожного ключа — це безкоштовна заміна платним ASO-сервісам.
 4. **Події в застосунку (In-App Events).** День подяки й Різдво — пік запитів про таймери й кілька страв одночасно. Подія «Thanksgiving dinner: every dish on time» з добіркою рецептів потрапляє в пошук окремою карткою.

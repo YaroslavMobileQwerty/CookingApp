@@ -3,8 +3,10 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { finishedCookings } from '~/domain/book/history';
 import { dishInk } from '~/domain/cooking/view';
 import { isServerId } from '~/domain/moderation/reports';
+import { shouldAskForReview } from '~/domain/storeReview/ask';
 import { usePostCookedPhoto } from '~/shared/api/mutations/comments';
 import { useAuthGate } from '~/shared/hooks/useAuthGate';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
@@ -14,9 +16,11 @@ import { attachCookedPhoto, rateCooking } from '~/shared/services/history';
 import { type PhotoSource, pickPhoto } from '~/shared/services/photo';
 import { isSubscriberNow } from '~/shared/services/purchases';
 import { shareRecipe } from '~/shared/services/share';
+import { requestStoreReview } from '~/shared/services/storeReview';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
 import { historyEntryId, useHistoryStore } from '~/shared/store/history';
 import { useNotesStore } from '~/shared/store/notes';
+import { useStoreReviewStore } from '~/shared/store/storeReview';
 import { useSubscriptionStore } from '~/shared/store/subscription';
 import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
@@ -148,6 +152,20 @@ export const CookingFinishScreen = () => {
     void shareRecipe({ title, recipeId });
   };
 
+  // F7 · «Готово» with 2, 5 or 10 cookings finished: the store's own rating dialog, unless a
+  // dish got three stars or fewer here. Nothing waits for it.
+  const askForStoreReview = () => {
+    const cookingsCount = finishedCookings(entries);
+    const ratings = dishes.flatMap(dish => entryOf(dish.recipeId)?.rating ?? []);
+    const { askedCount, markAsked } = useStoreReviewStore.getState();
+    if (!shouldAskForReview({ finishedCookings: cookingsCount, askedCount, ratings })) return;
+    void requestStoreReview().then(isRequested => {
+      if (!isRequested) return;
+      markAsked();
+      track('store_review_requested', { cookings_count: cookingsCount });
+    });
+  };
+
   // F7 · «Готово»: back to the first dish's page. After the first finished cooking, J1 opens
   // once on top of it for someone without a subscription (J1 «Після першого готування»).
   const handleDone = () => {
@@ -165,7 +183,9 @@ export const CookingFinishScreen = () => {
     if (!shownOnce.includes('first_cooking') && !isSubscriberNow()) {
       markShown('first_cooking');
       openPaywall('first_cooking');
+      return;
     }
+    askForStoreReview();
   };
 
   const noteDish = dishes.find(dish => dish.recipeId === noteFor);

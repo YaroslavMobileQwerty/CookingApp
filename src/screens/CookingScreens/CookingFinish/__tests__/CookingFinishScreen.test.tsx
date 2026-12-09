@@ -8,11 +8,13 @@ import { FEATURES } from '~/shared/config/features';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { shareRecipe } from '~/shared/services/share';
+import { requestStoreReview } from '~/shared/services/storeReview';
 import { useAuthStore } from '~/shared/store/auth';
 import { useAuthGateStore } from '~/shared/store/authGate';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
 import { historyEntryId, useHistoryStore } from '~/shared/store/history';
 import { useNotesStore } from '~/shared/store/notes';
+import { useStoreReviewStore } from '~/shared/store/storeReview';
 import { useSubscriptionStore } from '~/shared/store/subscription';
 
 const mockRouter = { replace: jest.fn(), dismissTo: jest.fn(), push: jest.fn() };
@@ -32,6 +34,9 @@ jest.mock('~/shared/services/analytics', () => ({
   trackSheetClosed: jest.fn(),
 }));
 jest.mock('~/shared/services/share', () => ({ shareRecipe: jest.fn(() => Promise.resolve(true)) }));
+jest.mock('~/shared/services/storeReview', () => ({
+  requestStoreReview: jest.fn(() => Promise.resolve(true)),
+}));
 jest.mock('~/shared/services/notifications', () => ({
   scheduleTimerNotification: jest.fn(),
   cancelTimerNotification: jest.fn(),
@@ -89,6 +94,15 @@ const finishSession = (dishes = [omelette]) => {
   return sessionId;
 };
 
+// A cooking finished some time before the one on the screen.
+const recordEarlierCooking = () =>
+  useHistoryStore.getState().record({
+    sessionId: 'earlier',
+    cookedAt: 1,
+    elapsedSec: 0,
+    dishes: [{ recipeId: 'salad', title: salad.title, servings: 2 }],
+  });
+
 describe('CookingFinishScreen', () => {
   // Set by the tests of what waits for the community.
   let community: { restore: () => void } | undefined;
@@ -111,6 +125,7 @@ describe('CookingFinishScreen', () => {
     useNotesStore.setState({ byRecipe: {} });
     useAuthGateStore.setState({ request: null });
     useAuthStore.setState({ user: null });
+    useStoreReviewStore.setState({ askedCount: 0 });
   });
 
   it('F7 · without a closed session shows the way home', async () => {
@@ -265,5 +280,69 @@ describe('CookingFinishScreen', () => {
       params: { trigger: 'first_cooking' },
     });
     expect(useSubscriptionStore.getState().shownOnce).toContain('first_cooking');
+  });
+
+  it('F7 · «Готово» of the second finished cooking asks the store for its rating dialog', async () => {
+    recordEarlierCooking();
+    finishSession([omelette]);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-star-omelette-5'));
+    await fireEvent.press(screen.getByTestId('finish-done'));
+
+    await waitFor(() =>
+      expect(track).toHaveBeenCalledWith('store_review_requested', { cookings_count: 2 }),
+    );
+    expect(requestStoreReview).toHaveBeenCalledTimes(1);
+    expect(useStoreReviewStore.getState().askedCount).toBe(1);
+  });
+
+  it('F7 · the first finished cooking does not ask for a store rating', async () => {
+    finishSession([omelette]);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-done'));
+
+    expect(requestStoreReview).not.toHaveBeenCalled();
+  });
+
+  it('F7 · a dish rated three stars puts the store rating off', async () => {
+    recordEarlierCooking();
+    finishSession([omelette]);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-star-omelette-3'));
+    await fireEvent.press(screen.getByTestId('finish-done'));
+
+    expect(requestStoreReview).not.toHaveBeenCalled();
+    expect(useStoreReviewStore.getState().askedCount).toBe(0);
+  });
+
+  it('F7 · the store rating is not asked for on the tap that opens J1', async () => {
+    useSubscriptionStore.setState({ activeUntil: null, shownOnce: [] });
+    recordEarlierCooking();
+    finishSession([omelette]);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-done'));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/paywall',
+      params: { trigger: 'first_cooking' },
+    });
+    expect(requestStoreReview).not.toHaveBeenCalled();
+  });
+
+  it('F7 · a store without a rating dialog does not use up a request', async () => {
+    jest.mocked(requestStoreReview).mockResolvedValueOnce(false);
+    recordEarlierCooking();
+    finishSession([omelette]);
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-done'));
+
+    await waitFor(() => expect(requestStoreReview).toHaveBeenCalledTimes(1));
+    expect(useStoreReviewStore.getState().askedCount).toBe(0);
+    expect(track).not.toHaveBeenCalledWith('store_review_requested', expect.anything());
   });
 });

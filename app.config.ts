@@ -51,7 +51,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/images/icon.png',
   ios: {
     bundleIdentifier: BUNDLE_ID,
-    supportsTablet: false,
+    // iPad runs the same portrait layout. Full screen opts out of iPad multitasking, which would
+    // otherwise require every orientation (App Store validation ITMS-90474).
+    supportsTablet: true,
+    requireFullScreen: true,
     googleServicesFile: GOOGLE_SERVICE_INFO_PLIST,
     // Only standard HTTPS: exempt from export compliance, so App Store Connect skips the question.
     config: { usesNonExemptEncryption: false },

@@ -173,6 +173,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `merged_count` | int | Скільки позицій злилось із наявними |
 | `pantry_skipped` | int | Скільки позицій «завжди є вдома» не додали |
 | `recipes_count` | int | Скільки рецептів |
+| `cookings_count` | int | Скільки готувань завершено за весь час (за історією на пристрої) |
 | `lines_count` | int | Скільки рядків вставили |
 | `parsed_count` | int | Скільки рядків розібрано |
 | `steps_count` | int | Кроків у рецепті |
@@ -306,7 +307,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 ## Каталог івентів
 
 <!-- events:start -->
-Усього івентів: **298**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
+Усього івентів: **299**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
 
 ### account
 
@@ -855,6 +856,12 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | Івент | Властивості | Де виникає |
 |---|---|---|
 | `signed_out` | — | [I5](06-interactions/I-people.md) |
+
+### store
+
+| Івент | Властивості | Де виникає |
+|---|---|---|
+| `store_review_requested` | `cookings_count` | [F7](06-interactions/F-cooking.md) |
 
 ### support
 

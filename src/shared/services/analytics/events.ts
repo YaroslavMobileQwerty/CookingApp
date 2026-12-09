@@ -422,6 +422,7 @@ export type AnalyticsEvents = {
   shopping_sort_changed: { sort: string };
   shopping_source_recipe_opened: { recipe_id: string };
   signed_out: Record<string, never>;
+  store_review_requested: { cookings_count: number };
   support_contact_tapped: Record<string, never>;
   tab_reselected: { tab: string };
   tab_selected: { tab: string; from_tab: string };

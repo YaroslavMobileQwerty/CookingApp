@@ -253,6 +253,7 @@ CookingSession {
 | Погоджено 05.12.2026 понад стек | `@gorhom/bottom-sheet` (основа `BottomSheet`), `expo-blur` (скляна нижня панель), `zod` (схема рецепта й перевірка відповідей AI), `@shopify/flash-list` (довгі списки) | Погоджено власником перед фазою 0 |
 | Погоджено 05.12.2026, шрифти | `@expo-google-fonts/literata`, `@expo-google-fonts/caveat` (файли Literata й Caveat для `expo-font`) | Погоджено власником у пакеті 0.2 |
 | Погоджено 05.12.2026, відео | `expo-video` (беззвучне відео на тлі A1) | Погоджено власником перед пакетом 0.3 |
+| Запит оцінки в магазині | `expo-store-review` за обгорткою `services/storeReview` (погоджено власником 09.12.2026) | Системне вікно оцінки App Store і Google Play на F7; потребує нової збірки |
 | Інше | expo-keep-awake, expo-haptics, expo-audio, expo-image, expo-image-picker, share extension для імпорту посилань | |
 | Стан мережі | @react-native-community/netinfo | Погоджено 06.12.2026 |
 

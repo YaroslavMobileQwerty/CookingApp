@@ -2,6 +2,7 @@ import {
   cookedDay,
   cookingStartedAt,
   entryNotes,
+  finishedCookings,
   groupHistory,
   type HistoryEntry,
   historyGroup,
@@ -120,5 +121,14 @@ describe('H1 · recently cooked', () => {
     }));
 
     expect(recentCookings(entries, 3).map(entry => entry.id)).toEqual(['0', '1', '3']);
+  });
+});
+
+describe('F7 · finished cookings', () => {
+  it('counts a session with several dishes once', () => {
+    expect(finishedCookings([{ sessionId: 's1' }, { sessionId: 's1' }, { sessionId: 's2' }])).toBe(
+      2,
+    );
+    expect(finishedCookings([])).toBe(0);
   });
 });
