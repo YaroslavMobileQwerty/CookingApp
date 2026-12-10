@@ -8,6 +8,8 @@ import { canTranslate } from '~/domain/ai/translate';
 import { plan } from '~/domain/cooking/planner';
 import { mainProcess } from '~/domain/cooking/process';
 import { isServerId } from '~/domain/moderation/reports';
+import { recipeCookedPhotos } from '~/domain/book/history';
+import { dishInk } from '~/domain/cooking/view';
 import { targetKey } from '~/domain/notebook/applyEdits';
 import { rewrittenView } from '~/domain/notebook/view';
 import { recipeToDraft } from '~/domain/recipe/draft';
@@ -45,8 +47,10 @@ import {
 } from '~/shared/store/cookingSession';
 import { useDraftsStore } from '~/shared/store/drafts';
 import { useGenerateStore } from '~/shared/store/generate';
+import { useHistoryStore } from '~/shared/store/history';
 import { checkedToday, useHomeChecksStore } from '~/shared/store/homeChecks';
 import { useNotebookStore } from '~/shared/store/notebook';
+import { type CookingNote, useNotesStore } from '~/shared/store/notes';
 import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
 import { useRecentRecipesStore } from '~/shared/store/recentRecipes';
 import { useReportStore } from '~/shared/store/report';
@@ -63,12 +67,15 @@ import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { CollectionPickerSheet } from '~/widgets/CollectionPickerSheet';
 import { ConfirmSheet } from '~/widgets/ConfirmSheet';
 import { CookingConflictSheet } from '~/widgets/CookingConflictSheet';
+import { CookingNoteSheet } from '~/widgets/CookingNoteSheet';
 import { MenuSheet } from '~/widgets/MenuSheet';
 import { ProcessIcon } from '~/widgets/ProcessIcon';
-import { RecipePhoto } from '~/widgets/RecipePhoto';
 import type { MenuItem } from '~/widgets/MenuSheet/types';
 
+import { RecipeCover } from './sections/RecipeCover';
+import type { CoverPage } from './sections/RecipeCover/types';
 import { RecipeIngredients } from './sections/RecipeIngredients';
+import { RecipeNotes } from './sections/RecipeNotes';
 import { RecipeCommunity } from './sections/RecipeCommunity';
 import { RecipeSource } from './sections/RecipeSource';
 import { RecipeSteps } from './sections/RecipeSteps';
@@ -139,6 +146,15 @@ export const RecipeScreen = () => {
   const translateMutation = useTranslateRecipe();
   const { guardBook, guardShopping, openPaywall } = useLimitGates();
   const [isTranslationHidden, setIsTranslationHidden] = useState(false);
+  // D1 · «Шапка» and «Мої нотатки»: my photos from F7 and my cooking notes, on this device.
+  const historyEntries = useHistoryStore(state => state.entries);
+  const notesByRecipe = useNotesStore(state => state.byRecipe);
+  const addNote = useNotesStore(state => state.addNote);
+  const [isNoteOpen, setIsNoteOpen] = useState(false);
+  const dates = useMemo(
+    () => new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }),
+    [i18n.language],
+  );
 
   // A rewritten recipe can show the original instead of my edits («Показати оригінал»).
   const fetched = query.data;
@@ -641,6 +657,32 @@ export const RecipeScreen = () => {
     openPrep();
   };
 
+  const myPhotos = recipeCookedPhotos(historyEntries, page.id);
+  const coverPages: CoverPage[] = [
+    ...(recipe.coverPhoto ? [{ key: 'cover', path: recipe.coverPhoto }] : []),
+    ...myPhotos.map(photo => ({
+      key: photo.entryId,
+      path: photo.uri,
+      tag: t('recipe.cover.mine', { date: dates.format(new Date(photo.cookedAt)) }),
+      caption: photo.caption || undefined,
+    })),
+  ];
+  const noteWhen = (note: CookingNote) => {
+    const date = dates.format(new Date(note.at));
+    return note.source
+      ? t('recipe.notes.when', { date, source: t(`recipe.notes.source.${note.source}`) })
+      : date;
+  };
+  const myNotes = [...(notesByRecipe[page.id] ?? [])]
+    .sort((a, b) => b.at - a.at)
+    .map(note => ({ key: `${note.at}`, text: note.text, when: noteWhen(note) }));
+
+  const saveNote = (recipeId: string, text: string) => {
+    setIsNoteOpen(false);
+    addNote(recipeId, text, Date.now(), 'recipe');
+    track('cooking_note_added', { recipe_id: recipeId, source: 'recipe', length: text.length });
+  };
+
   const meta = [
     format.duration(totalSec),
     recipe.difficulty && t(`recipe.difficulty.${recipe.difficulty}`),
@@ -652,12 +694,12 @@ export const RecipeScreen = () => {
     <Screen lined hasTopInset hasBottomInset testID="screen-D1">
       {header}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        {/* My own recipe shows no stand-in: without its photo there is no cover at all. */}
-        {recipe.coverPhoto && (
-          <RecipePhoto
-            path={recipe.coverPhoto}
-            accessibilityLabel={recipe.title}
-            frameStyle={styles.cover}
+        {/* My own recipe shows no stand-in: without a photo there is no cover at all. My photos
+            from F7 follow the cover; with no cover of its own the newest of them stands first. */}
+        {coverPages.length > 0 && (
+          <RecipeCover
+            pages={coverPages}
+            title={recipe.title}
             fallback={
               isMine ? null : (
                 <ProcessIcon
@@ -667,7 +709,6 @@ export const RecipeScreen = () => {
                 />
               )
             }
-            testID="recipe-cover"
           />
         )}
         <RecipeTitle
@@ -718,6 +759,7 @@ export const RecipeScreen = () => {
             titleNote ? { text: titleNote, onPress: isRewritten ? openNote : undefined } : undefined
           }
         />
+        {myNotes.length > 0 && <RecipeNotes notes={myNotes} onAdd={() => setIsNoteOpen(true)} />}
         <RecipeSteps
           steps={recipe.steps.map(step => ({
             id: step.id,
@@ -785,6 +827,13 @@ export const RecipeScreen = () => {
         onPick={pickCollection}
         onCreate={createInPicker}
         onDismiss={() => setPickerSource(null)}
+      />
+      <CookingNoteSheet
+        isOpen={isNoteOpen}
+        dishes={[{ recipeId: page.id, title: page.title, ink: dishInk(0) }]}
+        initialRecipeId={page.id}
+        onSave={saveNote}
+        onDismiss={() => setIsNoteOpen(false)}
       />
       <CookingConflictSheet
         key={conflictKey}

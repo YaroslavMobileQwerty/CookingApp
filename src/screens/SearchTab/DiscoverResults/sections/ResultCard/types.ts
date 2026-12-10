@@ -6,6 +6,7 @@ export interface ResultCardProps {
   meta: string;
   process: ProcessGroup;
   coverPhoto?: string;
+  coverBlurhash?: string;
   // Names of what is not at home; empty when everything is.
   missing: string[];
   onOpen: () => void;

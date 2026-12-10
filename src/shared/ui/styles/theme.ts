@@ -184,6 +184,10 @@ const metrics = {
   finishBadge: 96,
   finishBadgeGlyph: 48,
   ratingStar: 30,
+  // F7 · the postcard lies on the page a little askew, in degrees.
+  postcardTilt: -1.5,
+  // F7 · a star on the postcard: smaller than the stars alone, so «приготовано з CookMore» fits.
+  ratingStarCard: 24,
   photoThumb: 72,
   // A small recipe photo in a row: G1 «Рецепт» results, H1 «Нещодавно готували», H3 entries.
   photoThumbSm: 44,

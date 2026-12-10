@@ -1,4 +1,4 @@
-import { photoCredits, recipePhotoFiles } from '~/domain/recipe/media';
+import { photoCredits, recipePhotoFiles, thumbPath } from '~/domain/recipe/media';
 
 import { recipe, step } from './fixtures';
 
@@ -39,5 +39,13 @@ describe('recipe photos', () => {
 
   it('D1 · a cover credit without a cover is not shown', () => {
     expect(photoCredits(recipe('r', [step('s1')], { coverCredit: { author: 'Ann' } }))).toEqual([]);
+  });
+});
+
+describe('thumbPath', () => {
+  it('puts the small copy in thumb/ next to the photo, always as JPEG', () => {
+    expect(thumbPath('base/r1/cover.png')).toBe('base/r1/thumb/cover.jpg');
+    expect(thumbPath('u1/r1/abc.jpg')).toBe('u1/r1/thumb/abc.jpg');
+    expect(thumbPath('u1/collections/c1/cover.webp')).toBe('u1/collections/c1/thumb/cover.jpg');
   });
 });

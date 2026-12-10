@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { finishedCookings } from '~/domain/book/history';
 import { dishInk } from '~/domain/cooking/view';
@@ -15,7 +16,7 @@ import { track } from '~/shared/services/analytics';
 import { attachCookedPhoto, rateCooking } from '~/shared/services/history';
 import { type PhotoSource, pickPhoto } from '~/shared/services/photo';
 import { isSubscriberNow } from '~/shared/services/purchases';
-import { shareRecipe } from '~/shared/services/share';
+import { capturePostcard, shareCookedResult } from '~/shared/services/share';
 import { requestStoreReview } from '~/shared/services/storeReview';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
 import { historyEntryId, useHistoryStore } from '~/shared/store/history';
@@ -25,8 +26,9 @@ import { useSubscriptionStore } from '~/shared/store/subscription';
 import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
+import { FormScroll } from '~/shared/ui/components/FormScroll';
 import { Screen } from '~/shared/ui/components/Screen';
-import { CookingNoteSheet } from '~/widgets/CookingNoteSheet';
+import { fadeIn, fadeOut } from '~/shared/ui/motion';
 
 import { DishFinishBlock } from './sections/DishFinishBlock';
 import { FinishHeader } from './sections/FinishHeader';
@@ -55,9 +57,12 @@ export const CookingFinishScreen = () => {
   const recipes = useCookingSessionStore(state => state.recipes);
   const entries = useHistoryStore(state => state.entries);
   const addNote = useNotesStore(state => state.addNote);
-  // Notes written on this screen, shown in place of the placeholder.
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  // Notes written on this screen, under each postcard.
+  const [notes, setNotes] = useState<Record<string, string[]>>({});
+  // The dish whose note field is open: its postcard folds over the field, the rest steps aside.
   const [noteFor, setNoteFor] = useState<string | null>(null);
+  // The postcards, to draw into a picture for «Поділитись».
+  const cards = useRef<Record<string, ComponentRef<typeof View> | null>>({});
   const [photo, setPhoto] = useState<PhotoDraft | null>(null);
   // A new key per opening, so the caption starts empty.
   const [photoKey, setPhotoKey] = useState(0);
@@ -139,17 +144,26 @@ export const CookingFinishScreen = () => {
   };
 
   const handleSaveNote = (recipeId: string, text: string) => {
-    addNote(recipeId, text, Date.now());
-    setNotes(current => ({ ...current, [recipeId]: text }));
+    addNote(recipeId, text, now(), 'finish');
+    setNotes(current => ({ ...current, [recipeId]: [...(current[recipeId] ?? []), text] }));
     setNoteFor(null);
     did.current.note = true;
     track('cooking_note_added', { recipe_id: recipeId, source: 'finish', length: text.length });
   };
 
-  const handleShare = (recipeId: string, title: string) => {
+  // F7 · «Поділитись»: with a photo, the postcard drawn into a picture (the bare photo when it
+  // cannot be drawn); without one, the recipe as text. Both with a line about the dish and the
+  // store link for the sender's phone.
+  const handleShare = async (recipeId: string, title: string) => {
     did.current.share = true;
     track('recipe_shared', { recipe_id: recipeId, source: 'finish' });
-    void shareRecipe({ title, recipeId });
+    const photoUri = entryOf(recipeId)?.photo?.uri;
+    const card = cards.current[recipeId];
+    const picture = photoUri && card ? await capturePostcard(card) : null;
+    await shareCookedResult({
+      message: t('cooking.finish.shareText', { title }),
+      photoUri: picture ?? photoUri,
+    });
   };
 
   // F7 · «Готово» with 2, 5 or 10 cookings finished: the store's own rating dialog, unless a
@@ -188,41 +202,66 @@ export const CookingFinishScreen = () => {
     askForStoreReview();
   };
 
-  const noteDish = dishes.find(dish => dish.recipeId === noteFor);
+  const onlyDish = isMultiDish ? undefined : dishes[0];
+  const hasOnlyDishPhoto = Boolean(onlyDish && entryOf(onlyDish.recipeId)?.photo);
+  const isComposing = noteFor !== null;
 
   return (
     <Screen hasTopInset hasBottomInset testID="screen-F7">
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-        <FinishHeader summary={summary} />
-        {dishes.map(dish => {
-          const entry = entryOf(dish.recipeId);
-          return (
-            <DishFinishBlock
-              key={dish.recipeId}
-              recipeId={dish.recipeId}
-              title={isMultiDish ? dish.title : undefined}
-              ink={dish.ink}
-              rating={entry?.rating}
-              photo={entry?.photo}
-              note={notes[dish.recipeId]}
-              onRate={rating => handleRate(dish.recipeId, rating)}
-              onPhoto={() => openPhoto(dish.recipeId)}
-              onNote={() => setNoteFor(dish.recipeId)}
-              onShare={() => handleShare(dish.recipeId, dish.title)}
+      <FormScroll testID="finish-scroll">
+        {!isComposing && (
+          <Animated.View entering={fadeIn} exiting={fadeOut}>
+            <FinishHeader summary={summary} />
+          </Animated.View>
+        )}
+        {dishes
+          .filter(dish => !isComposing || dish.recipeId === noteFor)
+          .map(dish => {
+            const entry = entryOf(dish.recipeId);
+            return (
+              <DishFinishBlock
+                key={dish.recipeId}
+                recipeId={dish.recipeId}
+                dishTitle={dish.title}
+                title={isMultiDish ? dish.title : undefined}
+                ink={dish.ink}
+                rating={entry?.rating}
+                photoUri={entry?.photo?.uri}
+                notes={notes[dish.recipeId] ?? []}
+                isComposing={noteFor === dish.recipeId}
+                cardRef={view => {
+                  cards.current[dish.recipeId] = view;
+                }}
+                onRate={rating => handleRate(dish.recipeId, rating)}
+                onPhoto={() => openPhoto(dish.recipeId)}
+                onComposeNote={() => setNoteFor(dish.recipeId)}
+                onSaveNote={text => handleSaveNote(dish.recipeId, text)}
+                onCancelNote={() => setNoteFor(null)}
+                onShare={
+                  isMultiDish ? () => void handleShare(dish.recipeId, dish.title) : undefined
+                }
+              />
+            );
+          })}
+      </FormScroll>
+      {!isComposing && (
+        <Animated.View entering={fadeIn} exiting={fadeOut} style={styles.footer}>
+          {onlyDish && (
+            <Button
+              label={hasOnlyDishPhoto ? t('cooking.finish.shareCard') : t('cooking.finish.share')}
+              icon="share"
+              onPress={() => void handleShare(onlyDish.recipeId, onlyDish.title)}
+              testID={`finish-share-${onlyDish.recipeId}`}
             />
-          );
-        })}
-      </ScrollView>
-      <View style={styles.footer}>
-        <Button label={t('cooking.finish.done')} onPress={handleDone} testID="finish-done" />
-      </View>
-      <CookingNoteSheet
-        isOpen={noteDish !== undefined}
-        dishes={noteDish ? [noteDish] : []}
-        initialRecipeId={noteDish?.recipeId ?? ''}
-        onSave={handleSaveNote}
-        onDismiss={() => setNoteFor(null)}
-      />
+          )}
+          <Button
+            label={t('cooking.finish.done')}
+            variant={onlyDish ? 'ghost' : 'primary'}
+            onPress={handleDone}
+            testID="finish-done"
+          />
+        </Animated.View>
+      )}
       <CookedPhotoSheet
         key={photoKey}
         isOpen={photo !== null}

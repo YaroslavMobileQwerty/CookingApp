@@ -47,6 +47,7 @@ export const SuggestionsBlock = ({
               parallel={card.parallel}
               process={card.process}
               coverPhoto={card.coverPhoto}
+              coverBlurhash={card.coverBlurhash}
               hasDivider={false}
               onPress={() => onOpen(card, index)}
               bookmark={

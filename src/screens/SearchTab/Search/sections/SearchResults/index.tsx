@@ -117,6 +117,7 @@ export const SearchResults = ({
               parallel={item.parallel}
               process={item.process}
               coverPhoto={item.coverPhoto}
+              coverBlurhash={item.coverBlurhash}
               hasDivider={index > 0}
               onPress={() => onOpen(item, index)}
               author={

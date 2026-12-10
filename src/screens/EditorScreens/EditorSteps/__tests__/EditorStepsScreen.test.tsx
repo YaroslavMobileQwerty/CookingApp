@@ -255,7 +255,7 @@ describe('EditorStepsScreen', () => {
     expect(draft()?.review).toMatchObject({ source: 'parallelize', confirmed: [] });
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: '/review/[draftId]',
-      params: { draftId: 'd1' },
+      params: { draftId: 'd1', from: 'editor' },
     });
   });
 

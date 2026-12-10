@@ -6,6 +6,7 @@ import { getRecipe } from '~/shared/api/recipes';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
+import { useNetworkStore } from '~/shared/store/network';
 import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import { useServingsStore } from '~/shared/store/servings';
 
@@ -76,6 +77,7 @@ describe('CookingPrepScreen', () => {
     // F1 «Додати ще страву» offers the book: the omelette and the salad are saved.
     useSavedRecipesStore.setState({ byId: { 'ref-spinach-omelette': 1, 'ref-cucumber-salad': 2 } });
     useCookingSessionStore.getState().clear();
+    useNetworkStore.setState({ isOnline: true });
   });
 
   it('F1 · opens with the recipe as the first dish and reports it', async () => {
@@ -135,6 +137,39 @@ describe('CookingPrepScreen', () => {
       recipes_count: 1,
     });
     expect(screen.queryByTestId('prep-checklist-ref-cucumber-salad')).toBeNull();
+  });
+
+  it('F1 · the picker also searches all recipes; one found there joins once it is loaded', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('prep-add-dish'));
+    await fireEvent.changeText(await screen.findByTestId('add-recipe-search'), 'борщ');
+
+    // Not in the book, so it stands under «Усі рецепти».
+    const found = await screen.findByTestId(
+      'add-recipe-everywhere-ref-borscht',
+      {},
+      { timeout: 3000 },
+    );
+    expect(screen.getByText('Такого рецепта в книзі немає')).toBeTruthy();
+    await fireEvent.press(found);
+
+    await waitFor(() => expect(screen.getByTestId('prep-checklist-ref-borscht')).toBeTruthy());
+    expect(track).toHaveBeenCalledWith('prep_recipe_added', {
+      recipe_id: 'ref-borscht',
+      recipes_count: 2,
+    });
+  });
+
+  it('F1 · offline the picker says it searches the book only', async () => {
+    useNetworkStore.setState({ isOnline: false });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('prep-add-dish'));
+    await fireEvent.changeText(await screen.findByTestId('add-recipe-search'), 'борщ');
+
+    expect(await screen.findByText('Без мережі шукаю лише в книзі')).toBeTruthy();
+    expect(screen.queryByTestId('add-recipe-everywhere-ref-borscht')).toBeNull();
   });
 
   it('F1 · «Поїхали» starts the session with ticked prep steps and opens F2', async () => {

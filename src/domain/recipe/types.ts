@@ -98,6 +98,8 @@ export interface Recipe {
   coverPhoto?: string;
   // The cover's author and licence, for a cover that is not the author's own (the base).
   coverCredit?: PhotoCredit;
+  // A few dozen characters a card paints at once while the cover loads (scripts/media).
+  coverBlurhash?: string;
   // The base number of servings the amounts are written for.
   servings: number;
   difficulty?: 'easy' | 'medium' | 'hard';

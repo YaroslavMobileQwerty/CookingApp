@@ -18,9 +18,11 @@ const mockRouter = {
   dismissAll: jest.fn(),
   replace: jest.fn(),
 };
+// E4 opens the review over the editor with `from=editor`; E5 and E6 open it without.
+let mockParams: { draftId: string; from?: string } = { draftId: 'd1', from: 'editor' };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
-  useLocalSearchParams: () => ({ draftId: 'd1' }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('~/shared/services/analytics', () => ({
@@ -98,18 +100,42 @@ describe('ReviewScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = { draftId: 'd1', from: 'editor' };
     useDraftsStore.setState({ byId: { d1: DRAFT } });
     useOwnRecipesStore.setState({ byId: {} });
     useAuthStore.setState({ status: 'ready', user: { id: 'u1', isAnonymous: false } });
   });
 
-  it('E7 · unsure values are highlighted and saving waits for the durations', async () => {
+  it('E7 · unsure values are highlighted and «Підтвердити» does not wait for them', async () => {
     await renderScreen();
 
     expect(screen.getByTestId('review-step-s2-duration')).toBeEnabled();
-    expect(screen.getByTestId('review-step-s1-duration')).toBeDisabled();
-    expect(screen.getByText('Підтвердити все (2)')).toBeTruthy();
-    expect(screen.getByTestId('review-save')).toBeDisabled();
+    expect(screen.getByTestId('review-step-s2-track')).toBeEnabled();
+    expect(screen.queryByTestId('review-step-s1-duration')).toBeNull();
+    expect(screen.getByTestId('review-step-s1-duration-text')).toBeTruthy();
+    expect(screen.getByTestId('review-unsure')).toHaveTextContent(
+      'У пунктирі — те, в чому AI не впевнений: 2',
+    );
+    expect(screen.getByText('Підтвердити')).toBeTruthy();
+    expect(screen.getByTestId('review-save')).toBeEnabled();
+  });
+
+  it('E7 · the recipe reads as a page: title, time, servings, lanes and what is needed', async () => {
+    useDraftsStore.setState({
+      byId: {
+        d1: {
+          ...DRAFT,
+          ingredients: [{ id: 'i1', name: 'Паста', amount: 200, unit: 'g', optional: false }],
+        },
+      },
+    });
+    await renderScreen();
+
+    expect(screen.getByTestId('review-title')).toHaveTextContent('Паста з соусом');
+    expect(screen.getByTestId('review-meta')).toHaveTextContent('10 хв · 2 порції · 2 доріжки');
+    expect(screen.getByText('Що треба')).toBeTruthy();
+    expect(screen.getByTestId('review-ingredient-i1')).toBeTruthy();
+    expect(screen.getByText('Як готуємо')).toBeTruthy();
   });
 
   it('E7 · a corrected duration is kept and counted as changed', async () => {
@@ -129,12 +155,8 @@ describe('ReviewScreen', () => {
     expect(screen.getByTestId('review-save')).toBeEnabled();
   });
 
-  it('E7 · «Підтвердити все» clears the highlights, «Зберегти» puts the recipe in the book', async () => {
+  it('E7 · «Підтвердити» puts the recipe in the book at once, highlights and all', async () => {
     await renderScreen();
-
-    await fireEvent.press(screen.getByTestId('review-confirm-all'));
-    expect(track).toHaveBeenCalledWith('review_all_confirmed', { count: 2 });
-    expect(screen.queryByTestId('review-confirm-all')).toBeNull();
 
     await act(async () => {
       fireEvent.press(screen.getByTestId('review-save'));
@@ -184,7 +206,8 @@ describe('ReviewScreen', () => {
     expect(draft()?.review).toBeDefined();
   });
 
-  it('E7 · after E6, «Згенерувати ще раз» returns to the same request and drops this answer', async () => {
+  const openAfterGeneration = () => {
+    mockParams = { draftId: 'd1' };
     useDraftsStore.setState({
       byId: {
         d1: {
@@ -194,6 +217,25 @@ describe('ReviewScreen', () => {
         },
       },
     });
+  };
+
+  it('E7 · after E6, «Редагувати» opens the editor on top, so «Назад» returns to the review', async () => {
+    openAfterGeneration();
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('review-edit'));
+
+    expect(track).toHaveBeenCalledWith('review_edit_tapped', { source: 'ai' });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/editor/[id]/basics',
+      params: { id: 'd1', from: 'review' },
+    });
+    expect(mockRouter.replace).not.toHaveBeenCalled();
+    expect(draft()?.step).toBe('basics');
+  });
+
+  it('E7 · after E6, «Згенерувати ще раз» returns to the same request and drops this answer', async () => {
+    openAfterGeneration();
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('review-regenerate'));

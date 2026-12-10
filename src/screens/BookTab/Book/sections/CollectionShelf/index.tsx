@@ -36,6 +36,7 @@ export const CollectionShelf = ({ collections, onOpen }: CollectionShelfProps) =
           <View style={styles.cover}>
             <RecipePhoto
               path={collection.coverPhoto}
+              isThumb
               accessibilityLabel={collection.name}
               fallback={
                 <ProcessIcon

@@ -220,6 +220,7 @@ export const CollectionScreen = () => {
         parallel={parallel > 1 ? t('book.parallel', { count: parallel }) : undefined}
         process={mainProcess(recipe)}
         coverPhoto={recipe.coverPhoto}
+        coverBlurhash={recipe.coverBlurhash}
         hasDivider={index > 0}
         onPress={() => openRecipe(recipe, index)}
         testID={`collection-recipe-${recipe.id}`}
@@ -261,6 +262,7 @@ export const CollectionScreen = () => {
           ) : coverRecipe ? (
             <RecipePhoto
               path={coverRecipe.coverPhoto}
+              isThumb
               accessibilityLabel={coverRecipe.title}
               fallback={
                 <ProcessIcon

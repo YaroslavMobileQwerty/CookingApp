@@ -164,3 +164,31 @@ jest.mock('expo-widgets', () => ({
 }));
 jest.mock('@expo/ui/swift-ui', () => ({}));
 jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));
+
+// F7 · the postcard drawn into a picture: a file in the cache.
+jest.mock('react-native-view-shot', () => ({
+  captureRef: jest.fn(() => Promise.resolve('file:///cache/postcard.jpg')),
+}));
+
+// Photos shrunk before upload (photoResize): the same file comes back.
+jest.mock('expo-image-manipulator', () => {
+  const image = {
+    width: 800,
+    height: 600,
+    saveAsync: jest.fn(() =>
+      Promise.resolve({ uri: 'file:///cache/resized.jpg', width: 800, height: 600 }),
+    ),
+  };
+  interface MockContext {
+    resize: jest.Mock;
+    renderAsync: jest.Mock;
+  }
+  const context: MockContext = {
+    resize: jest.fn((): MockContext => context),
+    renderAsync: jest.fn(() => Promise.resolve(image)),
+  };
+  return {
+    ImageManipulator: { manipulate: jest.fn(() => context) },
+    SaveFormat: { JPEG: 'jpeg', PNG: 'png', WEBP: 'webp' },
+  };
+});

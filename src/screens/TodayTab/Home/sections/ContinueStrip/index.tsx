@@ -42,6 +42,7 @@ export const ContinueStrip = ({ cards, onOpen, onRemove }: ContinueStripProps) =
               <View style={styles.photo}>
                 <RecipePhoto
                   path={card.coverPhoto}
+                  isThumb
                   accessibilityLabel={card.title}
                   fallback={
                     <ProcessIcon

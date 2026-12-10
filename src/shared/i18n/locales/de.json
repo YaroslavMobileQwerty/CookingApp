@@ -365,6 +365,11 @@
       "ringing": "Zeit ist um",
       "more": "+{{count}}"
     },
+    "stepTimer": {
+      "add": "Timer hinzufügen",
+      "caption": "Schritt {{index}} · {{track}}",
+      "captionNoTrack": "Schritt {{index}}"
+    },
     "quickTimer": {
       "title": "Schnell-Timer",
       "process": {
@@ -493,20 +498,30 @@
         "multicooker": "den Multikocher"
       },
       "pickerSearch": "Rezept suchen",
-      "pickerNothingFound": "Kein solches Rezept im Buch"
+      "pickerNothingFound": "Kein solches Rezept im Buch",
+      "pickerEverywhere": "Alle Rezepte",
+      "pickerSearching": "Suche in allen Rezepten…",
+      "pickerOffline": "Offline: Suche nur im Buch",
+      "pickerSearchFailed": "Suche in allen Rezepten fehlgeschlagen",
+      "pickerEverywhereNone": "Auch unter allen Rezepten nicht",
+      "pickerLoading": "Wird geladen…",
+      "pickerLoadFailed": "Rezept konnte nicht geladen werden"
     },
     "finish": {
       "title": "Guten Appetit!",
       "summary": "{{title}} · gekocht in {{time}}",
-      "rateTitle": "Wie ist es geworden?",
       "star": "{{count}} von 5",
       "photo": "Gericht fotografieren",
-      "notePlaceholder": "nächstes Mal weniger Salz",
-      "noteHint": "die Notiz kommt ins Heft dieses Rezepts",
+      "noteHint": "Steht dann im Rezept unter „Meine Notizen“",
       "share": "Teilen",
+      "shareText": "Heute auf dem Tisch: „{{title}}“, gekocht mit CookMore. Tolles Rezept!",
       "done": "Fertig",
-      "photoPublic": "Foto für alle sichtbar",
-      "photoPrivate": "Foto nur für dich"
+      "madeWith": "gekocht mit CookMore",
+      "hintEmpty": "Tippe auf die Sterne zum Bewerten und auf den Rahmen für ein Foto",
+      "hintPhoto": "Deine Freunde bekommen diese Karte als Bild",
+      "shareCard": "Karte teilen",
+      "noteLabel": "Notiz zum Rezept",
+      "noteCount": "{{count}} / {{max}}"
     },
     "note": {
       "title": "Notiz",
@@ -603,6 +618,21 @@
       "ask": "Fragen",
       "cooked": "Nachgekocht",
       "allPhotos": "Alle Fotos"
+    },
+    "cover": {
+      "mine": "Meins · {{date}}",
+      "caption": "„{{caption}}“",
+      "position": "Foto {{current}} von {{total}}"
+    },
+    "notes": {
+      "title": "Meine Notizen",
+      "add": "Notiz schreiben",
+      "when": "{{date}} · {{source}}",
+      "source": {
+        "cooking": "beim Kochen",
+        "finish": "nach dem Kochen",
+        "recipe": "im Rezept"
+      }
     }
   },
   "book": {
@@ -889,7 +919,12 @@
     },
     "review": {
       "title": "Plan prüfen",
-      "stepTitle": "{{index}}. {{title}}",
+      "newRecipe": "Neues Rezept",
+      "servings_one": "{{count}} Portion",
+      "servings_other": "{{count}} Portionen",
+      "tracks_one": "{{count}} Bahn",
+      "tracks_other": "{{count}} Bahnen",
+      "unsure": "Gestrichelt: Werte, bei denen die KI unsicher ist: {{count}}",
       "checkHint": "Wert prüfen",
       "ok": "OK",
       "discardTitle": "Rezept verwerfen?",
@@ -899,8 +934,7 @@
       "after": "nach Schritt {{steps}}",
       "atOnce": "sofort",
       "viewTracks": "Bahnen",
-      "confirmAll": "Alle bestätigen ({{count}})",
-      "save": "Sieht gut aus – speichern",
+      "save": "Bestätigen",
       "edit": "Bearbeiten",
       "regenerate": "Neu erstellen"
     }

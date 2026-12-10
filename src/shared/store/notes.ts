@@ -7,9 +7,14 @@ import { persistOptions } from './persist';
 // the notebook (plan 2.5) takes them over. Up to 200 characters each.
 export const NOTE_MAX_LENGTH = 200;
 
+// Where the note was written: F2 «Дописати нотатку», F7, or D1 «Мої нотатки» · «Дописати».
+// Older notes have none.
+export type NoteSource = 'cooking' | 'finish' | 'recipe';
+
 export interface CookingNote {
   text: string;
   at: number;
+  source?: NoteSource;
 }
 
 interface PersistedNotes {
@@ -17,7 +22,7 @@ interface PersistedNotes {
 }
 
 interface NotesState extends PersistedNotes {
-  addNote: (recipeId: string, text: string, now: number) => void;
+  addNote: (recipeId: string, text: string, now: number, source?: NoteSource) => void;
 }
 
 const VERSION = 1;
@@ -31,13 +36,13 @@ export const useNotesStore = create<NotesState>()(
   persist(
     set => ({
       byRecipe: {},
-      addNote: (recipeId, text, now) =>
+      addNote: (recipeId, text, now, source) =>
         set(state => ({
           byRecipe: {
             ...state.byRecipe,
             [recipeId]: [
               ...(state.byRecipe[recipeId] ?? []),
-              { text: text.slice(0, NOTE_MAX_LENGTH), at: now },
+              { text: text.slice(0, NOTE_MAX_LENGTH), at: now, ...(source ? { source } : {}) },
             ],
           },
         })),

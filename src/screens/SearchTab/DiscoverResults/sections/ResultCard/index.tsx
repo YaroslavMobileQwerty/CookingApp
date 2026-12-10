@@ -15,6 +15,7 @@ export const ResultCard = ({
   meta,
   process,
   coverPhoto,
+  coverBlurhash,
   missing,
   onOpen,
   onAddMissing,
@@ -28,6 +29,7 @@ export const ResultCard = ({
         meta={meta}
         process={process}
         coverPhoto={coverPhoto}
+        coverBlurhash={coverBlurhash}
         hasDivider={false}
         onPress={onOpen}
         testID={`discover-result-open-${recipeId}`}

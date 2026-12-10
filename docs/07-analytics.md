@@ -259,11 +259,13 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `timers_block_toggled` | `source` | `tap`, `scroll`, `timer_started`, `timer_rang`, `auto` |
 | `cooking_step_viewed` | `method` | `auto`, `swipe`, `plan`, `peek`, `timer_detail` |
 | `cooking_prep_opened` | `source` | `recipe`, `history` |
-| `cooking_note_added`, `recipe_rated`, `recipe_shared` | `source` | `finish`, `final_step`, `recipe_menu`, `book` |
+| `cooking_note_added` | `source` | `finish`, `final_step`, `recipe_menu`, `book`, `recipe` |
+| `recipe_rated`, `recipe_shared` | `source` | `finish`, `final_step`, `recipe_menu`, `book` |
 | `cooked_photo_posted` | `source` | `finish`, `photos` |
 | `recipe_saved`, `recipe_unsaved` | `source` | `home`, `search`, `discover`, `recipe`, `book`, `profile` |
 | `shopping_items_added` | `source` | `recipe`, `recipe_menu`, `discover_missing`, `add_recipes`, `add_bar` |
-| `recipe_create_opened`, `quick_timer_opened` | `source` | `home`, `book` |
+| `recipe_create_opened` | `source` | `home`, `book` |
+| `quick_timer_opened` | `source` | `home`, `book`, `cooking` |
 | `recipe_generate_opened` | `source` | `search_empty`, `discover`, `create_sheet` |
 | `discover_wizard_opened` | `source` | `home_banner`, `search` |
 | `discover_product_toggled` | `source` | `grid`, `search` |
@@ -307,7 +309,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 ## Каталог івентів
 
 <!-- events:start -->
-Усього івентів: **299**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
+Усього івентів: **298**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
 
 ### account
 
@@ -423,7 +425,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `cooking_foregrounded` | `away_sec`, `timers_rang_while_away` | [F2](06-interactions/F-cooking.md) |
 | `cooking_minimized` | `timers_running` | [F6](06-interactions/F-cooking.md) |
 | `cooking_next_step_tapped` | `step_index` | [F2](06-interactions/F-cooking.md) |
-| `cooking_note_added` | `recipe_id`, `source`, `length` | [F2](06-interactions/F-cooking.md), [F7](06-interactions/F-cooking.md) |
+| `cooking_note_added` | `recipe_id`, `source`, `length` | [D1](06-interactions/D-recipe.md), [F2](06-interactions/F-cooking.md), [F7](06-interactions/F-cooking.md) |
 | `cooking_plan_opened` | `step_index` | [F2](06-interactions/F-cooking.md) |
 | `cooking_plan_step_tapped` | `step_id`, `step_index`, `status` | [F5](06-interactions/F-cooking.md) |
 | `cooking_plan_view_changed` | `view` | [F5](06-interactions/F-cooking.md) |
@@ -727,10 +729,10 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `quick_timer_opened` | `source` | [B1](06-interactions/B-today.md) |
-| `quick_timer_preset_tapped` | `duration_sec` | [F10](06-interactions/F-cooking.md) |
+| `quick_timer_opened` | `source` | [B1](06-interactions/B-today.md), [F2](06-interactions/F-cooking.md) |
+| `quick_timer_preset_tapped` | `duration_sec` | [F2](06-interactions/F-cooking.md), [F10](06-interactions/F-cooking.md) |
 | `quick_timer_process_selected` | `process` | [F10](06-interactions/F-cooking.md) |
-| `quick_timer_started` | `process`, `duration_sec`, `during_cooking` | [F10](06-interactions/F-cooking.md) |
+| `quick_timer_started` | `process`, `duration_sec`, `during_cooking` | [F2](06-interactions/F-cooking.md), [F10](06-interactions/F-cooking.md) |
 
 ### recipe
 
@@ -775,7 +777,6 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `review_all_confirmed` | `count` | [E7](06-interactions/E-create.md) |
 | `review_discarded` | `source` | [E7](06-interactions/E-create.md) |
 | `review_edit_tapped` | `source` | [E7](06-interactions/E-create.md) |
 | `review_field_confirmed` | `field`, `changed` | [E7](06-interactions/E-create.md) |

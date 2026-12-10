@@ -12,6 +12,7 @@ export interface ResultItem {
   parallel?: string;
   process: ProcessGroup;
   coverPhoto?: string;
+  coverBlurhash?: string;
   // Someone else's recipe: «Анна К.», opens their profile.
   authorLabel?: string;
   // Absent on my own recipes.

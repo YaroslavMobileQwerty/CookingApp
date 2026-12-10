@@ -1,110 +1,104 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
-import { useUnistyles } from 'react-native-unistyles';
+import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { MAX_RATING } from '~/shared/store/history';
 import { Button } from '~/shared/ui/components/Button';
-import { Card } from '~/shared/ui/components/Card';
 import { StyledText } from '~/shared/ui/components/StyledText';
-import { Icon } from '~/shared/ui/icons/Icon';
+import { fadeIn, fadeOut, layoutChange } from '~/shared/ui/motion';
 
+import { NoteComposer } from './NoteComposer';
+import { Postcard } from './Postcard';
 import styles from './styles';
 import type { DishFinishBlockProps } from './types';
 
-const STARS = Array.from({ length: MAX_RATING }, (_, index) => index + 1);
-
-// F7 · one dish: rating, photo, note and share. Repeated under each dish's title when several
+// F7 · one dish: the postcard with its photo and stars, the notes written here and «Дописати
+// нотатку». The note field takes the postcard's place: the card folds into a row over it and
+// unfolds back after «Зберегти» or «Скасувати». Repeated under each dish's title when several
 // were cooked (assumption in F-cooking.md).
 export const DishFinishBlock = ({
   recipeId,
+  dishTitle,
   title,
   ink,
   rating,
-  photo,
-  note,
+  photoUri,
+  notes,
+  isComposing,
+  cardRef,
   onRate,
   onPhoto,
-  onNote,
+  onComposeNote,
+  onSaveNote,
+  onCancelNote,
   onShare,
 }: DishFinishBlockProps) => {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
 
   return (
-    <View style={styles.block} testID={`finish-dish-${recipeId}`}>
-      {title !== undefined && (
+    <Animated.View layout={layoutChange} style={styles.block} testID={`finish-dish-${recipeId}`}>
+      {title !== undefined && !isComposing && (
         <StyledText variant="titleSm" ink={ink} accessibilityRole="header">
           {title}
         </StyledText>
       )}
-      <Card>
-        <View style={styles.card}>
-          <StyledText variant="body" bold>
-            {t('cooking.finish.rateTitle')}
-          </StyledText>
-          <View style={styles.stars} accessibilityRole="radiogroup">
-            {STARS.map(value => {
-              const isOn = rating !== undefined && value <= rating;
-              return (
-                <Pressable
-                  key={value}
-                  accessibilityRole="radio"
-                  accessibilityLabel={t('cooking.finish.star', { count: value })}
-                  accessibilityState={{ checked: rating === value }}
-                  onPress={() => onRate(value)}
-                  style={styles.star}
-                  testID={`finish-star-${recipeId}-${value}`}
-                >
-                  <Icon
-                    name={isOn ? 'starFilled' : 'star'}
-                    size={theme.metrics.ratingStar}
-                    intent={isOn ? 'accent' : 'primary'}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
-          {photo ? (
-            <View style={styles.photo} testID={`finish-photo-done-${recipeId}`}>
-              <Icon name={photo.isPublic ? 'globe' : 'lock'} intent="success" />
-              <StyledText variant="bodySm" success>
-                {photo.isPublic
-                  ? t('cooking.finish.photoPublic')
-                  : t('cooking.finish.photoPrivate')}
-              </StyledText>
-            </View>
-          ) : (
-            <Button
-              label={t('cooking.finish.photo')}
-              variant="secondary"
-              icon="camera"
-              onPress={onPhoto}
-              testID={`finish-photo-${recipeId}`}
+      {isComposing ? (
+        <Animated.View key="composer" entering={fadeIn} exiting={fadeOut} layout={layoutChange}>
+          <NoteComposer
+            recipeId={recipeId}
+            title={dishTitle}
+            photoUri={photoUri}
+            rating={rating}
+            onSave={onSaveNote}
+            onCancel={onCancelNote}
+          />
+        </Animated.View>
+      ) : (
+        <Animated.View key="card" entering={fadeIn} exiting={fadeOut} layout={layoutChange}>
+          <View style={styles.block}>
+            <Postcard
+              recipeId={recipeId}
+              title={dishTitle}
+              photoUri={photoUri}
+              rating={rating}
+              onRate={onRate}
+              onPhoto={onPhoto}
+              cardRef={cardRef}
             />
-          )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('cooking.final.note')}
-            onPress={onNote}
-            style={styles.note(ink)}
-            testID={`finish-note-${recipeId}`}
-          >
-            <StyledText variant="note" secondary={note === undefined} ink={note ? ink : undefined}>
-              {note ?? t('cooking.finish.notePlaceholder')}
-            </StyledText>
-          </Pressable>
-          <StyledText variant="meta" secondary>
-            {t('cooking.finish.noteHint')}
-          </StyledText>
-        </View>
-      </Card>
-      <Button
-        label={t('cooking.finish.share')}
-        variant="ghost"
-        icon="share"
-        onPress={onShare}
-        testID={`finish-share-${recipeId}`}
-      />
-    </View>
+            <View style={styles.under}>
+              <StyledText variant="meta" secondary isCentered testID={`finish-hint-${recipeId}`}>
+                {photoUri ? t('cooking.finish.hintPhoto') : t('cooking.finish.hintEmpty')}
+              </StyledText>
+              {notes.map((note, index) => (
+                <View key={`${index}-${note}`} style={styles.note}>
+                  <StyledText variant="note" ink={ink} testID={`finish-note-text-${recipeId}`}>
+                    {note}
+                  </StyledText>
+                  <StyledText variant="meta" secondary>
+                    {t('cooking.finish.noteHint')}
+                  </StyledText>
+                </View>
+              ))}
+              <Button
+                label={t('cooking.final.note')}
+                variant="secondary"
+                size="md"
+                icon="pen"
+                onPress={onComposeNote}
+                testID={`finish-note-${recipeId}`}
+              />
+              {onShare && (
+                <Button
+                  label={photoUri ? t('cooking.finish.shareCard') : t('cooking.finish.share')}
+                  variant="ghost"
+                  icon="share"
+                  onPress={onShare}
+                  testID={`finish-share-${recipeId}`}
+                />
+              )}
+            </View>
+          </View>
+        </Animated.View>
+      )}
+    </Animated.View>
   );
 };

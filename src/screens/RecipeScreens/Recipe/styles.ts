@@ -19,16 +19,7 @@ const styles = StyleSheet.create(theme => ({
     paddingHorizontal: theme.space.s20,
     paddingVertical: theme.space.s12,
   },
-  // D1 · «Шапка»: the cover; the main process stands in while the photo cannot be shown.
-  cover: {
-    width: '100%',
-    aspectRatio: theme.metrics.photoAspect,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.fill.track,
-  },
+
   translate: {
     alignItems: 'flex-start',
   },

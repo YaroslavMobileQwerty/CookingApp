@@ -4,8 +4,6 @@ import {
   appendIngredients,
   applyIngredientOrder,
   applyParallel,
-  canSaveReview,
-  confirmAllReviewMarks,
   confirmReviewMark,
   dependentSteps,
   draftToRecipe,
@@ -256,18 +254,10 @@ describe('review (E7)', () => {
       },
     });
 
-  it('waits for unsure timer durations before saving', () => {
-    const current = reviewed();
-    expect(canSaveReview(current.review!)).toBe(false);
+  it('a checked value is no longer open and a correction is counted', () => {
+    const confirmed = confirmReviewMark(reviewed(), { stepId: 's1', field: 'duration' }, true);
 
-    const confirmed = confirmReviewMark(current, { stepId: 's1', field: 'duration' }, true);
-    expect(canSaveReview(confirmed.review!)).toBe(true);
     expect(confirmed.review?.changed).toBe(1);
     expect(unconfirmedMarks(confirmed.review!)).toEqual([{ stepId: 's1', field: 'track' }]);
-  });
-
-  it('confirms everything at once', () => {
-    const confirmed = confirmAllReviewMarks(reviewed());
-    expect(unconfirmedMarks(confirmed.review!)).toEqual([]);
   });
 });

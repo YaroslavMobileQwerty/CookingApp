@@ -56,6 +56,7 @@ export const RecentlyCooked = ({ dishes, onOpen, onOpenHistory }: RecentlyCooked
             <View style={styles.thumb}>
               <RecipePhoto
                 path={dish.photo}
+                isThumb
                 accessibilityLabel={dish.title}
                 fallback={
                   <ProcessIcon

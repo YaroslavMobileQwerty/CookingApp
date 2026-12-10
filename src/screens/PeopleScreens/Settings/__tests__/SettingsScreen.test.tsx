@@ -111,9 +111,11 @@ describe('SettingsScreen', () => {
       newRecipeVisibility: 'public',
     });
     jest.mocked(updateCommunitySettings).mockResolvedValue();
-    jest.mocked(listBlocked).mockResolvedValue([
-      { id: 'b1', name: 'Марія', avatarPath: null, reportedRecipeTitle: null },
-    ]);
+    jest
+      .mocked(listBlocked)
+      .mockResolvedValue([
+        { id: 'b1', name: 'Марія', avatarPath: null, reportedRecipeTitle: null },
+      ]);
     jest.mocked(unblockUser).mockResolvedValue();
     jest.mocked(deleteAccount).mockResolvedValue();
     jest

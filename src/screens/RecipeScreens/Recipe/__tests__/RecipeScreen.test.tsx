@@ -7,6 +7,7 @@ import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
 import { useHomeChecksStore } from '~/shared/store/homeChecks';
+import { useNotesStore } from '~/shared/store/notes';
 import { useServingsStore } from '~/shared/store/servings';
 import { useShoppingListStore } from '~/shared/store/shoppingList';
 import { useSyncQueueStore } from '~/shared/store/syncQueue';
@@ -266,6 +267,45 @@ describe('RecipeScreen', () => {
       pathname: '/cook/[sessionId]',
       params: { sessionId },
     });
+  });
+
+  it('D1 · «Мої нотатки» lists my cooking notes newest first; «Дописати» adds one', async () => {
+    useNotesStore.setState({
+      byRecipe: {
+        [OMELETTE]: [
+          { text: 'яйця з холодильника', at: Date.UTC(2026, 11, 3, 12), source: 'cooking' },
+          { text: 'менше солі', at: Date.UTC(2026, 11, 10, 12), source: 'finish' },
+        ],
+      },
+    });
+    await renderScreen();
+    await screen.findByTestId('recipe-notes');
+
+    const notes = screen.getAllByTestId(/^recipe-note-\d+$/);
+    expect(notes[0]).toHaveTextContent('менше солі10 грудня · після готування');
+    expect(notes[1]).toHaveTextContent('яйця з холодильника3 грудня · під час готування');
+
+    await fireEvent.press(screen.getByTestId('recipe-notes-add'));
+    await fireEvent.changeText(screen.getByTestId('note-input'), 'наступного разу з сиром');
+    await fireEvent.press(screen.getByTestId('note-save'));
+
+    expect(useNotesStore.getState().byRecipe[OMELETTE]?.at(-1)).toEqual(
+      expect.objectContaining({ text: 'наступного разу з сиром', source: 'recipe' }),
+    );
+    expect(track).toHaveBeenCalledWith('cooking_note_added', {
+      recipe_id: OMELETTE,
+      source: 'recipe',
+      length: 'наступного разу з сиром'.length,
+    });
+    expect(screen.getAllByTestId(/^recipe-note-\d+$/)).toHaveLength(3);
+  });
+
+  it('D1 · without notes there is no «Мої нотатки»', async () => {
+    useNotesStore.setState({ byRecipe: {} });
+    await renderScreen();
+    await screen.findByTestId('recipe-title');
+
+    expect(screen.queryByTestId('recipe-notes')).toBeNull();
   });
 
   it('D1 · a missing recipe shows the explanation and «Назад»', async () => {

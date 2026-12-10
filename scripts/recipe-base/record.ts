@@ -24,6 +24,8 @@ export interface StoredFile {
   author?: string;
   license?: string;
   sourceUrl?: string;
+  // Painted by a card while the small copy loads (scripts/media/encode.ts).
+  blurhash?: string;
 }
 
 export interface TranslationResult {

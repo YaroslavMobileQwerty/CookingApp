@@ -7,7 +7,7 @@ import { postCookedPhoto } from '~/shared/api/comments';
 import { FEATURES } from '~/shared/config/features';
 import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
-import { shareRecipe } from '~/shared/services/share';
+import { capturePostcard, shareCookedResult } from '~/shared/services/share';
 import { requestStoreReview } from '~/shared/services/storeReview';
 import { useAuthStore } from '~/shared/store/auth';
 import { useAuthGateStore } from '~/shared/store/authGate';
@@ -33,7 +33,10 @@ jest.mock('~/shared/services/analytics', () => ({
   trackSheetOpened: jest.fn(),
   trackSheetClosed: jest.fn(),
 }));
-jest.mock('~/shared/services/share', () => ({ shareRecipe: jest.fn(() => Promise.resolve(true)) }));
+jest.mock('~/shared/services/share', () => ({
+  capturePostcard: jest.fn(() => Promise.resolve('file:///cache/postcard.jpg')),
+  shareCookedResult: jest.fn(() => Promise.resolve(true)),
+}));
 jest.mock('~/shared/services/storeReview', () => ({
   requestStoreReview: jest.fn(() => Promise.resolve(true)),
 }));
@@ -152,21 +155,89 @@ describe('CookingFinishScreen', () => {
     });
   });
 
-  it('F7 · a note goes to the recipe and replaces the placeholder', async () => {
+  it('F7 · «Дописати нотатку» folds the postcard over the field; the note goes to the recipe', async () => {
     finishSession();
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('finish-note-omelette'));
+    // The postcard folds into a row; the header and the buttons below step aside.
+    expect(screen.getByTestId('finish-card-mini-omelette')).toBeTruthy();
+    expect(screen.queryByTestId('finish-card-omelette')).toBeNull();
+    expect(screen.queryByTestId('finish-header')).toBeNull();
+    expect(screen.queryByTestId('finish-done')).toBeNull();
+    expect(screen.getByTestId('note-save')).toBeDisabled();
+
     await fireEvent.changeText(screen.getByTestId('note-input'), '  менше солі ');
+    expect(screen.getByTestId('finish-note-count')).toHaveTextContent('13 / 200');
     await fireEvent.press(screen.getByTestId('note-save'));
 
-    expect(useNotesStore.getState().byRecipe.omelette?.[0]?.text).toBe('менше солі');
-    expect(screen.getByText('менше солі')).toBeTruthy();
+    expect(useNotesStore.getState().byRecipe.omelette?.[0]).toMatchObject({
+      text: 'менше солі',
+      source: 'finish',
+    });
+    // The postcard comes back with the note under it.
+    expect(screen.getByTestId('finish-card-omelette')).toBeTruthy();
+    expect(screen.getByTestId('finish-note-text-omelette')).toHaveTextContent('менше солі');
     expect(track).toHaveBeenCalledWith('cooking_note_added', {
       recipe_id: 'omelette',
       source: 'finish',
       length: 10,
     });
+  });
+
+  it('F7 · «Скасувати» unfolds the postcard and keeps nothing', async () => {
+    finishSession();
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('finish-note-omelette'));
+    await fireEvent.changeText(screen.getByTestId('note-input'), 'чернетка');
+    await fireEvent.press(screen.getByTestId('note-cancel'));
+
+    expect(screen.getByTestId('finish-card-omelette')).toBeTruthy();
+    expect(screen.getByTestId('finish-done')).toBeTruthy();
+    expect(useNotesStore.getState().byRecipe.omelette).toBeUndefined();
+    expect(track).not.toHaveBeenCalledWith('cooking_note_added', expect.anything());
+  });
+
+  it('F7 · without a photo «Поділитись» sends the recipe as text', async () => {
+    finishSession();
+    await renderScreen();
+
+    expect(screen.getByTestId('finish-hint-omelette')).toHaveTextContent(
+      'Тапни зірки, щоб оцінити, і рамку — щоб додати фото',
+    );
+    await fireEvent.press(screen.getByTestId('finish-share-omelette'));
+
+    expect(capturePostcard).not.toHaveBeenCalled();
+    expect(shareCookedResult).toHaveBeenCalledWith({
+      message: `Сьогодні на столі — «${omelette.title}», приготовано з CookMore. Класний рецепт!`,
+      photoUri: undefined,
+    });
+  });
+
+  it('F7 · with a photo «Поділитись листівкою» sends the postcard as a picture', async () => {
+    const sessionId = finishSession();
+    useHistoryStore.getState().attachPhoto(historyEntryId(sessionId, 'omelette'), {
+      uri: 'file:///photos/omelette.jpg',
+      caption: '',
+      isPublic: false,
+    });
+    await renderScreen();
+
+    expect(screen.getByTestId('finish-hint-omelette')).toHaveTextContent(
+      'Друзі отримають цю листівку картинкою',
+    );
+    const share = screen.getByTestId('finish-share-omelette');
+    expect(share).toHaveTextContent('Поділитись листівкою');
+    await fireEvent.press(share);
+
+    await waitFor(() =>
+      expect(shareCookedResult).toHaveBeenCalledWith({
+        message: `Сьогодні на столі — «${omelette.title}», приготовано з CookMore. Класний рецепт!`,
+        photoUri: 'file:///cache/postcard.jpg',
+      }),
+    );
+    expect(capturePostcard).toHaveBeenCalledTimes(1);
   });
 
   it('F7 · without the community the photo is saved to the history with «Зберегти»', async () => {
@@ -252,7 +323,10 @@ describe('CookingFinishScreen', () => {
     expect(screen.getByTestId('finish-dish-salad')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('finish-share-salad'));
-    expect(shareRecipe).toHaveBeenCalledWith({ title: salad.title, recipeId: 'salad' });
+    expect(shareCookedResult).toHaveBeenCalledWith({
+      message: `Сьогодні на столі — «${salad.title}», приготовано з CookMore. Класний рецепт!`,
+      photoUri: undefined,
+    });
     expect(track).toHaveBeenCalledWith('recipe_shared', { recipe_id: 'salad', source: 'finish' });
 
     await fireEvent.press(screen.getByTestId('finish-done'));

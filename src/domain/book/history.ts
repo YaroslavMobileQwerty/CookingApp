@@ -157,3 +157,25 @@ export const recentCookings = <Entry extends { recipeId: string }>(
     })
     .slice(0, limit);
 };
+
+// D1 · «Шапка»: the photos I took of this dish on F7, newest first.
+export interface RecipeCookedPhoto {
+  entryId: string;
+  uri: string;
+  caption: string;
+  cookedAt: number;
+}
+
+export const recipeCookedPhotos = (
+  entries: readonly HistoryEntry[],
+  recipeId: string,
+): RecipeCookedPhoto[] =>
+  entries
+    .filter(entry => entry.recipeId === recipeId && entry.photo)
+    .map(entry => ({
+      entryId: entry.id,
+      uri: entry.photo?.uri ?? '',
+      caption: entry.photo?.caption ?? '',
+      cookedAt: entry.cookedAt,
+    }))
+    .sort((a, b) => b.cookedAt - a.cookedAt);

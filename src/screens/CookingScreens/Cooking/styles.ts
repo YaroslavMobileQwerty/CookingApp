@@ -17,6 +17,16 @@ const styles = StyleSheet.create(theme => ({
     paddingTop: theme.space.s12,
     paddingBottom: theme.space.s8,
   },
+  // The block and the «+» that adds a timer for the step on screen.
+  timersRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space.s8,
+  },
+  timersBlock: {
+    flex: 1,
+    minWidth: 0,
+  },
   // The expanded block lies over the pages, so the step under it does not move.
   overlay: {
     position: 'absolute',

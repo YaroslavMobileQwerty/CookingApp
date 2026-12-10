@@ -9,7 +9,7 @@ import { LOCAL_AUTHOR_ID } from '~/shared/api/recipeRows';
 
 export { LOCAL_AUTHOR_ID } from '~/shared/api/recipeRows';
 
-// E4 «Опублікувати» / «Зберегти», E7 «Виглядає добре — зберегти»: the recipe is saved on the device
+// E4 «Опублікувати» / «Зберегти», E7 «Підтвердити»: the recipe is saved on the device
 // and queued for the server; nothing waits for the network.
 export const usePublishDraft = () => {
   const queryClient = useQueryClient();

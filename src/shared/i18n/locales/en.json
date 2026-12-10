@@ -365,6 +365,11 @@
       "ringing": "Time's up",
       "more": "+{{count}}"
     },
+    "stepTimer": {
+      "add": "Add a timer",
+      "caption": "Step {{index}} · {{track}}",
+      "captionNoTrack": "Step {{index}}"
+    },
     "quickTimer": {
       "title": "Quick timer",
       "process": {
@@ -493,20 +498,30 @@
         "multicooker": "multicooker"
       },
       "pickerSearch": "Find a recipe",
-      "pickerNothingFound": "No such recipe in your book"
+      "pickerNothingFound": "No such recipe in your book",
+      "pickerEverywhere": "All recipes",
+      "pickerSearching": "Searching all recipes…",
+      "pickerOffline": "Offline: searching your book only",
+      "pickerSearchFailed": "Couldn't search all recipes",
+      "pickerEverywhereNone": "Not among all recipes either",
+      "pickerLoading": "Loading…",
+      "pickerLoadFailed": "Couldn't load the recipe"
     },
     "finish": {
       "title": "Enjoy!",
       "summary": "{{title}} · cooked in {{time}}",
-      "rateTitle": "How did it turn out?",
       "star": "{{count}} of 5",
       "photo": "Take a photo of the dish",
-      "notePlaceholder": "less salt next time",
-      "noteHint": "the note goes into this recipe's notebook",
+      "noteHint": "It will be in the recipe, under “My notes”",
       "share": "Share",
+      "shareText": "On the table today: “{{title}}”, cooked with CookMore. Great recipe!",
       "done": "Done",
-      "photoPublic": "Photo visible to everyone",
-      "photoPrivate": "Photo just for you"
+      "madeWith": "cooked with CookMore",
+      "hintEmpty": "Tap the stars to rate and the frame to add a photo",
+      "hintPhoto": "Friends will get this postcard as a picture",
+      "shareCard": "Share the postcard",
+      "noteLabel": "Note to the recipe",
+      "noteCount": "{{count}} / {{max}}"
     },
     "note": {
       "title": "Note",
@@ -603,6 +618,21 @@
       "ask": "Ask",
       "cooked": "Cooked it",
       "allPhotos": "All photos"
+    },
+    "cover": {
+      "mine": "Mine · {{date}}",
+      "caption": "“{{caption}}”",
+      "position": "Photo {{current}} of {{total}}"
+    },
+    "notes": {
+      "title": "My notes",
+      "add": "Add a note",
+      "when": "{{date}} · {{source}}",
+      "source": {
+        "cooking": "while cooking",
+        "finish": "after cooking",
+        "recipe": "in the recipe"
+      }
     }
   },
   "book": {
@@ -889,7 +919,12 @@
     },
     "review": {
       "title": "Check the plan",
-      "stepTitle": "{{index}}. {{title}}",
+      "newRecipe": "New recipe",
+      "servings_one": "{{count}} serving",
+      "servings_other": "{{count}} servings",
+      "tracks_one": "{{count}} lane",
+      "tracks_other": "{{count}} lanes",
+      "unsure": "Dashed values are the ones AI is unsure of: {{count}}",
       "checkHint": "Check this value",
       "ok": "OK",
       "discardTitle": "Discard the recipe?",
@@ -899,8 +934,7 @@
       "after": "after step {{steps}}",
       "atOnce": "right away",
       "viewTracks": "Lanes",
-      "confirmAll": "Confirm all ({{count}})",
-      "save": "Looks good — save",
+      "save": "Confirm",
       "edit": "Edit",
       "regenerate": "Generate again"
     }

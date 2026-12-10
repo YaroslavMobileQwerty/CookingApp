@@ -12,6 +12,7 @@ export interface RecipeCardItem {
   parallel?: string;
   process: ProcessGroup;
   coverPhoto?: string;
+  coverBlurhash?: string;
 }
 
 // The words of a recipe card (README «Картка рецепта»): «35 хв» and «2 процеси паралельно».
@@ -30,6 +31,7 @@ export const useRecipeCardItems = (hits: readonly SearchHit[]): RecipeCardItem[]
             : undefined,
         process: hit.process,
         ...(hit.coverPhoto ? { coverPhoto: hit.coverPhoto } : {}),
+        ...(hit.coverBlurhash ? { coverBlurhash: hit.coverBlurhash } : {}),
       })),
     [hits, format, t],
   );

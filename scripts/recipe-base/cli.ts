@@ -52,6 +52,7 @@ import {
   translateTasks,
   writeTask,
 } from './session';
+import { encodePhoto } from '../media/encode';
 import { type Translator, mockTranslator } from './translate';
 import type { SourceId } from './types';
 import { createWorkStore } from './workStore';
@@ -151,6 +152,7 @@ const storage = (dryRun: boolean): MediaStorage => {
   }
   const client = supabase();
   return {
+    encode: encodePhoto,
     upload: async (path, bytes, contentType) => {
       const { error } = await client.storage
         .from('recipe-media')

@@ -17,6 +17,7 @@ import { useCollectionsStore } from '~/shared/store/collections';
 import { useDraftsStore } from '~/shared/store/drafts';
 import { useNotebookStore } from '~/shared/store/notebook';
 import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
+import { useRecentRecipesStore } from '~/shared/store/recentRecipes';
 import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import { useSyncQueueStore } from '~/shared/store/syncQueue';
 
@@ -124,11 +125,14 @@ export const setRecipeVisibility = (
   enqueue('recipes', { id: recipeId }, { visibility }, now);
 };
 
-// D1 «Видалити», H1 «Видалити» after the confirmation: the recipe leaves the book, its collections
-// and, for a rewritten one, its original and notes. Other people's copies of it stay.
+// D1 «Видалити», H1 «Видалити» after the confirmation: the recipe leaves the book, its collections,
+// B1 «Продовжити», an unfinished edit of it in «Чернетки» and, for a rewritten one, its original
+// and notes. Other people's copies of it stay.
 export const deleteOwnRecipe = (recipeId: string, now: number): void => {
   if (!useOwnRecipesStore.getState().byId[recipeId]) return;
   useOwnRecipesStore.getState().remove(recipeId);
+  useDraftsStore.getState().remove(recipeId);
+  useRecentRecipesStore.getState().remove(recipeId);
   enqueue('recipes', { id: recipeId }, { deleted_at: iso(now) }, now);
   const entry = useNotebookStore.getState().byRecipe[recipeId];
   if (entry) {

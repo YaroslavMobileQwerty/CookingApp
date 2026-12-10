@@ -182,6 +182,7 @@ export const SearchScreen = () => {
             : undefined,
         process: hit.process,
         coverPhoto: hit.coverPhoto,
+        coverBlurhash: hit.coverBlurhash,
         // The author's name opens their profile, which waits for the community.
         authorLabel:
           FEATURES.community && hit.authorId && hit.authorName ? hit.authorName : undefined,

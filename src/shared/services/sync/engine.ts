@@ -97,9 +97,11 @@ export const pushChange = async (
       throw new SyncFailure('rejected', `Malformed recipe parts for ${change.id}`);
     }
     await backend.replaceParts(recipeId, parts);
-    const updatedAt = written?.updatedAt ?? remote?.updatedAt;
-    if (!updatedAt) return 'retry-later';
-    const clocked = await backend.update(table, key, {}, merged.clock, updatedAt);
+    // Writing the parts touches the row too (`replace_recipe_parts` sends it back to moderation),
+    // so the time the row was written above is already stale: read it again before the clock.
+    const afterParts = await backend.read(table, key);
+    if (!afterParts) return 'retry-later';
+    const clocked = await backend.update(table, key, {}, merged.clock, afterParts.updatedAt);
     if (clocked.status === 'ok') return 'sent';
   }
   return 'retry-later';

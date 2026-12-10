@@ -1,5 +1,6 @@
 import { type CommentKind, COMMENTS_PAGE } from '~/domain/community/comments';
 import { getConfig } from '~/shared/config/environment';
+import { resizeForUpload } from '~/shared/services/photoResize';
 
 import { getSupabase } from './client';
 import { isDevMember } from './devMember';
@@ -116,9 +117,11 @@ const authorOf = (id: string, name: string | null, avatar: string | null): Comme
 
 const uploadMedia = async (localUri: string): Promise<string> => {
   const id = await currentUserId();
+  // Shrunk like every photo that goes to storage (photoResize).
+  const resized = await resizeForUpload(localUri);
   let body: ArrayBuffer;
   try {
-    body = await (await fetch(localUri)).arrayBuffer();
+    body = await (await fetch(resized?.photo ?? localUri)).arrayBuffer();
   } catch {
     throw new CommunityError('failed');
   }

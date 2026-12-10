@@ -11,6 +11,10 @@ const BUNDLE_ID = 'com.yarapps.cookingapp';
 
 const EAS_PROJECT_ID = '53f6313f-5619-4393-abd4-d12ec0d856cd';
 
+// The app's Apple ID in App Store Connect (10.12.2026), for the App Store link in F7 «Поділитись».
+// Public; APP_STORE_ID overrides it.
+const APP_STORE_ID = process.env.APP_STORE_ID || '6843741836';
+
 // Firebase app config: the git-ignored copies in `firebase/` locally, the EAS file variables in
 // cloud builds.
 const GOOGLE_SERVICES_JSON = process.env.GOOGLE_SERVICES_JSON ?? './firebase/google-services.json';
@@ -202,5 +206,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     revenueCatIosKey: process.env.REVENUECAT_IOS_KEY,
     revenueCatAndroidKey: process.env.REVENUECAT_ANDROID_KEY,
     revenueCatTestStoreKey: process.env.REVENUECAT_TEST_STORE_KEY,
+    // F7 «Поділитись»: the app's number in App Store Connect, for the App Store link. Public.
+    appStoreId: APP_STORE_ID,
   },
 });

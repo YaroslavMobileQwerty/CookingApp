@@ -43,8 +43,10 @@ const optional = <T>(value: T | null): T | undefined => (value === null ? undefi
 
 const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
 
-// `cover_photo` is `{ file, author?, license?, sourceUrl? }` (docs/02-architecture.md).
-export const coverOf = (cover: Json | null): Pick<Recipe, 'coverPhoto' | 'coverCredit'> => {
+// `cover_photo` is `{ file, author?, license?, sourceUrl?, blurhash? }` (docs/02-architecture.md).
+export const coverOf = (
+  cover: Json | null,
+): Pick<Recipe, 'coverPhoto' | 'coverCredit' | 'coverBlurhash'> => {
   if (!cover || typeof cover !== 'object' || Array.isArray(cover)) return {};
   if (typeof cover.file !== 'string') return {};
   const credit: PhotoCredit = {};
@@ -54,6 +56,7 @@ export const coverOf = (cover: Json | null): Pick<Recipe, 'coverPhoto' | 'coverC
   return {
     coverPhoto: cover.file,
     ...(Object.keys(credit).length > 0 ? { coverCredit: credit } : {}),
+    ...(typeof cover.blurhash === 'string' ? { coverBlurhash: cover.blurhash } : {}),
   };
 };
 
@@ -130,7 +133,11 @@ export const recipeToRows = (recipe: Recipe): RecipeInsertRows => ({
     title: recipe.title,
     description: recipe.description,
     cover_photo: recipe.coverPhoto
-      ? (toJson({ ...recipe.coverCredit, file: recipe.coverPhoto }) ?? null)
+      ? (toJson({
+          ...recipe.coverCredit,
+          file: recipe.coverPhoto,
+          ...(recipe.coverBlurhash ? { blurhash: recipe.coverBlurhash } : {}),
+        }) ?? null)
       : null,
     servings: recipe.servings,
     difficulty: recipe.difficulty ?? null,

@@ -10,9 +10,11 @@ import { useDraftsStore } from '~/shared/store/drafts';
 import { flushDelayedWrites } from '~/shared/store/persist';
 
 const mockRouter = { push: jest.fn(), back: jest.fn(), dismiss: jest.fn() };
+// E7 «Редагувати» opens the editor with `from=review`.
+let mockParams: { id: string; from?: string } = { id: 'd1' };
 jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
-  useLocalSearchParams: () => ({ id: 'd1' }),
+  useLocalSearchParams: () => mockParams,
 }));
 jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('~/shared/services/analytics', () => ({
@@ -45,6 +47,7 @@ describe('EditorBasicsScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockParams = { id: 'd1' };
     useDraftsStore.setState({ byId: { d1: DRAFT } });
     useAuthStore.setState({ status: 'ready', user: { id: 'u1', isAnonymous: false } });
   });
@@ -122,6 +125,18 @@ describe('EditorBasicsScreen', () => {
     expect(track).toHaveBeenCalledWith('editor_closed', { step: 'basics', choice: 'discard' });
     expect(mockRouter.dismiss).toHaveBeenCalledWith(1);
     expect(draft()).toBeUndefined();
+  });
+
+  it('E2 · opened from E7: «Назад» returns to the review, leaving closes both screens', async () => {
+    mockParams = { id: 'd1', from: 'review' };
+    await render(<EditorBasicsScreen />);
+
+    await fireEvent.press(screen.getByTestId('editor-back'));
+    expect(mockRouter.back).toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('editor-close'));
+    await fireEvent.press(screen.getByTestId('editor-close-save'));
+    expect(mockRouter.dismiss).toHaveBeenCalledWith(2);
   });
 
   it('E2 · «Зберегти чернетку й вийти» keeps the draft', async () => {

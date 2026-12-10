@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { thumbPath } from '~/domain/recipe/media';
 import type { FieldClock, FieldValues } from '~/domain/sync/merge';
+import { resizeForUpload } from '~/shared/services/photoResize';
 import type { RowKey, SyncTable } from '~/shared/store/syncQueue';
 
 // What the sync engine needs from the server. The Supabase implementation is below; tests use an
@@ -225,17 +227,30 @@ export const createSupabaseBackend = (
       add('steps', steps.data);
       return byId;
     },
+    // The photo goes shrunk, with its small copy for cards in `thumb/` (photoResize). A file that
+    // cannot be shrunk goes as it is, and is shown whole in cards too.
     uploadPhoto: async (localUri, path) => {
+      const resized = await resizeForUpload(localUri);
       let body: ArrayBuffer;
       try {
-        body = await (await fetch(localUri)).arrayBuffer();
+        body = await (await fetch(resized?.photo ?? localUri)).arrayBuffer();
       } catch (error) {
         throw new SyncFailure('rejected', `Photo file is gone: ${String(error)}`);
       }
+      const contentType = resized ? 'image/jpeg' : photoContentType(path);
       const { error } = await db.storage
         .from(PHOTO_BUCKET)
-        .upload(path, body, { contentType: photoContentType(path), upsert: true });
+        .upload(path, body, { contentType, upsert: true });
       if (error) throw storageFailure(error);
+      if (!resized) return;
+      try {
+        const thumb = await (await fetch(resized.thumb)).arrayBuffer();
+        await db.storage
+          .from(PHOTO_BUCKET)
+          .upload(thumbPath(path), thumb, { contentType: 'image/jpeg', upsert: true });
+      } catch {
+        // Without its copy the photo is shown whole.
+      }
     },
   };
 };

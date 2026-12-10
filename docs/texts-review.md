@@ -332,7 +332,11 @@
 | `editor.stepsScreen.ring` | Що написати, коли готово | What to say when it's done | Text, wenn es fertig ist | O que dizer quando estiver pronto | de: «Was steht da, wenn es fertig ist» → «Text, wenn es fertig ist». (Рядок цитують документи.) |  |
 | `editor.stepsScreen.parallelFailed` | Не вдалося розкласти — спробуй ще | Couldn't lay it out — try again | Planen hat nicht geklappt – versuch es noch einmal | Não deu para organizar — tente de novo | de: тире «—» → «–», як прийнято в німецькій. (Рядок цитують документи.) |  |
 | `editor.review.viewTracks` | Доріжки | Lanes | Bahnen | Faixas | «Доріжки»: en Lanes, de Bahnen, pt Faixas. Пейвол казав tracks / Spuren / trilhas — тепер так само, як тут. | Чи влаштовує lanes / Bahnen / faixas як переклад «Доріжки» в усьому застосунку? |
-| `editor.review.save` | Виглядає добре — зберегти | Looks good — save | Sieht gut aus – speichern | Está bom — salvar | de: тире як вище. (Рядок цитують документи.) |  |
+| `editor.review.save` | Підтвердити | Confirm | Bestätigen | Confirmar | (Рядок цитують документи.) |  |
+| `editor.review.newRecipe` | Новий рецепт | New recipe | Neues Rezept | Nova receita | Шапка E7 після імпорту й генерації. (Рядок цитують документи.) |  |
+| `editor.review.unsure` | У пунктирі — те, в чому AI не впевнений: {{count}} | Dashed values are the ones AI is unsure of: {{count}} | Gestrichelt: Werte, bei denen die KI unsicher ist: {{count}} | Em tracejado: valores em que a IA não tem certeza: {{count}} | Підказка над «Підтвердити». (Рядок цитують документи.) |  |
+| `editor.review.servings_*` | {{count}} порція / порції / порцій / порції | {{count}} serving / servings | {{count}} Portion / Portionen | {{count}} porção / porções / porções |  |  |
+| `editor.review.tracks_*` | {{count}} доріжка / доріжки / доріжок / доріжки | {{count}} lane / lanes | {{count}} Bahn / Bahnen | {{count}} faixa / faixas / faixas |  |  |
 | `editor.ingredients.pasteHint.title` | Маєш готовий список? | Got a list already? | Schon eine Liste? | Já tem uma lista? | Новий рядок (E3, 08.12.2026). |  |
 | `editor.ingredients.pasteHint.body` | Скопіюй інгредієнти з сайту чи нотаток і встав разом. Назву, кількість і одиницю розкладемо самі. | Copy the ingredients from a website or your notes and paste them all at once. We’ll sort out the name, amount and unit. | Kopiere die Zutaten von einer Website oder aus deinen Notizen und füge sie auf einmal ein. Name, Menge und Einheit sortieren wir selbst. | Copie os ingredientes de um site ou das suas notas e cole tudo de uma vez. Nós separamos o nome, a quantidade e a unidade. | Новий рядок (E3). (Рядок цитують документи.) |  |
 | `editor.ingredients.pasteHint.exampleLine` · `exampleName` · `exampleAmount` · `exampleUnit` | борошно — 200 г · борошно · 200 · г | flour — 200 g · flour · 200 · g | Mehl — 200 g · Mehl · 200 · g | farinha — 200 g · farinha · 200 · g | Приклад розбору в блоці E3. |  |
@@ -371,6 +375,33 @@
 | `cooking.quickTimer.process.rest` | настоюю | resting | lasse ruhen | descansando | de: «ziehen lassen» → «lasse ruhen»: решта назв — перша особа («koche», «brate»), а «настоюю» в en/pt — «resting / descansando». | Назви процесів в uk — перша особа («варю», «смажу»), в en/pt — дієприкметники («boiling»). Так задумано? |
 | `cooking.quickTimer.minutes` | хв | min | Min. | min |  |  |
 | `cooking.quickTimer.seconds` | с | sec | Sek. | s |  |  |
+| `cooking.stepTimer.add` | Додати таймер | Add a timer | Timer hinzufügen | Adicionar timer | Підпис «+» біля блоку таймерів для читача екрана. |  |
+| `cooking.stepTimer.caption` | Крок {{index}} · {{track}} | Step {{index}} · {{track}} | Schritt {{index}} · {{track}} | Passo {{index}} · {{track}} | Підзаголовок шторки свого таймера. |  |
+| `cooking.stepTimer.captionNoTrack` | Крок {{index}} | Step {{index}} | Schritt {{index}} | Passo {{index}} | Те саме, коли в кроку немає посуду. |  |
+| `cooking.prep.pickerEverywhere` | Усі рецепти | All recipes | Alle Rezepte | Todas as receitas | Розділ шторки «Додати страву». (Рядок цитують документи.) |  |
+| `cooking.prep.pickerSearching` | Шукаю серед усіх рецептів… | Searching all recipes… | Suche in allen Rezepten… | Buscando em todas as receitas… |  |  |
+| `cooking.prep.pickerOffline` | Без мережі шукаю лише в книзі | Offline: searching your book only | Offline: Suche nur im Buch | Sem internet: buscando só no seu livro | (Рядок цитують документи.) |  |
+| `cooking.prep.pickerSearchFailed` | Не вдалося пошукати серед усіх рецептів | Couldn't search all recipes | Suche in allen Rezepten fehlgeschlagen | Não foi possível buscar em todas as receitas |  |  |
+| `cooking.prep.pickerEverywhereNone` | Серед усіх рецептів теж немає | Not among all recipes either | Auch unter allen Rezepten nicht | Também não está entre todas as receitas |  |  |
+| `cooking.prep.pickerLoading` | Завантажую… | Loading… | Wird geladen… | Carregando… | (Рядок цитують документи.) |  |
+| `cooking.prep.pickerLoadFailed` | Не вдалося завантажити рецепт | Couldn't load the recipe | Rezept konnte nicht geladen werden | Não foi possível carregar a receita | Тост. (Рядок цитують документи.) |  |
+| `cooking.finish.shareText` | Сьогодні на столі — «{{title}}», приготовано з CookMore. Класний рецепт! | On the table today: “{{title}}”, cooked with CookMore. Great recipe! | Heute auf dem Tisch: „{{title}}“, gekocht mit CookMore. Tolles Rezept! | Hoje na mesa: “{{title}}”, feito com o CookMore. Receita ótima! | Підпис до «Поділитись» на F7; uk безособово, щоб не вгадувати рід. (Рядок цитують документи.) |  |
+| `cooking.finish.madeWith` | приготовано з CookMore | cooked with CookMore | gekocht mit CookMore | feito com o CookMore | Напис на листівці праворуч від зірок. (Рядок цитують документи.) |  |
+| `cooking.finish.hintEmpty` | Тапни зірки, щоб оцінити, і рамку — щоб додати фото | Tap the stars to rate and the frame to add a photo | Tippe auf die Sterne zum Bewerten und auf den Rahmen für ein Foto | Toque nas estrelas para avaliar e no quadro para adicionar uma foto | (Рядок цитують документи.) |  |
+| `cooking.finish.hintPhoto` | Друзі отримають цю листівку картинкою | Friends will get this postcard as a picture | Deine Freunde bekommen diese Karte als Bild | Seus amigos vão receber este cartão como imagem | (Рядок цитують документи.) |  |
+| `cooking.finish.shareCard` | Поділитись листівкою | Share the postcard | Karte teilen | Compartilhar o cartão | (Рядок цитують документи.) |  |
+| `cooking.finish.noteLabel` | Нотатка до рецепта | Note to the recipe | Notiz zum Rezept | Nota para a receita |  |  |
+| `cooking.finish.noteCount` | {{count}} / {{max}} | {{count}} / {{max}} | {{count}} / {{max}} | {{count}} / {{max}} |  |  |
+| `cooking.finish.noteHint` | Буде в рецепті, у «Мої нотатки» | It will be in the recipe, under “My notes” | Steht dann im Rezept unter „Meine Notizen“ | Vai ficar na receita, em “Minhas notas” | Змінено: було «нотатка ляже в зошит цього рецепта». (Рядок цитують документи.) |  |
+| `recipe.cover.mine` | Моє · {{date}} | Mine · {{date}} | Meins · {{date}} | Minha · {{date}} | Мітка на моєму фото з F7. (Рядок цитують документи.) |  |
+| `recipe.cover.caption` | «{{caption}}» | “{{caption}}” | „{{caption}}“ | “{{caption}}” | Мій підпис до фото під рамкою. |  |
+| `recipe.cover.position` | Фото {{current}} з {{total}} | Photo {{current}} of {{total}} | Foto {{current}} von {{total}} | Foto {{current}} de {{total}} | Для читача екрана. |  |
+| `recipe.notes.title` | Мої нотатки | My notes | Meine Notizen | Minhas notas | (Рядок цитують документи.) |  |
+| `recipe.notes.add` | Дописати | Add a note | Notiz schreiben | Anotar | (Рядок цитують документи.) |  |
+| `recipe.notes.when` | {{date}} · {{source}} | {{date}} · {{source}} | {{date}} · {{source}} | {{date}} · {{source}} |  |  |
+| `recipe.notes.source.cooking` | під час готування | while cooking | beim Kochen | durante o preparo | (Рядок цитують документи.) |  |
+| `recipe.notes.source.finish` | після готування | after cooking | nach dem Kochen | depois do preparo | (Рядок цитують документи.) |  |
+| `recipe.notes.source.recipe` | у рецепті | in the recipe | im Rezept | na receita | (Рядок цитують документи.) |  |
 | `cooking.timers.expand` | Розгорнути таймери | Expand timers | Timer aufklappen | Expandir timers | pt: «Abrir» → «Expandir», у пару до «Recolher». |  |
 | `cooking.step.stateRunning` | таймер уже вгорі — іди далі | the timer is up top — keep going | der Timer läuft oben – mach weiter | o timer está lá em cima — siga em frente | de: тире «—» → «–». |  |
 | `cooking.dependency.title` | {{label}} ще на таймері — {{time}} | {{label}} is still on the timer — {{time}} | {{label}} läuft noch – {{time}} | {{label}} ainda está no timer — {{time}} | de: тире «—» → «–». |  |

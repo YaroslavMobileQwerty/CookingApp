@@ -9,6 +9,7 @@ export interface TodayItem {
   parallel?: string;
   process: ProcessGroup;
   coverPhoto?: string;
+  coverBlurhash?: string;
   // Absent on my own recipes.
   isSaved?: boolean;
 }

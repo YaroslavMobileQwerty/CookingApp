@@ -21,6 +21,7 @@ export const RecipeCard = ({
   parallel,
   process,
   coverPhoto,
+  coverBlurhash,
   hasDivider,
   onPress,
   onLongPress,
@@ -49,6 +50,8 @@ export const RecipeCard = ({
       <View style={styles.thumb}>
         <RecipePhoto
           path={coverPhoto}
+          isThumb
+          blurhash={coverBlurhash}
           accessibilityLabel={title}
           fallback={<ProcessIcon process={process} size={theme.metrics.photoThumb * ICON_SHARE} />}
           testID={testID && `${testID}-cover`}

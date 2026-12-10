@@ -373,6 +373,11 @@
       "ringing": "Пора зняти",
       "more": "+{{count}}"
     },
+    "stepTimer": {
+      "add": "Додати таймер",
+      "caption": "Крок {{index}} · {{track}}",
+      "captionNoTrack": "Крок {{index}}"
+    },
     "quickTimer": {
       "title": "Швидкий таймер",
       "process": {
@@ -509,20 +514,30 @@
         "multicooker": "мультиварку"
       },
       "pickerSearch": "Знайти рецепт",
-      "pickerNothingFound": "Такого рецепта в книзі немає"
+      "pickerNothingFound": "Такого рецепта в книзі немає",
+      "pickerEverywhere": "Усі рецепти",
+      "pickerSearching": "Шукаю серед усіх рецептів…",
+      "pickerOffline": "Без мережі шукаю лише в книзі",
+      "pickerSearchFailed": "Не вдалося пошукати серед усіх рецептів",
+      "pickerEverywhereNone": "Серед усіх рецептів теж немає",
+      "pickerLoading": "Завантажую…",
+      "pickerLoadFailed": "Не вдалося завантажити рецепт"
     },
     "finish": {
       "title": "Смачного!",
       "summary": "{{title}} · готували {{time}}",
-      "rateTitle": "Як вийшло?",
       "star": "{{count}} з 5",
       "photo": "Сфотографувати страву",
-      "notePlaceholder": "наступного разу менше солі",
-      "noteHint": "нотатка ляже в зошит цього рецепта",
+      "noteHint": "Буде в рецепті, у «Мої нотатки»",
       "share": "Поділитись",
+      "shareText": "Сьогодні на столі — «{{title}}», приготовано з CookMore. Класний рецепт!",
       "done": "Готово",
-      "photoPublic": "Фото видно всім",
-      "photoPrivate": "Фото лише для тебе"
+      "madeWith": "приготовано з CookMore",
+      "hintEmpty": "Тапни зірки, щоб оцінити, і рамку — щоб додати фото",
+      "hintPhoto": "Друзі отримають цю листівку картинкою",
+      "shareCard": "Поділитись листівкою",
+      "noteLabel": "Нотатка до рецепта",
+      "noteCount": "{{count}} / {{max}}"
     },
     "note": {
       "title": "Нотатка",
@@ -621,6 +636,21 @@
       "ask": "Запитати",
       "cooked": "Приготували",
       "allPhotos": "Усі фото"
+    },
+    "cover": {
+      "mine": "Моє · {{date}}",
+      "caption": "«{{caption}}»",
+      "position": "Фото {{current}} з {{total}}"
+    },
+    "notes": {
+      "title": "Мої нотатки",
+      "add": "Дописати",
+      "when": "{{date}} · {{source}}",
+      "source": {
+        "cooking": "під час готування",
+        "finish": "після готування",
+        "recipe": "у рецепті"
+      }
     }
   },
   "book": {
@@ -921,7 +951,16 @@
     },
     "review": {
       "title": "Перевірка плану",
-      "stepTitle": "{{index}}. {{title}}",
+      "newRecipe": "Новий рецепт",
+      "servings_one": "{{count}} порція",
+      "servings_few": "{{count}} порції",
+      "servings_many": "{{count}} порцій",
+      "servings_other": "{{count}} порції",
+      "tracks_one": "{{count}} доріжка",
+      "tracks_few": "{{count}} доріжки",
+      "tracks_many": "{{count}} доріжок",
+      "tracks_other": "{{count}} доріжки",
+      "unsure": "У пунктирі — те, в чому AI не впевнений: {{count}}",
       "checkHint": "Перевірити значення",
       "ok": "Гаразд",
       "discardTitle": "Відкинути рецепт?",
@@ -931,8 +970,7 @@
       "after": "після кроку {{steps}}",
       "atOnce": "одразу",
       "viewTracks": "Доріжки",
-      "confirmAll": "Підтвердити все ({{count}})",
-      "save": "Виглядає добре — зберегти",
+      "save": "Підтвердити",
       "edit": "Редагувати",
       "regenerate": "Згенерувати ще раз"
     }

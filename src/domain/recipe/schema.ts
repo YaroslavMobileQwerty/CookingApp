@@ -83,6 +83,7 @@ export const recipeSchema = z.object({
       sourceUrl: z.string().optional(),
     })
     .optional(),
+  coverBlurhash: z.string().optional(),
   servings: z.number().int().min(1),
   difficulty: z.enum(['easy', 'medium', 'hard']).optional(),
   cuisine: z.string().optional(),

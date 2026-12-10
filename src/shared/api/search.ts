@@ -38,6 +38,7 @@ export interface SearchHit {
   process: ProcessGroup;
   // The cover's path in storage or on the device; none without a photo.
   coverPhoto?: string;
+  coverBlurhash?: string;
   // None for a base recipe.
   authorId?: string;
   authorName?: string;
@@ -71,10 +72,12 @@ const failureFrom = (error: { message?: string }): SearchError =>
 const isProcess = (value: string | null): value is ProcessGroup =>
   value !== null && (PROCESS_GROUPS as readonly string[]).includes(value);
 
-// Only the photo's path: the card shows no credit (the recipe screen does).
-export const withCover = (cover: Parameters<typeof coverOf>[0]): Pick<SearchHit, 'coverPhoto'> => {
-  const { coverPhoto } = coverOf(cover);
-  return coverPhoto ? { coverPhoto } : {};
+// Only the photo's path and blurhash: the card shows no credit (the recipe screen does).
+export const withCover = (
+  cover: Parameters<typeof coverOf>[0],
+): Pick<SearchHit, 'coverPhoto' | 'coverBlurhash'> => {
+  const { coverPhoto, coverBlurhash } = coverOf(cover);
+  return coverPhoto ? { coverPhoto, ...(coverBlurhash ? { coverBlurhash } : {}) } : {};
 };
 
 export const hitFromRecipe = (recipe: Recipe): SearchHit => {
@@ -86,6 +89,7 @@ export const hitFromRecipe = (recipe: Recipe): SearchHit => {
     parallelTimers: parallelTimers([recipe], schedule),
     process: mainProcess(recipe),
     ...(recipe.coverPhoto ? { coverPhoto: recipe.coverPhoto } : {}),
+    ...(recipe.coverBlurhash ? { coverBlurhash: recipe.coverBlurhash } : {}),
   };
 };
 

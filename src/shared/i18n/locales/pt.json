@@ -369,6 +369,11 @@
       "ringing": "Hora de tirar",
       "more": "+{{count}}"
     },
+    "stepTimer": {
+      "add": "Adicionar timer",
+      "caption": "Passo {{index}} · {{track}}",
+      "captionNoTrack": "Passo {{index}}"
+    },
     "quickTimer": {
       "title": "Timer rápido",
       "process": {
@@ -501,20 +506,30 @@
         "multicooker": "a panela elétrica"
       },
       "pickerSearch": "Buscar receita",
-      "pickerNothingFound": "Nenhuma receita assim no seu livro"
+      "pickerNothingFound": "Nenhuma receita assim no seu livro",
+      "pickerEverywhere": "Todas as receitas",
+      "pickerSearching": "Buscando em todas as receitas…",
+      "pickerOffline": "Sem internet: buscando só no seu livro",
+      "pickerSearchFailed": "Não foi possível buscar em todas as receitas",
+      "pickerEverywhereNone": "Também não está entre todas as receitas",
+      "pickerLoading": "Carregando…",
+      "pickerLoadFailed": "Não foi possível carregar a receita"
     },
     "finish": {
       "title": "Bom apetite!",
       "summary": "{{title}} · preparado em {{time}}",
-      "rateTitle": "Como ficou?",
       "star": "{{count}} de 5",
       "photo": "Fotografar o prato",
-      "notePlaceholder": "menos sal da próxima vez",
-      "noteHint": "a nota vai para o caderno desta receita",
+      "noteHint": "Vai ficar na receita, em “Minhas notas”",
       "share": "Compartilhar",
+      "shareText": "Hoje na mesa: “{{title}}”, feito com o CookMore. Receita ótima!",
       "done": "Pronto",
-      "photoPublic": "Foto visível para todos",
-      "photoPrivate": "Foto só para você"
+      "madeWith": "feito com o CookMore",
+      "hintEmpty": "Toque nas estrelas para avaliar e no quadro para adicionar uma foto",
+      "hintPhoto": "Seus amigos vão receber este cartão como imagem",
+      "shareCard": "Compartilhar o cartão",
+      "noteLabel": "Nota para a receita",
+      "noteCount": "{{count}} / {{max}}"
     },
     "note": {
       "title": "Nota",
@@ -612,6 +627,21 @@
       "ask": "Perguntar",
       "cooked": "Quem fez",
       "allPhotos": "Todas as fotos"
+    },
+    "cover": {
+      "mine": "Minha · {{date}}",
+      "caption": "“{{caption}}”",
+      "position": "Foto {{current}} de {{total}}"
+    },
+    "notes": {
+      "title": "Minhas notas",
+      "add": "Anotar",
+      "when": "{{date}} · {{source}}",
+      "source": {
+        "cooking": "durante o preparo",
+        "finish": "depois do preparo",
+        "recipe": "na receita"
+      }
     }
   },
   "book": {
@@ -905,7 +935,14 @@
     },
     "review": {
       "title": "Revisar o plano",
-      "stepTitle": "{{index}}. {{title}}",
+      "newRecipe": "Nova receita",
+      "servings_one": "{{count}} porção",
+      "servings_many": "{{count}} porções",
+      "servings_other": "{{count}} porções",
+      "tracks_one": "{{count}} faixa",
+      "tracks_many": "{{count}} faixas",
+      "tracks_other": "{{count}} faixas",
+      "unsure": "Em tracejado: valores em que a IA não tem certeza: {{count}}",
       "checkHint": "Verificar este valor",
       "ok": "OK",
       "discardTitle": "Descartar a receita?",
@@ -915,8 +952,7 @@
       "after": "depois do passo {{steps}}",
       "atOnce": "na hora",
       "viewTracks": "Faixas",
-      "confirmAll": "Confirmar tudo ({{count}})",
-      "save": "Está bom — salvar",
+      "save": "Confirmar",
       "edit": "Editar",
       "regenerate": "Gerar de novo"
     }

@@ -37,6 +37,7 @@ const HitRow = ({ hit, hasDivider, onOpen, onAdd, testID }: HitRowProps) => {
         <View style={styles.thumb}>
           <RecipePhoto
             path={hit.coverPhoto}
+            isThumb
             accessibilityLabel={hit.title}
             fallback={
               <ProcessIcon process={hit.process} size={theme.metrics.photoThumbSm * ICON_SHARE} />

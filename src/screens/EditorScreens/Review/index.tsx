@@ -7,8 +7,6 @@ import type { UncertainField } from '~/domain/ai/parallelize';
 import { processGroup } from '~/domain/cooking/process';
 import { recipePlanView } from '~/domain/cooking/view';
 import {
-  canSaveReview,
-  confirmAllReviewMarks,
   confirmReviewMark,
   draftToRecipe,
   reviewKey,
@@ -24,6 +22,7 @@ import { useDraft } from '~/shared/hooks/useDraft';
 import { track } from '~/shared/services/analytics';
 import { discardDraft } from '~/shared/services/book';
 import { Button } from '~/shared/ui/components/Button';
+import { DottedRow } from '~/shared/ui/components/DottedRow';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { SegmentedControl } from '~/shared/ui/components/SegmentedControl';
@@ -31,30 +30,26 @@ import { StyledText } from '~/shared/ui/components/StyledText';
 import { RecipePlanTimeline } from '~/widgets/RecipePlanTimeline';
 
 import { ReviewStepRow } from './sections/ReviewStepRow';
-import type { ReviewValue } from './sections/ReviewStepRow/types';
 import { ConfirmFieldSheet } from './sheets/ConfirmFieldSheet';
 import { DiscardSheet } from './sheets/DiscardSheet';
 import styles from './styles';
 
 const SECONDS_IN_MINUTE = 60;
-const REVIEW_FIELDS: readonly UncertainField[] = [
-  'duration',
-  'track',
-  'attention',
-  'dependsOn',
-  'process',
-];
+// The duration stands in the timer's place; these appear under the step while unsure.
+const OTHER_FIELDS: readonly UncertainField[] = ['track', 'attention', 'dependsOn', 'process'];
 
 type ReviewView = 'list' | 'timeline';
 
-// E7 · Перевірка плану (docs/06-interactions/E-create.md): the plan with the planner's unsure
-// values highlighted. Opened today after «Розкласти паралельно» (E4); import (E5) and generation
-// (E6) arrive later and land here too. After E4, «Редагувати» and «×» go back to the editor.
+// E7 · Перевірка плану (docs/06-interactions/E-create.md): the recipe as a page — title,
+// «Що треба», «Як готуємо» — with the planner's unsure values in dashed pills. Opened after import (E5), generation (E6) and «Розкласти паралельно» (E4).
+// Over the editor (`from=editor`), «Редагувати» and «×» go back to it; otherwise «Редагувати»
+// opens the editor on top, so «Назад» there returns here.
 export const ReviewScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const format = useCookingFormat();
-  const { draftId } = useLocalSearchParams<{ draftId: string }>();
+  const { draftId, from } = useLocalSearchParams<{ draftId: string; from?: string }>();
+  const isOverEditor = from === 'editor';
   const { draft, update } = useDraft(draftId);
   const publish = usePublishDraft();
   const { guardBook } = useLimitGates();
@@ -103,12 +98,24 @@ export const ReviewScreen = () => {
     }
   };
 
-  const values = (step: Step): ReviewValue[] =>
-    REVIEW_FIELDS.filter(field => field !== 'process' || isOpen(step.id, field)).map(field => ({
+  const duration = (step: Step) =>
+    step.durationSec || isOpen(step.id, 'duration')
+      ? { text: valueText(step, 'duration'), isHighlighted: isOpen(step.id, 'duration') }
+      : undefined;
+
+  const unsure = (step: Step) =>
+    OTHER_FIELDS.filter(field => isOpen(step.id, field)).map(field => ({
       field,
       text: valueText(step, field),
-      isHighlighted: isOpen(step.id, field),
     }));
+
+  const meta = [
+    planView.totalSec > 0 && format.duration(planView.totalSec),
+    t('editor.review.servings', { count: draft.servings }),
+    draft.tracks.length > 0 && t('editor.review.tracks', { count: draft.tracks.length }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const checkingStep = draft.steps.find(step => step.id === checking?.stepId);
   const checkingMark = review.marks.find(
@@ -127,17 +134,13 @@ export const ReviewScreen = () => {
     setChecking(null);
   };
 
-  const confirmAll = () => {
-    track('review_all_confirmed', { count: open.length });
-    update(confirmAllReviewMarks);
-  };
-
   const leave = () => {
-    if (source === 'parallelize') router.back();
+    if (isOverEditor) router.back();
     else router.dismiss();
   };
 
-  // A recipe past the book's limit opens J1; it is saved after a purchase.
+  // E7 «Підтвердити»: one tap accepts the values still highlighted and saves. A recipe past the
+  // book's limit opens J1; it is saved after a purchase.
   const handleSave = () => guardBook(() => void saveNow());
 
   const saveNow = async () => {
@@ -153,12 +156,12 @@ export const ReviewScreen = () => {
 
   const handleEdit = () => {
     track('review_edit_tapped', { source });
-    if (source === 'parallelize') {
+    if (isOverEditor) {
       router.back();
       return;
     }
     update(current => ({ ...current, step: 'basics' }));
-    router.replace({ pathname: '/editor/[id]/basics', params: { id: draft.id } });
+    router.push({ pathname: '/editor/[id]/basics', params: { id: draft.id, from: 'review' } });
   };
 
   // E7 «Згенерувати ще раз»: back to E6 with the same request; this answer is dropped, so it does
@@ -172,7 +175,7 @@ export const ReviewScreen = () => {
   const handleDiscard = () => {
     track('review_discarded', { source });
     setIsDiscarding(false);
-    if (source === 'parallelize') {
+    if (isOverEditor) {
       update(({ review: _review, ...current }) => revertParallel(current));
       leave();
       return;
@@ -184,8 +187,8 @@ export const ReviewScreen = () => {
   return (
     <Screen hasTopInset hasBottomInset testID="screen-E7">
       <View style={styles.header}>
-        <StyledText variant="titleMd" accessibilityRole="header">
-          {t('editor.review.title')}
+        <StyledText variant="caption" secondary>
+          {t(isOverEditor ? 'editor.review.title' : 'editor.review.newRecipe')}
         </StyledText>
         <IconButton
           icon="close"
@@ -194,71 +197,107 @@ export const ReviewScreen = () => {
           testID="review-close"
         />
       </View>
-      <View style={styles.controls}>
-        <SegmentedControl
-          options={[
-            { value: 'list', label: t('editor.stepsScreen.viewList') },
-            { value: 'timeline', label: t('editor.review.viewTracks') },
-          ]}
-          selectedValue={view}
-          onChange={next => {
-            setView(next);
-            track('review_view_changed', { view: next });
-          }}
-          testID="review-view"
-        />
-        {open.length > 0 && (
-          <Button
-            label={t('editor.review.confirmAll', { count: open.length })}
-            variant="secondary"
-            size="md"
-            onPress={confirmAll}
-            testID="review-confirm-all"
-          />
-        )}
-      </View>
       <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent}>
-        {view === 'list' ? (
-          draft.steps.map((step, index) => (
-            <ReviewStepRow
-              key={step.id}
-              index={index}
-              title={step.title}
-              values={values(step)}
-              onValuePress={field => setChecking({ stepId: step.id, field })}
-              testID={`review-step-${step.id}`}
-            />
-          ))
-        ) : (
-          <RecipePlanTimeline
-            rows={planView.rows}
-            totalSec={planView.totalSec}
-            testID="review-timeline"
-          />
+        <View style={styles.head}>
+          {draft.title.length > 0 && (
+            <StyledText variant="heading" accent accessibilityRole="header" testID="review-title">
+              {draft.title}
+            </StyledText>
+          )}
+          <StyledText variant="meta" secondary testID="review-meta">
+            {meta}
+          </StyledText>
+        </View>
+        {draft.ingredients.length > 0 && (
+          <View>
+            <View style={styles.sectionHead}>
+              <StyledText variant="titleSm" accessibilityRole="header">
+                {t('recipe.ingredients')}
+              </StyledText>
+            </View>
+            {draft.ingredients.map(item => (
+              <DottedRow
+                key={item.id}
+                name={item.name}
+                quantity={format.quantity(item)}
+                testID={`review-ingredient-${item.id}`}
+              />
+            ))}
+          </View>
         )}
+        <View>
+          <View style={styles.sectionHead}>
+            <StyledText variant="titleSm" accessibilityRole="header">
+              {t('recipe.steps')}
+            </StyledText>
+            <View style={styles.view}>
+              <SegmentedControl
+                options={[
+                  { value: 'list', label: t('editor.stepsScreen.viewList') },
+                  { value: 'timeline', label: t('editor.review.viewTracks') },
+                ]}
+                selectedValue={view}
+                onChange={next => {
+                  setView(next);
+                  track('review_view_changed', { view: next });
+                }}
+                tone="accent"
+                testID="review-view"
+              />
+            </View>
+          </View>
+          {view === 'list' ? (
+            draft.steps.map((step, index) => (
+              <ReviewStepRow
+                key={step.id}
+                number={String(index + 1)}
+                title={step.title}
+                track={isOpen(step.id, 'track') ? undefined : valueText(step, 'track') || undefined}
+                duration={duration(step)}
+                unsure={unsure(step)}
+                onValuePress={field => setChecking({ stepId: step.id, field })}
+                testID={`review-step-${step.id}`}
+              />
+            ))
+          ) : (
+            <RecipePlanTimeline
+              rows={planView.rows}
+              totalSec={planView.totalSec}
+              testID="review-timeline"
+            />
+          )}
+        </View>
       </ScrollView>
       <View style={styles.footer}>
+        {open.length > 0 && (
+          <StyledText variant="caption" secondary isCentered testID="review-unsure">
+            {t('editor.review.unsure', { count: open.length })}
+          </StyledText>
+        )}
         <Button
           label={t('editor.review.save')}
           onPress={handleSave}
-          isDisabled={!canSaveReview(review)}
           isLoading={publish.isPending}
           testID="review-save"
         />
-        <Button
-          label={t('editor.review.edit')}
-          variant="ghost"
-          onPress={handleEdit}
-          testID="review-edit"
-        />
-        {source === 'ai' && (
+        <View style={styles.links}>
           <Button
-            label={t('editor.review.regenerate')}
+            label={t('editor.review.edit')}
             variant="ghost"
-            onPress={handleRegenerate}
-            testID="review-regenerate"
+            size="md"
+            onPress={handleEdit}
+            testID="review-edit"
           />
-        )}
+          {source === 'ai' && (
+            <Button
+              label={t('editor.review.regenerate')}
+              variant="ghost"
+              size="md"
+              onPress={handleRegenerate}
+              testID="review-regenerate"
+            />
+          )}
+        </View>
       </View>
       <ConfirmFieldSheet
         isOpen={checking !== null}

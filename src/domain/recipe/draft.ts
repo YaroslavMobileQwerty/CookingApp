@@ -613,11 +613,6 @@ export const reviewKey = (mark: { stepId: string; field: UncertainField }): stri
 export const unconfirmedMarks = (review: DraftReview): UncertainMark[] =>
   review.marks.filter(mark => !review.confirmed.includes(reviewKey(mark)));
 
-// E7 «Виглядає добре — зберегти» waits while a timer's duration is unconfirmed: a wrong timer
-// spoils the dish (E-create.md, «Припущення»).
-export const canSaveReview = (review: DraftReview): boolean =>
-  unconfirmedMarks(review).every(mark => mark.field !== 'duration');
-
 export const confirmReviewMark = (
   draft: RecipeDraft,
   mark: { stepId: string; field: UncertainField },
@@ -635,11 +630,3 @@ export const confirmReviewMark = (
     },
   };
 };
-
-export const confirmAllReviewMarks = (draft: RecipeDraft): RecipeDraft =>
-  draft.review
-    ? {
-        ...draft,
-        review: { ...draft.review, confirmed: draft.review.marks.map(reviewKey) },
-      }
-    : draft;

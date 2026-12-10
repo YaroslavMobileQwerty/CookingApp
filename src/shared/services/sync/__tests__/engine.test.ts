@@ -73,8 +73,11 @@ const createServer = () => {
       row.updatedAt = now();
       return { status: 'ok', updatedAt: row.updatedAt };
     },
+    // As `replace_recipe_parts` does, writing the parts touches the recipe row as well.
     replaceParts: async (recipeId, next) => {
       parts.set(recipeId, next);
+      const row = rows.get(id('recipes', { id: recipeId }));
+      if (row) row.updatedAt = now();
     },
     pull: async (table, _keyColumns, after, limit) =>
       [...rows.values()]
@@ -198,6 +201,20 @@ describe('pushChange', () => {
   });
 
   it('replaces the parts of a recipe and only then records their clock', async () => {
+    const server = createServer();
+    const parts: RecipeParts = { tracks: [{ id: 't1' }], ingredients: [], steps: [{ id: 's1' }] };
+
+    // Sent at the first try, though writing the parts moved the row's time.
+    await expect(
+      pushChange(
+        change('recipes', RECIPE, { ...RECIPE_FIELDS, [PARTS_FIELD]: parts }, 100),
+        server.backend,
+      ),
+    ).resolves.toBe('sent');
+    expect(server.parts.get('recipe-1')).toEqual(parts);
+  });
+
+  it('keeps the recipe row without the parts field', async () => {
     const server = createServer();
     const parts: RecipeParts = { tracks: [{ id: 't1' }], ingredients: [], steps: [{ id: 's1' }] };
 

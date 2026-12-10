@@ -10,6 +10,8 @@ export interface RecipeCardProps {
   process: ProcessGroup;
   // The recipe's `coverPhoto`.
   coverPhoto?: string;
+  // The recipe's `coverBlurhash`, painted while the cover loads.
+  coverBlurhash?: string;
   hasDivider: boolean;
   onPress: () => void;
   // H1 «Довгий тап»: the card's menu. Also offered to screen readers as an action named

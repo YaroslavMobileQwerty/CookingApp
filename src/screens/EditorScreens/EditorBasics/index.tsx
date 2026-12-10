@@ -41,7 +41,9 @@ const SCREENS_TO_LEAVE = 1;
 export const EditorBasicsScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  // Opened by E7 «Редагувати», the editor sits on top of the review: leaving closes both.
+  const screensToLeave = SCREENS_TO_LEAVE + (from === 'review' ? 1 : 0);
   const { draft, update } = useDraft(id);
   const isGuest = useAuthStore(state => state.user?.isAnonymous !== false);
   const [isTitleMissing, setIsTitleMissing] = useState(false);
@@ -101,20 +103,24 @@ export const EditorBasicsScreen = () => {
     }
     track('editor_step_completed', { step: STEP });
     update(current => ({ ...current, step: 'ingredients' }));
-    router.push({ pathname: '/editor/[id]/ingredients', params: { id: draft.id } });
+    router.push({ pathname: '/editor/[id]/ingredients', params: { id: draft.id, from } });
   };
 
   const handleClose = (choice: EditorCloseChoice) => {
     track('editor_closed', { step: STEP, choice });
     setIsClosing(false);
     if (choice === 'continue') return;
-    router.dismiss(SCREENS_TO_LEAVE);
+    router.dismiss(screensToLeave);
     if (choice === 'discard') discardDraft(draft.id);
   };
 
   return (
     <Screen hasTopInset hasBottomInset testID="screen-E2">
-      <EditorHeader step={STEP} onClose={() => setIsClosing(true)} />
+      <EditorHeader
+        step={STEP}
+        onClose={() => setIsClosing(true)}
+        onBack={from === 'review' ? () => router.back() : undefined}
+      />
       <FormScroll testID="editor-basics">
         <View style={styles.form}>
           <View style={styles.head}>

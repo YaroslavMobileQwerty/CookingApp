@@ -1,4 +1,7 @@
+import { thumbPath } from '~/domain/recipe/media';
 import type { Recipe } from '~/domain/recipe/types';
+
+import type { EncodedPhoto } from '../media/encode';
 
 import type { Fetch, MediaWikiClient } from './mediawiki';
 import type { Doubt, StoredFile } from './record';
@@ -10,6 +13,9 @@ import type { FileInfo } from './types';
 
 export interface MediaStorage {
   upload: (path: string, bytes: Uint8Array, contentType: string) => Promise<void>;
+  // Shrinks a downloaded file into the photo, its small copy and a blurhash. Left out in a dry run
+  // and in tests, where the file is stored as it came.
+  encode?: (bytes: Uint8Array) => Promise<EncodedPhoto>;
 }
 
 // Licences that allow copying and changing with attribution.
@@ -22,6 +28,8 @@ const extension = (name: string): string => {
   const match = /\.([a-z0-9]+)$/i.exec(name);
   return (match?.[1] ?? 'jpg').toLowerCase().replace('jpeg', 'jpg');
 };
+
+const JPEG = 'image/jpeg';
 
 const CONTENT_TYPES: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -76,15 +84,19 @@ export const copyMedia = async (
       result.doubts.push({ stage: 'media', kind: 'downloadFailed', targetId: key, detail: name });
       continue;
     }
-    const ext = extension(name);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const encoded = storage.encode ? await storage.encode(bytes) : undefined;
+    const ext = encoded ? 'jpg' : extension(name);
     const path = `base/${recipe.id}/${key}.${ext}`;
-    await storage.upload(
-      path,
-      new Uint8Array(await response.arrayBuffer()),
-      CONTENT_TYPES[ext] ?? 'application/octet-stream',
-    );
+    if (encoded) {
+      await storage.upload(path, encoded.photo, JPEG);
+      await storage.upload(thumbPath(path), encoded.thumb, JPEG);
+    } else {
+      await storage.upload(path, bytes, CONTENT_TYPES[ext] ?? 'application/octet-stream');
+    }
     const stored: StoredFile = {
       file: path,
+      ...(encoded ? { blurhash: encoded.blurhash } : {}),
       ...(info.author ? { author: info.author } : {}),
       ...(info.license ? { license: info.license } : {}),
       ...(info.descriptionUrl ? { sourceUrl: info.descriptionUrl } : {}),

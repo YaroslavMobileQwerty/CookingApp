@@ -11,8 +11,13 @@ import { processGroup } from '~/domain/cooking/process';
 import { dishInk } from '~/domain/cooking/view';
 import { MAX_SERVINGS, MIN_SERVINGS, scaleIngredients } from '~/domain/recipe/scale';
 import type { Recipe, TrackKind } from '~/domain/recipe/types';
-import { useBookRecipes, useRecipe } from '~/shared/api/queries/recipes';
+import { emptyFilters } from '~/domain/search/filters';
+import { SUGGEST_MIN_LENGTH } from '~/domain/search/match';
+import { useBookRecipes, useLoadRecipe, useRecipe } from '~/shared/api/queries/recipes';
+import { useSearchResults } from '~/shared/api/queries/search';
+import { SearchError } from '~/shared/api/search';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
+import { useDebounced } from '~/shared/hooks/useDebounced';
 import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { useNotificationsPrimer } from '~/shared/hooks/useNotificationsPrimer';
 import { track } from '~/shared/services/analytics';
@@ -24,7 +29,9 @@ import {
   selectActiveCooking,
   useCookingSessionStore,
 } from '~/shared/store/cookingSession';
+import { useNetworkStore } from '~/shared/store/network';
 import { useServingsStore } from '~/shared/store/servings';
+import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
 import { Checkbox } from '~/shared/ui/components/Checkbox';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
@@ -34,6 +41,7 @@ import { Skeleton } from '~/shared/ui/components/Skeleton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { Icon } from '~/shared/ui/icons/Icon';
 import { AddRecipeSheet } from '~/widgets/AddRecipeSheet';
+import type { AddRecipeEverywhere } from '~/widgets/AddRecipeSheet/types';
 import { CookingConflictSheet } from '~/widgets/CookingConflictSheet';
 import { PlusButton } from '~/widgets/PlusButton';
 import { ProcessIcon } from '~/widgets/ProcessIcon';
@@ -52,6 +60,10 @@ const COOKWARE: Partial<
   grill: 'cooking.prep.cookware.grill',
   multicooker: 'cooking.prep.cookware.multicooker',
 };
+
+// F1 «Додати страву»: the search over all recipes waits for a pause in typing, as C1 does.
+const SEARCH_DELAY_MS = 300;
+const NO_FILTERS = emptyFilters();
 
 // F1 · Підготовка (docs/06-interactions/F-cooking.md): the plan and the checklist before the
 // start. There is no session yet: «Поїхали» creates it.
@@ -77,6 +89,21 @@ export const CookingPrepScreen = () => {
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [prepDone, setPrepDone] = useState<ReadonlySet<string>>(new Set());
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  // «Додати страву»: the book is on the device; with the network the field also searches all
+  // recipes (C1 «Усі»). A recipe found there is loaded before it joins: the session itself never
+  // waits for the network.
+  const isOnline = useNetworkStore(state => state.isOnline);
+  const showToast = useToastStore(state => state.show);
+  const [pickerQuery, setPickerQuery] = useState('');
+  const settledQuery = useDebounced(pickerQuery.trim(), SEARCH_DELAY_MS);
+  const isQueryLongEnough = settledQuery.length >= SUGGEST_MIN_LENGTH;
+  const everywhereQuery = useSearchResults(
+    'all',
+    settledQuery,
+    NO_FILTERS,
+    isPickerOpen && isQueryLongEnough && isOnline,
+  );
+  const loadRecipe = useLoadRecipe();
   const hasReportedOpen = useRef(false);
 
   const first = firstQuery.data;
@@ -149,6 +176,41 @@ export const CookingPrepScreen = () => {
     setIsPickerOpen(false);
     setAdded(current => [...current, recipe]);
     track('prep_recipe_added', { recipe_id: recipe.id, recipes_count: dishes.length + 1 });
+  };
+
+  // A recipe from «Усі рецепти» joins once it is loaded; a failed load says so and keeps the sheet.
+  const pickEverywhere = (id: string) => {
+    const fail = () => showToast(t('cooking.prep.pickerLoadFailed'));
+    loadRecipe.mutate(id, {
+      onSuccess: recipe => {
+        if (!recipe) {
+          fail();
+          return;
+        }
+        setPickerQuery('');
+        addRecipe(recipe);
+      },
+      onError: fail,
+    });
+  };
+
+  const everywhere: AddRecipeEverywhere = {
+    hits: (everywhereQuery.data?.pages ?? []).flatMap(page =>
+      page.hits.map(hit => ({ id: hit.id, title: hit.title })),
+    ),
+    state: !isQueryLongEnough
+      ? 'idle'
+      : !isOnline
+        ? 'offline'
+        : everywhereQuery.isError
+          ? everywhereQuery.error instanceof SearchError && everywhereQuery.error.code === 'offline'
+            ? 'offline'
+            : 'failed'
+          : everywhereQuery.isSuccess
+            ? 'ready'
+            : 'loading',
+    pendingId: loadRecipe.isPending ? (loadRecipe.variables ?? null) : null,
+    onPick: pickEverywhere,
   };
 
   const removeRecipe = (id: string) => {
@@ -441,6 +503,8 @@ export const CookingPrepScreen = () => {
         inSession={new Set(dishes.map(recipe => recipe.id))}
         onPick={addRecipe}
         onDismiss={() => setIsPickerOpen(false)}
+        onQueryChange={setPickerQuery}
+        everywhere={everywhere}
       />
     </Screen>
   );

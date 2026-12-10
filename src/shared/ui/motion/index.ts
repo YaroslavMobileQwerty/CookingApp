@@ -1,6 +1,9 @@
 import { Easing as NativeEasing } from 'react-native';
 import {
   Easing,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
   ReduceMotion,
   useReducedMotion,
   type WithSpringConfig,
@@ -45,6 +48,15 @@ export const spring = {
   // Arrives later and settles softly.
   soft: springPreset(3 * durations.slow, 0.7),
 } as const;
+
+// One view on the screen gives way to another in place (F7 · the postcard and the note field):
+// what stays moves to its new place, what leaves fades out, what comes fades in. Skipped by
+// Reanimated when Reduce Motion is on.
+export const layoutChange = LinearTransition.duration(durations.normal)
+  .easing(Easing.bezier(...easing.standard))
+  .reduceMotion(ReduceMotion.System);
+export const fadeIn = FadeIn.duration(durations.normal).reduceMotion(ReduceMotion.System);
+export const fadeOut = FadeOut.duration(durations.fast).reduceMotion(ReduceMotion.System);
 
 // Scene transitions of a navigator, which runs them on its own native driver. A fade only, so it
 // needs no Reduce Motion variant: page changes keep a short fade there too.

@@ -1,9 +1,16 @@
-import { Image } from 'react-native';
+import { Image } from 'expo-image';
 
 import { signRecipeMedia } from '~/shared/api/recipeMedia';
 import { reportError } from '~/shared/services/crashReporting';
 import { getIsOnline } from '~/shared/services/network';
-import { cacheRecipeMedia, cacheRecipePhotos, recipeMediaUri } from '~/shared/services/recipeMedia';
+import {
+  cacheRecipeMedia,
+  cacheRecipePhotos,
+  cacheRecipeThumb,
+  cacheRecipeThumbs,
+  recipeMediaUri,
+  recipeThumbUri,
+} from '~/shared/services/recipeMedia';
 import { usePhotoUploadsStore } from '~/shared/store/photoUploads';
 import { useRecipeMediaStore } from '~/shared/store/recipeMedia';
 import { recipe, step } from '~/domain/recipe/__tests__/fixtures';
@@ -14,11 +21,12 @@ jest.mock('~/shared/services/crashReporting', () => ({ reportError: jest.fn() })
 
 const sign = jest.mocked(signRecipeMedia);
 const isOnline = jest.mocked(getIsOnline);
-const prefetch = jest.fn<Promise<boolean>, [string]>();
-const queryCache = jest.fn<
-  Promise<Record<string, 'memory' | 'disk' | 'disk/memory'>>,
-  [string[]]
->();
+const prefetch = jest.fn<Promise<boolean>, [string, string?]>();
+// The links whose copy is in the image cache.
+let onDisk = new Set<string>();
+const getCachePathAsync = jest.fn((url: string) =>
+  Promise.resolve(onDisk.has(url) ? `/cache/${url.length}` : null),
+);
 
 const signed = (path: string) => `https://storage/sign/${path}?token=t`;
 
@@ -30,22 +38,23 @@ beforeEach(() => {
     Object.fromEntries(paths.map(path => [path, signed(path)])),
   );
   prefetch.mockResolvedValue(true);
-  queryCache.mockResolvedValue({});
-  Object.assign(Image, { prefetch, queryCache });
+  onDisk = new Set();
+  Object.assign(Image, { prefetch, getCachePathAsync });
 });
 
 describe('recipe media', () => {
-  it('loads a stored photo into the image cache and remembers its link', async () => {
+  it('signs a stored photo and remembers its link, without loading it twice', async () => {
     await cacheRecipeMedia(['base/r/cover.jpg']);
 
     expect(sign).toHaveBeenCalledWith(['base/r/cover.jpg']);
-    expect(prefetch).toHaveBeenCalledWith(signed('base/r/cover.jpg'));
+    // The image on screen loads it into the cache as it draws.
+    expect(prefetch).not.toHaveBeenCalled();
     expect(recipeMediaUri('base/r/cover.jpg')).toBe(signed('base/r/cover.jpg'));
   });
 
   it('does not load a photo the image cache still holds', async () => {
     useRecipeMediaStore.setState({ byPath: { 'base/r/s1.jpg': 'https://old' } });
-    queryCache.mockResolvedValue({ 'https://old': 'disk' });
+    onDisk = new Set(['https://old']);
 
     await cacheRecipeMedia(['base/r/s1.jpg']);
 
@@ -62,12 +71,43 @@ describe('recipe media', () => {
     expect(recipeMediaUri('base/r/s1.jpg')).toBe(signed('base/r/s1.jpg'));
   });
 
-  it('a photo that fails to load is not remembered', async () => {
+  it('a photo that failed to load is signed again next time', async () => {
     prefetch.mockResolvedValue(false);
+    await cacheRecipePhotos([recipe('r', [step('s1', { photo: { file: 'base/r/s1.jpg' } })])]);
 
     await cacheRecipeMedia(['base/r/s1.jpg']);
 
-    expect(recipeMediaUri('base/r/s1.jpg')).toBeUndefined();
+    expect(sign).toHaveBeenCalledTimes(2);
+  });
+
+  it('the links asked for within one moment go as one request', async () => {
+    await Promise.all([
+      cacheRecipeMedia(['base/a/cover.jpg']),
+      cacheRecipeMedia(['base/b/cover.jpg']),
+      cacheRecipeMedia(['base/c/cover.jpg']),
+    ]);
+
+    expect(sign).toHaveBeenCalledTimes(1);
+    expect(sign).toHaveBeenCalledWith(['base/a/cover.jpg', 'base/b/cover.jpg', 'base/c/cover.jpg']);
+  });
+
+  it('a card gets the small copy of a photo', async () => {
+    await cacheRecipeThumbs(['base/r/cover.png', 'base/q/cover.jpg']);
+
+    expect(sign).toHaveBeenCalledWith(['base/r/thumb/cover.jpg', 'base/q/thumb/cover.jpg']);
+    expect(recipeThumbUri('base/r/cover.png')).toBe(signed('base/r/thumb/cover.jpg'));
+  });
+
+  it('a photo without a small copy is shown whole in a card', async () => {
+    sign.mockImplementation(async paths =>
+      Object.fromEntries(
+        paths.filter(path => !path.includes('/thumb/')).map(path => [path, signed(path)]),
+      ),
+    );
+
+    await cacheRecipeThumb('u1/r1/old.jpg');
+
+    expect(recipeThumbUri('u1/r1/old.jpg')).toBe(signed('u1/r1/old.jpg'));
   });
 
   it('offline it only looks, and asks nothing', async () => {
@@ -128,5 +168,8 @@ describe('recipe media', () => {
     ]);
 
     expect(sign).toHaveBeenCalledWith(['base/r/cover.jpg', 'base/r/s1.jpg']);
+    // Loaded ahead, so «Почати готувати» needs no request.
+    expect(prefetch).toHaveBeenCalledWith(signed('base/r/cover.jpg'), 'disk');
+    expect(prefetch).toHaveBeenCalledWith(signed('base/r/s1.jpg'), 'disk');
   });
 });

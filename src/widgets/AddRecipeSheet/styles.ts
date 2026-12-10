@@ -8,6 +8,11 @@ const styles = StyleSheet.create(theme => ({
   title: {
     paddingRight: theme.metrics.sheetTitleInset,
   },
+  // F1 · the matches among all recipes, under the book's.
+  everywhere: {
+    gap: theme.space.s4,
+    paddingTop: theme.space.s8,
+  },
 }));
 
 export default styles;

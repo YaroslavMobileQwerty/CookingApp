@@ -76,7 +76,9 @@ export const EditorStepsScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const format = useCookingFormat();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  // Opened by E7 «Редагувати», the editor sits on top of the review: leaving closes both.
+  const screensToLeave = SCREENS_TO_LEAVE + (from === 'review' ? 1 : 0);
   const { draft, update } = useDraft(id);
   const showToast = useToastStore(state => state.show);
   const parallelize = useParallelizeRecipe();
@@ -208,7 +210,10 @@ export const EditorStepsScreen = () => {
       });
       setView('timeline');
       if (reply.result.uncertain.length > 0)
-        router.push({ pathname: '/review/[draftId]', params: { draftId: draft.id } });
+        router.push({
+          pathname: '/review/[draftId]',
+          params: { draftId: draft.id, from: 'editor' },
+        });
     } catch (error) {
       const reason = error instanceof AiError ? error.code : 'unavailable';
       if (reason === 'subscription_required') {
@@ -271,20 +276,20 @@ export const EditorStepsScreen = () => {
       tracks_count: recipe.tracks.length,
       ingredients_count: recipe.ingredients.length,
     });
-    router.dismiss(SCREENS_TO_LEAVE);
+    router.dismiss(screensToLeave);
     router.push({ pathname: '/recipe/[id]', params: { id: recipe.id } });
   };
 
   const handleSaveDraft = () => {
     track('editor_closed', { step: STEP, choice: 'save' });
-    router.dismiss(SCREENS_TO_LEAVE);
+    router.dismiss(screensToLeave);
   };
 
   const handleClose = (choice: EditorCloseChoice) => {
     track('editor_closed', { step: STEP, choice });
     setIsClosing(false);
     if (choice === 'continue') return;
-    router.dismiss(SCREENS_TO_LEAVE);
+    router.dismiss(screensToLeave);
     if (choice === 'discard') discardDraft(draft.id);
   };
 

@@ -170,6 +170,30 @@ describe('CookingScreen', () => {
     expect(screen.getByTestId('timer-card-fry')).toBeTruthy();
   });
 
+  it('F2 · «+» adds a timer named after the step on screen; the step stays as it was', async () => {
+    start();
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('cooking-timer-add'));
+    expect(track).toHaveBeenCalledWith('quick_timer_opened', { source: 'cooking' });
+    expect(screen.getByTestId('step-timer-sheet')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('step-timer-preset-300'));
+    await fireEvent.press(screen.getByTestId('step-timer-start'));
+
+    const session = useCookingSessionStore.getState().session;
+    const quick = Object.entries(session?.quick ?? {});
+    expect(quick).toHaveLength(1);
+    expect(quick[0]?.[1]).toEqual({ process: 'other', label: 'Збий яйця' });
+    expect(session?.steps[quick[0]?.[0] ?? '']?.status).toBe('running');
+    expect(status('whisk')).toBe('todo');
+    expect(track).toHaveBeenCalledWith('quick_timer_started', {
+      process: 'other',
+      duration_sec: 300,
+      during_cooking: true,
+    });
+  });
+
   it('F2 · a step waiting for a running timer asks first', async () => {
     start();
     useCookingSessionStore.getState().completeStep('whisk', 3);

@@ -87,6 +87,7 @@ interface Entry extends BookItem {
   parallel?: string;
   process: ProcessGroup;
   coverPhoto?: string;
+  coverBlurhash?: string;
 }
 
 // H1 · Книга (docs/06-interactions/H-book.md). Everything here is on the device: the book works
@@ -132,6 +133,7 @@ export const BookScreen = () => {
         parallel: parallel > 1 ? t('book.parallel', { count: parallel }) : undefined,
         process: mainProcess(recipe),
         coverPhoto: recipe.coverPhoto,
+        coverBlurhash: recipe.coverBlurhash,
       };
     };
     return [
@@ -460,6 +462,7 @@ export const BookScreen = () => {
               parallel={entry.parallel}
               process={entry.process}
               coverPhoto={entry.coverPhoto}
+              coverBlurhash={entry.coverBlurhash}
               hasDivider={index > 0}
               onPress={() => openEntry(entry, index)}
               onLongPress={() => openMenu(entry)}

@@ -86,6 +86,7 @@ export const SearchStart = ({
                 parallel={item.parallel}
                 process={item.process}
                 coverPhoto={item.coverPhoto}
+                coverBlurhash={item.coverBlurhash}
                 hasDivider={index > 0}
                 onPress={() => onTodayOpen(item, index)}
                 bookmark={

@@ -181,6 +181,7 @@ export const DiscoverResultsScreen = () => {
                 meta={format.duration(match.totalSec)}
                 process={mainProcess(match.recipe)}
                 coverPhoto={match.recipe.coverPhoto}
+                coverBlurhash={match.recipe.coverBlurhash}
                 missing={match.missing.map(item => item.name)}
                 onOpen={() => open(match, index)}
                 onAddMissing={addMissing}

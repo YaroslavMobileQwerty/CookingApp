@@ -90,7 +90,7 @@ export type AnalyticsEvents = {
   cooking_next_step_tapped: { step_index: number };
   cooking_note_added: {
     recipe_id: string;
-    source: 'finish' | 'final_step' | 'recipe_menu' | 'book';
+    source: 'finish' | 'final_step' | 'recipe_menu' | 'book' | 'recipe';
     length: number;
   };
   cooking_plan_opened: { step_index: number };
@@ -311,7 +311,7 @@ export type AnalyticsEvents = {
   purchase_started: { plan: string };
   purchase_succeeded: { plan: string; offer_type: 'intro' | 'winback' | 'none' };
   question_answer_marked: { comment_id: string; marked: boolean };
-  quick_timer_opened: { source: 'home' | 'book' };
+  quick_timer_opened: { source: 'home' | 'book' | 'cooking' };
   quick_timer_preset_tapped: { duration_sec: number };
   quick_timer_process_selected: { process: string };
   quick_timer_started: { process: string; duration_sec: number; during_cooking: boolean };
@@ -361,7 +361,6 @@ export type AnalyticsEvents = {
     has_comment: boolean;
   };
   retry_tapped: { screen: string; error_code: string };
-  review_all_confirmed: { count: number };
   review_discarded: { source: 'import' | 'ai' | 'parallelize' };
   review_edit_tapped: { source: 'import' | 'ai' | 'parallelize' };
   review_field_confirmed: { field: string; changed: boolean };

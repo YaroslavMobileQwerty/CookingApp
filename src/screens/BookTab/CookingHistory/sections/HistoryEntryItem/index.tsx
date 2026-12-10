@@ -57,6 +57,7 @@ export const HistoryEntryItem = ({
         <View style={styles.thumb}>
           <RecipePhoto
             path={entry.thumb}
+            isThumb
             accessibilityLabel={entry.title}
             fallback={
               <ProcessIcon process={entry.process} size={theme.metrics.photoThumbSm * ICON_SHARE} />

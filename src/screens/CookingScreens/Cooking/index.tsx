@@ -44,6 +44,7 @@ import { localStepPhoto } from '~/shared/services/stepPhotos';
 import { useNotesStore } from '~/shared/store/notes';
 import { useToastStore } from '~/shared/store/toast';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
+import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { CookingNoteSheet } from '~/widgets/CookingNoteSheet';
 import type { TimerItem } from '~/widgets/TimerCard/types';
@@ -59,6 +60,8 @@ import { CookingExitSheet } from './sheets/CookingExitSheet';
 import { CookingPlanSheet } from './sheets/CookingPlanSheet';
 import type { PlanView } from './sheets/CookingPlanSheet/types';
 import { DependencySheet } from './sheets/DependencySheet';
+import { StepTimerSheet } from './sheets/StepTimerSheet';
+import type { StepTimerTarget } from './sheets/StepTimerSheet/types';
 import styles from './styles';
 
 type ViewMethod = 'auto' | 'swipe' | 'plan' | 'peek' | 'timer_detail';
@@ -69,6 +72,7 @@ type OpenSheet =
   | { kind: 'exitConfirm' }
   | { kind: 'finishConfirm'; count: number }
   | { kind: 'note' }
+  | { kind: 'stepTimer' }
   | { kind: 'detail'; stepId: string }
   | { kind: 'dependency'; view: StepView; blockingId: string };
 
@@ -131,6 +135,40 @@ export const CookingScreen = () => {
     [session, recipes, now, hints, t],
   );
   const pages: Page[] = useMemo(() => [...views, FINAL_PAGE], [views]);
+
+  // F2 · «+»: the step on screen, or the last one on the final page.
+  const stepView = views[Math.min(visibleIndex, views.length - 1)];
+  const stepTimerTarget: StepTimerTarget | null = stepView
+    ? {
+        stepId: stepView.step.id,
+        title: stepView.step.title,
+        process: stepView.step.process,
+        caption: stepView.trackLabel
+          ? t('cooking.stepTimer.caption', {
+              index: stepView.index + 1,
+              track: stepView.trackLabel,
+            })
+          : t('cooking.stepTimer.captionNoTrack', { index: stepView.index + 1 }),
+        ...(stepView.step.durationSec ? { durationSec: stepView.step.durationSec } : {}),
+      }
+    : null;
+
+  const openStepTimer = () => {
+    track('quick_timer_opened', { source: 'cooking' });
+    setSheet({ kind: 'stepTimer' });
+  };
+
+  // The timer is a quick timer named after the step: it rings, extends and is acknowledged like
+  // any other, and leaves the step itself as it is.
+  const startStepTimer = (durationSec: number) => {
+    if (!stepTimerTarget) return;
+    setSheet(NONE);
+    store().startQuickTimer({
+      process: stepTimerTarget.process,
+      label: stepTimerTarget.title,
+      durationSec,
+    });
+  };
   const isMultiDish = (session?.recipes.length ?? 0) > 1;
 
   // The first page: where cooking stopped — the first `todo` step, else «Смачного!».
@@ -519,14 +557,24 @@ export const CookingScreen = () => {
         </View>
       ) : (
         <View style={styles.body}>
-          <View style={styles.timers}>
-            <TimersBlock
-              timers={timers}
-              isExpanded={false}
-              onTimerPress={timer => pressTimer(timer, false)}
-              onTimerLongPress={longPressTimer}
-              testID="timers-block"
-            />
+          <View style={[styles.timers, styles.timersRow]}>
+            <View style={styles.timersBlock}>
+              <TimersBlock
+                timers={timers}
+                isExpanded={false}
+                onTimerPress={timer => pressTimer(timer, false)}
+                onTimerLongPress={longPressTimer}
+                testID="timers-block"
+              />
+            </View>
+            {stepTimerTarget && (
+              <IconButton
+                icon="plus"
+                accessibilityLabel={t('cooking.stepTimer.add')}
+                onPress={openStepTimer}
+                testID="cooking-timer-add"
+              />
+            )}
           </View>
           {block.isExpanded && timers.length > 0 && (
             <View style={styles.overlay}>
@@ -568,6 +616,13 @@ export const CookingScreen = () => {
         </View>
       )}
 
+      <StepTimerSheet
+        isOpen={sheet.kind === 'stepTimer'}
+        target={stepTimerTarget}
+        onPresetTap={sec => track('quick_timer_preset_tapped', { duration_sec: sec })}
+        onStart={startStepTimer}
+        onDismiss={() => setSheet(NONE)}
+      />
       <CookingPlanSheet
         isOpen={sheet.kind === 'plan'}
         steps={views}
@@ -684,7 +739,7 @@ export const CookingScreen = () => {
         })}
         initialRecipeId={views.at(-1)?.recipe.id ?? session.recipes[0]?.recipeId ?? ''}
         onSave={(recipeId, text) => {
-          addNote(recipeId, text, Date.now());
+          addNote(recipeId, text, Date.now(), 'cooking');
           track('cooking_note_added', {
             recipe_id: recipeId,
             source: 'final_step',

@@ -60,7 +60,9 @@ const itemKey = (item: IngredientListItem) =>
 export const EditorIngredientsScreen = () => {
   const { t } = useTranslation();
   const router = useRouter();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  // Opened by E7 «Редагувати», the editor sits on top of the review: leaving closes both.
+  const screensToLeave = SCREENS_TO_LEAVE + (from === 'review' ? 1 : 0);
   const { draft, update } = useDraft(id);
   const showToast = useToastStore(state => state.show);
   const catalogue = useProductCatalogue();
@@ -175,7 +177,7 @@ export const EditorIngredientsScreen = () => {
     setIsWarning(false);
     track('editor_step_completed', { step: STEP });
     update(current => ({ ...current, step: 'steps' }));
-    router.push({ pathname: '/editor/[id]/steps', params: { id: draft.id } });
+    router.push({ pathname: '/editor/[id]/steps', params: { id: draft.id, from } });
   };
 
   const handleNext = () => {
@@ -193,7 +195,7 @@ export const EditorIngredientsScreen = () => {
     track('editor_closed', { step: STEP, choice });
     setIsClosing(false);
     if (choice === 'continue') return;
-    router.dismiss(SCREENS_TO_LEAVE);
+    router.dismiss(screensToLeave);
     if (choice === 'discard') discardDraft(draft.id);
   };
 

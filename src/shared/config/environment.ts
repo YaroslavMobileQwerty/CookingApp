@@ -13,6 +13,10 @@ export interface AppConfig {
   google?: { webClientId?: string; iosClientId?: string };
   // RevenueCat public SDK keys: one per store, and the Test Store for development builds.
   revenueCat?: { ios?: string; android?: string; testStore?: string };
+  // The app's number in App Store Connect (APP_STORE_ID), for the App Store link.
+  appStoreId?: string;
+  // The Android package, which the Google Play link names.
+  androidPackage?: string;
 }
 
 const nonEmpty = (value: unknown): string | undefined =>
@@ -52,5 +56,7 @@ export const getConfig = (): AppConfig => {
       android: nonEmpty(extra.revenueCatAndroidKey),
       testStore: nonEmpty(extra.revenueCatTestStoreKey),
     }),
+    appStoreId: nonEmpty(extra.appStoreId),
+    androidPackage: nonEmpty(expoConfig?.android?.package),
   };
 };

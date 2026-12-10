@@ -53,3 +53,6 @@ coverage/
 
 # recipe-base pipeline work folder
 scripts/recipe-base/work/
+
+# Originals of the recipe photos, saved by `npm run media -- optimize`
+.media-backup/

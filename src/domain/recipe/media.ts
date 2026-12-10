@@ -10,6 +10,16 @@ export const recipePhotoFiles = (recipe: Recipe): string[] => [
   ]),
 ];
 
+// The small copy of a stored photo, for cards and lists: `thumb/` next to the photo, always JPEG
+// (`base/<id>/cover.png` → `base/<id>/thumb/cover.jpg`). Made by `scripts/media` for the base and
+// by the device for its own uploads; a photo without one is shown whole.
+export const thumbPath = (path: string): string => {
+  const slash = path.lastIndexOf('/');
+  const folder = path.slice(0, slash + 1);
+  const name = path.slice(slash + 1).replace(/\.[a-z0-9]+$/i, '');
+  return `${folder}thumb/${name}.jpg`;
+};
+
 export interface PhotoCreditLine {
   author?: string;
   license?: string;

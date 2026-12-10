@@ -1,45 +1,59 @@
+import { Image, type ImageSource } from 'expo-image';
 import { type ReactNode, useMemo, useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { useRecipeMediaUri } from '~/shared/hooks/useRecipeMediaUri';
-import { isRemote } from '~/shared/services/recipeMedia';
+import { useNetworkStore } from '~/shared/store/network';
 
 import styles from './styles';
 import type { RecipePhotoProps } from './types';
 
 // A recipe's cover (cards, D1 «Шапка», H2): it fills the frame the caller draws. The photo comes
-// from the device or its copy in the image cache, so a cover seen once shows offline; until it is
-// there, and when it cannot be shown, `fallback` stands in its place.
+// from the device or its copy in the image cache, so a cover seen once shows offline. While it
+// loads the cover's blurhash stands in its place; with neither, and when the photo cannot be
+// shown, `fallback` does.
 export const RecipePhoto = ({
   path,
+  isThumb = false,
+  blurhash,
   fallback = null,
   accessibilityLabel,
   frameStyle,
   testID,
 }: RecipePhotoProps) => {
-  const uri = useRecipeMediaUri(path);
+  const { theme } = useUnistyles();
+  const uri = useRecipeMediaUri(path, isThumb);
+  const isOnline = useNetworkStore(state => state.isOnline);
   const [failedUri, setFailedUri] = useState<string | null>(null);
-  // iOS shows the copy in the image cache even after its link expired, as Android always does.
-  const source = useMemo(
-    () => (uri ? (isRemote(uri) ? { uri, cache: 'force-cache' as const } : { uri }) : null),
-    [uri],
+  const placeholder = useMemo<ImageSource | undefined>(
+    () => (blurhash ? { blurhash } : undefined),
+    [blurhash],
+  );
+  // Offline a photo not on the device will not come: the blurhash would stay a blur for good.
+  const source = useMemo<ImageSource | null>(
+    () => (uri ? { uri } : path && placeholder && isOnline ? placeholder : null),
+    [uri, path, placeholder, isOnline],
   );
 
   const framed = (content: ReactNode) =>
     frameStyle ? <View style={frameStyle}>{content}</View> : content;
 
-  if (!source || failedUri === source.uri) return fallback === null ? null : framed(fallback);
+  if (!source || (uri && failedUri === uri)) return fallback === null ? null : framed(fallback);
 
   return framed(
     <Image
       source={source}
+      placeholder={uri ? placeholder : undefined}
+      placeholderContentFit="cover"
+      contentFit="cover"
+      cachePolicy="disk"
+      transition={theme.durations.fast}
       style={styles.image}
-      resizeMode="cover"
       accessible
       accessibilityRole="image"
       accessibilityLabel={accessibilityLabel}
-      accessibilityIgnoresInvertColors
-      onError={() => setFailedUri(source.uri)}
+      onError={() => setFailedUri(uri ?? null)}
       testID={testID}
     />,
   );

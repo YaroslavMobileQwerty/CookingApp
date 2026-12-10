@@ -10,6 +10,7 @@ export interface ProfileRecipeItem {
   parallel?: string;
   process: ProcessGroup;
   coverPhoto?: string;
+  coverBlurhash?: string;
 }
 
 // I1 / I2 «Фото»: a cooked-dish photo the person showed (plan 4.4).

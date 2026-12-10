@@ -21,6 +21,7 @@ import { useCollectionsStore } from '~/shared/store/collections';
 import { useDraftsStore } from '~/shared/store/drafts';
 import { useNotebookStore } from '~/shared/store/notebook';
 import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
+import { useRecentRecipesStore } from '~/shared/store/recentRecipes';
 import { useSavedRecipesStore } from '~/shared/store/savedRecipes';
 import { useSyncQueueStore } from '~/shared/store/syncQueue';
 
@@ -110,9 +111,14 @@ describe('book changes', () => {
     const collection = createCollection(' Свята ', 600, recipe.id);
     expect(collection.name).toBe('Свята');
 
+    // An edit of it was left unfinished, and it was opened lately.
+    useDraftsStore.getState().save({ ...DRAFT, id: recipe.id });
+    useRecentRecipesStore.getState().open(recipe.id);
     deleteOwnRecipe(recipe.id, 700);
 
     expect(useOwnRecipesStore.getState().byId[recipe.id]).toBeUndefined();
+    expect(useDraftsStore.getState().byId[recipe.id]).toBeUndefined();
+    expect(useRecentRecipesStore.getState().ids).not.toContain(recipe.id);
     expect(useNotebookStore.getState().byRecipe[recipe.id]).toBeUndefined();
     expect(useCollectionsStore.getState().byId[collection.id]?.recipeIds).toEqual([]);
     expect(entry('recipe_snapshots')[0]?.values.deleted_at).toBeTruthy();

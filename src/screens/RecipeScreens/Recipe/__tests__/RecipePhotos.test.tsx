@@ -7,6 +7,7 @@ import { RecipeScreen } from '~/screens/RecipeScreens/Recipe';
 import { getRecipe } from '~/shared/api/recipes';
 import i18n from '~/shared/i18n';
 import { cacheRecipeMedia } from '~/shared/services/recipeMedia';
+import { useHistoryStore } from '~/shared/store/history';
 import { useNotebookStore } from '~/shared/store/notebook';
 import { useOwnRecipesStore } from '~/shared/store/ownRecipes';
 import { useRecipeMediaStore } from '~/shared/store/recipeMedia';
@@ -62,6 +63,56 @@ describe('RecipeScreen · photos', () => {
     jest.clearAllMocks();
     useRecipeMediaStore.setState({ byPath: {} });
     useNotebookStore.setState({ byRecipe: {} });
+    useHistoryStore.setState({ entries: [] });
+  });
+
+  // A cooking of my recipe finished on F7 with a photo taken there.
+  const cooked = (id: string, cookedAt: number, uri: string, caption = '') => ({
+    id,
+    sessionId: id,
+    recipeId: MINE,
+    title: omelette.title,
+    servings: 2,
+    cookedAt,
+    elapsedSec: 600,
+    photo: { uri, caption, isPublic: false },
+  });
+
+  it('D1 · «Шапка»: with no cover of its own my photo from F7 becomes the cover', async () => {
+    mine({});
+    useHistoryStore.setState({
+      entries: [cooked('s1:own', Date.UTC(2026, 11, 10, 12), 'file:///photos/a.jpg', 'гостро')],
+    });
+
+    await renderScreen();
+
+    expect(screen.getByTestId('recipe-cover-s1:own').props.source).toEqual([
+      expect.objectContaining({ uri: 'file:///photos/a.jpg' }),
+    ]);
+    expect(screen.getByTestId('recipe-cover-tag-s1:own')).toHaveTextContent('Моє · 10 грудня');
+    expect(screen.getByTestId('recipe-cover-caption')).toHaveTextContent('«гостро»');
+    // One photo: nothing to page through.
+    expect(screen.queryByTestId('recipe-cover-dots')).toBeNull();
+  });
+
+  it('D1 · «Шапка»: the cover comes first, then my photos newest first, under dots', async () => {
+    useRecipeMediaStore.setState({ byPath: { [COVER]: 'https://signed/cover' } });
+    mine({ coverPhoto: COVER });
+    useHistoryStore.setState({
+      entries: [
+        cooked('s1:own', Date.UTC(2026, 11, 3, 12), 'file:///photos/old.jpg'),
+        cooked('s2:own', Date.UTC(2026, 11, 10, 12), 'file:///photos/new.jpg'),
+      ],
+    });
+
+    await renderScreen();
+
+    expect(screen.getByTestId('recipe-cover-pager')).toBeTruthy();
+    const keys = screen
+      .getAllByTestId(/^recipe-cover-(cover|s\d:own)$/)
+      .map(node => String(node.props.testID));
+    expect(keys).toEqual(['recipe-cover-cover', 'recipe-cover-s2:own', 'recipe-cover-s1:own']);
+    expect(screen.getByLabelText('Фото 1 з 3')).toBeTruthy();
   });
 
   it('D1 · «Шапка» shows the cover from the image cache', async () => {
@@ -70,10 +121,9 @@ describe('RecipeScreen · photos', () => {
 
     await renderScreen();
 
-    expect(screen.getByTestId('recipe-cover').props.source).toEqual({
-      uri: 'https://signed/cover',
-      cache: 'force-cache',
-    });
+    expect(screen.getByTestId('recipe-cover-cover').props.source).toEqual([
+      { uri: 'https://signed/cover' },
+    ]);
   });
 
   it('D1 · a cover not on the device yet is loaded; the page does not wait for it', async () => {
@@ -82,7 +132,7 @@ describe('RecipeScreen · photos', () => {
     await renderScreen();
 
     expect(cacheRecipeMedia).toHaveBeenCalledWith([COVER]);
-    expect(screen.queryByTestId('recipe-cover')).toBeNull();
+    expect(screen.queryByTestId('recipe-cover-cover')).toBeNull();
     // My own recipe draws no stand-in in an empty frame.
     expect(screen.queryByTestId('recipe-cover-placeholder')).toBeNull();
   });

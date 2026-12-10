@@ -1,4 +1,10 @@
-import { type QueryObserverResult, useQueries, useQuery } from '@tanstack/react-query';
+import {
+  type QueryObserverResult,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -34,6 +40,21 @@ export const useRecipe = (id: string | undefined) => {
   return own
     ? { ...query, data: own as Recipe | null, isPending: false, isSuccess: true, isError: false }
     : query;
+};
+
+// F1 «Усі рецепти»: one recipe loaded when it is picked, into the same cache D1 reads. `null`
+// when the server has no such recipe for the reader.
+export const useLoadRecipe = () => {
+  const locale = useRecipeLocale();
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      client.fetchQuery({
+        queryKey: keys.recipe.detail(id, locale),
+        queryFn: () => getRecipe(id, locale),
+        staleTime: Infinity,
+      }),
+  });
 };
 
 export const useStarterRecipes = () => {
