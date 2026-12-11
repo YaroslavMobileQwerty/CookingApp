@@ -185,6 +185,21 @@ describe('CookingFinishScreen', () => {
     });
   });
 
+  it('F7 · the notes written on F2 during this cooking stand under the postcard', async () => {
+    const sessionId = finishSession();
+    const startedAt = useCookingSessionStore.getState().session?.startedAt ?? 0;
+    const { addNote } = useNotesStore.getState();
+    addNote('omelette', 'старіша, з рецепта', startedAt - 1000, 'recipe');
+    addNote('omelette', 'з минулого готування', startedAt - 1000, 'cooking');
+    addNote('omelette', 'більше зелені', startedAt + 1000, 'cooking');
+    expect(sessionId).toBeTruthy();
+    await renderScreen();
+
+    const notes = screen.getAllByTestId('finish-note-text-omelette');
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toHaveTextContent('більше зелені');
+  });
+
   it('F7 · «Скасувати» unfolds the postcard and keeps nothing', async () => {
     finishSession();
     await renderScreen();

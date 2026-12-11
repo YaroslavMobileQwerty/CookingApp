@@ -4,6 +4,12 @@ import type { RecipeTranslation } from '~/domain/recipe/translation';
 
 import { type GenerateRequest, generateRequestSchema } from './generate';
 import {
+  type ImportPdfRequest,
+  importPdfRequestSchema,
+  type PdfLayoutRequest,
+  pdfLayoutRequestSchema,
+} from './importPdf';
+import {
   type ParallelizeRequest,
   parallelizeRequestSchema,
   type ParallelizeResult,
@@ -26,6 +32,8 @@ export type AiRequest =
   | { action: 'generate'; input: GenerateRequest; requestId?: string }
   | { action: 'translate'; input: TranslateRequest }
   | { action: 'recognize'; input: RecognizeRequest }
+  | { action: 'pdf_read'; input: ImportPdfRequest }
+  | { action: 'pdf_layout'; input: PdfLayoutRequest }
   | { action: 'cancel'; input: CancelRequest };
 export type AiAction = AiRequest['action'];
 export type AiModelAction = Exclude<AiAction, 'cancel'>;
@@ -39,6 +47,8 @@ export const aiRequestSchema = z.discriminatedUnion('action', [
   }),
   z.object({ action: z.literal('translate'), input: translateRequestSchema }),
   z.object({ action: z.literal('recognize'), input: recognizeRequestSchema }),
+  z.object({ action: z.literal('pdf_read'), input: importPdfRequestSchema }),
+  z.object({ action: z.literal('pdf_layout'), input: pdfLayoutRequestSchema }),
   z.object({ action: z.literal('cancel'), input: z.object({ requestId: z.uuid() }) }),
 ]) satisfies z.ZodType<AiRequest>;
 
@@ -47,7 +57,8 @@ export const aiRequestSchema = z.discriminatedUnion('action', [
 // - subscription_required, limit_reached: the paywall and the daily limit (J1);
 // - invalid_answer: the model answered outside the schema twice; the action is given back;
 // - unavailable: no provider configured, or the provider failed; the action is given back;
-// - cancelled: the app cancelled this generation before it started; nothing was spent.
+// - cancelled: the app cancelled this generation before it started; nothing was spent;
+// - no_text: E1 «З PDF», the file has no recipe text (a scan, a picture); nothing was spent.
 export const AI_ERROR_CODES = [
   'unauthorized',
   'bad_request',
@@ -56,6 +67,7 @@ export const AI_ERROR_CODES = [
   'invalid_answer',
   'unavailable',
   'cancelled',
+  'no_text',
 ] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];
 
@@ -67,6 +79,7 @@ export const AI_ERROR_STATUS: Record<AiErrorCode, number> = {
   invalid_answer: 502,
   unavailable: 503,
   cancelled: 409,
+  no_text: 422,
 };
 
 export interface AiErrorBody {
@@ -94,6 +107,14 @@ export const parallelizeReplySchema = z.object({
 // E6: the generated recipe on tracks, checked on E7 like a laid-out one.
 export type GenerateReply = ParallelizeReply;
 export const generateReplySchema = parallelizeReplySchema;
+
+// E1 «З PDF-файлу» (owner decision 11.12.2026): the server took the file or the ticked recipes and
+// works on them in the background; the app watches the job (`domain/ai/pdfJob.ts`).
+export interface AiJobReply {
+  jobId: string;
+}
+
+export const aiJobReplySchema = z.object({ jobId: z.uuid() }) satisfies z.ZodType<AiJobReply>;
 
 // `remaining` is missing when the translation was on the server already: it cost nothing.
 export interface TranslateReply {

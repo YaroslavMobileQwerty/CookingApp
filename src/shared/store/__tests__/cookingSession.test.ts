@@ -86,7 +86,10 @@ describe('cookingSession store', () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date('2026-12-06T18:00:00Z') });
     jest.clearAllMocks();
-    useCookingSessionStore.setState({ settings: DEFAULT_COOKING_SETTINGS });
+    useCookingSessionStore.setState({
+      settings: DEFAULT_COOKING_SETTINGS,
+      alarmSurface: 'cooking',
+    });
     store().clear();
     useCookingSessionStore.setState({ freeCookingsUsed: 0, countedSessionId: null });
   });
@@ -203,6 +206,26 @@ describe('cookingSession store', () => {
       app_state: 'foreground',
       concurrent_ringing: 1,
     });
+  });
+
+  it('F4 · away from F2 and the home screen the timer rings silently; the alarm comes back there', () => {
+    store().setAlarmSurface('other');
+    startOmelette();
+    store().startTimer('fry');
+
+    jest.advanceTimersByTime(120_100);
+
+    expect(store().rang).toEqual(['fry']);
+    expect(setAlarmQueue).toHaveBeenLastCalledWith([], { repeat: true });
+    expect(startAlarmVibration).not.toHaveBeenCalled();
+
+    store().setAlarmSurface('home');
+    expect(setAlarmQueue).toHaveBeenLastCalledWith(['pan'], { repeat: true });
+    expect(startAlarmVibration).toHaveBeenCalledWith(true);
+
+    store().setAlarmSurface('other');
+    expect(setAlarmQueue).toHaveBeenLastCalledWith([], { repeat: true });
+    expect(stopAlarmVibration).toHaveBeenCalled();
   });
 
   it('F4 · a process with its sound off only vibrates', () => {

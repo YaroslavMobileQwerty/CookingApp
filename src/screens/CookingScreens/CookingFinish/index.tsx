@@ -57,8 +57,7 @@ export const CookingFinishScreen = () => {
   const recipes = useCookingSessionStore(state => state.recipes);
   const entries = useHistoryStore(state => state.entries);
   const addNote = useNotesStore(state => state.addNote);
-  // Notes written on this screen, under each postcard.
-  const [notes, setNotes] = useState<Record<string, string[]>>({});
+  const notesByRecipe = useNotesStore(state => state.byRecipe);
   // The dish whose note field is open: its postcard folds over the field, the rest steps aside.
   const [noteFor, setNoteFor] = useState<string | null>(null);
   // The postcards, to draw into a picture for «Поділитись».
@@ -95,6 +94,14 @@ export const CookingFinishScreen = () => {
     title: dishes.map(dish => dish.title).join(', '),
     time: format.duration(elapsedSec),
   });
+  // F7 · under the postcard: the notes of this cooking, written on F2 («Дописати нотатку») or here.
+  const notesOf = (recipeId: string) =>
+    (notesByRecipe[recipeId] ?? [])
+      .filter(
+        note =>
+          note.at >= closed.startedAt && (note.source === 'cooking' || note.source === 'finish'),
+      )
+      .map(note => note.text);
   const entryOf = (recipeId: string) =>
     entries.find(entry => entry.id === historyEntryId(closed.id, recipeId));
 
@@ -145,7 +152,6 @@ export const CookingFinishScreen = () => {
 
   const handleSaveNote = (recipeId: string, text: string) => {
     addNote(recipeId, text, now(), 'finish');
-    setNotes(current => ({ ...current, [recipeId]: [...(current[recipeId] ?? []), text] }));
     setNoteFor(null);
     did.current.note = true;
     track('cooking_note_added', { recipe_id: recipeId, source: 'finish', length: text.length });
@@ -227,7 +233,7 @@ export const CookingFinishScreen = () => {
                 ink={dish.ink}
                 rating={entry?.rating}
                 photoUri={entry?.photo?.uri}
-                notes={notes[dish.recipeId] ?? []}
+                notes={notesOf(dish.recipeId)}
                 isComposing={noteFor === dish.recipeId}
                 cardRef={view => {
                   cards.current[dish.recipeId] = view;

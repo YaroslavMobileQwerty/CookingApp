@@ -1,35 +1,26 @@
 import { StyleSheet } from 'react-native-unistyles';
 
-// The row of `RecipeCard`, with a dashed frame where the cover is: this recipe does not exist yet.
 const styles = StyleSheet.create(theme => ({
-  row: {
-    minHeight: theme.metrics.photoThumb + theme.space.s12,
+  button: {
+    minHeight: theme.metrics.buttonLg,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.space.s12,
-    paddingTop: theme.space.s6,
-    paddingBottom: theme.space.s12,
-    borderBottomWidth: theme.borderWidth.hairline,
-    borderBottomColor: theme.colors.border.rule,
-  },
-  pressed: {
-    opacity: theme.opacity.pressed,
-  },
-  thumb: {
-    width: theme.metrics.photoThumb,
-    height: theme.metrics.photoThumb,
-    alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.sm,
+    gap: theme.space.s12,
+    marginTop: theme.space.s12,
+    paddingHorizontal: theme.space.s16,
+    paddingVertical: theme.space.s8,
+    borderRadius: theme.radius.md,
     borderWidth: theme.borderWidth.regular,
     borderStyle: 'dashed',
     borderColor: theme.colors.border.accent,
-    backgroundColor: theme.colors.surface.card,
+    backgroundColor: theme.colors.fill.accentTint,
   },
-  lines: {
-    flex: 1,
-    minWidth: 0,
-    gap: theme.space.s2,
+  label: {
+    flexShrink: 1,
+  },
+  pressed: {
+    opacity: theme.opacity.pressed,
   },
 }));
 

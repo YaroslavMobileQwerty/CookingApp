@@ -5,7 +5,7 @@ const styles = StyleSheet.create(theme => ({
     gap: theme.space.s16,
     paddingTop: theme.space.s12,
   },
-  // The cover tile stretches to the height of «Назва» and «Опис» beside it.
+  // The «Додати фото» tile stretches to the height of «Назва» and «Опис» beside it.
   head: {
     flexDirection: 'row',
     alignItems: 'stretch',
@@ -23,8 +23,10 @@ const styles = StyleSheet.create(theme => ({
     borderColor: theme.colors.border.accent,
     backgroundColor: theme.colors.fill.accentTint,
   },
+  // A chosen cover: full width at 4:3, so it reads as the photo it is.
   cover: {
-    width: theme.metrics.photoTile,
+    width: '100%',
+    aspectRatio: theme.metrics.photoAspect,
     overflow: 'hidden',
     borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.fill.track,

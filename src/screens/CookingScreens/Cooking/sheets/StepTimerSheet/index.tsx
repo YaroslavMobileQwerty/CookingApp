@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { processGroup } from '~/domain/cooking/process';
-import { canStartQuickTimer } from '~/domain/cooking/quickTimer';
+import { canStartQuickTimer, STEP_TIMER_PRESETS_SEC } from '~/domain/cooking/quickTimer';
 import { BottomSheet } from '~/shared/ui/components/BottomSheet';
 import { Button } from '~/shared/ui/components/Button';
 import { StyledText } from '~/shared/ui/components/StyledText';
@@ -53,6 +53,7 @@ export const StepTimerSheet = ({
             </View>
           </View>
           <TimerDurationPicker
+            presets={STEP_TIMER_PRESETS_SEC}
             durationSec={durationSec}
             onChange={setDurationSec}
             onPresetTap={onPresetTap}

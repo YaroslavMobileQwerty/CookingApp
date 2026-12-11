@@ -1,8 +1,9 @@
-import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 
+import { cardPhoto, latestCookedPhotos } from '~/domain/book/history';
 import { plan } from '~/domain/cooking/planner';
 import { mainProcess } from '~/domain/cooking/process';
 import { ADJUST_STEP_SEC } from '~/domain/cooking/constants';
@@ -15,6 +16,7 @@ import { useUnreadCount } from '~/shared/api/queries/people';
 import { useBookRecipes, useDeviceRecipes, useStarterRecipes } from '~/shared/api/queries/recipes';
 import { getConfig } from '~/shared/config/environment';
 import { FEATURES } from '~/shared/config/features';
+import { useAlarmSurface } from '~/shared/hooks/useAlarmSurface';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useNotificationsPrimer } from '~/shared/hooks/useNotificationsPrimer';
 import { useNow } from '~/shared/hooks/useNow';
@@ -22,6 +24,7 @@ import { track } from '~/shared/services/analytics';
 import { setMockOnline } from '~/shared/services/network';
 import { useAuthStore } from '~/shared/store/auth';
 import { selectActiveSession, useCookingSessionStore } from '~/shared/store/cookingSession';
+import { useHistoryStore } from '~/shared/store/history';
 import { useNetworkStore } from '~/shared/store/network';
 import { useRecentRecipesStore } from '~/shared/store/recentRecipes';
 import { useRecipeCreateStore } from '~/shared/store/recipeCreate';
@@ -29,10 +32,13 @@ import { Button } from '~/shared/ui/components/Button';
 import { Screen } from '~/shared/ui/components/Screen';
 import { AddRecipeSheet } from '~/widgets/AddRecipeSheet';
 import { DiscoverBanner } from '~/widgets/DiscoverBanner';
+import { FiltersSheet } from '~/widgets/FiltersSheet';
 import { OfflineBanner } from '~/widgets/OfflineBanner';
 import { TimerDetailSheet } from '~/widgets/TimerDetailSheet';
 
+import { useRecipePicker } from './hooks/useRecipePicker';
 import { useTodaySuggestions } from './hooks/useTodaySuggestions';
+import { useVisitedAt } from './hooks/useVisitedAt';
 import { ActiveCookingCard } from './sections/ActiveCookingCard';
 import { ContinueStrip } from './sections/ContinueStrip';
 import { HomeHeader } from './sections/HomeHeader';
@@ -45,6 +51,7 @@ import styles from './styles';
 
 const IS_DEVELOPMENT = getConfig().appEnv === 'development';
 const NO_RECIPES: ReadonlySet<string> = new Set();
+const NO_RECIPE_LIST: readonly Recipe[] = [];
 
 type DayPart = 'morning' | 'day' | 'evening' | 'night';
 
@@ -62,6 +69,8 @@ const dayPart = (at: number): DayPart => {
 // Offline it carries the J2 banner; development builds keep a way into the kit gallery and the network switch.
 export const HomeScreen = () => {
   const { t, i18n } = useTranslation();
+  // F4: a ringing timer sounds here too; «Готуєш зараз» can silence it.
+  useAlarmSurface('home');
   const router = useRouter();
   const unread = useUnreadCount();
   const askBeforeTimer = useNotificationsPrimer({ isTimer: true });
@@ -73,12 +82,14 @@ export const HomeScreen = () => {
   const active = useCookingSessionStore(selectActiveSession);
   const recentIds = useRecentRecipesStore(state => state.ids);
   const removeRecent = useRecentRecipesStore(state => state.remove);
+  const history = useHistoryStore(state => state.entries);
+  const cookedPhotos = useMemo(() => latestCookedPhotos(history), [history]);
   const device = useDeviceRecipes();
   const book = useBookRecipes();
   const starters = useStarterRecipes();
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isQuickTimerOpen, setIsQuickTimerOpen] = useState(false);
-  const [openedAt] = useState(Date.now);
+  const openedAt = useVisitedAt();
 
   const cards = useMemo(() => {
     const byId = new Map((device.data ?? []).map(recipe => [recipe.id, recipe]));
@@ -91,11 +102,12 @@ export const HomeScreen = () => {
           title: recipe.title,
           meta: format.duration(plan([recipe]).totalSec),
           process: mainProcess(recipe),
-          coverPhoto: recipe.coverPhoto,
+          // A recipe without a cover shows my latest photo of it from F7, as D1 does.
+          coverPhoto: cardPhoto(recipe, cookedPhotos),
         },
       ];
     });
-  }, [device.data, recentIds, format]);
+  }, [device.data, recentIds, format, cookedPhotos]);
 
   // Built once per language and day: an Intl formatter is slow to build on Hermes for Android.
   const date = useMemo(
@@ -159,9 +171,36 @@ export const HomeScreen = () => {
     void askBeforeTimer(() => useCookingSessionStore.getState().startQuickTimer(timer));
   };
 
-  const startWith = (recipe: Recipe) => {
+  // B1 · a recipe from «Обрати рецепт»: the sheet steps aside for D1, keeping what was typed and
+  // the filters, and is open again on the way back. Not when cooking started from there.
+  const returnToPicker = useRef<{ hadSession: boolean } | null>(null);
+  const stepAsideForRecipe = () => {
+    returnToPicker.current = {
+      hadSession: selectActiveSession(useCookingSessionStore.getState()) !== null,
+    };
     setIsPickerOpen(false);
-    router.push({ pathname: '/cook/prep/[recipeId]', params: { recipeId: recipe.id } });
+  };
+  useFocusEffect(
+    useCallback(() => {
+      const away = returnToPicker.current;
+      if (!away) return;
+      returnToPicker.current = null;
+      const hasSession = selectActiveSession(useCookingSessionStore.getState()) !== null;
+      if (!away.hadSession && hasSession) return;
+      setIsPickerOpen(true);
+    }, []),
+  );
+
+  const picker = useRecipePicker({
+    isOpen: isPickerOpen,
+    book: book.data ?? NO_RECIPE_LIST,
+    starters: starters.data ?? NO_RECIPE_LIST,
+    today,
+    onClose: stepAsideForRecipe,
+  });
+  const closePicker = () => {
+    setIsPickerOpen(false);
+    picker.reset();
   };
 
   return (
@@ -225,14 +264,16 @@ export const HomeScreen = () => {
           </View>
         )}
       </ScrollView>
+      {/* B1 · кнопка фільтрів: the picker steps aside while C2 is open and comes back as it was,
+          with the filters applied or not. Two sheets stacked lost the picker under C2. */}
       <AddRecipeSheet
-        isOpen={isPickerOpen}
+        isOpen={isPickerOpen && !picker.filtersSheet.isOpen}
         title={t('home.startCooking.pick')}
-        recipes={book.data?.length ? book.data : (starters.data ?? [])}
         inSession={NO_RECIPES}
-        onPick={startWith}
-        onDismiss={() => setIsPickerOpen(false)}
+        onDismiss={closePicker}
+        {...picker.sheet}
       />
+      <FiltersSheet {...picker.filtersSheet} />
       <QuickTimerSheet
         isOpen={isQuickTimerOpen}
         onProcessSelect={process => track('quick_timer_process_selected', { process })}

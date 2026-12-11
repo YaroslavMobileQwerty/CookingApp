@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { settleDoubts } from '~/domain/ai/parallelize';
 import { type ComponentRef, createRef, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -23,6 +24,7 @@ import {
   stepPlace,
   updateStep,
   waitsForTimer,
+  isDraftBlank,
 } from '~/domain/recipe/draft';
 import type { Step } from '~/domain/recipe/types';
 import { AiError } from '~/shared/api/ai';
@@ -187,16 +189,17 @@ export const EditorStepsScreen = () => {
         kind: 'recipe',
         recipe: draftToRecipe(draft, authorId),
       });
-      const proposal = reply.result.recipe;
+      // A doubt about time only on a step that runs by itself, with its time already set.
+      const { recipe: proposal, uncertain } = settleDoubts(reply.result);
       const proposed = recipePlanView(proposal);
       update(current => {
         const next = applyParallel(current, { tracks: proposal.tracks, steps: proposal.steps });
-        return reply.result.uncertain.length > 0
+        return uncertain.length > 0
           ? {
               ...next,
               review: {
                 source: 'parallelize',
-                marks: reply.result.uncertain,
+                marks: uncertain,
                 confirmed: [],
                 changed: 0,
               },
@@ -209,7 +212,7 @@ export const EditorStepsScreen = () => {
         parallel_min: minutes(proposed.totalSec),
       });
       setView('timeline');
-      if (reply.result.uncertain.length > 0)
+      if (uncertain.length > 0)
         router.push({
           pathname: '/review/[draftId]',
           params: { draftId: draft.id, from: 'editor' },
@@ -506,7 +509,7 @@ export const EditorStepsScreen = () => {
         }}
         onDismiss={closeSheet}
       />
-      <EditorCloseSheet isOpen={isClosing} onChoice={handleClose} />
+      <EditorCloseSheet isOpen={isClosing} isBlank={isDraftBlank(draft)} onChoice={handleClose} />
     </Screen>
   );
 };

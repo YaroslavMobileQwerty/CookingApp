@@ -9,6 +9,7 @@ import {
   DRAFT_LIMITS,
   type RecipeCategory,
   setDraftCategory,
+  isDraftBlank,
 } from '~/domain/recipe/draft';
 import { useDraft } from '~/shared/hooks/useDraft';
 import { track } from '~/shared/services/analytics';
@@ -123,30 +124,34 @@ export const EditorBasicsScreen = () => {
       />
       <FormScroll testID="editor-basics">
         <View style={styles.form}>
-          <View style={styles.head}>
+          {/* With a cover the photo spans the width at 4:3 above the fields; without one the
+              dashed tile sits beside them (E2, decision 11.12.2026). */}
+          {draft.coverPhoto ? (
             <Pressable
               onPress={() => setIsPickingPhoto(true)}
               accessibilityRole="button"
-              accessibilityLabel={
-                draft.coverPhoto ? t('editor.basics.cover') : t('editor.basics.addPhoto')
-              }
-              style={draft.coverPhoto ? styles.cover : styles.addPhoto}
-              testID={draft.coverPhoto ? 'editor-cover' : 'editor-add-photo'}
+              accessibilityLabel={t('editor.basics.cover')}
+              style={styles.cover}
+              testID="editor-cover"
             >
-              {draft.coverPhoto ? (
-                <RecipePhoto
-                  path={draft.coverPhoto}
-                  accessibilityLabel={t('editor.basics.cover')}
-                />
-              ) : (
-                <>
-                  <Icon name="camera" intent="accent" />
-                  <StyledText variant="meta" semibold accent isCentered>
-                    {t('editor.basics.addPhoto')}
-                  </StyledText>
-                </>
-              )}
+              <RecipePhoto path={draft.coverPhoto} accessibilityLabel={t('editor.basics.cover')} />
             </Pressable>
+          ) : null}
+          <View style={styles.head}>
+            {draft.coverPhoto ? null : (
+              <Pressable
+                onPress={() => setIsPickingPhoto(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t('editor.basics.addPhoto')}
+                style={styles.addPhoto}
+                testID="editor-add-photo"
+              >
+                <Icon name="camera" intent="accent" />
+                <StyledText variant="meta" semibold accent isCentered>
+                  {t('editor.basics.addPhoto')}
+                </StyledText>
+              </Pressable>
+            )}
             <View style={styles.fields}>
               <TextInputField
                 label={t('editor.basics.title')}
@@ -223,7 +228,7 @@ export const EditorBasicsScreen = () => {
       <View style={styles.footer}>
         <Button label={t('editor.next')} onPress={handleNext} testID="editor-next" />
       </View>
-      <EditorCloseSheet isOpen={isClosing} onChoice={handleClose} />
+      <EditorCloseSheet isOpen={isClosing} isBlank={isDraftBlank(draft)} onChoice={handleClose} />
       <CategorySheet
         isOpen={isPickingCategory}
         selected={category}

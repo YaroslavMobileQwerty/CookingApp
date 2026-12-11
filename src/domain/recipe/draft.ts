@@ -30,7 +30,8 @@ export const DRAFT_LIMITS = {
 
 export const EDITOR_STEPS = ['basics', 'ingredients', 'steps'] as const;
 export type EditorStep = (typeof EDITOR_STEPS)[number];
-export type DraftMethod = 'manual' | 'link' | 'ai';
+// `pdf`: E1 «З PDF» (decision 11.12.2026).
+export type DraftMethod = 'manual' | 'link' | 'ai' | 'pdf';
 
 // E2 «Категорія» is the C2 dish type, kept as a recipe tag (decided 06.12.2026, Т31).
 export const RECIPE_CATEGORIES = DISH_TYPES;
@@ -152,6 +153,16 @@ export const emptyDraft = (input: {
   tracks: [],
   steps: [],
 });
+
+// E2–E4 «Видалити чернетку»: nothing typed, picked or added yet, so it goes without asking.
+export const isDraftBlank = (draft: RecipeDraft): boolean =>
+  draft.title.trim() === '' &&
+  draft.description.trim() === '' &&
+  !draft.coverPhoto &&
+  draft.servings === DRAFT_LIMITS.servingsDefault &&
+  (draft.tags ?? []).length === 0 &&
+  draft.ingredients.length === 0 &&
+  draft.steps.length === 0;
 
 export const clampServings = (servings: number): number =>
   Math.min(DRAFT_LIMITS.servingsMax, Math.max(DRAFT_LIMITS.servingsMin, Math.round(servings)));
@@ -610,8 +621,12 @@ export const revertParallel = (draft: RecipeDraft): RecipeDraft => {
 export const reviewKey = (mark: { stepId: string; field: UncertainField }): string =>
   `${mark.stepId}:${mark.field}`;
 
+// The doubts E7 still asks about. A doubt about attention is never asked (`settleDoubts`), also on
+// a draft made before that decision.
 export const unconfirmedMarks = (review: DraftReview): UncertainMark[] =>
-  review.marks.filter(mark => !review.confirmed.includes(reviewKey(mark)));
+  review.marks.filter(
+    mark => mark.field !== 'attention' && !review.confirmed.includes(reviewKey(mark)),
+  );
 
 export const confirmReviewMark = (
   draft: RecipeDraft,

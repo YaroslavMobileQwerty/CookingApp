@@ -3,13 +3,13 @@ import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Keyboard, ScrollView, type TextInput, View } from 'react-native';
 
-import { chipCode, type NegativeChip, negativeFromTastes } from '~/domain/discover/moods';
+import { negativeFromTastes } from '~/domain/discover/moods';
 import type { RecipeLocale } from '~/domain/recipe/types';
 import {
-  type ActiveFilter,
   activeCount,
   activeFilters,
   emptyFilters,
+  filterValueCode,
   removeFilter,
   type SearchFilters,
 } from '~/domain/search/filters';
@@ -22,6 +22,7 @@ import { hitFromRecipe, type SearchHit } from '~/shared/api/search';
 import { FEATURES } from '~/shared/config/features';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useDebounced } from '~/shared/hooks/useDebounced';
+import { useFilterLabel } from '~/shared/hooks/useFilterLabel';
 import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { useOnlineAction } from '~/shared/hooks/useOnlineAction';
 import { useRecipeMediaPreload } from '~/shared/hooks/useRecipeMediaPreload';
@@ -39,9 +40,9 @@ import { Badge } from '~/shared/ui/components/Badge';
 import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
+import { FiltersSheet } from '~/widgets/FiltersSheet';
 import { OfflineBanner } from '~/widgets/OfflineBanner';
 
-import { useFilterLabel } from './hooks/useFilterLabel';
 import { SearchResults } from './sections/SearchResults';
 import type {
   ResultChip,
@@ -52,7 +53,6 @@ import type {
 import { SearchStart } from './sections/SearchStart';
 import { SearchSuggestions } from './sections/SearchSuggestions';
 import type { Suggestion } from './sections/SearchSuggestions/types';
-import { FiltersSheet } from './sheets/FiltersSheet';
 import styles from './styles';
 
 const SUGGEST_DELAY_MS = 300;
@@ -62,10 +62,6 @@ interface PendingSubmit {
   scope: SearchScope;
   filters_count: number;
 }
-
-// `value` of `filter_removed`: a code, never words a person typed.
-const filterValueCode = ({ filter, value }: ActiveFilter): string =>
-  filter === 'without' ? chipCode(value as NegativeChip) : value;
 
 // C1 · Пошук (docs/06-interactions/C-search.md). «Усі» and «Друзі» ask the server and need the
 // network; «Моя книга» searches the device and works offline. The place to search is chosen in C2
@@ -427,6 +423,7 @@ export const SearchScreen = () => {
             <TextInputField
               ref={inputRef}
               icon="search"
+              isRound
               placeholder={t('search.placeholder')}
               value={text}
               onChangeText={setText}

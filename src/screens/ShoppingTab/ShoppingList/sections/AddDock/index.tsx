@@ -17,23 +17,40 @@ import type { AddDockProps, AddMode } from './types';
 
 const MODES: readonly AddMode[] = ['product', 'recipe'];
 
-const SubmitButton = ({ isDisabled, onSubmit }: { isDisabled: boolean; onSubmit: () => void }) => {
+const CLEAR_TURN_DEG = 45;
+
+// «+» next to the field (decision 11.12.2026): off while the field is empty; once something is
+// typed the glyph turns 45° into «×», and a tap clears the text. It never adds anything.
+const ClearButton = ({ hasText, onClear }: { hasText: boolean; onClear: () => void }) => {
   const { t } = useTranslation();
   const { isPressed, onPressIn, onPressOut } = usePressed();
-  const variantStyles = styles.useVariants({ isDisabled, isPressed });
+  const variantStyles = styles.useVariants({ isDisabled: !hasText, isPressed });
+  const turn = useSharedValue(hasText ? 1 : 0);
+
+  // Reduce Motion: the preset jumps straight to the end angle.
+  useEffect(() => {
+    turn.value = withTiming(hasText ? 1 : 0, timing.fast);
+  }, [hasText, turn]);
+
+  const turned = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${turn.value * CLEAR_TURN_DEG}deg` }],
+  }));
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('shopping.addBar.title')}
-      accessibilityState={{ disabled: isDisabled }}
-      disabled={isDisabled}
-      onPress={onSubmit}
+      accessibilityLabel={t(hasText ? 'shopping.dock.clear' : 'shopping.addBar.title')}
+      accessibilityState={{ disabled: !hasText }}
+      disabled={!hasText}
+      onPress={onClear}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       style={variantStyles.submit}
-      testID="shopping-add-submit"
+      testID="shopping-add-clear"
     >
-      <Icon name="plus" size={PLUS_GLYPH} intent="onAccent" />
+      <Animated.View style={turned}>
+        <Icon name="plus" size={PLUS_GLYPH} intent="onAccent" />
+      </Animated.View>
     </Pressable>
   );
 };
@@ -127,9 +144,7 @@ export const AddDock = ({
               testID={`shopping-add-${mode}-field`}
             />
           </View>
-          {mode === 'product' && (
-            <SubmitButton isDisabled={query.trim().length === 0} onSubmit={onSubmit} />
-          )}
+          <ClearButton hasText={query.length > 0} onClear={() => onQuery('')} />
         </View>
       </Animated.View>
     </>

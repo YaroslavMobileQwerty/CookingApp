@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import {
   QUICK_TIMER_MINUTES,
-  QUICK_TIMER_PRESETS_SEC,
   QUICK_TIMER_SECONDS,
   setDurationPart,
   splitDuration,
@@ -18,9 +17,10 @@ import type { TimerDurationPickerProps } from './types';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-// The time of a timer set by hand (F10 · Швидкий таймер, F2 · «+»): preset chips 1 / 3 / 5 / 10 /
-// 15 хв and the minutes and seconds wheels. A chip turns the wheels to its time.
+// The time of a timer set by hand (F10 · Швидкий таймер, F2 · «+»): the screen's preset chips
+// and the minutes and seconds wheels. A chip turns the wheels to its time.
 export const TimerDurationPicker = ({
+  presets,
   durationSec,
   onChange,
   onPresetTap,
@@ -58,7 +58,7 @@ export const TimerDurationPicker = ({
   return (
     <View style={styles.content}>
       <View style={styles.chips}>
-        {QUICK_TIMER_PRESETS_SEC.map(sec => (
+        {presets.map(sec => (
           <Chip
             key={sec}
             label={format.duration(sec)}

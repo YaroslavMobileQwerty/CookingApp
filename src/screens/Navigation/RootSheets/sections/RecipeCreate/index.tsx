@@ -12,6 +12,8 @@ import { useDraftsStore } from '~/shared/store/drafts';
 import { useRecipeCreateStore } from '~/shared/store/recipeCreate';
 import { RecipeCreateSheet } from '~/widgets/RecipeCreateSheet';
 
+import { usePdfImport } from './hooks/usePdfImport';
+
 // The one E1 sheet of the app, opened from Home and the book (`useRecipeCreateStore`).
 export const RecipeCreate = () => {
   const newRecipeVisibility = useNewRecipeVisibility();
@@ -21,6 +23,7 @@ export const RecipeCreate = () => {
   const source = useRecipeCreateStore(state => state.source);
   const close = useRecipeCreateStore(state => state.close);
   const byId = useDraftsStore(state => state.byId);
+  const pdf = usePdfImport(close);
   const drafts = useMemo(
     () => Object.values(byId).sort((a, b) => b.updatedAt - a.updatedAt),
     [byId],
@@ -32,6 +35,11 @@ export const RecipeCreate = () => {
 
   const handleSelect = (method: DraftMethod) => {
     track('recipe_create_method_selected', { method });
+    // The picker opens over the sheet; E1 closes once a file is picked.
+    if (method === 'pdf') {
+      pdf.start();
+      return;
+    }
     close();
     if (method === 'link') {
       router.push('/import');

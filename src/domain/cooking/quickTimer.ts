@@ -17,8 +17,10 @@ export const QUICK_TIMER_PROCESSES = [
 export type QuickTimerProcess = (typeof QUICK_TIMER_PROCESSES)[number];
 export const QUICK_TIMER_DEFAULT_PROCESS: QuickTimerProcess = 'other';
 
-// «Чип часу (1 / 3 / 5 / 10 / 15 хв)».
-export const QUICK_TIMER_PRESETS_SEC = [60, 180, 300, 600, 900] as const;
+// F10 «Чип часу (5 / 10 / 30 хв, 1 / 2 год)» (decision 11.12.2026).
+export const QUICK_TIMER_PRESETS_SEC = [300, 600, 1800, 3600, 7200] as const;
+// F2 «+» · step timer sheet keeps its own chips: «Чип часу (1 / 3 / 5 / 10 / 15 хв)».
+export const STEP_TIMER_PRESETS_SEC = [60, 180, 300, 600, 900] as const;
 
 // «Довільний час від 10 с до 3 год».
 export const QUICK_TIMER_MIN_SEC = MIN_TIMER_SEC;

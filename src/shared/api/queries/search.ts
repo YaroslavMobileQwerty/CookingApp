@@ -1,11 +1,14 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import type { DiscoverQuery } from '~/domain/discover/match';
 import type { NegativeChip } from '~/domain/discover/moods';
 import type { RecipeLocale } from '~/domain/recipe/types';
 import type { SearchFilters } from '~/domain/search/filters';
 import { SUGGEST_MIN_LENGTH } from '~/domain/search/match';
 
+import { listDiscoverCandidates } from '~/shared/api/discover';
+import { PRELOAD_FRESH_MS } from '~/shared/api/recipes';
 import { keys } from '~/shared/api/keys';
 import {
   listTodayPool,
@@ -78,5 +81,19 @@ export const useTodayPool = (without: readonly NegativeChip[], enabled: boolean)
     enabled,
     retry: false,
     staleTime: TODAY_STALE_MS,
+  });
+};
+
+// C5 · the base recipes that may fit «Не знаю, що хочу», with their covers. Needs the network;
+// offline C5 matches over the recipes on the device alone.
+export const useDiscoverCandidates = (query: DiscoverQuery, enabled: boolean) => {
+  const locale = useLocale();
+  return useQuery({
+    queryKey: keys.search.discover(locale, query),
+    queryFn: () => listDiscoverCandidates(query, locale),
+    enabled,
+    retry: false,
+    // As long as the recipes it brings stay ready for D1 (`rememberPreloaded`).
+    staleTime: PRELOAD_FRESH_MS,
   });
 };

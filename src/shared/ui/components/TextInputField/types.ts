@@ -34,6 +34,8 @@ export interface TextInputFieldProps extends Pick<
   isCompact?: boolean;
   // The label sits inside the box, small, above the text (E2 «Назва», «Опис»).
   isLabelInside?: boolean;
+  // A pill-shaped box for a search field (C1, C3 «що є вдома», B1 «Обрати рецепт»).
+  isRound?: boolean;
   // A row with no box: the label on the left, the text on the right in semibold (E4 «Назва
   // таймера» on the light-blue timer block). The row's surface is the caller's.
   isInline?: boolean;

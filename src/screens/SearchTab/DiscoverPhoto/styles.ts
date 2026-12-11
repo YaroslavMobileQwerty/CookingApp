@@ -1,11 +1,11 @@
 import { StyleSheet } from 'react-native-unistyles';
 
 const styles = StyleSheet.create(theme => ({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  // Every state but the list: the header, then the state under it.
+  body: {
+    flex: 1,
+    gap: theme.space.s14,
     paddingHorizontal: theme.space.s20,
-    minHeight: theme.metrics.touchMin,
   },
   fill: {
     flex: 1,

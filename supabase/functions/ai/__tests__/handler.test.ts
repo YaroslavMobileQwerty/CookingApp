@@ -1,4 +1,5 @@
 import {
+  aiJobReplySchema,
   generateReplySchema,
   parallelizeReplySchema,
   recognizeReplySchema,
@@ -9,7 +10,7 @@ import { copyTranslation } from '~/domain/recipe/translation';
 import type { Recipe } from '~/domain/recipe/types';
 import { REFERENCE_RECIPES } from '~/shared/data/referenceRecipes';
 
-import { type AiDeps, handleAiRequest } from '../handler';
+import { type AiDeps, handleAiRequest, type JobEnd } from '../handler';
 import { parallelizeAnswerSchema } from '../parallelize';
 import { createProvider, type ModelProvider, type ParallelizeTask } from '../provider';
 
@@ -30,16 +31,44 @@ const PHOTO_REQUEST = {
   input: { image: { mimeType: 'image/jpeg', data: 'aGVsbG8=' }, locale: 'uk' },
 };
 
+const PDF_TEXT = 'Омлет\nЯйця 3 шт\nМолоко 50 мл\nЗбити яйця з молоком\nСмажити 5 хв';
+const PDF_REQUEST = { action: 'pdf_read', input: { locale: 'uk', pdf: 'JVBERi0xLjQK' } };
+const JOB_ID = '7d0c8f1e-2b3a-4c5d-8e9f-0a1b2c3d4e5f';
+
 const INSTALL_ID = '0b5c2c55-8d3e-4d4f-9a51-6f1f2b3c4d5e';
 
 const makeDeps = (
   overrides: Partial<AiDeps> = {},
-): AiDeps & { released: string[]; releasedDevice: string[] } => {
+): AiDeps & {
+  released: string[];
+  releasedDevice: string[];
+  ends: JobEnd[];
+  pushes: string[];
+  settle: () => Promise<void>;
+} => {
   const released: string[] = [];
   const releasedDevice: string[] = [];
+  const ends: JobEnd[] = [];
+  const pushes: string[] = [];
+  const work: Promise<unknown>[] = [];
   return {
     released,
     releasedDevice,
+    ends,
+    pushes,
+    settle: async () => {
+      await Promise.all(work);
+    },
+    createJob: async () => JOB_ID,
+    finishJob: async (_jobId, end) => {
+      ends.push(end);
+    },
+    notifyJob: async (_userId, _jobId, kind) => {
+      pushes.push(kind);
+    },
+    background: promise => {
+      work.push(promise);
+    },
     userFromToken: async token => (token === 'good' ? 'u1' : null),
     provider: async () => createProvider('mock'),
     consume: async () => ({ allowed: true, limit: 50, remaining: 49 }),
@@ -56,6 +85,7 @@ const makeDeps = (
     releaseDevice: async (_installId, bucket) => {
       releasedDevice.push(bucket);
     },
+    pdfText: async () => PDF_TEXT,
     newId: () => 'r-new',
     logError: jest.fn(),
     ...overrides,
@@ -494,5 +524,186 @@ describe('plan 5.5 · the limit per device', () => {
     );
     expect((await handleAiRequest('Bearer good', TEXT_REQUEST, deps)).status).toBe(200);
     expect(consumeDevice).not.toHaveBeenCalled();
+  });
+
+  describe('E1 · «З PDF-файлу» in the background', () => {
+    it('answers with a job at once and spends the import action', async () => {
+      const consume = jest.fn().mockResolvedValue({ allowed: true, limit: 20, remaining: 12 });
+      const deps = makeDeps({ consume, provider: async () => fixedProvider({ recipes: [] }) });
+      const reply = await handleAiRequest('Bearer good', PDF_REQUEST, deps);
+
+      expect(reply.status).toBe(202);
+      expect(aiJobReplySchema.parse(reply.body)).toEqual({ jobId: JOB_ID });
+      expect(consume).toHaveBeenCalledWith('u1', 'import');
+    });
+
+    it('one recipe in the file is laid out in the same job, and a push says it is ready', async () => {
+      const consume = jest.fn().mockResolvedValue({ allowed: true, limit: 20, remaining: 12 });
+      const deps = makeDeps({ consume });
+      await handleAiRequest('Bearer good', PDF_REQUEST, deps);
+      await deps.settle();
+
+      expect(consume.mock.calls).toEqual([
+        ['u1', 'import'],
+        ['u1', 'create'],
+      ]);
+      const [end] = deps.ends;
+      expect(end?.status).toBe('done');
+      if (end?.status !== 'done' || end.result.stage !== 'laid_out')
+        throw new Error('not laid out');
+      expect(end.result.recipes).toHaveLength(1);
+      expect(end.result.recipes[0]?.recipe.authorId).toBe('u1');
+      expect(deps.pushes).toEqual(['ready_one']);
+    });
+
+    it('cuts a cookbook into its recipes and waits for the ticks', async () => {
+      const book = [
+        'Зміст',
+        'Омлет',
+        'Яйця 3 шт, молоко 50 мл',
+        'Збити й смажити 5 хв на маслі',
+        'Гречка',
+        'Гречка 200 г, вода 400 мл',
+        'Варити 15 хв під кришкою на малому вогні',
+      ].join('\n');
+      const provider = fixedProvider({
+        recipes: [
+          { title: 'Омлет', firstLine: 2, lastLine: 4 },
+          { title: 'Гречка', firstLine: 5, lastLine: 99 },
+        ],
+      });
+      const deps = makeDeps({ pdfText: async () => book, provider: async () => provider });
+      await handleAiRequest('Bearer good', PDF_REQUEST, deps);
+      await deps.settle();
+
+      const [end] = deps.ends;
+      if (end?.status !== 'done' || end.result.stage !== 'found') throw new Error('not found');
+      expect(end.result.recipes.map(recipe => recipe.title)).toEqual(['Омлет', 'Гречка']);
+      expect(end.result.recipes[0]?.text.startsWith('Омлет\nЯйця')).toBe(true);
+      expect(end.result.recipes[1]?.text.endsWith('малому вогні')).toBe(true);
+      expect(deps.pushes).toEqual(['found']);
+    });
+
+    it('a file where the model finds no recipe fails the job and gives the action back', async () => {
+      const deps = makeDeps({ provider: async () => fixedProvider({ recipes: [] }) });
+      await handleAiRequest('Bearer good', PDF_REQUEST, deps, INSTALL_ID);
+      await deps.settle();
+
+      expect(deps.ends).toEqual([{ status: 'failed', error: 'no_text' }]);
+      expect(deps.released).toEqual(['import']);
+      expect(deps.releasedDevice).toEqual(['import']);
+      expect(deps.pushes).toEqual(['failed']);
+    });
+
+    it('refuses a file with no text before spending anything or making a job', async () => {
+      const consume = jest.fn();
+      const createJob = jest.fn();
+      const scan = await handleAiRequest(
+        'Bearer good',
+        PDF_REQUEST,
+        makeDeps({ consume, createJob, pdfText: async () => '  \n ' }),
+      );
+      const broken = await handleAiRequest(
+        'Bearer good',
+        PDF_REQUEST,
+        makeDeps({ consume, createJob, pdfText: () => Promise.reject(new Error('bad xref')) }),
+      );
+
+      expect(scan).toEqual({ status: 422, body: { error: 'no_text' } });
+      expect(broken).toEqual({ status: 422, body: { error: 'no_text' } });
+      expect(consume).not.toHaveBeenCalled();
+      expect(createJob).not.toHaveBeenCalled();
+    });
+
+    it('without a subscription the reply says so and no job is made', async () => {
+      const createJob = jest.fn();
+      const reply = await handleAiRequest(
+        'Bearer good',
+        PDF_REQUEST,
+        makeDeps({
+          createJob,
+          consume: async () => ({ allowed: false, reason: 'subscription_required' }),
+        }),
+      );
+
+      expect(reply).toEqual({ status: 402, body: { error: 'subscription_required' } });
+      expect(createJob).not.toHaveBeenCalled();
+    });
+
+    it('a job row that cannot be made gives the action back', async () => {
+      const deps = makeDeps({ createJob: () => Promise.reject(new Error('db down')) });
+      const reply = await handleAiRequest('Bearer good', PDF_REQUEST, deps);
+
+      expect(reply).toEqual({ status: 503, body: { error: 'unavailable' } });
+      expect(deps.released).toEqual(['import']);
+    });
+
+    it('lays the ticked recipes out side by side, as many as the limit allows', async () => {
+      const consume = jest
+        .fn()
+        .mockResolvedValueOnce({ allowed: true, limit: 50, remaining: 1 })
+        .mockResolvedValueOnce({ allowed: true, limit: 50, remaining: 0 })
+        .mockResolvedValue({ allowed: false, reason: 'limit_reached', limit: 50 });
+      const deps = makeDeps({ consume });
+      const recipes = [
+        { title: 'Омлет', text: PDF_TEXT },
+        { title: 'Омлет 2', text: PDF_TEXT },
+        { title: 'Омлет 3', text: PDF_TEXT },
+      ];
+      const reply = await handleAiRequest(
+        'Bearer good',
+        { action: 'pdf_layout', input: { locale: 'uk', recipes } },
+        deps,
+      );
+      await deps.settle();
+
+      expect(reply.status).toBe(202);
+      const [end] = deps.ends;
+      if (end?.status !== 'done' || end.result.stage !== 'laid_out')
+        throw new Error('not laid out');
+      expect(end.result.recipes).toHaveLength(2);
+      expect(end.result.limited).toBe(1);
+      expect(deps.pushes).toEqual(['ready_many']);
+    });
+
+    it('no action left at all: the limit comes back at once', async () => {
+      const reply = await handleAiRequest(
+        'Bearer good',
+        {
+          action: 'pdf_layout',
+          input: { locale: 'uk', recipes: [{ title: 'Омлет', text: PDF_TEXT }] },
+        },
+        makeDeps({ consume: async () => ({ allowed: false, reason: 'limit_reached', limit: 50 }) }),
+      );
+
+      expect(reply).toEqual({ status: 429, body: { error: 'limit_reached', limit: 50 } });
+    });
+
+    it('a recipe the model fails on gives its action back; none laid out fails the job', async () => {
+      const provider = fixedProvider({ nonsense: true });
+      const deps = makeDeps({ provider: async () => provider });
+      await handleAiRequest(
+        'Bearer good',
+        {
+          action: 'pdf_layout',
+          input: { locale: 'uk', recipes: [{ title: 'Омлет', text: PDF_TEXT }] },
+        },
+        deps,
+      );
+      await deps.settle();
+
+      expect(deps.ends).toEqual([{ status: 'failed', error: 'invalid_answer' }]);
+      expect(deps.released).toEqual(['create']);
+      expect(deps.pushes).toEqual(['failed']);
+    });
+
+    it('refuses something that is not base64 as a bad request', async () => {
+      const reply = await handleAiRequest(
+        'Bearer good',
+        { action: 'pdf_read', input: { locale: 'uk', pdf: 'not base64!' } },
+        makeDeps(),
+      );
+      expect(reply.status).toBe(400);
+    });
   });
 });

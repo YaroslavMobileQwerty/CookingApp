@@ -32,12 +32,20 @@ describe('AddDock', () => {
     expect(onOpen).toHaveBeenCalled();
   });
 
-  it('opens with the switch, the results, the field and «+»', async () => {
+  it('opens with the switch, the results, the field and «×» that clears the text', async () => {
     const onSubmit = jest.fn();
+    const onQuery = jest.fn();
     const onModeChange = jest.fn();
     await render(
       <AddDock
-        {...props({ isOpen: true, query: 'мол', caption: '4 продукти', onSubmit, onModeChange })}
+        {...props({
+          isOpen: true,
+          query: 'мол',
+          caption: '4 продукти',
+          onSubmit,
+          onQuery,
+          onModeChange,
+        })}
         testID="dock"
       >
         <Text>results</Text>
@@ -47,20 +55,25 @@ describe('AddDock', () => {
     expect(screen.getByText('4 продукти')).toBeTruthy();
     expect(screen.getByText('results')).toBeTruthy();
     expect(screen.getByTestId('shopping-add-product-field')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('shopping-add-submit'));
-    expect(onSubmit).toHaveBeenCalled();
+    await fireEvent.press(screen.getByLabelText('Стерти введене'));
+    expect(onQuery).toHaveBeenCalledWith('');
+    expect(onSubmit).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Рецепт'));
     expect(onModeChange).toHaveBeenCalledWith('recipe');
   });
 
-  it('closes on a tap outside and keeps «+» off for recipes and an empty field', async () => {
+  it('closes on a tap outside and keeps «+» off while the field is empty', async () => {
     const onClose = jest.fn();
     await render(<AddDock {...props({ isOpen: true, onClose })} />);
-    expect(screen.getByTestId('shopping-add-submit')).toBeDisabled();
+    expect(screen.getByTestId('shopping-add-clear')).toBeDisabled();
     await fireEvent.press(screen.getByTestId('shopping-add-close'));
     expect(onClose).toHaveBeenCalled();
+  });
 
-    await render(<AddDock {...props({ isOpen: true, mode: 'recipe' })} />);
-    expect(screen.queryByTestId('shopping-add-submit')).toBeNull();
+  it('clears the recipe search too', async () => {
+    const onQuery = jest.fn();
+    await render(<AddDock {...props({ isOpen: true, mode: 'recipe', query: 'бор', onQuery })} />);
+    await fireEvent.press(screen.getByTestId('shopping-add-clear'));
+    expect(onQuery).toHaveBeenCalledWith('');
   });
 });

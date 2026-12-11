@@ -18,7 +18,7 @@ import { useNotificationsPrimerStore } from '~/shared/store/notificationsPrimer'
 import { usePreferencesStore } from '~/shared/store/preferences';
 
 const mockRouter = { push: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
+jest.mock('expo-router', () => ({ useRouter: () => mockRouter, usePathname: () => '/' }));
 jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('~/shared/api/client', () => ({ getSupabase: () => null }));
 jest.mock('~/shared/services/analytics', () => ({

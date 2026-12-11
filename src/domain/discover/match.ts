@@ -3,24 +3,28 @@ import type { Product, ProductTag } from '~/domain/products/catalog';
 import type { Ingredient, Recipe } from '~/domain/recipe/types';
 import { normalizeName } from '~/domain/shopping/merge';
 
+import type { Difficulty, SearchCuisine } from '~/domain/search/filters';
+
 import {
+  type DiscoverDishType,
+  fitsDishType,
+  fitsMood,
   fitsNegative,
-  fitsPositive,
+  type Mood,
   type NegativeChip,
-  type PositiveChip,
   type RecipeFacts,
 } from './moods';
 
 // C3 → C5 · «Не знаю, що хочу»: which recipes fit what is at home, the mood and the time, and
 // what each one still lacks. No AI: products are compared by catalogue id (plan 3.2).
 
-// C3 · крок 3: «15 / 30 / 45 / 60+ хв»; 60 means no limit.
+// C3 «Чого хочеться» · «Час»: «15 / 30 / 45 / 60+ хв»; 60 means no limit.
 export const TIME_LIMITS = [15, 30, 45, 60] as const;
 export type TimeLimit = (typeof TIME_LIMITS)[number];
 export const DEFAULT_TIME_LIMIT: TimeLimit = 30;
-const NO_LIMIT: TimeLimit = 60;
+export const NO_LIMIT: TimeLimit = 60;
 
-// C3 · крок 3 «Порції»: from 1 to 12, 2 by default.
+// C5 · чип порцій: from 1 to 12, 2 by default.
 export const MIN_DISCOVER_SERVINGS = 1;
 export const MAX_DISCOVER_SERVINGS = 12;
 export const DEFAULT_DISCOVER_SERVINGS = 2;
@@ -28,19 +32,36 @@ export const DEFAULT_DISCOVER_SERVINGS = 2;
 // C3 · «Завжди є вдома» before the person changes it (docs/03-screens.md: сіль, олія, борошно).
 export const DEFAULT_PANTRY: readonly string[] = ['salt', 'sunflower-oil', 'flour'];
 
-// C3 · крок 1 «часті продукти зверху»: this many, the ones most recipes use.
+// C3 «Що є вдома» · «часті продукти зверху»: this many, the ones most recipes use.
 export const FREQUENT_COUNT = 12;
 
 export type DiscoverSort = 'match' | 'time';
 
+// What one path of C3 asks for. Within a group any choice will do; the groups add up (the
+// recipe passes each group that has a choice). An empty group asks nothing.
 export interface DiscoverQuery {
-  // Products ticked in step 1; empty when the step was skipped.
+  // «Що є вдома» or the photo; empty on «Чого хочеться».
   products: readonly string[];
   pantry: readonly string[];
-  positive: readonly PositiveChip[];
+  dishTypes: readonly DiscoverDishType[];
+  moods: readonly Mood[];
+  cuisines: readonly SearchCuisine[];
+  difficulties: readonly Difficulty[];
   negative: readonly NegativeChip[];
   timeLimitMin: TimeLimit;
 }
+
+// The groups of «Чого хочеться», empty: what the products path asks of them.
+export const NO_MOOD = {
+  dishTypes: [],
+  moods: [],
+  cuisines: [],
+  difficulties: [],
+  timeLimitMin: NO_LIMIT,
+} as const satisfies Partial<DiscoverQuery>;
+
+const fitsAny = <T>(chosen: readonly T[], fits: (value: T) => boolean) =>
+  chosen.length === 0 || chosen.some(fits);
 
 export interface MissingItem {
   key: string;
@@ -87,9 +108,10 @@ export const matchRecipe = (
   const facts = factsOf(recipe, catalogue);
   if (query.timeLimitMin !== NO_LIMIT && facts.totalSec > query.timeLimitMin * 60) return null;
   if (!query.negative.every(chip => fitsNegative(chip, facts))) return null;
-  if (query.positive.length > 0 && !query.positive.some(chip => fitsPositive(chip, facts))) {
-    return null;
-  }
+  if (!fitsAny(query.dishTypes, dishType => fitsDishType(dishType, facts))) return null;
+  if (!fitsAny(query.moods, mood => fitsMood(mood, facts))) return null;
+  if (!fitsAny(query.cuisines, cuisine => recipe.cuisine === cuisine)) return null;
+  if (!fitsAny(query.difficulties, difficulty => recipe.difficulty === difficulty)) return null;
 
   const ticked = new Set(query.products);
   const home = new Set([...query.products, ...query.pantry]);
@@ -148,7 +170,7 @@ export const sortMatches = (matches: readonly RecipeMatch[], sort: DiscoverSort)
         : a.totalSec - b.totalSec || byMatch(a, b)) || a.recipe.title.localeCompare(b.recipe.title),
   );
 
-// C3 · крок 1 «часті продукти зверху»: the catalogue products the most recipes use.
+// C3 «Що є вдома» · «часті продукти зверху»: the catalogue products the most recipes use.
 export const frequentProducts = (recipes: readonly Recipe[], count = FREQUENT_COUNT): string[] => {
   const uses = new Map<string, number>();
   recipes.forEach(recipe => {

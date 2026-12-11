@@ -25,14 +25,6 @@ export const mealAt = (at: number): Meal => {
   return 'dinner';
 };
 
-// The local calendar day, «2026-12-07»: the seed that keeps the cards in place for the day.
-export const dayKey = (at: number): string => {
-  const date = new Date(at);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-};
-
 export interface TodayCandidate {
   id: string;
   cuisine?: string | null;
@@ -45,11 +37,12 @@ export interface TodayContext {
   cuisines: readonly string[];
   // Recipes from the cooking history.
   cooked: ReadonlySet<string>;
-  // `dayKey` of the moment the screen opened.
-  day: string;
+  // Orders recipes of the same rank. A new seed on every visit (decision 11.12.2026) gives other
+  // cards; the same seed gives the same cards, so they stay put while the screen is open.
+  seed: string;
 }
 
-// FNV-1a, 32 bits: the same order for the same day and recipe on every device and render.
+// FNV-1a, 32 bits: the same order for the same seed and recipe on every render.
 const hash = (text: string): number => {
   let value = 0x811c9dc5;
   for (let index = 0; index < text.length; index += 1) {
@@ -60,11 +53,11 @@ const hash = (text: string): number => {
 };
 
 // Recipes not cooked yet come first; among them the ones for this meal, then the A3 cuisines; the
-// day's seed orders the rest. A cooked recipe or one for another meal fills a gap only when
+// seed orders the rest. A cooked recipe or one for another meal fills a gap only when
 // nothing better is left. Returns up to `count` candidates, each once.
 export const pickToday = <T extends TodayCandidate>(
   candidates: readonly T[],
-  { meal, cuisines, cooked, day }: TodayContext,
+  { meal, cuisines, cooked, seed }: TodayContext,
   count: number = TODAY_COUNT,
 ): T[] => {
   const mealTags = MEAL_TAGS[meal];
@@ -79,7 +72,7 @@ export const pickToday = <T extends TodayCandidate>(
           cooked.has(candidate.id) ? 1 : 0,
           candidate.tags.some(tag => mealTags.includes(tag)) ? 0 : 1,
           candidate.cuisine && cuisines.includes(candidate.cuisine) ? 0 : 1,
-          hash(`${day}:${candidate.id}`),
+          hash(`${seed}:${candidate.id}`),
         ],
       },
     ];

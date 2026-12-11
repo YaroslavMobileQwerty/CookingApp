@@ -1,4 +1,5 @@
 import { addRecipes, insertRecipe, removeRecipe } from '~/domain/book/list';
+import { settleDoubts } from '~/domain/ai/parallelize';
 import type { Collection, CollectionCover } from '~/domain/book/types';
 import type { NotebookNote } from '~/domain/notebook/types';
 import type { UncertainMark } from '~/domain/ai/parallelize';
@@ -82,12 +83,39 @@ export const startGeneratedDraft = (input: {
   visibility: Recipe['visibility'];
   now: number;
 }): RecipeDraft => {
+  const { recipe, uncertain } = settleDoubts({
+    recipe: input.recipe,
+    uncertain: input.marks,
+  });
   const draft: RecipeDraft = {
     ...recipeToDraft(
-      { ...input.recipe, id: newUuid(), visibility: input.visibility },
+      { ...recipe, id: newUuid(), visibility: input.visibility },
       { method: 'ai', now: input.now },
     ),
-    review: { source: 'ai', marks: input.marks, confirmed: [], changed: 0 },
+    review: { source: 'ai', marks: uncertain, confirmed: [], changed: 0 },
+  };
+  useDraftsStore.getState().save(draft);
+  return draft;
+};
+
+// E1 «З PDF»: the recipe read from the file, checked on E7 as an imported one (no «Згенерувати
+// ще раз»).
+export const startPdfDraft = (input: {
+  recipe: Recipe;
+  marks: UncertainMark[];
+  visibility: Recipe['visibility'];
+  now: number;
+}): RecipeDraft => {
+  const { recipe, uncertain } = settleDoubts({
+    recipe: input.recipe,
+    uncertain: input.marks,
+  });
+  const draft: RecipeDraft = {
+    ...recipeToDraft(
+      { ...recipe, id: newUuid(), visibility: input.visibility },
+      { method: 'pdf', now: input.now },
+    ),
+    review: { source: 'import', marks: uncertain, confirmed: [], changed: 0 },
   };
   useDraftsStore.getState().save(draft);
   return draft;

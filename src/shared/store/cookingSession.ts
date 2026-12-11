@@ -98,7 +98,14 @@ interface PersistedCooking {
   countedSessionId: string | null;
 }
 
+// F4 · where the alarm may sound (decision 11.12.2026): F2 and the home screen, both of which can
+// silence it. Anywhere else in the app a ringing timer is silent and announced by a toast.
+export type AlarmSurface = 'cooking' | 'home' | 'other';
+
 interface CookingState extends PersistedCooking {
+  // The screen in focus, as far as the alarm cares. Set by `useAlarmSurface`. Not persisted.
+  alarmSurface: AlarmSurface;
+  setAlarmSurface: (surface: AlarmSurface) => void;
   // A reminder hint («помішай») shown on a timer until this time. Not persisted.
   reminderHints: Record<string, { text: string; until: number }>;
   // I5 switches, handed in by useCookingLifecycle (a store does not import another store).
@@ -238,11 +245,12 @@ export const useCookingSessionStore = create<CookingState>()(
 
       const indexOf = (stepId: string) => get().session?.order.indexOf(stepId) ?? -1;
 
-      // 5 · sound and vibration follow the timers ringing now, while the app is open. In the
-      // background the notifications ring instead.
+      // 5 · sound and vibration follow the timers ringing now, while the app is open and F2 or the
+      // home screen is in front. In the background the notifications ring instead.
       const syncAlarm = (now: number) => {
-        const { session, recipes } = get();
-        const ringing = session && appState() === 'foreground' ? ringingTimers(session, now) : [];
+        const { session, recipes, alarmSurface } = get();
+        const isAudible = appState() === 'foreground' && alarmSurface !== 'other';
+        const ringing = session && isAudible ? ringingTimers(session, now) : [];
         const prefs = settings();
         const groups = ringing
           .flatMap(stepId => {
@@ -431,6 +439,13 @@ export const useCookingSessionStore = create<CookingState>()(
         ...INITIAL,
         reminderHints: {},
         settings: DEFAULT_COOKING_SETTINGS,
+        alarmSurface: 'other',
+
+        setAlarmSurface: surface => {
+          if (get().alarmSurface === surface) return;
+          set({ alarmSurface: surface });
+          if (get().session?.status === 'active') syncAlarm(Date.now());
+        },
 
         setSettings: next => {
           set({ settings: next });

@@ -13,6 +13,7 @@ import {
   removeIngredient,
   renameIngredient,
   updateIngredient,
+  isDraftBlank,
 } from '~/domain/recipe/draft';
 import { productName } from '~/domain/products/catalog';
 import type { Ingredient } from '~/domain/recipe/types';
@@ -87,6 +88,16 @@ export const EditorIngredientsScreen = () => {
         words[word.replace(/\.$/, '')] = unit;
       }),
     );
+    // Spellings the interface never shows but people paste: «грам», «столова ложка», «за смаком».
+    UNITS.forEach(unit => {
+      t(`editor.ingredients.pasteUnitWords.${unit}`)
+        .split(',')
+        .map(word => word.trim().toLowerCase())
+        .filter(Boolean)
+        .forEach(word => {
+          words[word] ??= unit;
+        });
+    });
     return words;
   }, [t]);
 
@@ -153,7 +164,7 @@ export const EditorIngredientsScreen = () => {
 
   const handleParsed = (lines: ParsedIngredientLine[]) =>
     track('editor_ingredients_pasted', {
-      lines_count: lines.length,
+      lines_count: lines.filter(line => !line.isHeading).length,
       parsed_count: lines.filter(line => line.parsed !== null).length,
     });
 
@@ -289,7 +300,7 @@ export const EditorIngredientsScreen = () => {
         onContinue={goNext}
         onDismiss={() => setIsWarning(false)}
       />
-      <EditorCloseSheet isOpen={isClosing} onChoice={handleClose} />
+      <EditorCloseSheet isOpen={isClosing} isBlank={isDraftBlank(draft)} onChoice={handleClose} />
     </Screen>
   );
 };

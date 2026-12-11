@@ -125,10 +125,41 @@ const describeIssue = (issue: RecipeIssue): string => {
   }
 };
 
+// The doubts E7 asks about. A doubt about attention («можна відійти») is never asked: a new cook
+// does not know what it means, and the timer already says it (decision 11.12.2026). A timer is
+// asked about only where one matters: a step that runs by itself (boiling, baking, resting) and
+// already has the estimated time, so «Гаразд» can keep it as it is. A step that needs hands gets
+// no doubt about its time; a time the model guessed for it is dropped with the doubt, as the cook
+// would trust it.
+export const settleDoubts = (result: ParallelizeResult): ParallelizeResult => {
+  const stepsById = new Map(result.recipe.steps.map(step => [step.id, step]));
+  const isTimerDoubt = (mark: UncertainMark) => {
+    const step = stepsById.get(mark.stepId);
+    return Boolean(step && step.attention === 'passive' && step.durationSec);
+  };
+  const dropped = result.uncertain.filter(mark => mark.field === 'duration' && !isTimerDoubt(mark));
+  const asked = result.uncertain.filter(
+    mark => mark.field !== 'attention' && !dropped.includes(mark),
+  );
+  if (asked.length === result.uncertain.length) return result;
+  const untimed = new Set(dropped.map(mark => mark.stepId));
+  return {
+    recipe: {
+      ...result.recipe,
+      steps: result.recipe.steps.map(step => {
+        if (!untimed.has(step.id) || !step.durationSec) return step;
+        const { durationSec: _duration, timerLabel: _label, ...rest } = step;
+        return rest;
+      }),
+    },
+    uncertain: asked,
+  };
+};
+
 // Shape first, then the graph rules: a cycle or an unknown id is as unusable as a missing field.
 // The refusal names each step, so the retry knows what to fix.
 // `isLenient` (the last attempt): a passive step the model gave no duration becomes a step that
-// needs hands, marked unsure, instead of losing the whole plan. A guessed number would be worse:
+// needs hands instead of losing the whole plan. A guessed number would be worse:
 // the cook would trust the timer. The first attempt stays strict, so the model gets a chance to
 // estimate the time itself.
 export const parseParallelizeResult = (
@@ -158,25 +189,18 @@ export const parseParallelizeResult = (
   const stepIds = new Set(recipe.steps.map(step => step.id));
   const stray = uncertain.find(mark => !stepIds.has(mark.stepId));
   if (stray) return { ok: false, error: `uncertain mark for unknown step ${stray.stepId}` };
-  if (!untimed) return { ok: true, result: { recipe, uncertain } };
+  if (!untimed) return { ok: true, result: settleDoubts({ recipe, uncertain }) };
   const demoted = recipe.steps.filter(isUntimed).map(step => step.id);
   return {
     ok: true,
-    result: {
+    result: settleDoubts({
       recipe: {
         ...recipe,
         steps: recipe.steps.map(step =>
           demoted.includes(step.id) ? { ...step, attention: 'active' as const } : step,
         ),
       },
-      uncertain: [
-        ...uncertain,
-        ...demoted
-          .filter(
-            stepId => !uncertain.some(mark => mark.stepId === stepId && mark.field === 'attention'),
-          )
-          .map(stepId => ({ stepId, field: 'attention' as const })),
-      ],
-    },
+      uncertain,
+    }),
   };
 };

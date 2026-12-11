@@ -426,11 +426,7 @@
     "final": {
       "title": "Enjoy!",
       "finish": "Finish cooking",
-      "note": "Add a note",
-      "confirmTitle_one": "{{count}} timer is still going. Finish everything?",
-      "confirmTitle_other": "{{count}} timers are still going. Finish everything?",
-      "confirm": "Finish",
-      "cancel": "Cancel"
+      "note": "Add a note"
     },
     "detail": {
       "minus": "−1 min",
@@ -547,7 +543,8 @@
       "private": "Just for me",
       "shareFailed": "Couldn't show the photo to everyone. It's in your history",
       "save": "Save"
-    }
+    },
+    "alarmToast": "Timer done: {{label}}"
   },
   "recipe": {
     "difficulty": {
@@ -766,6 +763,14 @@
     "suggestions": {
       "save": "Save",
       "unsave": "Remove from saved"
+    },
+    "picker": {
+      "fromBook": "From my book",
+      "inBook": "In the book",
+      "todayHint": "Picked for today, as on the home screen",
+      "starters": "Start with these",
+      "startersHint": "Built into the app, work offline",
+      "emptyBook": "Your saved and own recipes will show up here. For now, pick from the selection or search all recipes."
     }
   },
   "editor": {
@@ -785,13 +790,38 @@
       "resume": "Continue a draft",
       "draftsTitle": "Drafts",
       "draftsCount_one": "{{count}} draft",
-      "draftsCount_other": "{{count}} drafts"
+      "draftsCount_other": "{{count}} drafts",
+      "pdf": "From a PDF file",
+      "pdfNoText": "No recipe text found in this file, try another one",
+      "pdfTooLarge": "The file is over {{size}} MB, pick a smaller one",
+      "pdfOffline": "No connection. The PDF is read on the server",
+      "pdfFailed": "Couldn't read the PDF",
+      "pdfFound_one": "{{count}} recipe in the file",
+      "pdfFound_other": "{{count}} recipes in the file",
+      "pdfPickHint": "Tick up to {{count}}. Each is laid out on its own and uses one try",
+      "pdfAdd": "Add {{count}}",
+      "pdfMoreInDrafts_one": "{{count}} more recipe is in your drafts",
+      "pdfMoreInDrafts_other": "{{count}} more recipes are in your drafts",
+      "pdfSomeFailed": "Not every recipe could be laid out, the rest are in your drafts",
+      "pdfWaitReading": "Reading the PDF…",
+      "pdfWaitReadingHint": "Looking for recipes in it. This can take up to a minute",
+      "pdfWaitLaying": "Laying out the recipe…",
+      "pdfWaitLayingHint": "Splitting it into steps, lanes and timers",
+      "pdfWaitLayingMany": "Laying out recipes: {{count}}…",
+      "pdfWaitAway": "You can do something else: I’ll show you the result when it’s ready",
+      "pdfBackground": "Continue in the background",
+      "pdfReadyOne": "Your recipe is ready",
+      "pdfReadyMany": "Your recipes are ready",
+      "pdfReadyHintOne": "“{{title}}” is in your drafts. Check it and save it to your book",
+      "pdfReadyHintMany": "They’re in your drafts: {{count}}. Check each one and save it to your book",
+      "pdfReadyLimited": "There were no tries left today for the rest",
+      "pdfOpen": "Open",
+      "pdfLater": "Later"
     },
     "close": {
       "title": "Leave the editor?",
       "save": "Save draft and leave",
       "delete": "Delete draft",
-      "continue": "Keep writing",
       "confirmTitle": "Delete this draft?",
       "confirmDelete": "Delete",
       "cancelDelete": "Cancel"
@@ -855,6 +885,18 @@
       "pasteTitle": "Paste a list",
       "pastePlaceholder": "One ingredient per line: “flour — 200 g”",
       "pasteParse": "Read the list",
+      "pasteUnitWords": {
+        "g": "gram, grams, gr",
+        "kg": "kilogram, kilograms, kilo, kilos",
+        "ml": "milliliter, milliliters, millilitre, millilitres",
+        "l": "liter, liters, litre, litres",
+        "pcs": "piece, pieces, pc",
+        "tsp": "teaspoon, teaspoons",
+        "tbsp": "tablespoon, tablespoons, tbs",
+        "cup": "cups",
+        "pinch": "pinches",
+        "toTaste": "to taste, as needed"
+      },
       "pasteUnread": "Couldn't read: {{line}}",
       "pasteAdd_one": "Add {{count}}",
       "pasteAdd_other": "Add {{count}}",
@@ -927,10 +969,9 @@
       "unsure": "Dashed values are the ones AI is unsure of: {{count}}",
       "checkHint": "Check this value",
       "ok": "OK",
+      "timer": "Timer",
       "discardTitle": "Discard the recipe?",
       "discard": "Discard",
-      "active": "stay close",
-      "passive": "you can step away",
       "after": "after step {{steps}}",
       "atOnce": "right away",
       "viewTracks": "Lanes",
@@ -1065,16 +1106,34 @@
     "add": {
       "title": "Add recipes",
       "tabs": {
-        "book": "Book",
+        "book": "My book",
         "recent": "Recent",
         "search": "Search"
       },
-      "searchPlaceholder": "Recipe name",
-      "searchHint": "Type a name and tap Search",
-      "emptyBook": "No recipes in your book yet",
-      "emptyRecent": "No recent recipes yet",
-      "emptySearch": "Nothing found",
-      "preview": "Preview ({{count}})",
+      "searchPlaceholder": "Dish name",
+      "searchStart": {
+        "title": "Find a recipe",
+        "message": "Type the name of a dish — the ingredients of the recipes you pick go to the shopping list."
+      },
+      "emptyBook": {
+        "title": "Your book is empty for now",
+        "message": "Your own and saved recipes will be here. Add your first recipe or save someone else’s in the My book tab.",
+        "action": "Go to My book"
+      },
+      "emptyRecent": {
+        "title": "No recent recipes yet",
+        "message": "Recipes you open will show up here."
+      },
+      "emptySearch": {
+        "title": "Nothing found",
+        "message": "Try other words"
+      },
+      "servings": "Servings",
+      "openRecipe": "Open recipe",
+      "loadFailed": "Couldn’t load the recipe",
+      "choose": "Pick recipes",
+      "submitRecipes_one": "Add {{count}} recipe",
+      "submitRecipes_other": "Add {{count}} recipes",
       "previewTitle": "What will be added",
       "together": "together with “{{titles}}” · {{quantity}}",
       "inList": "already on the list · {{quantity}} in total",
@@ -1093,26 +1152,32 @@
       "hitAddedLabel": "“{{name}}” is already on the list, {{department}}",
       "recipeOpenLabel": "Open the recipe “{{title}}”",
       "recipeAddLabel": "Add “{{title}}” to the list",
-      "recipeAddedLabel": "“{{title}}” is already on the list"
+      "recipeAddedLabel": "“{{title}}” is already on the list",
+      "custom": "Add “{{name}}”",
+      "clear": "Clear text"
     }
   },
   "discover": {
-    "next": "Next",
-    "nextCount": "Next ({{selected}})",
-    "submit": "Find recipes",
-    "progress": "Step {{current}} of {{total}}",
-    "steps": {
-      "1": "What do you have at home?",
-      "2": "What are you in the mood for?",
-      "3": "How much time, and for how many?"
+    "entry": {
+      "title": "How should we pick a recipe?",
+      "subtitle": "Pick one way — we'll skip the rest",
+      "products": "From what's at home",
+      "productsText": "Tick your ingredients — we'll show what they make",
+      "photo": "Snap your ingredients",
+      "photoText": "Fridge, shelf or table",
+      "mood": "By mood and time",
+      "moodText": "Dish type, cuisine, hearty or light",
+      "start": "Start"
     },
+    "submit": "Find recipes",
+    "submitCount": "Find recipes · {{count}}",
     "products": {
+      "title": "What's at home?",
       "search": "Find an ingredient",
       "frequent": "Common",
       "none": "This ingredient isn't in the catalog yet"
     },
     "photo": {
-      "open": "Take a photo",
       "title": "Take a photo of your ingredients",
       "hint": "Your fridge, a shelf or the table: we'll find what's in the photo.",
       "shutter": "Take photo",
@@ -1126,8 +1191,6 @@
       "foundHint": "Remove what's wrong and add what's missing.",
       "remove": "Remove {{name}}",
       "addMissing": "Add what's missing",
-      "confirm_one": "Add {{count}} ingredient",
-      "confirm_other": "Add {{count}} ingredients",
       "emptyTitle": "Nothing found",
       "emptyText": "Try again closer up and in better light.",
       "retake": "Take again",
@@ -1144,25 +1207,21 @@
       "hint": "We assume you have these: they never show up as missing."
     },
     "mood": {
-      "positiveTitle": "In the mood for",
+      "title": "What do you feel like?",
+      "kind": "What kind",
+      "more": "Cuisine and more",
       "negativeTitle": "Leave out",
       "positive": {
         "quick": "quick",
         "hearty": "hearty",
         "light": "light",
-        "asian": "Asian",
         "baked": "baked"
-      },
-      "own": {
-        "label": "Your own",
-        "placeholder": "For example, dessert",
-        "none": "No recipe has this tag"
       },
       "tags": {
         "breakfast": "breakfast",
         "lunch": "lunch",
         "dinner": "dinner",
-        "main": "main course",
+        "main": "main",
         "soup": "soup",
         "salad": "salad",
         "side": "side",
@@ -1170,11 +1229,7 @@
         "dessert": "dessert",
         "baking": "baking",
         "bread": "bread",
-        "sauce": "sauce",
-        "festive": "festive",
-        "kids": "for kids",
-        "vegetarian": "vegetarian",
-        "vegan": "vegan"
+        "sauce": "sauce"
       },
       "negative": {
         "noMeat": "no meat",
@@ -1198,7 +1253,9 @@
     "time": {
       "title": "Time",
       "upTo": "up to {{minutes}} min",
-      "atLeast": "{{minutes}}+ min"
+      "atLeast": "{{minutes}}+ min",
+      "minutes": "{{minutes}} min",
+      "atLeastShort": "{{minutes}}+"
     },
     "servings": {
       "title": "Servings",
@@ -1207,11 +1264,16 @@
     },
     "results": {
       "title": "What you can cook",
+      "fromProducts": "What's at home",
+      "fromMood": "What you feel like",
+      "servings_one": "{{count}} serving",
+      "servings_other": "{{count}} servings",
       "sortMatch": "Best match",
       "sortTime": "Quickest",
       "hasAll": "You have everything",
       "missing": "Missing: {{names}}",
       "addMissing": "Add to shopping",
+      "inShopping": "Already on the shopping list — open it",
       "emptyTitle": "Nothing found",
       "emptyText": "Drop a condition or give yourself more time.",
       "relax": "Loosen the filters",
@@ -1377,6 +1439,11 @@
       "breakfast": "For breakfast",
       "lunch": "For lunch",
       "dinner": "For dinner"
+    },
+    "cuisines": {
+      "german": "German",
+      "american": "American",
+      "brazilian": "Brazilian"
     }
   },
   "people": {

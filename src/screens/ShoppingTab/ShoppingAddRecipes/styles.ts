@@ -13,27 +13,36 @@ const styles = StyleSheet.create((theme, rt) => ({
     minWidth: 0,
   },
   controls: {
-    gap: theme.space.s12,
     paddingHorizontal: theme.space.s20,
     paddingVertical: theme.space.s12,
   },
-  scroll: {
+  // The content of the chosen tab: it slides in when the tab changes.
+  pane: {
+    flex: 1,
+  },
+  search: {
+    paddingHorizontal: theme.space.s20,
+    paddingBottom: theme.space.s12,
+  },
+  list: {
     flex: 1,
   },
   content: {
     paddingHorizontal: theme.space.s20,
+    paddingTop: theme.space.s4,
     paddingBottom: theme.space.s24,
   },
-  row: {
-    paddingVertical: theme.space.s4,
+  separator: {
+    height: theme.space.s16,
   },
-  servings: {
-    alignItems: 'flex-start',
-    paddingLeft: theme.metrics.control + theme.space.s10,
-    paddingBottom: theme.space.s8,
+  state: {
+    flex: 1,
+    paddingBottom: theme.space.s40,
   },
-  message: {
-    paddingTop: theme.space.s24,
+  loading: {
+    gap: theme.space.s16,
+    paddingHorizontal: theme.space.s20,
+    paddingTop: theme.space.s4,
   },
   footer: {
     paddingHorizontal: theme.space.s20,

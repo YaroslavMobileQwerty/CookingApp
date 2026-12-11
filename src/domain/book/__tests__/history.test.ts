@@ -1,4 +1,5 @@
 import {
+  cardPhoto,
   cookedDay,
   cookingStartedAt,
   entryNotes,
@@ -6,6 +7,7 @@ import {
   groupHistory,
   type HistoryEntry,
   historyGroup,
+  latestCookedPhotos,
   putEntries,
   recentCookings,
 } from '~/domain/book/history';
@@ -130,5 +132,37 @@ describe('F7 · finished cookings', () => {
       2,
     );
     expect(finishedCookings([])).toBe(0);
+  });
+});
+
+describe('B1, H1, H2, G2 · card photo', () => {
+  const full = (id: string, recipeId: string, startedAt: number): HistoryEntry => ({
+    ...entry(id, recipeId, startedAt),
+    sessionId: id,
+    title: recipeId,
+    servings: 2,
+  });
+  const withPhoto = (id: string, recipeId: string, startedAt: number, uri: string) => ({
+    ...full(id, recipeId, startedAt),
+    photo: { uri, caption: '', isPublic: false },
+  });
+  const photos = latestCookedPhotos([
+    withPhoto('a', 'pasta', 0, 'file:///old.jpg'),
+    withPhoto('b', 'pasta', 100 * MIN, 'file:///new.jpg'),
+    full('c', 'pasta', 200 * MIN),
+    withPhoto('d', 'salad', 50 * MIN, 'file:///salad.jpg'),
+  ]);
+
+  it('keeps my newest photo of each dish', () => {
+    expect(photos.get('pasta')).toBe('file:///new.jpg');
+    expect(photos.get('salad')).toBe('file:///salad.jpg');
+  });
+
+  it('shows the cover first, then my photo, then nothing', () => {
+    expect(cardPhoto({ id: 'pasta', coverPhoto: 'recipes/cover.jpg' }, photos)).toBe(
+      'recipes/cover.jpg',
+    );
+    expect(cardPhoto({ id: 'pasta' }, photos)).toBe('file:///new.jpg');
+    expect(cardPhoto({ id: 'soup' }, photos)).toBeUndefined();
   });
 });

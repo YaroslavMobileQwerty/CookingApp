@@ -8,6 +8,7 @@ import {
   QUICK_TIMER_DEFAULT_PROCESS,
   QUICK_TIMER_PROCESSES,
   type QuickTimerProcess,
+  QUICK_TIMER_PRESETS_SEC,
 } from '~/domain/cooking/quickTimer';
 import { BottomSheet } from '~/shared/ui/components/BottomSheet';
 import { Button } from '~/shared/ui/components/Button';
@@ -78,6 +79,7 @@ export const QuickTimerSheet = ({
           ))}
         </View>
         <TimerDurationPicker
+          presets={QUICK_TIMER_PRESETS_SEC}
           durationSec={durationSec}
           onChange={setDurationSec}
           onPresetTap={onPresetTap}

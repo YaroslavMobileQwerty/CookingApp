@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { useUnistyles } from 'react-native-unistyles';
 
 import { Chip } from '~/shared/ui/components/Chip';
-import { IconButton } from '~/shared/ui/components/IconButton';
 import { StyledText } from '~/shared/ui/components/StyledText';
 import { TextInputField } from '~/shared/ui/components/TextInputField';
+import { Icon } from '~/shared/ui/icons/Icon';
 
 import styles from './styles';
 import type { ReviewListProps } from './types';
 
-// C4 · what the photo showed: each product with «×», and «Додати пропущене» from the catalogue.
+// C4 · what the photo showed, under «Знайшли N продуктів»: a row per product with «×» on the
+// right, then «Додати пропущене» with the catalogue's matches as chips.
 export const ReviewList = ({
   products,
   onRemove,
@@ -19,61 +21,57 @@ export const ReviewList = ({
   onAdd,
 }: ReviewListProps) => {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   return (
     <View style={styles.root} testID="discover-photo-review">
-      <View style={styles.head}>
-        <StyledText variant="titleMd" accessibilityRole="header">
-          {t('discover.photo.foundTitle', { count: products.length })}
-        </StyledText>
-        <StyledText variant="body" secondary>
-          {t('discover.photo.foundHint')}
-        </StyledText>
-      </View>
-      <View style={styles.list}>
-        {products.map(product => (
-          <View key={product.id} style={styles.product}>
-            <StyledText variant="body" numberOfLines={1}>
-              {product.name}
-            </StyledText>
-            <IconButton
-              icon="close"
-              size="sm"
+      <View>
+        {products.map((product, index) => (
+          <View key={product.id} style={[styles.product, index > 0 && styles.divider]}>
+            <View style={styles.name}>
+              <StyledText variant="body" numberOfLines={1}>
+                {product.name}
+              </StyledText>
+            </View>
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t('discover.photo.remove', { name: product.name })}
+              hitSlop={theme.space.s4}
               onPress={() => onRemove(product.id)}
+              style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
               testID={`discover-photo-remove-${product.id}`}
-            />
+            >
+              <Icon name="close" size={theme.metrics.iconButtonSmGlyph} />
+            </Pressable>
           </View>
         ))}
       </View>
-      <View style={styles.add}>
-        <TextInputField
-          value={query}
-          onChangeText={onQueryChange}
-          placeholder={t('discover.photo.addMissing')}
-          icon="plus"
-          returnKeyType="done"
-          autoCorrect={false}
-          testID="discover-photo-add"
-        />
-        {query.trim().length > 0 &&
-          (suggestions.length > 0 ? (
-            <View style={styles.suggestions}>
-              {suggestions.map(product => (
-                <Chip
-                  key={product.id}
-                  label={product.name}
-                  isSelected={false}
-                  onPress={() => onAdd(product.id)}
-                  testID={`discover-photo-suggestion-${product.id}`}
-                />
-              ))}
-            </View>
-          ) : (
-            <StyledText variant="body" secondary testID="discover-photo-add-none">
-              {t('discover.products.none')}
-            </StyledText>
-          ))}
-      </View>
+      <TextInputField
+        value={query}
+        onChangeText={onQueryChange}
+        placeholder={t('discover.photo.addMissing')}
+        icon="plus"
+        returnKeyType="done"
+        autoCorrect={false}
+        testID="discover-photo-add"
+      />
+      {query.trim().length > 0 &&
+        (suggestions.length > 0 ? (
+          <View style={styles.suggestions}>
+            {suggestions.map(product => (
+              <Chip
+                key={product.id}
+                label={product.name}
+                isSelected={false}
+                onPress={() => onAdd(product.id)}
+                testID={`discover-photo-suggestion-${product.id}`}
+              />
+            ))}
+          </View>
+        ) : (
+          <StyledText variant="body" secondary testID="discover-photo-add-none">
+            {t('discover.products.none')}
+          </StyledText>
+        ))}
     </View>
   );
 };

@@ -57,6 +57,8 @@ export const keys = {
       ['search', 'suggestions', typed, locale] as const,
     // B1 «Що приготувати сьогодні»: the pool depends on the A3 restrictions.
     today: (locale: string, without: unknown) => ['search', 'today', locale, without] as const,
+    // C5 · the base recipes a discover query may match.
+    discover: (locale: string, query: unknown) => ['search', 'discover', locale, query] as const,
   },
   preferences: {
     all: ['preferences'] as const,

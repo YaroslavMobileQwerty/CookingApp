@@ -149,7 +149,7 @@ describe('claude-session provider', () => {
     expect(check.result.uncertain).toEqual(plan.uncertain);
   });
 
-  it('keeps a passive step without a duration as an unsure active step, as for a model', async () => {
+  it('keeps a passive step without a duration as an active step, as for a model', async () => {
     const untimed = {
       ...plan,
       steps: [{ ...plan.steps[0], durationSec: undefined }, plan.steps[1]],
@@ -160,7 +160,7 @@ describe('claude-session provider', () => {
     if (!check.ok) return;
     const stepId = check.result.recipe.steps[0]?.id;
     expect(check.result.recipe.steps[0]?.attention).toBe('active');
-    expect(check.result.uncertain).toContainEqual({ stepId, field: 'attention' });
+    expect(check.result.uncertain).not.toContainEqual({ stepId, field: 'attention' });
   });
 
   it('names a timer without a label after its step, as for a model answer', async () => {

@@ -1,13 +1,23 @@
 import { createClient } from '@supabase/supabase-js';
+// eslint-disable-next-line import/no-unresolved -- Deno takes it from npm (deno.json), not node_modules
+import { getDocumentProxy } from 'unpdf';
 
 import { parseRecipeTranslation } from '~/domain/recipe/schema';
 import type { RecipeTranslation } from '~/domain/recipe/translation';
 import { recipeFromRows } from '~/shared/api/recipeRows';
 
+import { readPdfPages } from '~/domain/ai/importPdf';
+import { type PdfJobPushData, pdfJobPushBody, type PdfJobPushKind } from '~/domain/ai/pdfJob';
 import type { RecognizeCandidate } from '~/domain/ai/recognize';
 
 import { APP_CHECK_HEADER, passesAppCheck } from './appCheck';
-import { type AiBucket, type ConsumeAnswer, type DeviceAnswer, handleAiRequest } from './handler';
+import {
+  type AiBucket,
+  type ConsumeAnswer,
+  type DeviceAnswer,
+  handleAiRequest,
+  type JobEnd,
+} from './handler';
 import { createProvider } from './provider';
 
 // The `ai` edge function (plan 2.3). Deployed with `verify_jwt: false`: it checks the session
@@ -18,6 +28,11 @@ declare const Deno: {
   serve: (handler: (request: Request) => Response | Promise<Response>) => unknown;
   env: { get: (key: string) => string | undefined };
 };
+
+// Supabase's runtime: work that goes on after the reply, within the function's time limit.
+declare const EdgeRuntime: { waitUntil: (work: Promise<unknown>) => void };
+
+const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
 const env = (key: string): string => {
   const value = Deno.env.get(key);
@@ -159,6 +174,73 @@ const deps = {
       target_bucket: bucket,
     });
     if (error) console.error('ai.releaseDevice failed', error);
+  },
+  // E1 «З PDF»: the pages' text in reading order, as far as the model reads. A plain loop over
+  // the bytes: a file of 20 MB is too long for a callback per byte.
+  pdfText: async (base64: string) => {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    const document = await getDocumentProxy(bytes);
+    return readPdfPages(document.numPages, async pageNumber => {
+      const { items } = await (await document.getPage(pageNumber)).getTextContent();
+      return items
+        .map(item => ('str' in item ? `${item.str}${item.hasEOL ? '\n' : ''}` : ''))
+        .join('');
+    });
+  },
+  createJob: async (userId: string) => {
+    const { data, error } = await admin
+      .from('ai_jobs')
+      .insert({ user_id: userId, kind: 'pdf' })
+      .select('id')
+      .single();
+    if (error) throw error;
+    return String(data.id);
+  },
+  finishJob: async (jobId: string, end: JobEnd) => {
+    const { error } = await admin
+      .from('ai_jobs')
+      .update({
+        status: end.status,
+        result: end.status === 'done' ? end.result : null,
+        error: end.status === 'failed' ? end.error : null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', jobId);
+    if (error) throw error;
+  },
+  // Every device of the person, in its language, like the `push` function. Sent only when
+  // PUSH_MODE is `live`; otherwise written to the log (mock).
+  notifyJob: async (userId: string, jobId: string, kind: PdfJobPushKind) => {
+    const { data, error } = await admin
+      .from('push_tokens')
+      .select('token, locale')
+      .eq('user_id', userId);
+    if (error) throw error;
+    const payload: PdfJobPushData = { kind: 'pdf_job', jobId };
+    const messages = (data ?? []).map(row => ({
+      to: String(row.token),
+      body: pdfJobPushBody(kind, String(row.locale)),
+      data: payload,
+      sound: 'default',
+    }));
+    if (messages.length === 0) return;
+    if (Deno.env.get('PUSH_MODE') !== 'live') {
+      console.log('ai.pdf job push (mock)', messages.length, kind);
+      return;
+    }
+    const response = await fetch(EXPO_PUSH_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(messages),
+    });
+    if (!response.ok) throw new Error(`Expo push ${response.status}`);
+  },
+  background: (work: Promise<unknown>) => {
+    EdgeRuntime.waitUntil(
+      work.catch((error: unknown) => console.error('ai background work failed', error)),
+    );
   },
   newId: () => crypto.randomUUID(),
   logError: (message: string, error?: unknown) => console.error(message, error),

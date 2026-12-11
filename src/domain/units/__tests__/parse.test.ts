@@ -15,6 +15,19 @@ const UK_UNITS: Record<string, Unit> = {
   'до смаку': 'toTaste',
 };
 
+// The spoken spellings the screen adds from `editor.ingredients.pasteUnitWords`.
+const UK_WORDS: Record<string, Unit> = {
+  ...UK_UNITS,
+  грам: 'g',
+  грамів: 'g',
+  кілограм: 'kg',
+  'столова ложка': 'tbsp',
+  'столові ложки': 'tbsp',
+  'чайна ложка': 'tsp',
+  щіпка: 'pinch',
+  'за смаком': 'toTaste',
+};
+
 describe('parseAmount', () => {
   it.each([
     ['2', 2],
@@ -46,7 +59,7 @@ describe('parseIngredientLines', () => {
       { name: 'Яйця', amount: 3, unit: 'pcs' },
       { name: 'Цукор', amount: 2, unit: 'tbsp' },
       { name: 'Сіль', amount: null, unit: 'toTaste' },
-      null,
+      { name: 'Щось дивне', amount: null, unit: 'pcs' },
     ]);
   });
 
@@ -64,5 +77,47 @@ describe('parseIngredientLines', () => {
       amount: null,
       unit: 'toTaste',
     });
+  });
+
+  it('reads the list from the bug report: spoken units, names alone, a heading', () => {
+    const lines = parseIngredientLines(
+      'Салат 200 грам\nТомат\nПерець солодкий\n\nЗаправка:\nЙогурт грецький + гірчиця в зернах 2:1',
+      UK_WORDS,
+    );
+
+    expect(lines).toEqual([
+      { line: 'Салат 200 грам', parsed: { name: 'Салат', amount: 200, unit: 'g' } },
+      { line: 'Томат', parsed: { name: 'Томат', amount: null, unit: 'pcs' } },
+      { line: 'Перець солодкий', parsed: { name: 'Перець солодкий', amount: null, unit: 'pcs' } },
+      { line: 'Заправка:', parsed: null, isHeading: true },
+      {
+        line: 'Йогурт грецький + гірчиця в зернах 2:1',
+        parsed: { name: 'Йогурт грецький + гірчиця в зернах 2:1', amount: null, unit: 'pcs' },
+      },
+    ]);
+  });
+
+  it.each([
+    ['200 г борошна', { name: 'борошна', amount: 200, unit: 'g' }],
+    ['2 яйця', { name: 'яйця', amount: 2, unit: 'pcs' }],
+    ['1 столова ложка олії', { name: 'олії', amount: 1, unit: 'tbsp' }],
+    ['2 гірчиці', { name: 'гірчиці', amount: 2, unit: 'pcs' }],
+    ['Борошно: 200 г', { name: 'Борошно', amount: 200, unit: 'g' }],
+    ['Борошно—200г.', { name: 'Борошно', amount: 200, unit: 'g' }],
+    ['Борошно 200гр', { name: 'Борошно', amount: 200, unit: 'g' }],
+    ['Цукор 2 ч.л.', { name: 'Цукор', amount: 2, unit: 'tsp' }],
+    ['Молоко ½ склянка', { name: 'Молоко', amount: 0.5, unit: 'cup' }],
+    ['Масло 1½ склянка', { name: 'Масло', amount: 1.5, unit: 'cup' }],
+    ['Яйця 2-3 шт', { name: 'Яйця', amount: 3, unit: 'pcs' }],
+    ['Яйця 2–3', { name: 'Яйця', amount: 3, unit: 'pcs' }],
+    ['• Сіль за смаком', { name: 'Сіль', amount: null, unit: 'toTaste' }],
+    ['Перець — за смаком', { name: 'Перець', amount: null, unit: 'toTaste' }],
+    ['Борошно (просіяне) 1 кілограм', { name: 'Борошно (просіяне)', amount: 1, unit: 'kg' }],
+  ])('reads «%s»', (text, expected) => {
+    expect(parseIngredientLines(text, UK_WORDS)[0]?.parsed).toEqual(expected);
+  });
+
+  it('leaves a line without letters unread', () => {
+    expect(parseIngredientLines('— 200 —', UK_WORDS)[0]?.parsed).toBeNull();
   });
 });

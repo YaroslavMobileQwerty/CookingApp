@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
-import { cookedDay, recentCookings } from '~/domain/book/history';
+import { cardPhoto, cookedDay, latestCookedPhotos, recentCookings } from '~/domain/book/history';
 import {
   coverOf,
   isInSection,
@@ -120,6 +120,9 @@ export const BookScreen = () => {
   // «позиція скролу кожного розділу зберігається».
   const offsets = useRef<Partial<Record<BookSection, number>>>({});
 
+  // A recipe without a cover shows my newest photo of it from F7 (H1 «Картка рецепта»).
+  const cookedPhotos = useMemo(() => latestCookedPhotos(history), [history]);
+
   const entries = useMemo<Entry[]>(() => {
     if (!book.data) return [];
     const recipeEntry = (recipe: Recipe, addedAt: number, from: BookSection): Entry => {
@@ -132,7 +135,7 @@ export const BookScreen = () => {
         meta: format.duration(schedule.totalSec),
         parallel: parallel > 1 ? t('book.parallel', { count: parallel }) : undefined,
         process: mainProcess(recipe),
-        coverPhoto: recipe.coverPhoto,
+        coverPhoto: cardPhoto(recipe, cookedPhotos),
         coverBlurhash: recipe.coverBlurhash,
       };
     };
@@ -150,7 +153,7 @@ export const BookScreen = () => {
         coverPhoto: draft.coverPhoto,
       })),
     ];
-  }, [book.data, drafts, format, t]);
+  }, [book.data, drafts, format, t, cookedPhotos]);
 
   const cookedCounts = useMemo(
     () =>
@@ -199,7 +202,8 @@ export const BookScreen = () => {
       id: collection.id,
       name: collection.name,
       count: t('book.count', { count: visibleRecipeIds(collection, bookIds).length }),
-      coverPhoto: cover?.kind === 'photo' ? cover.uri : coverRecipe?.coverPhoto,
+      coverPhoto:
+        cover?.kind === 'photo' ? cover.uri : coverRecipe && cardPhoto(coverRecipe, cookedPhotos),
       process: coverRecipe ? mainProcess(coverRecipe) : ('other' as ProcessGroup),
     };
   });
@@ -221,11 +225,14 @@ export const BookScreen = () => {
         recipeId: entry.recipeId,
         title: recipe?.title ?? entry.title,
         when: dayName(entry.cookedAt),
-        photo: entry.photo?.uri ?? recipe?.coverPhoto,
+        // That cooking's photo; else the cover; else my newest photo of the dish.
+        photo:
+          entry.photo?.uri ??
+          cardPhoto({ id: entry.recipeId, coverPhoto: recipe?.coverPhoto }, cookedPhotos),
         process: recipe ? mainProcess(recipe) : 'other',
       };
     });
-  }, [recentEntries, recentRecipes, dayNames, t, openedAt]);
+  }, [recentEntries, recentRecipes, dayNames, t, openedAt, cookedPhotos]);
 
   // H1 «Поле пошуку»: reported once the typing stops.
   const shownCount = shown.length;

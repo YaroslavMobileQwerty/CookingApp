@@ -45,6 +45,11 @@ const colors = {
     handle: palette.inkMuted,
     accentTint: alpha.accentTint,
     accentSoft: alpha.accentSoft,
+    // C3 · вхід: a path card tinted with its dish ink.
+    // C3 · «Завжди є вдома»: a warm panel without a line around it.
+    recipeFirstTint: alpha.accentTint,
+    recipeSecondTint: alpha.purpleTint,
+    recipeThirdTint: alpha.walnutTint,
   },
   icon: {
     stroke: palette.ink,
@@ -56,6 +61,10 @@ const colors = {
   shadow: {
     paper: palette.paperShadow,
     ink: palette.ink,
+    // C3 · вхід: the shadow of a path card, in its dish ink.
+    recipeFirst: alpha.blueShadow,
+    recipeSecond: alpha.purpleShadow,
+    recipeThird: alpha.walnutShadow,
   },
   overlay: {
     scrim: alpha.scrim,
@@ -216,6 +225,8 @@ const metrics = {
   homeCookingRingInner: 52,
   homeCard: 150,
   homeCardPhoto: 110,
+  // G2 · the photo across the top of a recipe card (variant Б1).
+  recipePickPhoto: 132,
   // Editor covers and step photos are cropped to 4:3 (E2, E4).
   photoAspect: 4 / 3,
   // E2 · the cover tile left of «Назва» and «Опис».
@@ -227,6 +238,23 @@ const metrics = {
   hintBadge: 40,
   // A place in the «Де» sheet (E4): its icon and name.
   placeTile: 76,
+  // C3 · a path card of the entry and its drawing.
+  discoverPathCard: 168,
+  discoverPathArt: 118,
+  // C3 · the clock badge on the «Під настрій і час» drawing, and its glyph.
+  discoverPathBadge: 52,
+  discoverPathBadgeGlyph: 30,
+  // C3 «Чого хочеться» · a dish-type tile, its drawing, and the tick in its corner.
+  dishTile: 84,
+  dishTileArt: 36,
+  dishTileCheck: 22,
+  // C3 · the dot before a path's name over the title.
+  pathDot: 10,
+  // C4 · the white corner marks on the viewfinder: their side and line.
+  viewfinderCorner: 28,
+  viewfinderCornerStroke: 3,
+  // C4 «Знайшли N продуктів» · a found product's row.
+  reviewRow: 52,
 } as const;
 
 const shadows = {
@@ -234,6 +262,9 @@ const shadows = {
   paperSm: `0 2px 0 ${colors.shadow.paper}`,
   ink: `0 3px 0 ${colors.shadow.ink}`,
   accent: `0 3px 0 ${colors.fill.accent}`,
+  recipeFirst: `0 3px 0 ${colors.shadow.recipeFirst}`,
+  recipeSecond: `0 3px 0 ${colors.shadow.recipeSecond}`,
+  recipeThird: `0 3px 0 ${colors.shadow.recipeThird}`,
   // A field being typed in: a soft blue ring outside its blue outline.
   focus: `0 0 0 3px ${alpha.accentRing}`,
   // The one soft shadow on paper: a menu card lifted over the page (E8 row menu).

@@ -103,7 +103,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `choice` | enum | Вибір у підтвердженні; залежить від івента |
 | `action` | string | Назва дії, яку перервали або яка не вдалась (`comment_post`, `recipe_save`, `friend_add`) |
 | `sheet` | string | Код шторки (`sheet_filters`) |
-| `section` | string | Розділ книги, списку покупок або налаштувань |
+| `section` | string | Розділ книги, списку покупок, налаштувань або шторки «Обрати рецепт» (`book`, `today`, `starters`, `search`) |
 | `tab` | string | Вкладка, на яку перейшли |
 | `from_tab` | string | Вкладка, з якої пішли |
 | `scope` | enum | `all`, `friends`, `book` |
@@ -144,7 +144,8 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `index` | int | Номер слайда, з нуля |
 | `at_index` | int | Слайд, на якому пропустили |
 | `step` | string | Крок майстра або редактора (`basics`, `ingredients`, `steps`, `1`, `2`) |
-| `at_step` | int | Крок майстра, на якому закрили |
+| `at` | enum | Екран підбору C3 або C4, на якому закрили (`entry`, `products`, `mood`, `photo`) |
+| `path` | enum | Шлях підбору C3 (`products`, `photo`, `mood`) |
 | `step_index` | int | Номер кроку рецепта, з нуля |
 | `page` | int | Номер сторінки результатів |
 | `count` | int | Скільки об'єктів зачепила дія |
@@ -173,6 +174,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `merged_count` | int | Скільки позицій злилось із наявними |
 | `pantry_skipped` | int | Скільки позицій «завжди є вдома» не додали |
 | `recipes_count` | int | Скільки рецептів |
+| `picked_count` | int | Скільки позначено для додавання |
 | `cookings_count` | int | Скільки готувань завершено за весь час (за історією на пристрої) |
 | `lines_count` | int | Скільки рядків вставили |
 | `parsed_count` | int | Скільки рядків розібрано |
@@ -270,7 +272,8 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `discover_wizard_opened` | `source` | `home_banner`, `search` |
 | `discover_product_toggled` | `source` | `grid`, `search` |
 | `auth_method_tapped`, `auth_succeeded`, `auth_failed`, `auth_cancelled` | `method` | `apple`, `google` |
-| `recipe_create_method_selected`, `recipe_draft_created` | `method` | `manual`, `link`, `ai` |
+| `recipe_create_method_selected`, `recipe_draft_created` | `method` | `manual`, `link`, `ai`, `pdf` |
+| `recipe_pdf_failed` | `reason` | `too_large`, `no_text`, `offline`, `unauthorized`, `bad_request`, `subscription_required`, `limit_reached`, `invalid_answer`, `unavailable`, `cancelled` |
 | `recipe_published` | `method` | `manual`, `import`, `ai`, `fork` |
 | `editor_ingredient_added` | `method` | `manual`, `paste` |
 | `notebook_opened` | `source` | `header`, `note`, `recipe_menu` |
@@ -294,6 +297,8 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `editor_closed`, `notebook_closed` | `choice` | `save`, `discard`, `continue` |
 | `dependency_prompt_resolved` | `choice` | `stop_timer`, `keep_timer` |
 | `cooking_conflict_resolved` | `choice` | `return`, `replace` |
+| `recipe_pdf_ready_answered` | `choice` | `open`, `later` |
+| `recipe_pdf_backgrounded` | `stage` | `reading`, `laying` |
 
 ## Ключові метрики
 
@@ -309,7 +314,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 ## Каталог івентів
 
 <!-- events:start -->
-Усього івентів: **298**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
+Усього івентів: **308**. Згенеровано з `docs/06-interactions/` — руками не редагувати.
 
 ### account
 
@@ -457,7 +462,9 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | Івент | Властивості | Де виникає |
 |---|---|---|
 | `discover_category_tapped` | `category` | [C3](06-interactions/C-search.md) |
+| `discover_change_tapped` | `path` | [C5](06-interactions/C-search.md) |
 | `discover_mood_toggled` | `chip`, `polarity`, `selected` | [C3](06-interactions/C-search.md) |
+| `discover_path_selected` | `path` | [C3](06-interactions/C-search.md) |
 | `discover_photo_cancelled` | — | [C4](06-interactions/C-search.md) |
 | `discover_photo_captured` | `media_source` | [C4](06-interactions/C-search.md) |
 | `discover_photo_confirmed` | `recognized_count`, `removed_count`, `added_count` | [C4](06-interactions/C-search.md) |
@@ -470,12 +477,11 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `discover_relax_tapped` | — | [C5](06-interactions/C-search.md) |
 | `discover_result_tapped` | `recipe_id`, `position`, `missing_count` | [C5](06-interactions/C-search.md) |
 | `discover_results_closed` | — | [C5](06-interactions/C-search.md) |
-| `discover_servings_changed` | `servings` | [C3](06-interactions/C-search.md) |
+| `discover_servings_changed` | `servings` | [C5](06-interactions/C-search.md) |
 | `discover_sort_changed` | `sort` | [C5](06-interactions/C-search.md) |
-| `discover_step_completed` | `step`, `selected_count` | [C3](06-interactions/C-search.md) |
-| `discover_submitted` | `products_count`, `positive_count`, `negative_count`, `time_limit_min`, `servings` | [C3](06-interactions/C-search.md) |
+| `discover_submitted` | `path`, `products_count`, `positive_count`, `negative_count`, `time_limit_min`, `servings` | [C3](06-interactions/C-search.md), [C4](06-interactions/C-search.md) |
 | `discover_time_selected` | `time_limit_min` | [C3](06-interactions/C-search.md) |
-| `discover_wizard_closed` | `at_step` | [C3](06-interactions/C-search.md) |
+| `discover_wizard_closed` | `at` | [C3](06-interactions/C-search.md), [C4](06-interactions/C-search.md) |
 | `discover_wizard_opened` | `source` | [B1](06-interactions/B-today.md), [C1](06-interactions/C-search.md) |
 
 ### editor
@@ -525,7 +531,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `filter_removed` | `filter`, `value` | [C1](06-interactions/C-search.md) |
+| `filter_removed` | `filter`, `value` | [B1](06-interactions/B-today.md), [C1](06-interactions/C-search.md) |
 | `filter_toggled` | `filter`, `value`, `selected` | [C2](06-interactions/C-search.md) |
 
 ### filters
@@ -533,7 +539,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | Івент | Властивості | Де виникає |
 |---|---|---|
 | `filters_applied` | `active_count`, `filters` | [C2](06-interactions/C-search.md) |
-| `filters_opened` | `active_count` | [C1](06-interactions/C-search.md) |
+| `filters_opened` | `active_count` | [B1](06-interactions/B-today.md), [C1](06-interactions/C-search.md) |
 | `filters_reset` | `source` | [C1](06-interactions/C-search.md), [C2](06-interactions/C-search.md) |
 
 ### friend
@@ -583,6 +589,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `home_continue_tapped` | `recipe_id`, `position`, `kind` | [B1](06-interactions/B-today.md) |
 | `home_cooking_search_tapped` | — | [B1](06-interactions/B-today.md) |
 | `home_cooking_start_tapped` | — | [B1](06-interactions/B-today.md) |
+| `home_picker_recipe_tapped` | `recipe_id`, `section`, `position` | [B1](06-interactions/B-today.md) |
 | `home_refreshed` | — | [B1](06-interactions/B-today.md) |
 | `home_suggestion_tapped` | `recipe_id`, `position` | [B1](06-interactions/B-today.md) |
 
@@ -618,7 +625,7 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `nav_back_tapped` | `screen`, `method` | [A2](06-interactions/A-entry.md), [A3](06-interactions/A-entry.md), [C3](06-interactions/C-search.md), [D1](06-interactions/D-recipe.md), [Спільне](06-interactions/README.md) |
+| `nav_back_tapped` | `screen`, `method` | [A2](06-interactions/A-entry.md), [A3](06-interactions/A-entry.md), [C3](06-interactions/C-search.md), [C4](06-interactions/C-search.md), [C5](06-interactions/C-search.md), [D1](06-interactions/D-recipe.md), [Спільне](06-interactions/README.md) |
 
 ### notebook
 
@@ -749,6 +756,12 @@ export const track = <Name extends keyof AnalyticsEvents>(
 | `recipe_menu_opened` | `recipe_id` | [D1](06-interactions/D-recipe.md) |
 | `recipe_original_opened` | `recipe_id`, `parent_recipe_id` | [D1](06-interactions/D-recipe.md) |
 | `recipe_original_shown` | `recipe_id` | [D1](06-interactions/D-recipe.md) |
+| `recipe_pdf_backgrounded` | `stage` | [E1](06-interactions/E-create.md) |
+| `recipe_pdf_failed` | `reason` | [E1](06-interactions/E-create.md) |
+| `recipe_pdf_imported` | `uncertain_count` | [E1](06-interactions/E-create.md) |
+| `recipe_pdf_picked` | `picked_count`, `recipes_count` | [E1](06-interactions/E-create.md) |
+| `recipe_pdf_read` | `recipes_count` | [E1](06-interactions/E-create.md) |
+| `recipe_pdf_ready_answered` | `choice` | [E1](06-interactions/E-create.md) |
 | `recipe_published` | `recipe_id`, `visibility`, `method`, `steps_count`, `timers_count`, `tracks_count`, `ingredients_count` | [E4](06-interactions/E-create.md) |
 | `recipe_rated` | `recipe_id`, `rating`, `source` | [F7](06-interactions/F-cooking.md) |
 | `recipe_saved` | `recipe_id`, `source` | [B1](06-interactions/B-today.md), [C1](06-interactions/C-search.md), [D1](06-interactions/D-recipe.md), [Спільне](06-interactions/README.md) |
@@ -828,12 +841,14 @@ export const track = <Name extends keyof AnalyticsEvents>(
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
-| `sheet_dismissed` | `sheet` | [C2](06-interactions/C-search.md), [F6](06-interactions/F-cooking.md), [I6](06-interactions/I-people.md), [Спільне](06-interactions/README.md) |
+| `sheet_dismissed` | `sheet` | [B1](06-interactions/B-today.md), [C2](06-interactions/C-search.md), [F6](06-interactions/F-cooking.md), [I6](06-interactions/I-people.md), [Спільне](06-interactions/README.md) |
 
 ### shopping
 
 | Івент | Властивості | Де виникає |
 |---|---|---|
+| `shopping_add_book_opened` | — | [G2](06-interactions/G-shopping.md) |
+| `shopping_add_recipe_opened` | `recipe_id` | [G2](06-interactions/G-shopping.md) |
 | `shopping_add_recipes_opened` | `source` | [G1](06-interactions/G-shopping.md) |
 | `shopping_bought_cleared` | `count` | [G1](06-interactions/G-shopping.md) |
 | `shopping_found_recipe_opened` | `recipe_id` | [G1](06-interactions/G-shopping.md) |

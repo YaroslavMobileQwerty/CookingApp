@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AppState } from 'react-native';
 
 import { ringingTimers, runningTimers } from '~/domain/cooking/selectors';
+import { timerSpec } from '~/domain/cooking/view';
 import { eventTypeOf, targetOf } from '~/domain/notifications/feed';
 import { keys } from '~/shared/api/keys';
 import { markNotificationsRead } from '~/shared/api/people';
@@ -21,6 +22,7 @@ import {
 } from '~/shared/services/notifications';
 import { selectActiveSession, useCookingSessionStore } from '~/shared/store/cookingSession';
 import { usePreferencesStore } from '~/shared/store/preferences';
+import { useToastStore } from '~/shared/store/toast';
 
 // `notification_opened.type` per kind of cooking notification.
 const NOTIFICATION_TYPE = {
@@ -34,6 +36,7 @@ const NOTIFICATION_TYPE = {
 // - notification actions «Готово» / «+1 хв» in the current language (F9);
 // - F2 · «Запуск застосунку з незавершеною сесією»: straight into F2 where it stopped;
 // - F2 · background and return (`cooking_backgrounded` / `cooking_foregrounded`);
+// - F4 · a timer that starts ringing away from F2 and the home screen: a silent toast;
 // - F9 · taps on notifications and their actions, and on the Live Activity (iOS);
 // - a tap on a push about people opens what its I4 record opens (assumption: the same event).
 // `isNavigatorMounted`: the root stack is rendered (fonts loaded). A navigation sent before that
@@ -87,6 +90,24 @@ export const useCookingLifecycle = (isNavigatorMounted = true) => {
     const subscription = Linking.addEventListener('url', ({ url }) => report(url));
     return () => subscription.remove();
   }, []);
+
+  // F4 · «На іншому екрані застосунку» (decision 11.12.2026): no sound there, a toast once per
+  // timer that starts ringing instead.
+  useEffect(
+    () =>
+      useCookingSessionStore.subscribe((state, previous) => {
+        if (state.rang === previous.rang || !state.session) return;
+        if (state.alarmSurface !== 'other' || AppState.currentState !== 'active') return;
+        const { session, recipes } = state;
+        state.rang
+          .filter(stepId => !previous.rang.includes(stepId))
+          .forEach(stepId => {
+            const label = timerSpec(session, recipes, stepId)?.label;
+            if (label) useToastStore.getState().show(t('cooking.alarmToast', { label }));
+          });
+      }),
+    [t],
+  );
 
   useEffect(() => {
     let current = AppState.currentState;

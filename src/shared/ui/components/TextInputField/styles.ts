@@ -54,6 +54,11 @@ const styles = StyleSheet.create(theme => ({
         },
         false: {},
       },
+      // A pill: the search fields (C1, C3 «що є вдома», B1 «Обрати рецепт»).
+      isRound: {
+        true: { borderRadius: theme.radius.full, paddingHorizontal: theme.space.s16 },
+        false: {},
+      },
       isInline: {
         true: {
           height: 'auto',

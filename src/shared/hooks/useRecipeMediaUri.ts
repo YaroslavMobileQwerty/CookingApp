@@ -7,6 +7,7 @@ import {
   isStoragePath,
   recipeMediaUri,
   recipeThumbUri,
+  uploadedFile,
 } from '~/shared/services/recipeMedia';
 import { usePhotoUploadsStore } from '~/shared/store/photoUploads';
 import { useRecipeMediaStore } from '~/shared/store/recipeMedia';
@@ -21,7 +22,9 @@ export const useRecipeMediaUri = (
   isThumb = false,
 ): string | undefined => {
   const isStored = path !== undefined && isStoragePath(path);
-  const uploaded = usePhotoUploadsStore(state => (isStored ? state.localByPath[path] : undefined));
+  // Read so the image follows the store; the copy counts only while the file is still there.
+  const local = usePhotoUploadsStore(state => (isStored ? state.localByPath[path] : undefined));
+  const uploaded = local !== undefined && path !== undefined && uploadedFile(path) !== undefined;
   // Read so the image follows the store once the photo is signed.
   useRecipeMediaStore(state => (isStored ? state.byPath[path] : undefined));
   useRecipeMediaStore(state => (isStored && isThumb ? state.byPath[thumbPath(path)] : undefined));

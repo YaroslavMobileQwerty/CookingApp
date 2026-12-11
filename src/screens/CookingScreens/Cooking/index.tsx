@@ -34,6 +34,7 @@ import {
   timelineView,
   timerViews,
 } from '~/domain/cooking/view';
+import { useAlarmSurface } from '~/shared/hooks/useAlarmSurface';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
 import { useNow } from '~/shared/hooks/useNow';
 import { track } from '~/shared/services/analytics';
@@ -55,7 +56,6 @@ import { useTimersBlock } from './hooks/useTimersBlock';
 import { CookingHeader } from './sections/CookingHeader';
 import { FinalPage } from './sections/FinalPage';
 import { StepPage } from './sections/StepPage';
-import { ConfirmSheet } from './sheets/ConfirmSheet';
 import { CookingExitSheet } from './sheets/CookingExitSheet';
 import { CookingPlanSheet } from './sheets/CookingPlanSheet';
 import type { PlanView } from './sheets/CookingPlanSheet/types';
@@ -69,8 +69,6 @@ type OpenSheet =
   | { kind: 'none' }
   | { kind: 'plan' }
   | { kind: 'exit' }
-  | { kind: 'exitConfirm' }
-  | { kind: 'finishConfirm'; count: number }
   | { kind: 'note' }
   | { kind: 'stepTimer' }
   | { kind: 'detail'; stepId: string }
@@ -87,6 +85,7 @@ const secondsSince = (at: number) => Math.round((Date.now() - at) / 1000);
 // pinned above. Every session change goes through a cooking store action.
 export const CookingScreen = () => {
   const { t } = useTranslation();
+  useAlarmSurface('cooking');
   const router = useRouter();
   const format = useCookingFormat();
   const { sessionId, expanded } = useLocalSearchParams<{ sessionId: string; expanded?: string }>();
@@ -364,21 +363,13 @@ export const CookingScreen = () => {
     );
   };
 
-  const requestFinish = () => {
-    const current = store().session;
-    if (!current) return;
-    const count = runningTimers(current).length;
-    if (count > 0) setSheet({ kind: 'finishConfirm', count });
-    else finishCooking();
-  };
-
   const minimize = () => {
     track('cooking_minimized', { timers_running: timersRunning });
     setSheet(NONE);
     leave(goBack);
   };
 
-  // F6 · «Завершити готування» after «Таймери зупиняться»: F7 when every step is done, else
+  // F6 · «Завершити готування», no confirmation (decision 11.12.2026): F7 when every step is done, else
   // back to the first dish's page with a toast.
   const abandon = () => {
     setSheet(NONE);
@@ -461,7 +452,7 @@ export const CookingScreen = () => {
       return (
         <FinalPage
           height={pageHeight}
-          onFinish={requestFinish}
+          onFinish={finishCooking}
           onNote={() => setSheet({ kind: 'note' })}
         />
       );
@@ -656,33 +647,8 @@ export const CookingScreen = () => {
         isOpen={sheet.kind === 'exit'}
         timersRunning={timersRunning}
         onMinimize={minimize}
-        onFinish={() => setSheet({ kind: 'exitConfirm' })}
+        onFinish={abandon}
         onDismiss={() => setSheet(NONE)}
-      />
-
-      <ConfirmSheet
-        code="sheet_cooking_exit_confirm"
-        isOpen={sheet.kind === 'exitConfirm'}
-        title={t('cooking.exit.confirmTitle')}
-        body={t('cooking.exit.confirmBody')}
-        confirmLabel={t('cooking.exit.confirm')}
-        cancelLabel={t('cooking.exit.cancel')}
-        onConfirm={abandon}
-        onDismiss={() => setSheet(NONE)}
-        testID="exit-confirm"
-      />
-
-      <ConfirmSheet
-        code="sheet_cooking_finish_confirm"
-        isOpen={sheet.kind === 'finishConfirm'}
-        title={t('cooking.final.confirmTitle', {
-          count: sheet.kind === 'finishConfirm' ? sheet.count : 0,
-        })}
-        confirmLabel={t('cooking.final.confirm')}
-        cancelLabel={t('cooking.final.cancel')}
-        onConfirm={finishCooking}
-        onDismiss={() => setSheet(NONE)}
-        testID="finish-confirm"
       />
 
       <TimerDetailSheet

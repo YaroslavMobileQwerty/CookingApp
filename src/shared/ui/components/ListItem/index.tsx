@@ -11,6 +11,7 @@ export const ListItem = ({
   title,
   subtitle,
   icon,
+  isIconAccent = false,
   trailing,
   onPress,
   isDanger = false,
@@ -25,7 +26,11 @@ export const ListItem = ({
     <>
       {icon && (
         <View style={variantStyles.leading}>
-          <Icon name={icon} size={LEADING_ICON_SIZE} intent={isDanger ? 'danger' : 'primary'} />
+          <Icon
+            name={icon}
+            size={LEADING_ICON_SIZE}
+            intent={isDanger ? 'danger' : isIconAccent ? 'accent' : 'primary'}
+          />
         </View>
       )}
       <View style={variantStyles.text}>

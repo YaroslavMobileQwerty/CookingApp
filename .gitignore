@@ -56,3 +56,6 @@ scripts/recipe-base/work/
 
 # Originals of the recipe photos, saved by `npm run media -- optimize`
 .media-backup/
+
+# Supabase CLI local state
+supabase/.temp/

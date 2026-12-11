@@ -1,3 +1,3 @@
-import { DiscoverWizardScreen } from '~/screens/SearchTab/DiscoverWizard';
+import { DiscoverEntryScreen } from '~/screens/SearchTab/DiscoverEntry';
 
-export default DiscoverWizardScreen;
+export default DiscoverEntryScreen;

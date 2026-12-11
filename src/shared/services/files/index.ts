@@ -18,6 +18,32 @@ const extensionOf = (uri: string): string => {
   return match?.[1] ? `.${match[1].toLowerCase()}` : '.jpg';
 };
 
+const located = new Map<string, string | null>();
+
+// Where a file this app kept is now, or `undefined` once it is gone. iOS moves the app's folders
+// on every install, so an absolute path saved before an update points nowhere; a kept photo is
+// found again by its name in today's folder. Each answer is remembered for the run: kept files
+// get new names and are never written twice.
+export const currentFileUri = (uri: string): string | undefined => {
+  const known = located.get(uri);
+  if (known !== undefined) return known ?? undefined;
+  let found: string | null = null;
+  try {
+    const file = new File(uri);
+    if (file.exists) {
+      found = uri;
+    } else {
+      const name = uri.split('/').pop();
+      const moved = name && uri.includes(`/${FOLDER}/`) ? new File(folder(), name) : null;
+      if (moved?.exists) found = moved.uri;
+    }
+  } catch (error) {
+    reportError(error, 'files.currentFileUri');
+  }
+  located.set(uri, found);
+  return found ?? undefined;
+};
+
 // A lasting copy of a picked photo. Falls back to the picker's file when copying fails, so a pick
 // never fails because of this.
 export const keepPickedPhoto = async (uri: string): Promise<string> => {
@@ -61,3 +87,6 @@ export const deletePendingPhoto = (uri: string): void => {
     reportError(error, 'files.deletePendingPhoto');
   }
 };
+
+// E1 «З PDF»: a picked file's contents as base64, for the `ai` function.
+export const readFileBase64 = (uri: string): Promise<string> => new File(uri).base64();

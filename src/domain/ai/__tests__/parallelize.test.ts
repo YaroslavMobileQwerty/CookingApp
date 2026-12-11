@@ -1,5 +1,9 @@
 import { mockParallelize } from '~/domain/ai/mockParallelize';
-import { parallelizeRequestSchema, parseParallelizeResult } from '~/domain/ai/parallelize';
+import {
+  parallelizeRequestSchema,
+  parseParallelizeResult,
+  settleDoubts,
+} from '~/domain/ai/parallelize';
 import { parseRecipe } from '~/domain/recipe/schema';
 import type { Recipe } from '~/domain/recipe/types';
 import { validateRecipe } from '~/domain/recipe/validate';
@@ -113,7 +117,7 @@ describe('parseParallelizeResult', () => {
     });
   });
 
-  it('on the last attempt keeps a passive step without a duration as an unsure active step', () => {
+  it('on the last attempt keeps a passive step without a duration as an active step', () => {
     const recipe = firstRecipe();
     const passive = recipe.steps.find(step => step.attention === 'passive');
     if (!passive) throw new Error('need a passive step');
@@ -129,7 +133,7 @@ describe('parseParallelizeResult', () => {
     expect(result.result.recipe.steps.find(step => step.id === passive.id)).toMatchObject({
       attention: 'active',
     });
-    expect(result.result.uncertain).toEqual([{ stepId: passive.id, field: 'attention' }]);
+    expect(result.result.uncertain).toEqual([]);
   });
 
   it('refuses an answer whose steps form a cycle', () => {
@@ -161,6 +165,81 @@ describe('parseParallelizeResult', () => {
 
   it('refuses an answer missing the recipe', () => {
     expect(parseParallelizeResult({ uncertain: [] }).ok).toBe(false);
+  });
+});
+
+describe('settleDoubts', () => {
+  const withSteps = () => {
+    const recipe = firstRecipe();
+    const passive = recipe.steps.find(step => step.attention === 'passive' && step.durationSec);
+    const active = recipe.steps.find(step => step.attention === 'active');
+    if (!passive || !active) throw new Error('need a timed passive step and an active one');
+    return { recipe, passive, active };
+  };
+
+  it('E7 · keeps a doubt about a timed step that runs by itself, its time already set', () => {
+    const { recipe, passive } = withSteps();
+    const result = settleDoubts({
+      recipe,
+      uncertain: [{ stepId: passive.id, field: 'duration', note: 'Залежить від плити' }],
+    });
+
+    expect(result.uncertain).toHaveLength(1);
+    expect(result.recipe.steps.find(step => step.id === passive.id)?.durationSec).toBe(
+      passive.durationSec,
+    );
+  });
+
+  it('E7 · drops a doubt about the time of a hands-on step without a timer', () => {
+    const { recipe, active } = withSteps();
+    const untimed = { ...active, durationSec: undefined, timerLabel: undefined };
+    const result = settleDoubts({
+      recipe: { ...recipe, steps: recipe.steps.map(step => (step === active ? untimed : step)) },
+      uncertain: [
+        { stepId: active.id, field: 'duration' },
+        { stepId: active.id, field: 'track' },
+      ],
+    });
+
+    expect(result.uncertain).toEqual([{ stepId: active.id, field: 'track' }]);
+  });
+
+  it('E7 · a guessed timer on a hands-on step goes with its doubt', () => {
+    const { recipe, active } = withSteps();
+    const guessed = { ...active, durationSec: 180, timerLabel: 'цибуля' };
+    const result = settleDoubts({
+      recipe: { ...recipe, steps: recipe.steps.map(step => (step === active ? guessed : step)) },
+      uncertain: [{ stepId: active.id, field: 'duration' }],
+    });
+
+    const step = result.recipe.steps.find(item => item.id === active.id);
+    expect(step?.durationSec).toBeUndefined();
+    expect(step?.timerLabel).toBeUndefined();
+    expect(result.uncertain).toEqual([]);
+  });
+
+  it('E7 · never asks whether the cook may step away', () => {
+    const { recipe, passive } = withSteps();
+    const result = settleDoubts({
+      recipe,
+      uncertain: [
+        { stepId: passive.id, field: 'attention' },
+        { stepId: passive.id, field: 'track' },
+      ],
+    });
+
+    expect(result.uncertain).toEqual([{ stepId: passive.id, field: 'track' }]);
+  });
+
+  it('parsing an answer settles the doubts as well', () => {
+    const { recipe, active } = withSteps();
+    const result = parseParallelizeResult({
+      recipe,
+      uncertain: [{ stepId: active.id, field: 'duration' }],
+    });
+
+    if (!result.ok) throw new Error(result.error);
+    expect(result.result.uncertain).toEqual([]);
   });
 });
 

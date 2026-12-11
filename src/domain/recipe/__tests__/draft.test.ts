@@ -3,6 +3,7 @@ import {
   draftToRecipe,
   emptyDraft,
   emptyIngredient,
+  isDraftBlank,
   publishIssues,
   pruneTracks,
   type RecipeDraft,
@@ -34,6 +35,20 @@ const draft = (overrides: Partial<RecipeDraft> = {}): RecipeDraft => ({
 describe('emptyDraft', () => {
   it('starts on the basics with two servings and nothing written', () => {
     expect(draft()).toMatchObject({ step: 'basics', servings: 2, title: '', steps: [] });
+  });
+});
+
+describe('isDraftBlank', () => {
+  it('is blank until something is typed, picked or added', () => {
+    expect(isDraftBlank(draft())).toBe(true);
+    expect(isDraftBlank(draft({ title: '   ' }))).toBe(true);
+    expect(isDraftBlank(draft({ title: 'Борщ' }))).toBe(false);
+    expect(isDraftBlank(draft({ description: 'Смачно' }))).toBe(false);
+    expect(isDraftBlank(draft({ coverPhoto: 'file:///cover.jpg' }))).toBe(false);
+    expect(isDraftBlank(draft({ servings: 4 }))).toBe(false);
+    expect(isDraftBlank(draft({ tags: ['soup'] }))).toBe(false);
+    expect(isDraftBlank(draft({ ingredients: [emptyIngredient('i1')] }))).toBe(false);
+    expect(isDraftBlank(draft({ steps: [step('s1')] }))).toBe(false);
   });
 });
 

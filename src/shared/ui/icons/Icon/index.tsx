@@ -35,20 +35,23 @@ export const Icon = ({
       accessibilityLabel={accessibilityLabel}
       testID={testID}
     >
+      {/* Keys carry the glyph name: react-native-svg keeps a prop that a reused element drops, so a
+          filled path reused as an outline (bookmarkFilled → bookmark) would stay filled. */}
       {elements.map((element, index) => {
+        const key = `${name}-${index}`;
         switch (element.kind) {
           case 'path':
             return 'isFilled' in element && element.isFilled ? (
-              <Path key={index} d={element.d} fill={color} stroke="none" />
+              <Path key={key} d={element.d} fill={color} stroke="none" />
             ) : (
-              <Path key={index} d={element.d} strokeWidth={element.strokeWidth} />
+              <Path key={key} d={element.d} fill="none" strokeWidth={element.strokeWidth} />
             );
           case 'circle':
-            return <Circle key={index} cx={element.cx} cy={element.cy} r={element.r} />;
+            return <Circle key={key} cx={element.cx} cy={element.cy} r={element.r} />;
           case 'rect':
             return (
               <Rect
-                key={index}
+                key={key}
                 x={element.x}
                 y={element.y}
                 width={element.width}

@@ -114,7 +114,32 @@ describe('EditorBasicsScreen', () => {
     expect(track).toHaveBeenCalledWith('editor_photo_added', { media_source: 'gallery' });
   });
 
+  it('E2 · «×» → «Видалити чернетку» on a blank draft deletes it without asking', async () => {
+    await render(<EditorBasicsScreen />);
+
+    await fireEvent.press(screen.getByTestId('editor-close'));
+    await fireEvent.press(screen.getByTestId('editor-close-delete'));
+
+    expect(screen.queryByTestId('editor-close-confirm')).toBeNull();
+    expect(track).toHaveBeenCalledWith('editor_closed', { step: 'basics', choice: 'discard' });
+    expect(mockRouter.dismiss).toHaveBeenCalledWith(1);
+    expect(draft()).toBeUndefined();
+  });
+
+  it("E2 · the close sheet's «×» goes back to writing", async () => {
+    await render(<EditorBasicsScreen />);
+
+    await fireEvent.press(screen.getByTestId('editor-close'));
+    expect(screen.queryByText('Продовжити')).toBeNull();
+    await fireEvent.press(screen.getByTestId('sheet_editor_close-close'));
+
+    expect(track).toHaveBeenCalledWith('editor_closed', { step: 'basics', choice: 'continue' });
+    expect(mockRouter.dismiss).not.toHaveBeenCalled();
+    expect(draft()).toBeDefined();
+  });
+
   it('E2 · «×» → «Видалити чернетку» asks first, then deletes the draft and leaves', async () => {
+    useDraftsStore.setState({ byId: { d1: { ...DRAFT, title: 'Борщ' } } });
     await render(<EditorBasicsScreen />);
 
     await fireEvent.press(screen.getByTestId('editor-close'));

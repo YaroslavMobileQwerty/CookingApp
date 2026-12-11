@@ -426,11 +426,7 @@
     "final": {
       "title": "Guten Appetit!",
       "finish": "Kochen beenden",
-      "note": "Notiz hinzufügen",
-      "confirmTitle_one": "Noch {{count}} Timer läuft. Alles beenden?",
-      "confirmTitle_other": "Noch {{count}} Timer laufen. Alles beenden?",
-      "confirm": "Beenden",
-      "cancel": "Abbrechen"
+      "note": "Notiz hinzufügen"
     },
     "detail": {
       "minus": "−1 Min.",
@@ -547,7 +543,8 @@
       "private": "Nur für mich",
       "shareFailed": "Das Foto konnte nicht für alle geteilt werden. Es ist in deinem Verlauf",
       "save": "Speichern"
-    }
+    },
+    "alarmToast": "Timer abgelaufen: {{label}}"
   },
   "recipe": {
     "difficulty": {
@@ -766,6 +763,14 @@
     "suggestions": {
       "save": "Speichern",
       "unsave": "Aus Gespeicherten entfernen"
+    },
+    "picker": {
+      "fromBook": "Aus meinem Buch",
+      "inBook": "Im Buch",
+      "todayHint": "Für heute ausgewählt, wie auf der Startseite",
+      "starters": "Fang mit diesen an",
+      "startersHint": "In der App enthalten, funktionieren offline",
+      "emptyBook": "Gespeicherte und eigene Rezepte erscheinen hier oben. Wähle bis dahin aus der Auswahl oder suche in allen Rezepten."
     }
   },
   "editor": {
@@ -785,13 +790,38 @@
       "resume": "Entwurf fortsetzen",
       "draftsTitle": "Entwürfe",
       "draftsCount_one": "{{count}} Entwurf",
-      "draftsCount_other": "{{count}} Entwürfe"
+      "draftsCount_other": "{{count}} Entwürfe",
+      "pdf": "Aus einer PDF-Datei",
+      "pdfNoText": "In dieser Datei wurde kein Rezepttext gefunden, versuch eine andere",
+      "pdfTooLarge": "Die Datei ist größer als {{size}} MB, wähl eine kleinere",
+      "pdfOffline": "Keine Verbindung. Das PDF wird auf dem Server gelesen",
+      "pdfFailed": "PDF konnte nicht gelesen werden",
+      "pdfFound_one": "{{count}} Rezept in der Datei",
+      "pdfFound_other": "{{count}} Rezepte in der Datei",
+      "pdfPickHint": "Wähl bis zu {{count}}. Jedes wird einzeln aufgeteilt und kostet einen Versuch",
+      "pdfAdd": "{{count}} hinzufügen",
+      "pdfMoreInDrafts_one": "{{count}} weiteres Rezept ist in den Entwürfen",
+      "pdfMoreInDrafts_other": "{{count}} weitere Rezepte sind in den Entwürfen",
+      "pdfSomeFailed": "Nicht alle Rezepte ließen sich aufteilen, der Rest ist in den Entwürfen",
+      "pdfWaitReading": "PDF wird gelesen…",
+      "pdfWaitReadingHint": "Ich suche darin nach Rezepten. Das kann bis zu einer Minute dauern",
+      "pdfWaitLaying": "Rezept wird aufgeteilt…",
+      "pdfWaitLayingHint": "Schritte, Bahnen und Timer werden angelegt",
+      "pdfWaitLayingMany": "Rezepte werden aufgeteilt: {{count}}…",
+      "pdfWaitAway": "Du kannst etwas anderes machen: Ich zeige dir das Ergebnis, sobald es fertig ist",
+      "pdfBackground": "Im Hintergrund fortsetzen",
+      "pdfReadyOne": "Dein Rezept ist fertig",
+      "pdfReadyMany": "Deine Rezepte sind fertig",
+      "pdfReadyHintOne": "„{{title}}“ liegt in deinen Entwürfen. Prüfe es und speichere es in deinem Buch",
+      "pdfReadyHintMany": "Sie liegen in deinen Entwürfen: {{count}}. Prüfe jedes und speichere es in deinem Buch",
+      "pdfReadyLimited": "Für den Rest gab es heute keine Versuche mehr",
+      "pdfOpen": "Öffnen",
+      "pdfLater": "Später"
     },
     "close": {
       "title": "Editor verlassen?",
       "save": "Entwurf speichern und schließen",
       "delete": "Entwurf löschen",
-      "continue": "Weiterschreiben",
       "confirmTitle": "Entwurf löschen?",
       "confirmDelete": "Löschen",
       "cancelDelete": "Abbrechen"
@@ -855,6 +885,18 @@
       "pasteTitle": "Als Liste einfügen",
       "pastePlaceholder": "Jede Zutat in eine neue Zeile: „Mehl — 200 g“",
       "pasteParse": "Liste lesen",
+      "pasteUnitWords": {
+        "g": "Gramm, gr",
+        "kg": "Kilogramm, Kilo",
+        "ml": "Milliliter",
+        "l": "Liter",
+        "pcs": "Stück, Stk",
+        "tsp": "Teelöffel",
+        "tbsp": "Esslöffel",
+        "cup": "Tassen",
+        "pinch": "Prisen",
+        "toTaste": "nach Belieben"
+      },
       "pasteUnread": "Nicht gelesen: {{line}}",
       "pasteAdd_one": "{{count}} hinzufügen",
       "pasteAdd_other": "{{count}} hinzufügen",
@@ -927,10 +969,9 @@
       "unsure": "Gestrichelt: Werte, bei denen die KI unsicher ist: {{count}}",
       "checkHint": "Wert prüfen",
       "ok": "OK",
+      "timer": "Timer",
       "discardTitle": "Rezept verwerfen?",
       "discard": "Verwerfen",
-      "active": "dabeibleiben",
-      "passive": "du kannst weggehen",
       "after": "nach Schritt {{steps}}",
       "atOnce": "sofort",
       "viewTracks": "Bahnen",
@@ -1065,16 +1106,34 @@
     "add": {
       "title": "Rezepte hinzufügen",
       "tabs": {
-        "book": "Buch",
+        "book": "Mein Buch",
         "recent": "Zuletzt",
         "search": "Suche"
       },
-      "searchPlaceholder": "Rezeptname",
-      "searchHint": "Gib einen Namen ein und tippe auf „Suchen“",
-      "emptyBook": "Noch keine Rezepte im Buch",
-      "emptyRecent": "Noch keine zuletzt geöffneten Rezepte",
-      "emptySearch": "Nichts gefunden",
-      "preview": "Vorschau ({{count}})",
+      "searchPlaceholder": "Name des Gerichts",
+      "searchStart": {
+        "title": "Rezept finden",
+        "message": "Gib den Namen eines Gerichts ein — die Zutaten der gewählten Rezepte kommen auf die Einkaufsliste."
+      },
+      "emptyBook": {
+        "title": "Dein Buch ist noch leer",
+        "message": "Hier stehen deine eigenen und gespeicherten Rezepte. Füge dein erstes Rezept hinzu oder speichere ein fremdes im Tab „Mein Buch“.",
+        "action": "Zu „Mein Buch“"
+      },
+      "emptyRecent": {
+        "title": "Noch nichts zuletzt geöffnet",
+        "message": "Hier erscheinen die Rezepte, die du öffnest."
+      },
+      "emptySearch": {
+        "title": "Nichts gefunden",
+        "message": "Versuch es mit anderen Wörtern"
+      },
+      "servings": "Portionen",
+      "openRecipe": "Rezept öffnen",
+      "loadFailed": "Rezept konnte nicht geladen werden",
+      "choose": "Rezepte wählen",
+      "submitRecipes_one": "{{count}} Rezept hinzufügen",
+      "submitRecipes_other": "{{count}} Rezepte hinzufügen",
       "previewTitle": "Was hinzukommt",
       "together": "zusammen mit „{{titles}}“ · {{quantity}}",
       "inList": "schon auf der Liste · zusammen {{quantity}}",
@@ -1093,26 +1152,32 @@
       "hitAddedLabel": "„{{name}}“ steht schon auf der Liste, {{department}}",
       "recipeOpenLabel": "Rezept „{{title}}“ öffnen",
       "recipeAddLabel": "„{{title}}“ zur Liste hinzufügen",
-      "recipeAddedLabel": "„{{title}}“ steht schon auf der Liste"
+      "recipeAddedLabel": "„{{title}}“ steht schon auf der Liste",
+      "custom": "„{{name}}“ hinzufügen",
+      "clear": "Eingabe löschen"
     }
   },
   "discover": {
-    "next": "Weiter",
-    "nextCount": "Weiter ({{selected}})",
-    "submit": "Rezepte finden",
-    "progress": "Schritt {{current}} von {{total}}",
-    "steps": {
-      "1": "Was hast du zu Hause?",
-      "2": "Worauf hast du Lust?",
-      "3": "Wie viel Zeit, für wie viele?"
+    "entry": {
+      "title": "Wie suchen wir ein Rezept aus?",
+      "subtitle": "Wähle einen Weg – den Rest überspringen wir",
+      "products": "Aus dem, was da ist",
+      "productsText": "Hake deine Zutaten ab – wir zeigen, was daraus wird",
+      "photo": "Zutaten fotografieren",
+      "photoText": "Kühlschrank, Regal oder Tisch",
+      "mood": "Nach Lust und Zeit",
+      "moodText": "Gericht, Küche, deftig oder leicht",
+      "start": "Los"
     },
+    "submit": "Rezepte finden",
+    "submitCount": "Rezepte finden · {{count}}",
     "products": {
+      "title": "Was ist da?",
       "search": "Zutat suchen",
       "frequent": "Häufig",
       "none": "Diese Zutat ist noch nicht im Katalog"
     },
     "photo": {
-      "open": "Fotografieren",
       "title": "Fotografiere deine Zutaten",
       "hint": "Kühlschrank, Regal oder Tisch: Wir finden, was auf dem Foto ist.",
       "shutter": "Foto aufnehmen",
@@ -1126,8 +1191,6 @@
       "foundHint": "Entferne, was nicht passt, und ergänze, was fehlt.",
       "remove": "{{name}} entfernen",
       "addMissing": "Fehlendes hinzufügen",
-      "confirm_one": "{{count}} Zutat hinzufügen",
-      "confirm_other": "{{count}} Zutaten hinzufügen",
       "emptyTitle": "Nichts gefunden",
       "emptyText": "Versuch es näher und bei besserem Licht.",
       "retake": "Noch einmal aufnehmen",
@@ -1144,25 +1207,21 @@
       "hint": "Diese Zutaten zählen als vorhanden und erscheinen nie als fehlend."
     },
     "mood": {
-      "positiveTitle": "Lust auf",
+      "title": "Worauf hast du Lust?",
+      "kind": "Wie",
+      "more": "Küche und mehr",
       "negativeTitle": "Lieber nicht",
       "positive": {
         "quick": "schnell",
         "hearty": "deftig",
         "light": "leicht",
-        "asian": "asiatisch",
         "baked": "aus dem Ofen"
-      },
-      "own": {
-        "label": "Eigener Wunsch",
-        "placeholder": "Zum Beispiel Dessert",
-        "none": "Kein Rezept hat dieses Schlagwort"
       },
       "tags": {
         "breakfast": "Frühstück",
-        "lunch": "Mittagessen",
+        "lunch": "Mittag",
         "dinner": "Abendessen",
-        "main": "Hauptgericht",
+        "main": "Hauptgang",
         "soup": "Suppe",
         "salad": "Salat",
         "side": "Beilage",
@@ -1170,11 +1229,7 @@
         "dessert": "Dessert",
         "baking": "Gebäck",
         "bread": "Brot",
-        "sauce": "Soße",
-        "festive": "festlich",
-        "kids": "für Kinder",
-        "vegetarian": "vegetarisch",
-        "vegan": "vegan"
+        "sauce": "Soße"
       },
       "negative": {
         "noMeat": "ohne Fleisch",
@@ -1198,7 +1253,9 @@
     "time": {
       "title": "Zeit",
       "upTo": "bis {{minutes}} Min.",
-      "atLeast": "{{minutes}}+ Min."
+      "atLeast": "{{minutes}}+ Min.",
+      "minutes": "{{minutes}} Min.",
+      "atLeastShort": "{{minutes}}+"
     },
     "servings": {
       "title": "Portionen",
@@ -1207,11 +1264,16 @@
     },
     "results": {
       "title": "Was du kochen kannst",
+      "fromProducts": "Was da ist",
+      "fromMood": "Worauf du Lust hast",
+      "servings_one": "{{count}} Portion",
+      "servings_other": "{{count}} Portionen",
       "sortMatch": "Beste Treffer",
       "sortTime": "Am schnellsten",
       "hasAll": "Alles da",
       "missing": "Es fehlt: {{names}}",
       "addMissing": "Auf die Einkaufsliste",
+      "inShopping": "Schon auf der Einkaufsliste – öffnen",
       "emptyTitle": "Nichts gefunden",
       "emptyText": "Lass eine Bedingung weg oder nimm dir mehr Zeit.",
       "relax": "Bedingungen lockern",
@@ -1377,6 +1439,11 @@
       "breakfast": "Zum Frühstück",
       "lunch": "Zum Mittagessen",
       "dinner": "Zum Abendessen"
+    },
+    "cuisines": {
+      "german": "deutsch",
+      "american": "amerikanisch",
+      "brazilian": "brasilianisch"
     }
   },
   "people": {

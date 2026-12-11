@@ -100,12 +100,22 @@ describe('ShoppingListScreen', () => {
     expect(track).toHaveBeenCalledWith('shopping_add_recipes_opened', { source: 'empty' });
   });
 
-  it('G1 · «Готово» adds a typed item to «Інше» and clears the field', async () => {
+  it('G1 · «Готово» adds nothing that is not in the catalogue', async () => {
     await renderScreen();
 
     const field = await productField();
-    await fireEvent.changeText(field, ' Серветки ');
+    await fireEvent.changeText(field, 'молок');
     await fireEvent(field, 'submitEditing');
+
+    expect(Object.values(items())).toEqual([]);
+    expect(screen.getByTestId('shopping-add-product-field').props.value).toBe('молок');
+  });
+
+  it('G1 · «Додати «…»» adds a typed item to «Інше» and clears the field', async () => {
+    await renderScreen();
+
+    await fireEvent.changeText(await productField(), ' Серветки ');
+    await fireEvent.press(screen.getByText('Додати «Серветки»'));
 
     expect(Object.values(items())).toEqual([
       expect.objectContaining({ name: 'Серветки', amount: null, department: 'other' }),

@@ -23,8 +23,18 @@ describe('Icon', () => {
     expect(GLYPHS.apple[0]).toMatchObject({ isFilled: true });
   });
 
+  it('draws the outline empty after the filled bookmark', async () => {
+    const view = await render(<Icon name="bookmarkFilled" testID="bookmark" />);
+    await view.rerender(<Icon name="bookmark" testID="bookmark" />);
+
+    // The host path lists `fill` as set explicitly, to no paint.
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.match(/"type":"RNSVGPath"/g)).toHaveLength(1);
+    expect(tree).toContain('"fill":null,"propList":["fill"]');
+  });
+
   it('has every canvas glyph', () => {
-    expect(Object.keys(GLYPHS)).toHaveLength(49);
+    expect(Object.keys(GLYPHS)).toHaveLength(50);
     expect(GLYPHS.close).toEqual([{ kind: 'path', d: 'M3 3l12 12M15 3L3 15' }]);
   });
 });

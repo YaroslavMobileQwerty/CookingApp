@@ -57,7 +57,6 @@ export const RecipeSteps = ({
                 <StyledText
                   variant={step.isHandwritten ? 'note' : 'bodySm'}
                   accent={step.isHandwritten}
-                  numberOfLines={isExpanded ? undefined : 1}
                   testID={step.isHandwritten ? `recipe-step-handwritten-${step.id}` : undefined}
                 >
                   {step.title}

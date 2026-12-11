@@ -13,7 +13,8 @@ export interface RecipeCardProps {
   // The recipe's `coverBlurhash`, painted while the cover loads.
   coverBlurhash?: string;
   hasDivider: boolean;
-  onPress: () => void;
+  // None: the row is shown but not pressable (F1 · a recipe already in the session).
+  onPress?: () => void;
   // H1 «Довгий тап»: the card's menu. Also offered to screen readers as an action named
   // `menuLabel`.
   onLongPress?: () => void;

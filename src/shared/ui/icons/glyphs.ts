@@ -169,6 +169,17 @@ export const GLYPHS = {
     { kind: 'rect', x: 4, y: 3, width: 10, height: 13, rx: 1.5 },
     { kind: 'path', d: 'M7 2h4v2.5H7z' },
   ],
+  // E1 «З PDF» (owner request 11.12.2026; not on the canvas): a page with a folded corner and a
+  // solid label band across it.
+  pdf: [
+    { kind: 'path', d: 'M4 2h7l4 4v10H4z' },
+    { kind: 'path', d: 'M11 2v4h4' },
+    {
+      kind: 'path',
+      d: 'M3 9h9a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z',
+      isFilled: true,
+    },
+  ],
   // Sign-in marks from the A4 canvas.
   apple: [
     {

@@ -1,7 +1,7 @@
-import { useIsFocused, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, View } from 'react-native';
+import { AppState, BackHandler, View } from 'react-native';
 
 import { RECOGNIZE_MIME_TYPES, type RecognizeMimeType } from '~/domain/ai/recognize';
 import { productName } from '~/domain/products/catalog';
@@ -9,6 +9,7 @@ import type { RecipeLocale } from '~/domain/recipe/types';
 import { normalizeName } from '~/domain/shopping/merge';
 import { AiError, type AiFailure, recognizeProducts } from '~/shared/api/ai';
 import { findProduct, listProducts } from '~/shared/api/products';
+import { useDiscoverSubmit } from '~/shared/hooks/useDiscoverSubmit';
 import { usePaywallGate } from '~/shared/hooks/usePaywallGate';
 import { track } from '~/shared/services/analytics';
 import { reportError } from '~/shared/services/crashReporting';
@@ -30,8 +31,8 @@ import { Button } from '~/shared/ui/components/Button';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
 import { ErrorState } from '~/shared/ui/components/ErrorState';
 import { FormScroll } from '~/shared/ui/components/FormScroll';
-import { IconButton } from '~/shared/ui/components/IconButton';
 import { Screen } from '~/shared/ui/components/Screen';
+import { DiscoverHeader } from '~/widgets/DiscoverHeader';
 
 import { CaptureState } from './sections/CaptureState';
 import { RecognizingState } from './sections/RecognizingState';
@@ -40,6 +41,8 @@ import type { ReviewProduct } from './sections/ReviewList/types';
 import styles from './styles';
 
 const SCREEN = 'C4';
+// «×» leaves the flow: C4 and the entry under it.
+const FLOW_SCREENS = 2;
 // «Додати пропущене»: how many catalogue matches show under the field.
 const MAX_SUGGESTIONS = 8;
 
@@ -72,15 +75,16 @@ const photoFrom = (picked: PickedPhoto): Photo | null => {
 };
 
 // C4 · Фото продуктів (docs/06-interactions/C-search.md): the live viewfinder or the gallery,
-// recognition on the server (`import` limit), the found products to correct, then back to C3 step
-// 1 with them marked. States: no camera access, recognising, nothing found, no network, error.
+// recognition on the server (`import` limit), the found products to correct, then «Підібрати · N»
+// straight to C5. States: no camera access, recognising, nothing found, no network, error.
 export const DiscoverPhotoScreen = () => {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const locale = i18n.language as RecipeLocale;
   const pantry = useDiscoverStore(state => state.pantry);
-  const markProducts = useDiscoverStore(state => state.markProducts);
-  const setStep = useDiscoverStore(state => state.setStep);
+  const setProducts = useDiscoverStore(state => state.setProducts);
+  const setPath = useDiscoverStore(state => state.setPath);
+  const submit = useDiscoverSubmit();
   const showToast = useToastStore(state => state.show);
   const { openPaywall } = usePaywallGate();
   const isFocused = useIsFocused();
@@ -91,6 +95,11 @@ export const DiscoverPhotoScreen = () => {
   const pending = useRef<AbortController | null>(null);
   const isMounted = useRef(true);
   const viewfinder = useRef<ViewfinderRef | null>(null);
+  // The state for the hardware «назад», which is subscribed once per focus.
+  const stateKind = useRef<PhotoState['kind']>(state.kind);
+  useEffect(() => {
+    stateKind.current = state.kind;
+  }, [state.kind]);
 
   useEffect(
     () => () => {
@@ -108,10 +117,10 @@ export const DiscoverPhotoScreen = () => {
     [locale],
   );
 
-  const leaveToWizard = () => {
-    setStep(1);
-    if (router.canGoBack()) router.back();
-    else router.replace('/discover');
+  // «Обрати вручну»: the «Що є вдома» screen takes the place of C4.
+  const toProducts = () => {
+    setPath('products');
+    router.replace('/discover/products');
   };
 
   // Sends the photo; every answer becomes a state of the screen.
@@ -223,12 +232,40 @@ export const DiscoverPhotoScreen = () => {
     return () => subscription.remove();
   }, [isDenied]);
 
+  // «назад»: from the camera back to the entry; from any later state back to the camera.
+  const goBack = useCallback(
+    (method: 'button' | 'hardware') => {
+      track('nav_back_tapped', { screen: SCREEN, method });
+      pending.current?.abort();
+      pending.current = null;
+      const kind = stateKind.current;
+      if (kind === 'camera' || kind === 'denied' || kind === 'asking') {
+        if (router.canGoBack()) router.back();
+        else router.replace('/discover');
+        return;
+      }
+      setState({ kind: 'camera' });
+    },
+    [router],
+  );
+
+  // «×»: leaves the whole of «Не знаю, що хочу» (C4 and the entry under it).
   const close = () => {
     pending.current?.abort();
-    track('nav_back_tapped', { screen: SCREEN, method: 'button' });
-    if (router.canGoBack()) router.back();
-    else router.replace('/discover');
+    track('discover_wizard_closed', { at: 'photo' });
+    if (router.canDismiss()) router.dismiss(FLOW_SCREENS);
+    else router.replace('/');
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        goBack('hardware');
+        return true;
+      });
+      return () => subscription.remove();
+    }, [goBack]),
+  );
 
   const cancel = () => {
     pending.current?.abort();
@@ -244,7 +281,7 @@ export const DiscoverPhotoScreen = () => {
 
   const chooseByHand = (reason: FailReason) => {
     track('discover_photo_failed', { reason });
-    leaveToWizard();
+    toProducts();
   };
 
   // A photo the server refused (`bad_request`: too large, unreadable) is taken again instead.
@@ -271,9 +308,9 @@ export const DiscoverPhotoScreen = () => {
       removed_count: recognized.filter(id => !items.includes(id)).length,
       added_count: items.filter(id => !recognized.includes(id)).length,
     });
-    markProducts(items);
-    if (router.canGoBack()) router.back();
-    else router.replace('/discover');
+    // The photo's products replace the ones ticked on «Що є вдома», which C5 goes back to.
+    setProducts(items);
+    submit('photo');
   };
 
   const listed = useMemo(() => items.flatMap(id => choice(id) ?? []), [items, choice]);
@@ -309,30 +346,7 @@ export const DiscoverPhotoScreen = () => {
       case 'recognizing':
         return <RecognizingState onCancel={cancel} />;
       case 'review':
-        return (
-          <>
-            <View style={styles.fill}>
-              <FormScroll testID="discover-photo-form">
-                <ReviewList
-                  products={listed}
-                  onRemove={remove}
-                  query={query}
-                  onQueryChange={setQuery}
-                  suggestions={suggestions}
-                  onAdd={add}
-                />
-              </FormScroll>
-            </View>
-            <View style={styles.footer}>
-              <Button
-                label={t('discover.photo.confirm', { count: items.length })}
-                isDisabled={items.length === 0}
-                onPress={() => confirm(state.recognized)}
-                testID="discover-photo-confirm"
-              />
-            </View>
-          </>
-        );
+        return null;
       case 'empty':
         return (
           <EmptyState
@@ -369,17 +383,65 @@ export const DiscoverPhotoScreen = () => {
     }
   };
 
+  const header = (
+    <DiscoverHeader
+      onBack={() => goBack('button')}
+      onClose={close}
+      path={t('discover.entry.photo')}
+      title={
+        state.kind === 'camera'
+          ? t('discover.photo.title')
+          : state.kind === 'denied'
+            ? t('discover.photo.deniedTitle')
+            : state.kind === 'review'
+              ? t('discover.photo.foundTitle', { count: listed.length })
+              : undefined
+      }
+      subtitle={
+        state.kind === 'camera'
+          ? t('discover.photo.hint')
+          : state.kind === 'denied'
+            ? t('discover.photo.deniedText')
+            : state.kind === 'review'
+              ? t('discover.photo.foundHint')
+              : undefined
+      }
+      testID="discover-photo"
+    />
+  );
+
+  if (state.kind === 'review') {
+    return (
+      <Screen hasTopInset hasBottomInset testID="screen-C4">
+        <FormScroll testID="discover-photo-form">
+          {header}
+          <ReviewList
+            products={listed}
+            onRemove={remove}
+            query={query}
+            onQueryChange={setQuery}
+            suggestions={suggestions}
+            onAdd={add}
+          />
+        </FormScroll>
+        <View style={styles.footer}>
+          <Button
+            label={t('discover.submitCount', { count: items.length })}
+            isDisabled={items.length === 0}
+            onPress={() => confirm(state.recognized)}
+            testID="discover-photo-confirm"
+          />
+        </View>
+      </Screen>
+    );
+  }
+
   return (
     <Screen hasTopInset hasBottomInset testID="screen-C4">
-      <View style={styles.header}>
-        <IconButton
-          icon="close"
-          accessibilityLabel={t('common.a11y.close')}
-          onPress={close}
-          testID="discover-photo-close"
-        />
+      <View style={styles.body}>
+        {header}
+        {body()}
       </View>
-      {body()}
     </Screen>
   );
 };

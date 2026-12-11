@@ -10,6 +10,9 @@ export interface BottomSheetProps {
   onDismiss: () => void;
   // Shows «×» at the top right.
   hasCloseButton?: boolean;
+  // False: no swipe down and no scrim tap; only the sheet's own buttons close it. While a sheet
+  // is busy, a swipe would hide it while its parent still holds it open, and it would not reopen.
+  isDismissible?: boolean;
   // The content scrolls once the sheet reaches the top of the screen: long lists of rows.
   isScrollable?: boolean;
   children: ReactNode;

@@ -116,7 +116,7 @@ src/
 │  ├─ TodayTab/          Home
 │  ├─ DevScreens/        KitGallery (службова, у бойовій збірці перекидає на головну)
 │  ├─ Navigation/        TabsLayout (вкладки під скляною панеллю, івенти вкладок) · RootSheets (A4, A5 і I6 шторками, один раз під кореневим стеком; `sections/Report` — скарга й підтвердження блокування)
-│  ├─ SearchTab/         Search · DiscoverWizard · DiscoverPhoto · DiscoverResults
+│  ├─ SearchTab/         Search · DiscoverEntry · DiscoverProducts · DiscoverMood · DiscoverPhoto · DiscoverResults
 │  ├─ RecipeScreens/     Recipe · Comments · CookedPhotos · Notebook
 │  ├─ EditorScreens/     EditorBasics · EditorIngredients · EditorSteps · Import · Generate · Review
 │  ├─ CookingScreens/    CookingPrep · Cooking · CookingFinish

@@ -34,9 +34,8 @@ import { ConfirmFieldSheet } from './sheets/ConfirmFieldSheet';
 import { DiscardSheet } from './sheets/DiscardSheet';
 import styles from './styles';
 
-const SECONDS_IN_MINUTE = 60;
 // The duration stands in the timer's place; these appear under the step while unsure.
-const OTHER_FIELDS: readonly UncertainField[] = ['track', 'attention', 'dependsOn', 'process'];
+const OTHER_FIELDS: readonly UncertainField[] = ['track', 'dependsOn', 'process'];
 
 type ReviewView = 'list' | 'timeline';
 
@@ -82,8 +81,9 @@ export const ReviewScreen = () => {
           : t('editor.stepsScreen.noTimer');
       case 'track':
         return draft.tracks.find(track => track.id === step.trackId)?.label ?? '';
+      // Never asked on E7 (`unconfirmedMarks`).
       case 'attention':
-        return step.attention === 'active' ? t('editor.review.active') : t('editor.review.passive');
+        return '';
       case 'dependsOn':
         return step.dependsOn.length > 0
           ? t('editor.review.after', {
@@ -122,10 +122,9 @@ export const ReviewScreen = () => {
     mark => checking && reviewKey(mark) === reviewKey(checking),
   );
 
-  const confirmField = (minutes: number | undefined) => {
+  const confirmField = (durationSec: number | undefined) => {
     if (!checking || !checkingStep) return;
-    const durationSec = minutes === undefined ? undefined : minutes * SECONDS_IN_MINUTE;
-    const isChanged = durationSec !== undefined && durationSec !== checkingStep.durationSec;
+    const isChanged = checking.field === 'duration' && durationSec !== checkingStep.durationSec;
     update(current => {
       const next = isChanged ? setStepDuration(current, checking.stepId, durationSec) : current;
       return confirmReviewMark(next, checking, isChanged);
@@ -303,11 +302,8 @@ export const ReviewScreen = () => {
         isOpen={checking !== null}
         valueText={checkingStep && checking ? valueText(checkingStep, checking.field) : ''}
         note={checkingMark?.note}
-        minutes={
-          checking?.field === 'duration' && checkingStep?.durationSec
-            ? Math.round(checkingStep.durationSec / SECONDS_IN_MINUTE)
-            : undefined
-        }
+        isDuration={checking?.field === 'duration'}
+        durationSec={checkingStep?.durationSec}
         onConfirm={confirmField}
         onDismiss={() => setChecking(null)}
       />

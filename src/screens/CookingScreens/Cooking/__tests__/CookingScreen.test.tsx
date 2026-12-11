@@ -21,6 +21,7 @@ jest.mock('expo-router', () => ({
   useRouter: () => mockRouter,
   useLocalSearchParams: () => mockParams,
   usePreventRemove: jest.fn(),
+  useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
 }));
 jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('~/shared/services/analytics', () => ({
@@ -261,6 +262,22 @@ describe('CookingScreen', () => {
       params: { sessionId },
     });
     expect(useHistoryStore.getState().entries.map(entry => entry.sessionId)).toContain(sessionId);
+  });
+
+  it('F6 · «Завершити готування» closes at once, with a timer running and no confirmation', async () => {
+    start();
+    useCookingSessionStore.getState().completeStep('whisk', 1);
+    useCookingSessionStore.getState().startTimer('fry');
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('cooking-close'));
+    await fireEvent.press(screen.getByTestId('exit-finish'));
+
+    expect(track).toHaveBeenCalledWith(
+      'cooking_abandoned',
+      expect.objectContaining({ timers_running: 1 }),
+    );
+    expect(useCookingSessionStore.getState().session?.status).not.toBe('active');
   });
 
   describe('F10 · a session of quick timers only', () => {

@@ -6,7 +6,7 @@ import { StyledText } from '~/shared/ui/components/StyledText';
 import { Icon } from '~/shared/ui/icons/Icon';
 
 import styles from './styles';
-import type { ProductHit, ProductHitsProps } from './types';
+import type { CustomHit, ProductHit, ProductHitsProps } from './types';
 
 const Name = ({ name, range }: Pick<ProductHit, 'name' | 'range'>) => {
   if (!range) {
@@ -74,11 +74,53 @@ const HitRow = ({ hit, hasDivider, onPick, testID }: HitRowProps) => {
   );
 };
 
+interface CustomRowProps {
+  hit: CustomHit;
+  hasDivider: boolean;
+  onPick: (hit: CustomHit) => void;
+  testID?: string;
+}
+
+// «Додати «серветки»»: the typed name as is, into «Інше».
+const CustomRow = ({ hit, hasDivider, onPick, testID }: CustomRowProps) => {
+  const { t } = useTranslation();
+  const { theme } = useUnistyles();
+  const variantStyles = styles.useVariants({ hasDivider, isAdded: false });
+  const label = t('shopping.dock.custom', { name: hit.name });
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('shopping.dock.hitLabel', {
+        name: hit.name,
+        department: hit.department,
+      })}
+      onPress={() => onPick(hit)}
+      style={({ pressed }) => [variantStyles.row, pressed && styles.pressed]}
+      testID={testID}
+    >
+      <View style={styles.name}>
+        <StyledText variant="body" numberOfLines={1}>
+          {label}
+        </StyledText>
+      </View>
+      <View style={styles.department}>
+        <StyledText variant="meta" secondary numberOfLines={1}>
+          {hit.department}
+        </StyledText>
+      </View>
+      <View style={variantStyles.mark}>
+        <Icon name="plus" size={theme.metrics.iconButtonSmGlyph} intent="accent" />
+      </View>
+    </Pressable>
+  );
+};
+
 // G1 «Поле „Продукт“ · Введення»: products from the catalogue in the add dock, the typed part of
 // the name in bold blue, the department on the right and «+» to add; one already in the list has a
-// filled check in its place. Nothing when no match.
-export const ProductHits = ({ hits, onPick, testID }: ProductHitsProps) => {
-  if (hits.length === 0) return null;
+// filled check in its place. Last, unless the catalogue has exactly that name, «Додати «…»» adds
+// what was typed to «Інше» (decision 11.12.2026). Nothing when there is neither.
+export const ProductHits = ({ hits, onPick, custom, onPickCustom, testID }: ProductHitsProps) => {
+  if (hits.length === 0 && !custom) return null;
   return (
     <View testID={testID}>
       {hits.map((hit, index) => (
@@ -90,6 +132,14 @@ export const ProductHits = ({ hits, onPick, testID }: ProductHitsProps) => {
           testID={testID ? `${testID}-${hit.id}` : undefined}
         />
       ))}
+      {custom && onPickCustom && (
+        <CustomRow
+          hit={custom}
+          hasDivider={hits.length > 0}
+          onPick={onPickCustom}
+          testID={testID ? `${testID}-custom` : undefined}
+        />
+      )}
     </View>
   );
 };

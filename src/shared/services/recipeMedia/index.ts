@@ -4,6 +4,7 @@ import { recipePhotoFiles, thumbPath } from '~/domain/recipe/media';
 import type { Recipe } from '~/domain/recipe/types';
 import { signRecipeMedia } from '~/shared/api/recipeMedia';
 import { reportError } from '~/shared/services/crashReporting';
+import { currentFileUri } from '~/shared/services/files';
 import { getIsOnline } from '~/shared/services/network';
 import { usePhotoUploadsStore } from '~/shared/store/photoUploads';
 import { useRecipeMediaStore } from '~/shared/store/recipeMedia';
@@ -34,17 +35,20 @@ export const isRemote = (uri: string): boolean => /^https?:\/\//.test(uri);
 
 const asUri = (path: string): string => (path.startsWith('/') ? `file://${path}` : path);
 
-// The file this device uploaded to `path`, when it still has it.
-const uploadedFile = (path: string): string | undefined =>
-  usePhotoUploadsStore.getState().localByPath[path];
+// The file this device uploaded to `path`, when it still has it. A copy that is gone (deleted,
+// or left behind by a reinstall) gives way to the stored photo.
+export const uploadedFile = (path: string): string | undefined => {
+  const local = usePhotoUploadsStore.getState().localByPath[path];
+  return local ? currentFileUri(asUri(local)) : undefined;
+};
 
 // What an image shows for a photo right now, without a request: the file on the device, or the
 // link its copy in the image cache is kept under.
 export const recipeMediaUri = (path: string | undefined): string | undefined => {
   if (!path) return undefined;
-  if (!isStoragePath(path)) return asUri(path);
+  if (!isStoragePath(path)) return currentFileUri(asUri(path));
   const uploaded = uploadedFile(path);
-  if (uploaded) return asUri(uploaded);
+  if (uploaded) return uploaded;
   return useRecipeMediaStore.getState().byPath[path];
 };
 
@@ -147,3 +151,7 @@ export const cacheRecipeThumbs = (paths: readonly string[]): Promise<void> =>
 // when a recipe is saved and checked again on F1 (data-offline.mdc).
 export const cacheRecipePhotos = (recipes: readonly Recipe[]): Promise<void> =>
   cache(recipes.flatMap(recipePhotoFiles), true);
+
+// C5: the covers of the first recipes on a list, whole and on disk ahead, so the recipe opens on
+// D1 with its photo already there.
+export const cacheRecipeCovers = (paths: readonly string[]): Promise<void> => cache(paths, true);

@@ -13,7 +13,11 @@ import {
   registerTimerActions,
   subscribeNotificationResponses,
 } from '~/shared/services/notifications';
+import { AppState } from 'react-native';
+
+import i18n from '~/shared/i18n';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
+import { useToastStore } from '~/shared/store/toast';
 
 const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({
@@ -111,6 +115,30 @@ describe('useCookingLifecycle', () => {
       expect.objectContaining({ source: 'notification' }),
     );
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('F4 · a timer ringing away from F2 and the home screen shows a toast once', async () => {
+    await i18n.changeLanguage('uk');
+    Object.defineProperty(AppState, 'currentState', { value: 'active', configurable: true });
+    useToastStore.getState().hide();
+    useCookingSessionStore.getState().setAlarmSurface('other');
+    await renderHook(() => useCookingLifecycle());
+
+    useCookingSessionStore.setState({ rang: ['boil'] });
+    expect(useToastStore.getState().message).toMatch(/^Таймер завершено: /);
+
+    useToastStore.getState().hide();
+    useCookingSessionStore.setState({ rang: ['boil'], maxConcurrentTimers: 2 });
+    expect(useToastStore.getState().message).toBeNull();
+  });
+
+  it('F4 · on F2 a ringing timer shows no toast', async () => {
+    useToastStore.getState().hide();
+    useCookingSessionStore.getState().setAlarmSurface('cooking');
+    await renderHook(() => useCookingLifecycle());
+
+    useCookingSessionStore.setState({ rang: ['boil'] });
+    expect(useToastStore.getState().message).toBeNull();
   });
 
   it('F9 · «+1 хв» extends the timer', async () => {

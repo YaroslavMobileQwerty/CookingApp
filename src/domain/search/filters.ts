@@ -1,4 +1,4 @@
-import { type NegativeChip, productTagsOf } from '~/domain/discover/moods';
+import { chipCode, type NegativeChip, productTagsOf } from '~/domain/discover/moods';
 import type { Product } from '~/domain/products/catalog';
 import {
   CUISINE_OPTIONS,
@@ -21,8 +21,24 @@ export const SEARCH_SERVINGS = [1, 2, 4, 6] as const;
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
-export const SEARCH_CUISINES = CUISINE_OPTIONS;
-export const SEARCH_DIETS = DIET_OPTIONS;
+// C2 shows only the A3 cuisines and diets the public recipes have (decision 11.12.2026: no chip
+// that can only find nothing). Checked against the base on 11.12.2026: no Ukrainian or Georgian
+// recipe, none tagged pescatarian, halal or kosher.
+const EMPTY_IN_BASE: readonly string[] = [
+  'ukrainian',
+  'georgian',
+  'pescatarian',
+  'halal',
+  'kosher',
+];
+// The base's largest cuisines that A3 does not offer join C2 only (decision 11.12.2026).
+export const EXTRA_SEARCH_CUISINES = ['german', 'american', 'brazilian'] as const;
+export type SearchCuisine = CuisineOption | (typeof EXTRA_SEARCH_CUISINES)[number];
+export const SEARCH_CUISINES: readonly SearchCuisine[] = [
+  ...CUISINE_OPTIONS.filter(value => !EMPTY_IN_BASE.includes(value)),
+  ...EXTRA_SEARCH_CUISINES,
+];
+export const SEARCH_DIETS = DIET_OPTIONS.filter(value => !EMPTY_IN_BASE.includes(value));
 
 // «Тип страви»: recipe tags.
 export const DISH_TYPES = [
@@ -45,7 +61,7 @@ export interface SearchFilters {
   difficulty: Difficulty | null;
   // «Порції»: recipes written for exactly this many.
   servings: number | null;
-  cuisines: CuisineOption[];
+  cuisines: SearchCuisine[];
   dishTypes: DishType[];
   diets: DietOption[];
   equipment: SearchEquipment[];
@@ -102,6 +118,10 @@ export const activeFilters = (filters: SearchFilters): ActiveFilter[] => [
 
 export const activeCount = (filters: SearchFilters): number => activeFilters(filters).length;
 
+// `value` of `filter_removed`: a code, never words a person typed.
+export const filterValueCode = ({ filter, value }: ActiveFilter): string =>
+  filter === 'without' ? chipCode(value as NegativeChip) : value;
+
 const without = <T>(list: readonly T[], value: T): T[] => list.filter(item => item !== value);
 
 export const removeFilter = (
@@ -116,7 +136,7 @@ export const removeFilter = (
     case 'servings':
       return { ...filters, servings: null };
     case 'cuisine':
-      return { ...filters, cuisines: without(filters.cuisines, value as CuisineOption) };
+      return { ...filters, cuisines: without(filters.cuisines, value as SearchCuisine) };
     case 'dish_type':
       return { ...filters, dishTypes: without(filters.dishTypes, value as DishType) };
     case 'diet':

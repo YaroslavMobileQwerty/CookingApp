@@ -2,6 +2,8 @@ import { Easing as NativeEasing } from 'react-native';
 import {
   Easing,
   FadeIn,
+  FadeInLeft,
+  FadeInRight,
   FadeOut,
   LinearTransition,
   ReduceMotion,
@@ -57,6 +59,15 @@ export const layoutChange = LinearTransition.duration(durations.normal)
   .reduceMotion(ReduceMotion.System);
 export const fadeIn = FadeIn.duration(durations.normal).reduceMotion(ReduceMotion.System);
 export const fadeOut = FadeOut.duration(durations.fast).reduceMotion(ReduceMotion.System);
+
+// Tabs inside a screen (G2 «Моя книга / Нещодавні / Пошук»): the new tab's content slides in
+// from the side of the tab that was pressed and fades in. With Reduce Motion it is there at once.
+export const tabFromEnd = FadeInRight.duration(durations.normal)
+  .easing(Easing.bezier(...easing.standard))
+  .reduceMotion(ReduceMotion.System);
+export const tabFromStart = FadeInLeft.duration(durations.normal)
+  .easing(Easing.bezier(...easing.standard))
+  .reduceMotion(ReduceMotion.System);
 
 // Scene transitions of a navigator, which runs them on its own native driver. A fade only, so it
 // needs no Reduce Motion variant: page changes keep a short fade there too.

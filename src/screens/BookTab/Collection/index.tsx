@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 
+import { cardPhoto, latestCookedPhotos } from '~/domain/book/history';
 import { coverOf, visibleRecipeIds } from '~/domain/book/list';
 import { parallelTimers, plan } from '~/domain/cooking/planner';
 import { mainProcess } from '~/domain/cooking/process';
@@ -24,6 +25,7 @@ import {
 import { pickPhoto } from '~/shared/services/photo';
 import { shareCollection } from '~/shared/services/share';
 import { useCollectionsStore } from '~/shared/store/collections';
+import { useHistoryStore } from '~/shared/store/history';
 import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
 import { EmptyState } from '~/shared/ui/components/EmptyState';
@@ -65,6 +67,9 @@ export const CollectionScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const collection = useCollectionsStore(state => state.byId[id]);
   const book = useBook();
+  const history = useHistoryStore(state => state.entries);
+  // A recipe without a cover shows my newest photo of it from F7, as in H1.
+  const cookedPhotos = useMemo(() => latestCookedPhotos(history), [history]);
   const showToast = useToastStore(state => state.show);
   const requireAccount = useAuthGate();
   const [sheet, setSheet] = useState<Sheet>(null);
@@ -219,7 +224,7 @@ export const CollectionScreen = () => {
         meta={format.duration(schedule.totalSec)}
         parallel={parallel > 1 ? t('book.parallel', { count: parallel }) : undefined}
         process={mainProcess(recipe)}
-        coverPhoto={recipe.coverPhoto}
+        coverPhoto={cardPhoto(recipe, cookedPhotos)}
         coverBlurhash={recipe.coverBlurhash}
         hasDivider={index > 0}
         onPress={() => openRecipe(recipe, index)}
@@ -261,7 +266,7 @@ export const CollectionScreen = () => {
             <RecipePhoto path={cover.uri} accessibilityLabel={collection.name} />
           ) : coverRecipe ? (
             <RecipePhoto
-              path={coverRecipe.coverPhoto}
+              path={cardPhoto(coverRecipe, cookedPhotos)}
               isThumb
               accessibilityLabel={coverRecipe.title}
               fallback={

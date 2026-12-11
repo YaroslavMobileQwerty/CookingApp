@@ -36,8 +36,11 @@ export const PLAN_RULES = [
   '  goes on. An oven may preheat from the start.',
   '- A short `timerLabel` names the food, not the action: «бульйон», «картопля», «духовка».',
   '- Write all text in the recipe language.',
-  '- Add an `uncertain` mark for every duration, dependency, attention, track or process you',
+  '- Add an `uncertain` mark for every duration, dependency, track or process you',
   '  guessed rather than read from the source, with a short note in the recipe language.',
+  '- A `duration` mark belongs only to a passive step, together with your estimated',
+  '  `durationSec`. A step that needs hands (cutting, mixing, serving) gets no `durationSec`',
+  '  unless the source states a time, and never a `duration` mark.',
 ];
 
 export const CUT_OFF = Symbol('cut off');

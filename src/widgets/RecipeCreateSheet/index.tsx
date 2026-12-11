@@ -13,10 +13,12 @@ import type { RecipeCreateSheetProps } from './types';
 
 export const RECIPE_CREATE_SHEET = 'sheet_recipe_create';
 
-// «З посилання» (E5) is not in the first release (decision 06.12.2026), so E1 offers two ways.
+// «З посилання» (E5) is not in the first release (decision 06.12.2026). «З PDF» joined on
+// 11.12.2026.
 const METHODS: readonly { method: DraftMethod; icon: IconName }[] = [
   { method: 'manual', icon: 'pen' },
   { method: 'ai', icon: 'spark' },
+  { method: 'pdf', icon: 'pdf' },
 ];
 
 // E1 · Як додати (docs/06-interactions/E-create.md): the ways to add a recipe and, when there
@@ -40,7 +42,13 @@ export const RecipeCreateSheet = ({
   }
 
   return (
-    <BottomSheet code={RECIPE_CREATE_SHEET} isOpen={isOpen} onDismiss={onDismiss} hasCloseButton>
+    <BottomSheet
+      code={RECIPE_CREATE_SHEET}
+      isOpen={isOpen}
+      onDismiss={onDismiss}
+      // Nothing closes the sheet while the server works.
+      hasCloseButton
+    >
       <View style={styles.content} testID="recipe-create-sheet">
         <StyledText variant="titleMd" accessibilityRole="header">
           {isListingDrafts ? t('editor.create.draftsTitle') : t('editor.create.title')}
@@ -66,6 +74,7 @@ export const RecipeCreateSheet = ({
                 key={method}
                 title={t(`editor.create.${method}`)}
                 icon={icon}
+                isIconAccent
                 onPress={() => onSelect(method)}
                 hasDivider={index > 0}
                 testID={`recipe-create-${method}`}
@@ -76,6 +85,7 @@ export const RecipeCreateSheet = ({
                 title={t('editor.create.resume')}
                 subtitle={t('editor.create.draftsCount', { count: drafts.length })}
                 icon="book"
+                isIconAccent
                 onPress={() => setIsListingDrafts(true)}
                 hasDivider
                 testID="recipe-create-resume"

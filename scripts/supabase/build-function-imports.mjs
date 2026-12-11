@@ -23,6 +23,10 @@ const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 // Packages a function may import, and the npm name the runtime fetches.
 const NPM_PACKAGES = ['zod', '@supabase/supabase-js'];
 
+// Packages only a function uses, so the app does not carry them: their version is kept here.
+// unpdf: the text of a PDF for E1 «З PDF» (the `ai` function).
+const FUNCTION_ONLY_PACKAGES = { unpdf: '^3.0.0' };
+
 const IMPORT_RE = /(?:^|\n)\s*(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]/g;
 
 const toPosix = path => path.split(sep).join('/');
@@ -63,12 +67,13 @@ const buildFunction = name => {
         imports[fromDir(base)] = fromDir(target);
         queue.push(target);
       } else {
-        const packageName = NPM_PACKAGES.find(
+        const packageName = [...NPM_PACKAGES, ...Object.keys(FUNCTION_ONLY_PACKAGES)].find(
           known => specifier === known || specifier.startsWith(`${known}/`),
         );
         if (!packageName)
           throw new Error(`${toPosix(relative(root, file))}: ${specifier} is not allowed`);
-        const version = packageJson.dependencies[packageName];
+        const version =
+          FUNCTION_ONLY_PACKAGES[packageName] ?? packageJson.dependencies[packageName];
         imports[packageName] = `npm:${packageName}@${version}`;
       }
     }

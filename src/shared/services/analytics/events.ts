@@ -129,7 +129,9 @@ export type AnalyticsEvents = {
   dependency_prompt_resolved: { choice: 'stop_timer' | 'keep_timer' };
   dependency_prompt_shown: { step_id: string; blocking_step_id: string };
   discover_category_tapped: { category: string };
+  discover_change_tapped: { path: 'products' | 'photo' | 'mood' };
   discover_mood_toggled: { chip: string; polarity: 'positive' | 'negative'; selected: boolean };
+  discover_path_selected: { path: 'products' | 'photo' | 'mood' };
   discover_photo_cancelled: Record<string, never>;
   discover_photo_captured: { media_source: 'camera' | 'gallery' };
   discover_photo_confirmed: {
@@ -148,8 +150,8 @@ export type AnalyticsEvents = {
   discover_results_closed: Record<string, never>;
   discover_servings_changed: { servings: number };
   discover_sort_changed: { sort: string };
-  discover_step_completed: { step: string; selected_count: number };
   discover_submitted: {
+    path: 'products' | 'photo' | 'mood';
     products_count: number;
     positive_count: number;
     negative_count: number;
@@ -157,7 +159,7 @@ export type AnalyticsEvents = {
     servings: number;
   };
   discover_time_selected: { time_limit_min: number };
-  discover_wizard_closed: { at_step: number };
+  discover_wizard_closed: { at: 'entry' | 'products' | 'mood' | 'photo' };
   discover_wizard_opened: { source: 'home_banner' | 'search' };
   editor_category_set: { category: string };
   editor_closed: { step: string; choice: 'save' | 'discard' | 'continue' };
@@ -226,6 +228,7 @@ export type AnalyticsEvents = {
   home_continue_tapped: { recipe_id: string; position: number; kind: 'recipe' | 'draft' };
   home_cooking_search_tapped: Record<string, never>;
   home_cooking_start_tapped: Record<string, never>;
+  home_picker_recipe_tapped: { recipe_id: string; section: string; position: number };
   home_refreshed: Record<string, never>;
   home_suggestion_tapped: { recipe_id: string; position: number };
   import_cancelled: { stage: 'fetch' | 'read' | 'compose' };
@@ -315,10 +318,10 @@ export type AnalyticsEvents = {
   quick_timer_preset_tapped: { duration_sec: number };
   quick_timer_process_selected: { process: string };
   quick_timer_started: { process: string; duration_sec: number; during_cooking: boolean };
-  recipe_create_method_selected: { method: 'manual' | 'link' | 'ai' };
+  recipe_create_method_selected: { method: 'manual' | 'link' | 'ai' | 'pdf' };
   recipe_create_opened: { source: 'home' | 'book' };
   recipe_deleted: { recipe_id: string };
-  recipe_draft_created: { method: 'manual' | 'link' | 'ai' };
+  recipe_draft_created: { method: 'manual' | 'link' | 'ai' | 'pdf' };
   recipe_draft_resumed: { recipe_id: string };
   recipe_edit_opened: { recipe_id: string };
   recipe_generate_opened: { source: 'search_empty' | 'discover' | 'create_sheet' };
@@ -326,6 +329,24 @@ export type AnalyticsEvents = {
   recipe_menu_opened: { recipe_id: string };
   recipe_original_opened: { recipe_id: string; parent_recipe_id: string };
   recipe_original_shown: { recipe_id: string };
+  recipe_pdf_backgrounded: { stage: 'reading' | 'laying' };
+  recipe_pdf_failed: {
+    reason:
+      | 'too_large'
+      | 'no_text'
+      | 'offline'
+      | 'unauthorized'
+      | 'bad_request'
+      | 'subscription_required'
+      | 'limit_reached'
+      | 'invalid_answer'
+      | 'unavailable'
+      | 'cancelled';
+  };
+  recipe_pdf_imported: { uncertain_count: number };
+  recipe_pdf_picked: { picked_count: number; recipes_count: number };
+  recipe_pdf_read: { recipes_count: number };
+  recipe_pdf_ready_answered: { choice: 'open' | 'later' };
   recipe_published: {
     recipe_id: string;
     visibility: 'public' | 'private';
@@ -396,6 +417,8 @@ export type AnalyticsEvents = {
   settings_section_opened: { section: string };
   share_extension_received: { host: string };
   sheet_dismissed: { sheet: string };
+  shopping_add_book_opened: Record<string, never>;
+  shopping_add_recipe_opened: { recipe_id: string };
   shopping_add_recipes_opened: { source: string };
   shopping_bought_cleared: { count: number };
   shopping_found_recipe_opened: { recipe_id: string };

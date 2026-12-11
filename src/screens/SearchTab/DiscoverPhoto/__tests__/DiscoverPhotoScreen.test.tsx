@@ -14,8 +14,19 @@ import { usePaywallGateStore } from '~/shared/store/paywallGate';
 import { flushDelayedWrites } from '~/shared/store/persist';
 import { useToastStore } from '~/shared/store/toast';
 
-const mockRouter = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+const mockRouter = {
+  push: jest.fn(),
+  replace: jest.fn(),
+  back: jest.fn(),
+  dismiss: jest.fn(),
+  canGoBack: () => true,
+  canDismiss: () => true,
+};
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+  useFocusEffect: (effect: () => void) => jest.requireActual('react').useEffect(effect, [effect]),
+}));
 jest.mock('~/shared/services/analytics', () => ({
   track: jest.fn(),
   trackSheetOpened: jest.fn(),
@@ -80,7 +91,7 @@ describe('DiscoverPhotoScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockTakePicture.mockResolvedValue(PICTURE);
-    useDiscoverStore.setState({ step: 1, products: [], pantry: [...DEFAULT_PANTRY] });
+    useDiscoverStore.setState({ path: 'mood', products: ['milk'], pantry: [...DEFAULT_PANTRY] });
     useNetworkStore.setState({ isOnline: true });
     useToastStore.getState().hide();
     usePaywallGateStore.setState({ request: null });
@@ -113,7 +124,7 @@ describe('DiscoverPhotoScreen', () => {
     expect(ImagePicker.launchCameraAsync).not.toHaveBeenCalled();
   });
 
-  it('C4 · photo, recognition, corrections, «Додати N продуктів» back to C3', async () => {
+  it('C4 · photo, recognition, corrections, «Підібрати · N» straight to C5', async () => {
     jest
       .mocked(recognizeProducts)
       .mockResolvedValueOnce({ productIds: ['egg', 'milk', 'salt', 'unknown'], remaining: 19 });
@@ -138,8 +149,16 @@ describe('DiscoverPhotoScreen', () => {
       removed_count: 1,
       added_count: 1,
     });
+    expect(screen.getByTestId('discover-photo-confirm')).toHaveTextContent('Підібрати · 2');
+    // The photo's products replace the ticked ones; «Що є вдома» takes C4's place under C5.
     expect(useDiscoverStore.getState().products).toEqual(['egg', 'tomato']);
-    expect(mockRouter.back).toHaveBeenCalled();
+    expect(useDiscoverStore.getState().path).toBe('products');
+    expect(track).toHaveBeenCalledWith(
+      'discover_submitted',
+      expect.objectContaining({ path: 'photo', products_count: 2 }),
+    );
+    expect(mockRouter.replace).toHaveBeenCalledWith('/discover/products');
+    expect(mockRouter.push).toHaveBeenCalledWith('/discover/results');
   });
 
   it('C4 · camera refused: an explanation, the gallery and the settings; allowed later, the viewfinder', async () => {
@@ -172,7 +191,7 @@ describe('DiscoverPhotoScreen', () => {
     expect(track).toHaveBeenCalledWith('discover_photo_captured', { media_source: 'gallery' });
   });
 
-  it('C4 · nothing found: «Зняти ще раз» returns to the viewfinder, «Обрати вручну» goes back to C3', async () => {
+  it('C4 · nothing found: «Зняти ще раз» returns to the viewfinder, «Обрати вручну» opens «Що є вдома»', async () => {
     jest.mocked(recognizeProducts).mockResolvedValueOnce({ productIds: [], remaining: 19 });
     await render(<DiscoverPhotoScreen />);
 
@@ -188,7 +207,7 @@ describe('DiscoverPhotoScreen', () => {
     await screen.findByTestId('discover-photo-empty');
     await fireEvent.press(screen.getByText('Обрати вручну'));
     expect(track).toHaveBeenCalledWith('discover_photo_failed', { reason: 'nothing_found' });
-    expect(mockRouter.back).toHaveBeenCalled();
+    expect(mockRouter.replace).toHaveBeenCalledWith('/discover/products');
   });
 
   it('C4 · no network: no request, «Обрати вручну»', async () => {
@@ -200,7 +219,8 @@ describe('DiscoverPhotoScreen', () => {
     expect(recognizeProducts).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText('Обрати вручну'));
     expect(track).toHaveBeenCalledWith('discover_photo_failed', { reason: 'offline' });
-    expect(useDiscoverStore.getState().step).toBe(1);
+    expect(useDiscoverStore.getState().path).toBe('products');
+    expect(mockRouter.replace).toHaveBeenCalledWith('/discover/products');
   });
 
   it('C4 · «Скасувати» while recognising returns to the viewfinder', async () => {
@@ -268,12 +288,31 @@ describe('DiscoverPhotoScreen', () => {
     await screen.findByTestId('discover-photo-viewfinder');
   });
 
-  it('«×» goes back to C3', async () => {
+  it('«назад» on the camera goes back to the entry; «×» leaves the whole flow', async () => {
     await render(<DiscoverPhotoScreen />);
     await screen.findByTestId('discover-photo-camera');
+    expect(screen.getByText('Сфотографувати продукти')).toBeTruthy();
+    expect(screen.getByText('Сфотографуй продукти')).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId('discover-photo-close'));
+    await fireEvent.press(screen.getByTestId('discover-photo-back'));
     expect(track).toHaveBeenCalledWith('nav_back_tapped', { screen: 'C4', method: 'button' });
     expect(mockRouter.back).toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('discover-photo-close'));
+    expect(track).toHaveBeenCalledWith('discover_wizard_closed', { at: 'photo' });
+    expect(mockRouter.dismiss).toHaveBeenCalledWith(2);
+  });
+
+  it('C4 · «назад» on the found products returns to the camera, not out of the flow', async () => {
+    jest.mocked(recognizeProducts).mockResolvedValueOnce({ productIds: ['egg'], remaining: 19 });
+    await render(<DiscoverPhotoScreen />);
+
+    await pressShutter();
+    await screen.findByTestId('discover-photo-review');
+    expect(screen.getByTestId('discover-photo-back')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('discover-photo-back'));
+    await screen.findByTestId('discover-photo-viewfinder');
+    expect(mockRouter.back).not.toHaveBeenCalled();
   });
 });

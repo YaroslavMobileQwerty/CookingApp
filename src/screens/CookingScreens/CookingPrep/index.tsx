@@ -11,13 +11,10 @@ import { processGroup } from '~/domain/cooking/process';
 import { dishInk } from '~/domain/cooking/view';
 import { MAX_SERVINGS, MIN_SERVINGS, scaleIngredients } from '~/domain/recipe/scale';
 import type { Recipe, TrackKind } from '~/domain/recipe/types';
-import { emptyFilters } from '~/domain/search/filters';
-import { SUGGEST_MIN_LENGTH } from '~/domain/search/match';
 import { useBookRecipes, useLoadRecipe, useRecipe } from '~/shared/api/queries/recipes';
-import { useSearchResults } from '~/shared/api/queries/search';
-import { SearchError } from '~/shared/api/search';
+import type { SearchHit } from '~/shared/api/search';
 import { useCookingFormat } from '~/shared/hooks/useCookingFormat';
-import { useDebounced } from '~/shared/hooks/useDebounced';
+import { useEverywhereSearch } from '~/shared/hooks/useEverywhereSearch';
 import { useLimitGates } from '~/shared/hooks/useLimitGates';
 import { useNotificationsPrimer } from '~/shared/hooks/useNotificationsPrimer';
 import { track } from '~/shared/services/analytics';
@@ -29,7 +26,6 @@ import {
   selectActiveCooking,
   useCookingSessionStore,
 } from '~/shared/store/cookingSession';
-import { useNetworkStore } from '~/shared/store/network';
 import { useServingsStore } from '~/shared/store/servings';
 import { useToastStore } from '~/shared/store/toast';
 import { Button } from '~/shared/ui/components/Button';
@@ -61,10 +57,6 @@ const COOKWARE: Partial<
   multicooker: 'cooking.prep.cookware.multicooker',
 };
 
-// F1 «Додати страву»: the search over all recipes waits for a pause in typing, as C1 does.
-const SEARCH_DELAY_MS = 300;
-const NO_FILTERS = emptyFilters();
-
 // F1 · Підготовка (docs/06-interactions/F-cooking.md): the plan and the checklist before the
 // start. There is no session yet: «Поїхали» creates it.
 export const CookingPrepScreen = () => {
@@ -92,17 +84,9 @@ export const CookingPrepScreen = () => {
   // «Додати страву»: the book is on the device; with the network the field also searches all
   // recipes (C1 «Усі»). A recipe found there is loaded before it joins: the session itself never
   // waits for the network.
-  const isOnline = useNetworkStore(state => state.isOnline);
   const showToast = useToastStore(state => state.show);
   const [pickerQuery, setPickerQuery] = useState('');
-  const settledQuery = useDebounced(pickerQuery.trim(), SEARCH_DELAY_MS);
-  const isQueryLongEnough = settledQuery.length >= SUGGEST_MIN_LENGTH;
-  const everywhereQuery = useSearchResults(
-    'all',
-    settledQuery,
-    NO_FILTERS,
-    isPickerOpen && isQueryLongEnough && isOnline,
-  );
+  const search = useEverywhereSearch(pickerQuery, isPickerOpen);
   const loadRecipe = useLoadRecipe();
   const hasReportedOpen = useRef(false);
 
@@ -179,7 +163,7 @@ export const CookingPrepScreen = () => {
   };
 
   // A recipe from «Усі рецепти» joins once it is loaded; a failed load says so and keeps the sheet.
-  const pickEverywhere = (id: string) => {
+  const pickEverywhere = ({ id }: SearchHit) => {
     const fail = () => showToast(t('cooking.prep.pickerLoadFailed'));
     loadRecipe.mutate(id, {
       onSuccess: recipe => {
@@ -195,20 +179,8 @@ export const CookingPrepScreen = () => {
   };
 
   const everywhere: AddRecipeEverywhere = {
-    hits: (everywhereQuery.data?.pages ?? []).flatMap(page =>
-      page.hits.map(hit => ({ id: hit.id, title: hit.title })),
-    ),
-    state: !isQueryLongEnough
-      ? 'idle'
-      : !isOnline
-        ? 'offline'
-        : everywhereQuery.isError
-          ? everywhereQuery.error instanceof SearchError && everywhereQuery.error.code === 'offline'
-            ? 'offline'
-            : 'failed'
-          : everywhereQuery.isSuccess
-            ? 'ready'
-            : 'loading',
+    hits: search.hits,
+    state: search.state,
     pendingId: loadRecipe.isPending ? (loadRecipe.variables ?? null) : null,
     onPick: pickEverywhere,
   };
@@ -332,8 +304,8 @@ export const CookingPrepScreen = () => {
     <Screen hasTopInset hasBottomInset testID="screen-F1">
       <View style={styles.header}>
         <IconButton
-          icon="close"
-          accessibilityLabel={t('common.a11y.close')}
+          icon="back"
+          accessibilityLabel={t('common.a11y.back')}
           onPress={close}
           testID="prep-close"
         />

@@ -35,6 +35,40 @@ export type Database = {
         };
         Relationships: [];
       };
+      ai_jobs: {
+        Row: {
+          created_at: string;
+          error: string | null;
+          id: string;
+          kind: string;
+          result: Json | null;
+          status: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          error?: string | null;
+          id?: string;
+          kind?: string;
+          result?: Json | null;
+          status?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          error?: string | null;
+          id?: string;
+          kind?: string;
+          result?: Json | null;
+          status?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       ai_limits: {
         Row: {
           bucket: string;

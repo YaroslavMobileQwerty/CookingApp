@@ -159,7 +159,7 @@ export const getServerRecipes = async (
 // Recipes loaded with their previews, for this run of the app only: opening one shows it at once,
 // and it is kept on the device then, as any opened recipe is. Fresh for a few minutes; after that
 // opening asks the server again.
-const PRELOAD_FRESH_MS = 5 * 60 * 1000;
+export const PRELOAD_FRESH_MS = 5 * 60 * 1000;
 const PRELOAD_BATCH = 20;
 const preloaded = new Map<string, { recipe: Recipe; at: number; locale: RecipeLocale }>();
 
@@ -212,13 +212,19 @@ export const peekRecipe = (id: string, locale: RecipeLocale): Recipe | undefined
 // C1, C5, B1 «Що приготувати сьогодні»: the recipes behind the previews on screen, loaded in
 // batches before any is tapped. Recipes already on the device are skipped; a failure is quiet
 // (opening the recipe asks again).
+export const rememberPreloaded = (recipes: readonly Recipe[], locale: RecipeLocale) => {
+  const at = Date.now();
+  recipes.forEach(recipe => preloaded.set(recipe.id, { recipe, at, locale }));
+};
+
 export const preloadRecipes = async (ids: readonly string[], locale: RecipeLocale) => {
   const wanted = [...new Set(ids)].filter(id => isServerId(id) && !peekRecipe(id, locale));
   for (let start = 0; start < wanted.length; start += PRELOAD_BATCH) {
     try {
-      const recipes = await getServerRecipes(wanted.slice(start, start + PRELOAD_BATCH), locale);
-      const at = Date.now();
-      recipes.forEach(recipe => preloaded.set(recipe.id, { recipe, at, locale }));
+      rememberPreloaded(
+        await getServerRecipes(wanted.slice(start, start + PRELOAD_BATCH), locale),
+        locale,
+      );
     } catch {
       return;
     }

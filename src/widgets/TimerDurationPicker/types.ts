@@ -1,4 +1,6 @@
 export interface TimerDurationPickerProps {
+  // The chips, in seconds: F10 and F2 «+» have their own sets.
+  presets: readonly number[];
   durationSec: number;
   onChange: (durationSec: number) => void;
   // A preset chip was tapped (it also calls `onChange`).

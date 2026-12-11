@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { applyParallel, emptyDraft, type RecipeDraft } from '~/domain/recipe/draft';
@@ -86,7 +87,9 @@ const renderScreen = () =>
         })
       }
     >
-      <ReviewScreen />
+      <GestureHandlerRootView>
+        <ReviewScreen />
+      </GestureHandlerRootView>
     </QueryClientProvider>,
   );
 
@@ -143,16 +146,75 @@ describe('ReviewScreen', () => {
 
     await fireEvent.press(screen.getByTestId('review-step-s2-duration'));
     expect(screen.getByText('Соус може зайняти більше')).toBeTruthy();
-    await fireEvent.changeText(screen.getByTestId('confirm-field-minutes'), '8');
+    expect(screen.getByTestId('confirm-field-timer').props.accessibilityState).toEqual(
+      expect.objectContaining({ checked: true }),
+    );
+    await fireEvent.press(screen.getByTestId('confirm-field-time-preset-600'));
     await fireEvent.press(screen.getByTestId('confirm-field-ok'));
 
-    expect(draft()?.steps[1]?.durationSec).toBe(480);
+    expect(draft()?.steps[1]?.durationSec).toBe(600);
     expect(draft()?.review).toMatchObject({ confirmed: ['s2:duration'], changed: 1 });
     expect(track).toHaveBeenCalledWith('review_field_confirmed', {
       field: 'duration',
       changed: true,
     });
     expect(screen.getByTestId('review-save')).toBeEnabled();
+  });
+
+  it('E7 · «Без таймера» in the dotted frame: the «Таймер» switch is off, on it offers the time', async () => {
+    const withoutTimer = {
+      ...DRAFT,
+      steps: DRAFT.steps.map(item =>
+        item.id === 's2' ? { ...item, durationSec: undefined } : item,
+      ),
+    };
+    useDraftsStore.setState({ byId: { d1: withoutTimer } });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('review-step-s2-duration'));
+    // Off by default: no time to choose until the switch is on.
+    expect(screen.queryByTestId('confirm-field-time-preset-180')).toBeNull();
+    await fireEvent.press(screen.getByTestId('confirm-field-timer'));
+    // On, with no time yet: «Гаразд» waits for one.
+    expect(screen.getByTestId('confirm-field-ok')).toBeDisabled();
+    await fireEvent.press(screen.getByTestId('confirm-field-time-preset-180'));
+    await fireEvent.press(screen.getByTestId('confirm-field-ok'));
+    expect(draft()?.steps[1]?.durationSec).toBe(180);
+    expect(draft()?.review).toMatchObject({ confirmed: ['s2:duration'], changed: 1 });
+  });
+
+  it('E7 · «Без таймера» kept as it is only takes the highlight off', async () => {
+    useDraftsStore.setState({
+      byId: {
+        d1: {
+          ...DRAFT,
+          steps: DRAFT.steps.map(item =>
+            item.id === 's2' ? { ...item, durationSec: undefined } : item,
+          ),
+        },
+      },
+    });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('review-step-s2-duration'));
+    await fireEvent.press(screen.getByTestId('confirm-field-ok'));
+    expect(draft()?.steps[1]?.durationSec).toBeUndefined();
+    expect(draft()?.review).toMatchObject({ confirmed: ['s2:duration'], changed: 0 });
+    expect(track).toHaveBeenCalledWith('review_field_confirmed', {
+      field: 'duration',
+      changed: false,
+    });
+  });
+
+  it('E7 · switching «Таймер» off takes the timer off the step', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('review-step-s2-duration'));
+    await fireEvent.press(screen.getByTestId('confirm-field-timer'));
+    await fireEvent.press(screen.getByTestId('confirm-field-ok'));
+
+    expect(draft()?.steps[1]?.durationSec).toBeUndefined();
+    expect(draft()?.review).toMatchObject({ confirmed: ['s2:duration'], changed: 1 });
   });
 
   it('E7 · «Підтвердити» puts the recipe in the book at once, highlights and all', async () => {

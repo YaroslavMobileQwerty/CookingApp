@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { negativeFromTastes } from '~/domain/discover/moods';
-import { dayKey, type Meal, mealAt, pickToday } from '~/domain/discover/today';
+import { type Meal, mealAt, pickToday } from '~/domain/discover/today';
 import type { RecipeLocale } from '~/domain/recipe/types';
 import { useDeviceRecipes } from '~/shared/api/queries/recipes';
 import { useTodayPool } from '~/shared/api/queries/search';
@@ -23,7 +23,8 @@ export interface TodayPicks {
 }
 
 // The recipes for the time of day (B1 «Що приготувати сьогодні», C1 «Початковий стан»): picked
-// by `pickToday` for the moment the screen opened, so they stay put while it is open. Online the
+// by `pickToday` for the moment the screen opened: they stay put while it is open, and a new
+// `openedAt` gives other ones. Online the
 // pool is the server's base; offline it is the recipes on the device, and the screen never waits
 // for the network. Nothing is asked while `isShown` is false.
 export const useTodayPicks = (openedAt: number, isShown: boolean): TodayPicks => {
@@ -50,7 +51,7 @@ export const useTodayPicks = (openedAt: number, isShown: boolean): TodayPicks =>
             meal,
             cuisines: tastes.cuisines,
             cooked: new Set(history.map(entry => entry.recipeId)),
-            day: dayKey(openedAt),
+            seed: String(openedAt),
           })
         : [],
     [pool, meal, openedAt, tastes.cuisines, history],

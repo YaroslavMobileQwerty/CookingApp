@@ -34,6 +34,18 @@ const Backdrop = (props: BottomSheetBackdropProps) => (
   />
 );
 
+// A sheet that only its own buttons may close: a tap on the scrim does nothing.
+const FixedBackdrop = (props: BottomSheetBackdropProps) => (
+  <BottomSheetBackdrop
+    {...props}
+    appearsOnIndex={0}
+    disappearsOnIndex={-1}
+    opacity={SCRIM_OPACITY}
+    pressBehavior="none"
+    style={[props.style, styles.backdrop]}
+  />
+);
+
 // The only modal in the app. It renders through BottomSheetModalProvider at the root, so the scrim
 // covers the whole screen, the tab bar included. It is also the one place sheets report
 // themselves: `screen_viewed` on opening, `sheet_dismissed` on a close without an action.
@@ -43,6 +55,7 @@ export const BottomSheet = ({
   onDismiss,
   hasCloseButton = false,
   isScrollable = false,
+  isDismissible = true,
   children,
 }: BottomSheetProps) => {
   const { t } = useTranslation();
@@ -89,7 +102,8 @@ export const BottomSheet = ({
       ref={sheetRef}
       name={code}
       onDismiss={handleSheetDismiss}
-      backdropComponent={Backdrop}
+      backdropComponent={isDismissible ? Backdrop : FixedBackdrop}
+      enablePanDownToClose={isDismissible}
       backgroundStyle={styles.background}
       handleStyle={styles.handle}
       handleIndicatorStyle={styles.handleIndicator}
@@ -122,6 +136,7 @@ export const BottomSheet = ({
             size="sm"
             accessibilityLabel={t('common.a11y.close')}
             onPress={handleClosePress}
+            testID={`${code}-close`}
           />
         </View>
       )}

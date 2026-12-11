@@ -52,7 +52,7 @@ import { UnitSheet } from '~/widgets/UnitSheet';
 import { AddDock } from './sections/AddDock';
 import type { AddMode } from './sections/AddDock/types';
 import { ProductHits } from './sections/ProductHits';
-import type { ProductHit } from './sections/ProductHits/types';
+import type { CustomHit, ProductHit } from './sections/ProductHits/types';
 import { RecipeHits } from './sections/RecipeHits';
 import type { RecipeHit } from './sections/RecipeHits/types';
 import { ShoppingRow } from './sections/ShoppingRow';
@@ -250,16 +250,36 @@ export const ShoppingListScreen = () => {
     track('shopping_item_added_manually', { has_product_id: productId !== undefined });
   };
 
+  // «Готово» adds only a catalogue product whose name or synonym is exactly what was typed; a name
+  // of one's own goes in through the «Додати «…»» row (decision 11.12.2026). The field then clears
+  // and the keyboard stays open for the next one.
   const addTyped = () => {
     if (!isAddOpen || addMode !== 'product') return;
     const name = text.trim();
     if (!name) return;
     const product = findProductByName(catalogue.products, name, locale);
-    if (product) addEntry(productName(product, locale), product.id);
-    else addEntry(name, undefined);
-    // «+» or «Готово»: the field clears and the keyboard stays open for the next one.
+    if (!product) return;
+    addEntry(productName(product, locale), product.id);
     setText('');
   };
+
+  // «Додати «серветки»»: the typed name as is, into «Інше»; the field clears for the next one.
+  const addCustom = (hit: CustomHit) => {
+    addEntry(hit.name, undefined);
+    setText('');
+  };
+
+  const typedName = text.trim();
+  const custom = useMemo<CustomHit | null>(
+    () =>
+      isAddOpen &&
+      addMode === 'product' &&
+      typedName.length > 0 &&
+      !findProductByName(catalogue.products, typedName, locale)
+        ? { name: typedName, department: t('shopping.departments.other') }
+        : null,
+    [isAddOpen, addMode, typedName, catalogue.products, locale, t],
+  );
 
   // «Підказка»: the hint turns into a check and the typed text stays, for the next hint.
   const addHit = (hit: ProductHit) => addEntry(hit.name, hit.id);
@@ -424,8 +444,14 @@ export const ShoppingListScreen = () => {
   // What the dock shows between the switch and the field; nothing until there is something.
   const dockResults =
     addMode === 'product' ? (
-      hits.length > 0 ? (
-        <ProductHits hits={hits} onPick={addHit} testID="shopping-suggestions" />
+      hits.length > 0 || custom ? (
+        <ProductHits
+          hits={hits}
+          onPick={addHit}
+          custom={custom}
+          onPickCustom={addCustom}
+          testID="shopping-suggestions"
+        />
       ) : null
     ) : text.trim().length === 0 ? null : recipeResults.length > 0 ? (
       <RecipeHits
@@ -436,7 +462,7 @@ export const ShoppingListScreen = () => {
       />
     ) : (
       <StyledText variant="caption" secondary testID="shopping-recipe-none">
-        {t('shopping.add.emptySearch')}
+        {t('shopping.add.emptySearch.title')}
       </StyledText>
     );
 

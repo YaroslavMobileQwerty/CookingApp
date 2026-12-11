@@ -1,6 +1,8 @@
 {
   "imports": {
+    "../../../src/domain/ai/contract": "../../../src/domain/ai/contract.ts",
     "../../../src/domain/ai/generate": "../../../src/domain/ai/generate.ts",
+    "../../../src/domain/ai/importPdf": "../../../src/domain/ai/importPdf.ts",
     "../../../src/domain/ai/parallelize": "../../../src/domain/ai/parallelize.ts",
     "../../../src/domain/ai/recognize": "../../../src/domain/ai/recognize.ts",
     "../../../src/domain/ai/translate": "../../../src/domain/ai/translate.ts",
@@ -13,6 +15,7 @@
     "./appCheck": "./appCheck.ts",
     "./generate": "./generate.ts",
     "./handler": "./handler.ts",
+    "./importPdf": "./importPdf.ts",
     "./model": "./model.ts",
     "./parallelize": "./parallelize.ts",
     "./provider": "./provider.ts",
@@ -22,13 +25,16 @@
     "@supabase/supabase-js": "npm:@supabase/supabase-js@^2.120.0",
     "~/domain/ai/contract": "../../../src/domain/ai/contract.ts",
     "~/domain/ai/generate": "../../../src/domain/ai/generate.ts",
+    "~/domain/ai/importPdf": "../../../src/domain/ai/importPdf.ts",
     "~/domain/ai/mockGenerate": "../../../src/domain/ai/mockGenerate.ts",
     "~/domain/ai/mockParallelize": "../../../src/domain/ai/mockParallelize.ts",
     "~/domain/ai/parallelize": "../../../src/domain/ai/parallelize.ts",
+    "~/domain/ai/pdfJob": "../../../src/domain/ai/pdfJob.ts",
     "~/domain/ai/recognize": "../../../src/domain/ai/recognize.ts",
     "~/domain/ai/translate": "../../../src/domain/ai/translate.ts",
     "~/domain/cooking/planner": "../../../src/domain/cooking/planner.ts",
     "~/domain/cooking/process": "../../../src/domain/cooking/process.ts",
+    "~/domain/notifications/feed": "../../../src/domain/notifications/feed.ts",
     "~/domain/recipe/schema": "../../../src/domain/recipe/schema.ts",
     "~/domain/recipe/translation": "../../../src/domain/recipe/translation.ts",
     "~/domain/recipe/types": "../../../src/domain/recipe/types.ts",
@@ -37,6 +43,7 @@
     "~/domain/tastes/tastes": "../../../src/domain/tastes/tastes.ts",
     "~/domain/units/types": "../../../src/domain/units/types.ts",
     "~/shared/api/recipeRows": "../../../src/shared/api/recipeRows.ts",
+    "unpdf": "npm:unpdf@^3.0.0",
     "zod": "npm:zod@^4.6.7"
   }
 }

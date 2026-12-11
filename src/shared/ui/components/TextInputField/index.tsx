@@ -19,6 +19,7 @@ export const TextInputField = ({
   isCompact = false,
   isLabelInside = false,
   isInline = false,
+  isRound = false,
   accessibilityLabel,
   onFocus,
   onBlur,
@@ -38,6 +39,7 @@ export const TextInputField = ({
     isSmall: !isMultiline && isCompact,
     isLabelInside,
     isInline,
+    isRound: isRound && !isInline,
   });
 
   // The caller's ref and ours, so a tap on the label inside the box focuses the text.

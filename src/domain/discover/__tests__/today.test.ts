@@ -1,5 +1,4 @@
 import {
-  dayKey,
   mealAt,
   pickToday,
   TODAY_COUNT,
@@ -19,7 +18,7 @@ const context = (overrides: Partial<TodayContext> = {}): TodayContext => ({
   meal: 'dinner',
   cuisines: [],
   cooked: new Set(),
-  day: '2026-12-07',
+  seed: '1',
   ...overrides,
 });
 
@@ -36,14 +35,6 @@ describe('mealAt', () => {
     [23, 30, 'dinner'],
   ])('%i:%i is %s', (hour, minute, meal) => {
     expect(mealAt(at(hour, minute))).toBe(meal);
-  });
-});
-
-describe('dayKey', () => {
-  it('is the local calendar day', () => {
-    expect(dayKey(at(0, 1))).toBe('2026-12-07');
-    expect(dayKey(at(23, 59))).toBe('2026-12-07');
-    expect(dayKey(new Date(2027, 0, 3, 12).getTime())).toBe('2027-01-03');
   });
 });
 
@@ -94,17 +85,17 @@ describe('pickToday', () => {
     expect(ids(picked)).not.toContain('tiramisu');
   });
 
-  it('keeps the same cards for the whole day, whatever order the pool comes in', () => {
+  it('keeps the same cards for the same seed, whatever order the pool comes in', () => {
     const pool = Array.from({ length: 20 }, (_, index) => recipe(`r${index}`, ['dinner']));
     const first = ids(pickToday(pool, context()));
     expect(ids(pickToday([...pool].reverse(), context()))).toEqual(first);
   });
 
-  it('changes the cards from one day to the next', () => {
+  it('changes the cards from one visit to the next', () => {
     const pool = Array.from({ length: 20 }, (_, index) => recipe(`r${index}`, ['dinner']));
-    const days = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'].map(day =>
-      ids(pickToday(pool, context({ day }))).join(','),
+    const visits = ['1', '2', '3', '4'].map(seed =>
+      ids(pickToday(pool, context({ seed }))).join(','),
     );
-    expect(new Set(days).size).toBeGreaterThan(1);
+    expect(new Set(visits).size).toBeGreaterThan(1);
   });
 });

@@ -179,3 +179,26 @@ export const recipeCookedPhotos = (
       cookedAt: entry.cookedAt,
     }))
     .sort((a, b) => b.cookedAt - a.cookedAt);
+
+// Cards of my recipes (B1, H1, H2, G2): my newest photo of each dish from F7, by recipe id.
+// Built once per list, so a card does not scan the whole history.
+export const latestCookedPhotos = (
+  entries: readonly HistoryEntry[],
+): ReadonlyMap<string, string> => {
+  const latest = new Map<string, { uri: string; cookedAt: number }>();
+  for (const entry of entries) {
+    if (!entry.photo) continue;
+    const known = latest.get(entry.recipeId);
+    if (!known || entry.cookedAt > known.cookedAt) {
+      latest.set(entry.recipeId, { uri: entry.photo.uri, cookedAt: entry.cookedAt });
+    }
+  }
+  return new Map([...latest].map(([recipeId, photo]) => [recipeId, photo.uri]));
+};
+
+// The photo a card of a recipe shows: its cover; without one, my newest photo of it from F7, as
+// D1 · «Шапка» does. The recipe itself does not change.
+export const cardPhoto = (
+  recipe: { id: string; coverPhoto?: string },
+  cookedPhotos: ReadonlyMap<string, string>,
+): string | undefined => recipe.coverPhoto ?? cookedPhotos.get(recipe.id);

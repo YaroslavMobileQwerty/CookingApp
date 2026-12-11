@@ -84,7 +84,7 @@ const OMELETTE = recipe(
     item('i3', 'salt', 'Сіль'),
     item('i4', 'dill', 'Кріп', true),
   ],
-  { minutes: 10, tags: ['quick'] },
+  { minutes: 10, tags: ['quick'], cuisine: 'italian' },
 );
 const PORK_STEW = recipe(
   'pork-stew',
@@ -102,13 +102,16 @@ const MUSHROOM_PIE = recipe(
 );
 const SALAD = recipe('salad', [item('i1', 'tomato', 'Помідори'), item('i2', undefined, 'цибуля')], {
   minutes: 5,
-  tags: ['light'],
+  tags: ['light', 'salad'],
 });
 
 const query = (overrides: Partial<DiscoverQuery> = {}): DiscoverQuery => ({
   products: [],
   pantry: ['salt'],
-  positive: [],
+  dishTypes: [],
+  moods: [],
+  cuisines: [],
+  difficulties: [],
   negative: [],
   timeLimitMin: 60,
   ...overrides,
@@ -165,16 +168,24 @@ describe('discover match', () => {
 
   it('keeps a recipe that fits any of the wished moods', () => {
     const all = [OMELETTE, PORK_STEW, MUSHROOM_PIE, SALAD];
-    const ids = (positive: DiscoverQuery['positive']) =>
-      matchRecipes(all, query({ positive }), catalogue).map(m => m.recipe.id);
+    const ids = (moods: DiscoverQuery['moods']) =>
+      matchRecipes(all, query({ moods }), catalogue).map(m => m.recipe.id);
     expect(ids(['hearty', 'light'])).toEqual(['pork-stew', 'salad']);
     expect(ids(['baked'])).toEqual(['pork-stew', 'mushroom-pie']);
     // A recipe under 30 minutes counts as quick even without the tag.
     expect(ids(['quick'])).toEqual(['omelette', 'salad']);
-    expect(ids(['asian'])).toEqual([]);
-    // «Свій варіант»: a recipe that has the tag, or fits a mood beside it.
-    expect(ids(['tag:dessert'])).toEqual([]);
-    expect(ids(['tag:dessert', 'light'])).toEqual(['salad']);
+  });
+
+  // C3 «Чого хочеться»: «або» inside a group, «і» between groups (припущення).
+  it('needs one choice of every group it was given', () => {
+    const all = [OMELETTE, PORK_STEW, MUSHROOM_PIE, SALAD];
+    const ids = (overrides: Partial<DiscoverQuery>) =>
+      matchRecipes(all, query(overrides), catalogue).map(m => m.recipe.id);
+    expect(ids({ dishTypes: ['dessert'] })).toEqual([]);
+    expect(ids({ dishTypes: ['salad', 'soup'] })).toEqual(['salad']);
+    expect(ids({ dishTypes: ['salad'], moods: ['hearty'] })).toEqual([]);
+    expect(ids({ cuisines: ['italian'] })).toEqual(['omelette']);
+    expect(ids({ difficulties: ['hard'] })).toEqual([]);
   });
 
   it('sorts by match or by time', () => {

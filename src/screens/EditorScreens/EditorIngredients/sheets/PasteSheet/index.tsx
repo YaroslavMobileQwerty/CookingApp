@@ -14,7 +14,7 @@ import type { PasteSheetProps } from './types';
 export const PASTE_SHEET = 'sheet_ingredients_paste';
 
 // E3 «Вставити списком»: a text field, «Розібрати» shows what was read with the unread lines
-// marked, «Додати N» adds the rows to the end of the list.
+// marked and headings («Заправка:») greyed, «Додати N» adds the rows to the end of the list.
 export const PasteSheet = ({ isOpen, parse, onParsed, onAdd, onDismiss }: PasteSheetProps) => {
   const { t } = useTranslation();
   const [text, setText] = useState('');
@@ -62,9 +62,10 @@ export const PasteSheet = ({ isOpen, parse, onParsed, onAdd, onDismiss }: PasteS
                 <StyledText
                   key={`${index}-${line.line}`}
                   variant="body"
-                  danger={line.parsed === null}
+                  danger={line.parsed === null && !line.isHeading}
+                  secondary={line.isHeading}
                 >
-                  {line.parsed === null
+                  {line.parsed === null && !line.isHeading
                     ? t('editor.ingredients.pasteUnread', { line: line.line })
                     : line.line}
                 </StyledText>

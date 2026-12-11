@@ -6,6 +6,8 @@ export interface ListItemProps {
   title: string;
   subtitle?: string;
   icon?: IconName;
+  // The leading icon in the accent colour (E1 «Як додати рецепт»), not the text colour.
+  isIconAccent?: boolean;
   // A control on the right (a Toggle, a value). Replaces the chevron.
   trailing?: ReactNode;
   onPress?: () => void;

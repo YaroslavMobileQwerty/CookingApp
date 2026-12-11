@@ -5,15 +5,14 @@ import { View } from 'react-native';
 import { reportError } from '~/shared/services/crashReporting';
 import { Viewfinder } from '~/shared/services/photo';
 import { Button } from '~/shared/ui/components/Button';
-import { StyledText } from '~/shared/ui/components/StyledText';
 import { useReduceMotion } from '~/shared/ui/motion';
 
 import styles from './styles';
 import type { CaptureStateProps } from './types';
 
-// C4 · the camera side: the live viewfinder (back camera) with the shutter under it, and «Галерея»
-// for the system picker. Without the camera permission: why, «Обрати з галереї» and «Відкрити
-// налаштування».
+// C4 · the camera side, under the screen's header: the live viewfinder (back camera) with white
+// corner marks, «Зняти» and «Галерея» under it. Without the camera permission: «Обрати з
+// галереї» and «Відкрити налаштування» (the header says why).
 export const CaptureState = ({
   isDenied,
   isActive,
@@ -28,48 +27,32 @@ export const CaptureState = ({
   // expo-camera takes a picture only once the preview runs; a camera that cannot start (a
   // simulator, a camera busy elsewhere) leaves the shutter off and the gallery open.
   const [isReady, setIsReady] = useState(false);
-  const variantStyles = styles.useVariants({ isDenied });
-
-  const text = (
-    <View style={variantStyles.text}>
-      <StyledText variant="titleMd" accessibilityRole="header" isCentered>
-        {isDenied ? t('discover.photo.deniedTitle') : t('discover.photo.title')}
-      </StyledText>
-      <StyledText variant="body" secondary isCentered>
-        {isDenied ? t('discover.photo.deniedText') : t('discover.photo.hint')}
-      </StyledText>
-    </View>
-  );
 
   if (isDenied) {
     return (
-      <View style={variantStyles.root} testID="discover-photo-denied">
-        {text}
-        <View style={variantStyles.actions}>
-          <Button
-            label={t('discover.photo.pickGallery')}
-            icon="photo"
-            onPress={onGallery}
-            testID="discover-photo-gallery"
-          />
-          <Button
-            label={t('photoPick.openSettings')}
-            variant="secondary"
-            onPress={onOpenSettings}
-            testID="discover-photo-settings"
-          />
-        </View>
+      <View style={styles.denied} testID="discover-photo-denied">
+        <Button
+          label={t('discover.photo.pickGallery')}
+          icon="photo"
+          onPress={onGallery}
+          testID="discover-photo-gallery"
+        />
+        <Button
+          label={t('photoPick.openSettings')}
+          variant="secondary"
+          onPress={onOpenSettings}
+          testID="discover-photo-settings"
+        />
       </View>
     );
   }
 
   return (
-    <View style={variantStyles.root} testID="discover-photo-camera">
-      {text}
-      <View style={variantStyles.frame}>
+    <View style={styles.root} testID="discover-photo-camera">
+      <View style={styles.frame}>
         <Viewfinder
           ref={viewfinderRef}
-          style={variantStyles.viewfinder}
+          style={styles.viewfinder}
           facing="back"
           mode="picture"
           active={isActive}
@@ -78,8 +61,12 @@ export const CaptureState = ({
           onMountError={event => reportError(event.message, 'discoverPhoto.viewfinder')}
           testID="discover-photo-viewfinder"
         />
+        <View pointerEvents="none" style={[styles.corner, styles.topLeft]} />
+        <View pointerEvents="none" style={[styles.corner, styles.topRight]} />
+        <View pointerEvents="none" style={[styles.corner, styles.bottomLeft]} />
+        <View pointerEvents="none" style={[styles.corner, styles.bottomRight]} />
       </View>
-      <View style={variantStyles.actions}>
+      <View style={styles.actions}>
         <Button
           label={t('discover.photo.shutter')}
           icon="camera"

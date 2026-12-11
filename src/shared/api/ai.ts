@@ -5,6 +5,8 @@ import type { z } from 'zod';
 import {
   type AiErrorCode,
   aiErrorBodySchema,
+  type AiJobReply,
+  aiJobReplySchema,
   type AiRequest,
   cancelReplySchema,
   type GenerateReply,
@@ -17,6 +19,8 @@ import {
   translateReplySchema,
 } from '~/domain/ai/contract';
 import type { GenerateRequest } from '~/domain/ai/generate';
+import type { ImportPdfRequest, PdfLayoutRequest } from '~/domain/ai/importPdf';
+import { type AiJob, aiJobRowSchema, jobFromRow, type PdfJobResult } from '~/domain/ai/pdfJob';
 import { mockGenerate } from '~/domain/ai/mockGenerate';
 import { mockParallelize } from '~/domain/ai/mockParallelize';
 import type { ParallelizeRequest } from '~/domain/ai/parallelize';
@@ -117,6 +121,93 @@ export const parallelizeRecipe = async (input: ParallelizeRequest): Promise<Para
     return { result: mockParallelize(input, mockIds()), remaining: MOCK_REMAINING };
   }
   return invoke({ action: 'parallelize', input }, parallelizeReplySchema);
+};
+
+// E1 · «З PDF-файлу» in the background (owner decision 11.12.2026): the server answers with a job
+// at once and works on after that; the app watches the job's row (`fetchAiJob`) and deletes it
+// once it has the result. Reading spends one `import` action, each laid-out recipe one `create`.
+const MOCK_PDF_RECIPES = [
+  {
+    title: 'Омлет',
+    text: 'Омлет\nЯйця — 3 шт\nМолоко — 50 мл\nЗбити яйця з молоком\nСмажити на сковороді 5 хв',
+  },
+  {
+    title: 'Гречка з грибами',
+    text: 'Гречка з грибами\nГречка — 200 г\nПечериці — 300 г\nВарити гречку 15 хв\nСмажити гриби 10 хв\nЗмішати',
+  },
+  {
+    title: 'Салат із томатів',
+    text: 'Салат із томатів\nТомати — 4 шт\nЦибуля — 1 шт\nНарізати томати й цибулю\nЗаправити олією',
+  },
+];
+// The mock's jobs: each ends a few seconds after it starts.
+const MOCK_JOB_MS = 4000;
+const mockJobs = new Map<string, { createdAt: number; result: PdfJobResult }>();
+
+const mockJob = (result: PdfJobResult): AiJobReply => {
+  const jobId = `00000000-0000-4000-8000-${String(Date.now()).padStart(12, '0').slice(-12)}`;
+  mockJobs.set(jobId, { createdAt: Date.now(), result });
+  return { jobId };
+};
+
+export const startPdfRead = async (input: ImportPdfRequest): Promise<AiJobReply> => {
+  if (isMock()) {
+    await mockDelay();
+    return mockJob({ stage: 'found', recipes: MOCK_PDF_RECIPES });
+  }
+  return invoke({ action: 'pdf_read', input }, aiJobReplySchema);
+};
+
+export const startPdfLayout = async (input: PdfLayoutRequest): Promise<AiJobReply> => {
+  if (isMock()) {
+    await mockDelay();
+    const recipes = input.recipes.map(recipe =>
+      mockParallelize({ kind: 'text', locale: input.locale, ...recipe }, mockIds()),
+    );
+    return mockJob({ stage: 'laid_out', recipes, failed: 0, limited: 0 });
+  }
+  return invoke({ action: 'pdf_layout', input }, aiJobReplySchema);
+};
+
+// The job as its row says, or null when there is no such row (deleted, or not this person's).
+// Without the network: `offline`.
+export const fetchAiJob = async (jobId: string): Promise<AiJob | null> => {
+  if (isMock()) {
+    const job = mockJobs.get(jobId);
+    if (!job) return null;
+    return Date.now() - job.createdAt < MOCK_JOB_MS
+      ? { id: jobId, status: 'running', createdAt: job.createdAt }
+      : { id: jobId, status: 'done', createdAt: job.createdAt, result: job.result };
+  }
+  const supabase = getSupabase();
+  if (!supabase) throw new AiError('unavailable');
+  const { data, error } = await supabase
+    .from('ai_jobs')
+    .select('id, status, result, error, created_at')
+    .eq('id', jobId)
+    .maybeSingle();
+  if (error) throw new AiError('offline');
+  if (!data) return null;
+  const row = aiJobRowSchema.safeParse(data);
+  return row.success ? jobFromRow(row.data) : null;
+};
+
+// The result is on the device now; the row with the person's recipe text goes. Nobody waits for
+// it: a row left behind is removed by the server after three days.
+export const deleteAiJob = (jobId: string): void => {
+  if (isMock()) {
+    mockJobs.delete(jobId);
+    return;
+  }
+  const supabase = getSupabase();
+  if (!supabase) return;
+  void supabase
+    .from('ai_jobs')
+    .delete()
+    .eq('id', jobId)
+    .then(({ error }) => {
+      if (error) reportError(error, 'ai.deleteJob');
+    });
 };
 
 // E6 · AI-генерація: a new recipe on tracks. Same `create` limit. `requestId` names the call, so

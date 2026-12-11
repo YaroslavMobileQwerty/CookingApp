@@ -1,3 +1,4 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -9,6 +10,7 @@ import i18n from '~/shared/i18n';
 import { track } from '~/shared/services/analytics';
 import { getNotificationsPermission } from '~/shared/services/notifications';
 import { useCookingSessionStore } from '~/shared/store/cookingSession';
+import { useHistoryStore } from '~/shared/store/history';
 import { useNetworkStore } from '~/shared/store/network';
 import { useNotificationsPrimerStore } from '~/shared/store/notificationsPrimer';
 import { usePreferencesStore } from '~/shared/store/preferences';
@@ -20,7 +22,18 @@ const OMELETTE = 'ref-spinach-omelette';
 const SUGGESTION_CARD = /^home-suggestion-(?!bookmark-).*(?<!-cover)$/;
 
 const mockRouter = { push: jest.fn(), navigate: jest.fn() };
-jest.mock('expo-router', () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
+// The latest focus effects, so a test can bring B1 back into focus.
+const mockFocusEffects = new Set<() => void>();
+jest.mock('expo-router', () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+  useNavigation: () => ({ addListener: () => () => undefined, isFocused: () => true }),
+  useFocusEffect: (effect: () => void) => {
+    mockFocusEffects.add(effect);
+    jest.requireActual('react').useEffect(effect, [effect]);
+  },
+}));
+const refocus = () => act(() => mockFocusEffects.forEach(effect => effect()));
 jest.mock('@gorhom/bottom-sheet', () => jest.requireActual('@gorhom/bottom-sheet/mock'));
 jest.mock('~/shared/services/analytics', () => ({
   track: jest.fn(),
@@ -73,11 +86,13 @@ describe('HomeScreen', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockFocusEffects.clear();
     useRecentRecipesStore.setState({ ids: [] });
     useCookingSessionStore.getState().clear();
+    useHistoryStore.setState({ entries: [] });
   });
 
-  it('B1 · «Почати готування» → «Обрати рецепт» picks a recipe for F1', async () => {
+  it('B1 · «Почати готування» → «Обрати рецепт» opens the recipe on D1 and is open again on the way back', async () => {
     await renderScreen();
 
     expect(screen.getByTestId('home-cooking-mode')).toBeTruthy();
@@ -87,11 +102,86 @@ describe('HomeScreen', () => {
     await fireEvent.press(screen.getByTestId('home-cooking-start'));
     expect(track).toHaveBeenCalledWith('home_cooking_start_tapped');
 
-    await fireEvent.press(await screen.findByTestId(`add-recipe-${OMELETTE}`));
-    expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: '/cook/prep/[recipeId]',
-      params: { recipeId: OMELETTE },
+    await fireEvent.press(await screen.findByTestId(`add-recipe-starters-${OMELETTE}`));
+    expect(track).toHaveBeenCalledWith('home_picker_recipe_tapped', {
+      recipe_id: OMELETTE,
+      section: 'starters',
+      position: expect.any(Number),
     });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: OMELETTE },
+    });
+  });
+
+  it('B1 · back from D1 the «Обрати рецепт» sheet is open again; not once cooking started', async () => {
+    const calls: string[] = [];
+    const present = jest
+      .spyOn(BottomSheetModal.prototype, 'present')
+      .mockImplementation(function (this: { props: { name: string } }) {
+        calls.push(`present:${this.props.name}`);
+      });
+    const dismiss = jest
+      .spyOn(BottomSheetModal.prototype, 'dismiss')
+      .mockImplementation(function (this: { props: { name: string } }) {
+        calls.push(`dismiss:${this.props.name}`);
+      });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('home-cooking-start'));
+    await fireEvent.press(await screen.findByTestId(`add-recipe-starters-${OMELETTE}`));
+    expect(calls).toEqual(['present:sheet_add_recipe', 'dismiss:sheet_add_recipe']);
+
+    await refocus();
+    expect(calls.slice(2)).toEqual(['present:sheet_add_recipe']);
+
+    // Cooking started from D1: back on B1 the sheet stays closed.
+    await fireEvent.press(await screen.findByTestId(`add-recipe-starters-${OMELETTE}`));
+    const recipe = await getRecipe(OMELETTE, 'uk');
+    if (!recipe) throw new Error('No omelette');
+    await act(() => {
+      useCookingSessionStore.getState().start({
+        recipes: [{ recipe, servings: 2 }],
+        doneStepIds: [],
+        checkedItems: 0,
+        notificationsEnabled: false,
+      });
+    });
+    await refocus();
+    expect(calls.slice(3)).toEqual(['dismiss:sheet_add_recipe']);
+    present.mockRestore();
+    dismiss.mockRestore();
+  });
+
+  it('B1 · кнопка фільтрів: the picker steps aside for C2 and comes back with the filters', async () => {
+    const calls: string[] = [];
+    const record = (verb: string) =>
+      function (this: { props: { name: string } }) {
+        calls.push(`${verb}:${this.props.name}`);
+      };
+    const present = jest
+      .spyOn(BottomSheetModal.prototype, 'present')
+      .mockImplementation(record('present'));
+    const dismiss = jest
+      .spyOn(BottomSheetModal.prototype, 'dismiss')
+      .mockImplementation(record('dismiss'));
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('home-cooking-start'));
+    await fireEvent.press(await screen.findByTestId('add-recipe-filters'));
+    expect(calls).toEqual([
+      'present:sheet_add_recipe',
+      'dismiss:sheet_add_recipe',
+      'present:sheet_filters',
+    ]);
+
+    await fireEvent.press(screen.getByTestId('filters-time-15'));
+    await fireEvent.press(screen.getByTestId('filters-apply'));
+
+    expect(calls.slice(3)).toEqual(['present:sheet_add_recipe', 'dismiss:sheet_filters']);
+    expect(screen.getByTestId('add-recipe-chip-time:15')).toBeTruthy();
+    present.mockRestore();
+    dismiss.mockRestore();
   });
 
   it('B1 · the round search button goes to the search tab', async () => {
@@ -122,13 +212,13 @@ describe('HomeScreen', () => {
 
     await fireEvent.press(screen.getByTestId('quick-timer-process-boil'));
     expect(track).toHaveBeenCalledWith('quick_timer_process_selected', { process: 'boil' });
-    await fireEvent.press(screen.getByTestId('quick-timer-preset-180'));
-    expect(track).toHaveBeenCalledWith('quick_timer_preset_tapped', { duration_sec: 180 });
+    await fireEvent.press(screen.getByTestId('quick-timer-preset-300'));
+    expect(track).toHaveBeenCalledWith('quick_timer_preset_tapped', { duration_sec: 300 });
     await fireEvent.press(screen.getByTestId('quick-timer-start'));
 
     expect(track).toHaveBeenCalledWith('quick_timer_started', {
       process: 'boil',
-      duration_sec: 180,
+      duration_sec: 300,
       during_cooking: false,
     });
     expect(useCookingSessionStore.getState().session).toMatchObject({
@@ -166,7 +256,7 @@ describe('HomeScreen', () => {
     await renderScreen();
 
     await fireEvent.press(screen.getByTestId('home-actions-quick-timer'));
-    await fireEvent.press(screen.getByTestId('quick-timer-preset-180'));
+    await fireEvent.press(screen.getByTestId('quick-timer-preset-300'));
     await fireEvent.press(screen.getByTestId('quick-timer-start'));
 
     await waitFor(() => expect(useNotificationsPrimerStore.getState().request).not.toBeNull());
@@ -233,6 +323,27 @@ describe('HomeScreen', () => {
     ].map(id => JSON.stringify(screen.toJSON()).indexOf(`"testID":"${id}"`));
     expect(order.every(at => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('B1 · «Продовжити»: a recipe without a cover shows my latest photo of it from F7', async () => {
+    const cooked = (at: number, uri: string) => ({
+      id: `s${at}:${OMELETTE}`,
+      sessionId: `s${at}`,
+      recipeId: OMELETTE,
+      title: 'Омлет',
+      servings: 2,
+      cookedAt: at,
+      elapsedSec: 0,
+      photo: { uri, caption: '', isPublic: false },
+    });
+    useHistoryStore.setState({
+      entries: [cooked(2, 'file:///documents/new.jpg'), cooked(1, 'file:///documents/old.jpg')],
+    });
+    useRecentRecipesStore.setState({ ids: [OMELETTE] });
+    await renderScreen();
+
+    const cover = await screen.findByTestId(`home-continue-${OMELETTE}-cover`);
+    expect(JSON.stringify(cover.props.source)).toContain('file:///documents/new.jpg');
   });
 
   it('B1 · «Продовжити» opens a recent recipe; «×» takes it off the strip', async () => {

@@ -25,6 +25,7 @@ const mockRouter = {
   push: jest.fn(),
   back: jest.fn(),
   replace: jest.fn(),
+  navigate: jest.fn(),
   canGoBack: jest.fn(() => true),
 };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
@@ -48,7 +49,7 @@ const mine = (): Recipe => ({
   steps: omelette.steps.map(step => ({ ...step, ingredientIds: [] })),
 });
 
-const renderScreen = async () => {
+const renderScreen = async (waitFor: string | null = `shopping-add-recipe-${OMELETTE}`) => {
   await render(
     <GestureHandlerRootView>
       <QueryClientProvider
@@ -58,7 +59,7 @@ const renderScreen = async () => {
       </QueryClientProvider>
     </GestureHandlerRootView>,
   );
-  await screen.findByTestId(`shopping-add-recipe-${OMELETTE}`);
+  if (waitFor) await screen.findByTestId(waitFor);
 };
 
 const listItems = () => Object.values(useShoppingListStore.getState().items);
@@ -96,6 +97,7 @@ describe('ShoppingAddRecipesScreen', () => {
     await renderScreen();
 
     expect(screen.getByTestId('shopping-add-preview')).toBeDisabled();
+    expect(screen.getByTestId('shopping-add-preview')).toHaveTextContent('Обери рецепти');
     await fireEvent.press(screen.getByTestId(`shopping-add-recipe-${MINE}`));
     expect(track).toHaveBeenCalledWith('shopping_recipe_toggled', {
       recipe_id: MINE,
@@ -103,6 +105,7 @@ describe('ShoppingAddRecipesScreen', () => {
     });
     await fireEvent.press(screen.getByTestId(`shopping-add-servings-${MINE}-increase`));
     await fireEvent.press(screen.getByTestId(`shopping-add-recipe-${OMELETTE}`));
+    expect(screen.getByTestId('shopping-add-preview')).toHaveTextContent('Додати 2 рецепти');
 
     await fireEvent.press(screen.getByTestId('shopping-add-preview'));
     expect(track).toHaveBeenCalledWith('shopping_preview_opened', { recipes_count: 2 });
@@ -203,26 +206,72 @@ describe('ShoppingAddRecipesScreen', () => {
     expect(screen.queryByTestId(`shopping-add-recipe-${OMELETTE}`)).toBeNull();
   });
 
-  it('G2 · search needs the network', async () => {
+  it('G2 · the title opens the recipe and leaves the choice alone', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId(`shopping-add-open-${MINE}`));
+
+    expect(track).toHaveBeenCalledWith('shopping_add_recipe_opened', { recipe_id: MINE });
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/recipe/[id]',
+      params: { id: MINE },
+    });
+    expect(track).not.toHaveBeenCalledWith('shopping_recipe_toggled', expect.anything());
+    expect(screen.getByTestId('shopping-add-preview')).toBeDisabled();
+  });
+
+  it('G2 · «Нещодавні» without recipes says so, without a button', async () => {
+    await renderScreen();
+
+    await fireEvent.press(screen.getByText('Нещодавні'));
+
+    expect(screen.getByTestId('shopping-add-empty-recent')).toHaveTextContent(
+      /Нещодавніх поки немає/,
+    );
+    expect(screen.queryByRole('button', { name: /Перейти/ })).toBeNull();
+  });
+
+  it('G2 · an empty book opens on «Пошук»; «Моя книга» leads to H1', async () => {
+    useSavedRecipesStore.setState({ byId: {} });
+    useOwnRecipesStore.setState({ byId: {}, addedAt: {} });
+    await renderScreen('shopping-add-search-start');
+
+    expect(screen.getByTestId('shopping-add-search')).toBeTruthy();
+    expect(track).not.toHaveBeenCalledWith('shopping_recipes_tab_changed', expect.anything());
+
+    await fireEvent.press(screen.getByText('Моя книга'));
+    expect(screen.getByTestId('shopping-add-empty-book')).toHaveTextContent(
+      /У книзі поки порожньо/,
+    );
+    await fireEvent.press(screen.getByText('Перейти в «Мою книгу»'));
+    expect(track).toHaveBeenCalledWith('shopping_add_book_opened');
+    expect(mockRouter.navigate).toHaveBeenCalledWith('/book');
+  });
+
+  it('G2 · search runs over all recipes and needs the network', async () => {
     await renderScreen();
     await fireEvent.press(screen.getByText('Пошук'));
-    expect(screen.getByTestId('shopping-add-empty')).toHaveTextContent(/Введи назву/);
+    expect(screen.getByTestId('shopping-add-search-start')).toHaveTextContent(/Знайди рецепт/);
 
     useNetworkStore.setState({ isOnline: false });
-    await fireEvent.changeText(screen.getByTestId('shopping-add-search'), 'тост');
+    await fireEvent.changeText(screen.getByTestId('shopping-add-search'), 'омлет');
     await fireEvent(screen.getByTestId('shopping-add-search'), 'submitEditing');
     expect(track).toHaveBeenCalledWith('offline_action_blocked', { action: 'search' });
     expect(useToastStore.getState().message).toBeTruthy();
 
     useNetworkStore.setState({ isOnline: true });
     await fireEvent(screen.getByTestId('shopping-add-search'), 'submitEditing');
-    expect(track).toHaveBeenCalledWith('search_submitted', {
-      query_length: 4,
-      scope: 'all',
-      filters_count: 0,
-      results_count: 1,
+    await screen.findByTestId(`shopping-add-recipe-${OMELETTE}`);
+    expect(track).toHaveBeenCalledWith(
+      'search_submitted',
+      expect.objectContaining({ query_length: 5, scope: 'all', filters_count: 0 }),
+    );
+
+    await fireEvent.press(screen.getByTestId(`shopping-add-recipe-${OMELETTE}`));
+    expect(track).toHaveBeenCalledWith('shopping_recipe_toggled', {
+      recipe_id: OMELETTE,
+      selected: true,
     });
-    expect(screen.getByTestId(`shopping-add-recipe-${MINE}`)).toBeTruthy();
   });
 
   it('J1 · a second recipe without a subscription opens J1 and adds nothing', async () => {

@@ -14,12 +14,16 @@ export const palette = {
   rule: '#EEEAE2',
   track: '#ECE7DD',
   paperShadow: '#E2DCD1',
+  // C3 «Завжди є вдома»: a warm panel on the white page.
   blueOnInk: '#AFC3EA',
 } as const;
 
 // `ink` (#2A2320) and `blue` (#2B4C8C) as RGB, for translucent fills.
 const INK_RGB = '42, 35, 32';
 const BLUE_RGB = '43, 76, 140';
+// `purple` (#5E3C8F) and `walnut` (#8A4F1D), the second and third dish inks.
+const PURPLE_RGB = '94, 60, 143';
+const WALNUT_RGB = '138, 79, 29';
 const WHITE_RGB = '255, 255, 255';
 
 export const alpha = {
@@ -48,6 +52,12 @@ export const alpha = {
   accentRule: `rgba(${BLUE_RGB}, 0.18)`,
   // The soft ring around a field while it is being typed in.
   accentRing: `rgba(${BLUE_RGB}, 0.14)`,
+  // C3 · вхід: a path card tinted with its dish ink, and its shadow in the same ink.
+  purpleTint: `rgba(${PURPLE_RGB}, 0.06)`,
+  walnutTint: `rgba(${WALNUT_RGB}, 0.06)`,
+  blueShadow: `rgba(${BLUE_RGB}, 0.35)`,
+  purpleShadow: `rgba(${PURPLE_RGB}, 0.35)`,
+  walnutShadow: `rgba(${WALNUT_RGB}, 0.35)`,
 } as const;
 
 export const scale = {

@@ -16,7 +16,7 @@ export interface AddDockProps {
   onClose: () => void;
   onModeChange: (mode: AddMode) => void;
   onQuery: (query: string) => void;
-  // «+» next to the field, or «Готово» on the keyboard.
+  // «Готово» on the keyboard. The button next to the field only clears the text (`onQuery('')`).
   onSubmit: () => void;
   // What was found, between the switch and the field.
   children?: ReactNode;

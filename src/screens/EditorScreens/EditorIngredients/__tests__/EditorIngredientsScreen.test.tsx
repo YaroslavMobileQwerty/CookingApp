@@ -133,6 +133,33 @@ describe('EditorIngredientsScreen', () => {
     expect(track).toHaveBeenCalledWith('editor_ingredient_added', { method: 'paste' });
   });
 
+  it('E3 · «Розібрати» takes spoken units and names alone, and greys a heading', async () => {
+    useDraftsStore.setState({ byId: { d1: BASE } });
+    await renderScreen();
+
+    await fireEvent.press(screen.getByTestId('ingredient-paste-hint-open'));
+    await fireEvent.changeText(
+      screen.getByTestId('paste-text'),
+      'Салат 200 грам\nТомат\n\nЗаправка:\n1 столова ложка олії',
+    );
+    await fireEvent.press(screen.getByTestId('paste-parse'));
+
+    expect(track).toHaveBeenCalledWith('editor_ingredients_pasted', {
+      lines_count: 3,
+      parsed_count: 3,
+    });
+    expect(screen.queryByText(/Не вдалося прочитати/)).toBeNull();
+    expect(screen.getByText('Заправка:')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('paste-add'));
+
+    expect(draft()?.ingredients.map(({ name, amount, unit }) => ({ name, amount, unit }))).toEqual([
+      { name: 'Салат', amount: 200, unit: 'g' },
+      { name: 'Томат', amount: null, unit: 'pcs' },
+      { name: 'олії', amount: 1, unit: 'tbsp' },
+    ]);
+  });
+
   it('E3 · «Далі» without ingredients warns, «Продовжити без них» goes on', async () => {
     useDraftsStore.setState({ byId: { d1: BASE } });
     await renderScreen();

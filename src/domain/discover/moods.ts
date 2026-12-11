@@ -4,51 +4,29 @@ import { normalizeName } from '~/domain/shopping/merge';
 import type { AllergenOption, AvoidedOption } from '~/domain/tastes/options';
 import type { Tastes } from '~/domain/tastes/tastes';
 
-// C3 · крок 2 «Чого хочеться»: the chips and what each one asks of a recipe. The words live in
-// i18n (`discover.mood.*`). The lists are the ones docs/03-screens.md names; how a chip reads a
-// recipe is provisional (docs/owner-questions.md, Т57).
+// C3 · «Чого хочеться»: the tiles and chips and what each one asks of a recipe. The words live in
+// i18n (`discover.mood.*`). How a chip reads a recipe is provisional (docs/owner-questions.md, Т57).
 
-export const POSITIVE_MOODS = ['quick', 'hearty', 'light', 'asian', 'baked'] as const;
-export type PositiveMood = (typeof POSITIVE_MOODS)[number];
-
-// «Свій варіант»: the recipe tags a person can ask for by name. Only the ones that have words in
-// i18n (`discover.mood.tags.*`); «quick», «hearty» and «light» are chips already.
-export const WISH_TAGS = [
+// «Тип страви»: twelve recipe tags, each a tile with a drawing (decision 11.12.2026).
+export const DISCOVER_DISH_TYPES = [
   'breakfast',
   'lunch',
   'dinner',
-  'main',
   'soup',
+  'main',
   'salad',
   'side',
   'snack',
-  'dessert',
   'baking',
+  'dessert',
   'bread',
   'sauce',
-  'festive',
-  'kids',
-  'vegetarian',
-  'vegan',
 ] as const;
-export type WishTag = (typeof WISH_TAGS)[number];
+export type DiscoverDishType = (typeof DISCOVER_DISH_TYPES)[number];
 
-const WISH_PREFIX = 'tag:';
-export type WishChip = `tag:${WishTag}`;
-export type PositiveChip = PositiveMood | WishChip;
-
-export const wishChip = (tag: WishTag): WishChip => `${WISH_PREFIX}${tag}`;
-
-// The tag behind a «свій варіант» chip; null for a mood.
-export const wishTagOf = (chip: PositiveChip): WishTag | null => {
-  if (!chip.startsWith(WISH_PREFIX)) return null;
-  const tag = chip.slice(WISH_PREFIX.length);
-  return WISH_TAGS.find(item => item === tag) ?? null;
-};
-
-// «Наявні теги»: the ones at least one of these recipes has, in the order of `WISH_TAGS`.
-export const wishTagsIn = (recipes: readonly Recipe[]): WishTag[] =>
-  WISH_TAGS.filter(tag => recipes.some(recipe => recipe.tags.includes(tag)));
+// «Яке»: «азійське» moved to the cuisines under «Кухня й інше».
+export const MOODS = ['quick', 'hearty', 'light', 'baked'] as const;
+export type Mood = (typeof MOODS)[number];
 
 export const BASE_NEGATIVE = ['noMeat', 'notSpicy', 'noOven'] as const;
 type BaseNegative = (typeof BASE_NEGATIVE)[number];
@@ -76,19 +54,18 @@ const hasOven = (recipe: Recipe) =>
   recipe.tracks.some(track => track.kind === 'oven') ||
   recipe.steps.some(step => step.process === 'bake');
 
-export const fitsPositive = (chip: PositiveChip, facts: RecipeFacts): boolean => {
+export const fitsDishType = (dishType: DiscoverDishType, facts: RecipeFacts): boolean =>
+  facts.recipe.tags.includes(dishType);
+
+export const fitsMood = (mood: Mood, facts: RecipeFacts): boolean => {
   const { recipe } = facts;
-  const tag = wishTagOf(chip);
-  if (tag) return recipe.tags.includes(tag);
-  switch (chip) {
+  switch (mood) {
     case 'quick':
       return recipe.tags.includes('quick') || facts.totalSec <= QUICK_MAX_SEC;
     case 'hearty':
       return recipe.tags.includes('hearty');
     case 'light':
       return recipe.tags.includes('light');
-    case 'asian':
-      return recipe.cuisine === 'asian';
     case 'baked':
       return hasOven(recipe);
     default:
@@ -169,5 +146,10 @@ export const negativeChipsFor = (fromTastes: readonly NegativeChip[]): NegativeC
 ];
 
 // `chip` of `discover_mood_toggled`: the code, never the words a person typed.
-export const chipCode = (chip: PositiveChip | NegativeChip): string =>
+export const chipCode = (chip: NegativeChip): string =>
   chip.startsWith('custom:') ? 'custom' : chip.replace(':', '_');
+
+// The same codes for the positive groups of «Чого хочеться».
+export const dishTypeCode = (dishType: DiscoverDishType): string => `tag_${dishType}`;
+export const cuisineCode = (cuisine: string): string => `cuisine_${cuisine}`;
+export const difficultyCode = (difficulty: string): string => `difficulty_${difficulty}`;

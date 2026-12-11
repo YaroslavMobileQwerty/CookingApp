@@ -42,6 +42,8 @@ export const RecipeCard = ({
       onAccessibilityAction={event => {
         if (event.nativeEvent.actionName === MENU_ACTION) onLongPress?.();
       }}
+      accessibilityState={onPress ? undefined : { disabled: true }}
+      disabled={!onPress && !onLongPress}
       onPress={onPress}
       onLongPress={onLongPress}
       style={({ pressed }) => [styles.row, hasDivider && styles.divider, pressed && styles.pressed]}
